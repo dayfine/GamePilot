@@ -1,0 +1,178 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: From Route 10's Pokemon Center into Rock Tunnel and down 1F's ladder (45, 2). The tunnel's north mouth (8, 19) is reached from the Center through the tree (10, 20), cut from below; Heidi (9, 27) sees rows 28..29 below the trees and is left. Two single steps west then put the player below the mouth on (8, 20). 1F Ashton (27, 10) looks west over (24..26, 10), the only way south from the mouth's room: stepped into from (24, 9). Every floor tile of the tunnel has wild encounters, so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. The game is saved in the tunnel, as in Mt. Moon (04.05b); the Repel steps left are part of the save. Rock Tunnel is dark without Flash. Split from 08.01-rock-tunnel, events unchanged (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc)."
+  },
+  "checkpoint": {
+    "id": "08.01a-route10-to-rock-tunnel-b1f",
+    "title": "Into Rock Tunnel: Ashton, and down the first ladder",
+    "start": {
+      "map": "Route10_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_route10_tree",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route10",
+            "tiles": [
+              [10, 21]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of the Center (13, 20), west along row 21 to the wall (9, 21), below the tree (10, 20)"
+      },
+      {
+        "id": "cut_route10_tree",
+        "kind": "game_action",
+        "action": "cut_tree",
+        "args": {
+          "direction": "north"
+        },
+        "declared_after": {
+          "map": "Route10",
+          "tiles": [
+            [10, 20]
+          ],
+          "facing": "north"
+        },
+        "why": "the tree; a step onto its tile"
+      },
+      {
+        "id": "west_of_tree",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "declared_after": {
+          "map": "Route10",
+          "tiles": [
+            [9, 20]
+          ],
+          "facing": "west"
+        },
+        "why": "a step west along row 20"
+      },
+      {
+        "id": "below_rock_tunnel",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "declared_after": {
+          "map": "Route10",
+          "tiles": [
+            [8, 20]
+          ],
+          "facing": "west"
+        },
+        "why": "a step west, below the mouth (8, 19)"
+      },
+      {
+        "id": "use_repel_enter",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel"
+        },
+        "why": "repel wild encounters in dark Rock Tunnel (bought 5 in 07.01)"
+      },
+      {
+        "id": "rock_tunnel_1f",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_1F",
+            "tiles": [
+              [17, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "north into Rock Tunnel"
+      },
+      {
+        "id": "above_ashton_line",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 6
+            },
+            {
+              "direction": "east",
+              "tiles": 21
+            },
+            {
+              "direction": "west",
+              "tiles": 12
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; down column 17 to the wall (17, 8), east along row 8 to (25, 8), onto row 9 and west to the wall (24, 9)"
+      },
+      {
+        "id": "ashton_line",
+        "kind": "step",
+        "args": {
+          "direction": "south"
+        },
+        "why": "onto (24, 10), in Ashton's line: he walks up to (25, 10)",
+        "action": "trainer_line"
+      },
+      {
+        "id": "pokemaniac_ashton",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_1F",
+          "tiles": [
+            [24, 10]
+          ],
+          "facing": "south"
+        },
+        "why": "Slowpoke, Slowpoke and Slowpoke"
+      },
+      {
+        "id": "b1f_south_ladder",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [38, 28]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "east along row 12 and up column 45 to the ladder (45, 2), down to B1F"
+      }
+    ]
+  }
+}

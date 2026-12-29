@@ -32,7 +32,7 @@ Two post-run changes need a single shared spot-check on mGBA (applies to all Mai
    - [ ] Spot-check Rocket Hideout (`09.01`–`09.02`) without early Erika XP (since Erika moved post-Blaine in `#1592`).
 3. **Bulbasaur (`03.03`–`10.01`):**
    - [ ] Re-verify `03.03` -> `05.01` (no Pewter Mart / Mt. Moon Repels).
-   - [ ] Re-verify `08.01` (base Rock Tunnel Repel timing).
+   - [ ] Re-verify `08.01a`–`08.01e` (base Rock Tunnel Repel timing).
    - [ ] Re-verify `10.01` (teaching Fly to Route 7 Pidgey instead of Spearow).
 4. **Squirtle Mail Glitch (`01.01`–`11.03`):**
    - [x] Add `routes/squirtle_mail_glitch.json` and shared Repel default vs glitchless speedrun mode.

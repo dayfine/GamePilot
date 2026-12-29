@@ -1,0 +1,245 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: B1F from the ladder (38, 28) round the south and up to the ladder (33, 3). Winston (29, 35) looks south over the south passage (29, 36..38): stepped into from (32, 37), after the leg down column 33 to the wall and a tile back. Martha (15, 33) looks east over (16..17, 33), the corridor north: stepped into from (17, 34), the wall east of row 34. Allen (36, 11) looks south over (36, 12..14), the way west to the ladder (33, 3): stepped into from (38, 12), below the wall. Eric and Steve are walked round. The corner (11, 35), wall north and rock west, finds the player from any of (11..14, 35) after a battle; east to the wall (19, 35) did not (console B, 2026-11-09 13:35: found 5 tiles off). Every floor tile of the tunnel has wild encounters, so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. The game is saved in the tunnel, as in Mt. Moon (04.05b); the Repel steps left are part of the save. Rock Tunnel is dark without Flash. Split from 08.01-rock-tunnel, events unchanged (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc)."
+  },
+  "checkpoint": {
+    "id": "08.01b-rock-tunnel-b1f-south",
+    "title": "Rock Tunnel B1F, south side: Winston, Martha and Allen",
+    "start": {
+      "map": "RockTunnel_B1F",
+      "tiles": [
+        [38, 28]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "winston_line_end",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 5
+            },
+            {
+              "direction": "south",
+              "tiles": 10
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west to the wall (33, 28), down column 33 to the wall (33, 38), up to (33, 37) and west to (32, 37)"
+      },
+      {
+        "id": "winston_line",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "why": "along row 37 onto (29, 37), the end of Winston's line: he walks down to (29, 36)",
+        "action": "trainer_line"
+      },
+      {
+        "id": "pokemaniac_winston",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_B1F",
+          "tiles": [
+            [29, 37]
+          ],
+          "facing": "west"
+        },
+        "why": "Slowpoke and Slowpoke"
+      },
+      {
+        "id": "martha_repel_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "winston_repel_wear",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "RockTunnel_B1F",
+                "tiles": [
+                  [21, 37]
+                ]
+              }
+            },
+            "why": "west from (29, 37) to (21, 37) where the entrance Repel wears off at step 7"
+          },
+          {
+            "id": "use_repel_martha_default",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel"
+            },
+            "why": "refresh Repel immediately after entrance Repel wears off so below_martha_line has zero unrepelled steps"
+          }
+        ]
+      },
+      {
+        "id": "below_martha_line",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [16, 35]
+            ]
+          }
+        },
+        "why": "to (16, 35) below Picnicker Martha's line"
+      },
+      {
+        "id": "martha_line",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "up column 16 onto (16, 33), beside Martha; from (17, 35), a tile short, up column 17 onto (17, 33), the end of her line",
+        "action": "trainer_line"
+      },
+      {
+        "id": "picnicker_martha",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_B1F",
+          "tiles": [
+            [16, 33]
+          ],
+          "facing": "north"
+        },
+        "why": "Oddish and Bulbasaur"
+      },
+      {
+        "id": "use_repel_martha",
+        "kind": "game_action",
+        "action": "use_item",
+        "skip_if": ["option:use_mail_glitch=true"],
+        "args": {
+          "item": "repel"
+        },
+        "why": "refresh Repel in dark Rock Tunnel (glitchless route)"
+      },
+      {
+        "id": "below_allen_line",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 12
+            },
+            {
+              "direction": "north",
+              "tiles": 9
+            },
+            {
+              "direction": "east",
+              "tiles": 11
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 5
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; east to the wall (17, 33), up column 17 to the wall (17, 28), east to the wall (29, 28), up column 29 past Steve's line to the wall (29, 19), east to (40, 19), up to row 17, west to the wall (38, 17) and up to the wall (38, 12)"
+      },
+      {
+        "id": "allen_line",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "why": "along row 12 onto (36, 12), below Allen",
+        "action": "trainer_line"
+      },
+      {
+        "id": "hiker_allen",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_B1F",
+          "tiles": [
+            [36, 12]
+          ],
+          "facing": "west"
+        },
+        "why": "Geodude, Geodude and Graveler"
+      },
+      {
+        "id": "west_of_b1f_ladder",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 10
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west along row 12 to the wall (32, 12), up column 32 to the wall (32, 2)"
+      },
+      {
+        "id": "1f_west_ladder",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_1F",
+            "tiles": [
+              [4, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "onto the ladder (33, 3), up to 1F"
+      }
+    ]
+  }
+}

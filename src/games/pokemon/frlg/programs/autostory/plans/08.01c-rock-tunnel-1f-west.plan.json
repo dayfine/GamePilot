@@ -1,0 +1,111 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: 1F from the ladder (4, 2) to the ladder (20, 13). Lenny (7, 5) looks south over (7, 6..9), the way east from the ladder (4, 2): stepped into from (6, 9), the end of column 6. The way on to the ladder (20, 13) keeps west of Lucas's line (16..19, 17): down column 11, up column 14 to row 16. Every floor tile of the tunnel has wild encounters, so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. The game is saved in the tunnel, as in Mt. Moon (04.05b); the Repel steps left are part of the save. Rock Tunnel is dark without Flash. Split from 08.01-rock-tunnel, events unchanged (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc)."
+  },
+  "checkpoint": {
+    "id": "08.01c-rock-tunnel-1f-west",
+    "title": "Rock Tunnel 1F, west side: Lenny",
+    "start": {
+      "map": "RockTunnel_1F",
+      "tiles": [
+        [4, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "above_lenny_line",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 7
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; east to the wall (6, 2), down column 6 to the wall (6, 9)"
+      },
+      {
+        "id": "lenny_line",
+        "kind": "step",
+        "args": {
+          "direction": "east"
+        },
+        "why": "onto (7, 9), the end of Lenny's line: he walks down to (7, 8)",
+        "action": "trainer_line"
+      },
+      {
+        "id": "hiker_lenny",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_1F",
+          "tiles": [
+            [7, 9]
+          ],
+          "facing": "east"
+        },
+        "why": "Machop and Onix"
+      },
+      {
+        "id": "lucas_repel_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "lenny_repel_wear",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "RockTunnel_1F",
+                "tiles": [
+                  [18, 24]
+                ]
+              }
+            },
+            "why": "south along column 11 to (11, 24) and east to the wall (18, 24) so the Martha Repel wears off before refreshing"
+          },
+          {
+            "id": "use_repel_middle_ladder_default",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel"
+            },
+            "why": "refresh Repel immediately at (11, 24) so the walk to the B1F middle ladder has zero unrepelled steps"
+          }
+        ]
+      },
+      {
+        "id": "b1f_middle_ladder",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "RockTunnel_B1F",
+            "tiles": [
+              [27, 12]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "past Lucas's line and up column 20 onto the ladder (20, 13), down to B1F"
+      }
+    ]
+  }
+}

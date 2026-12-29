@@ -620,8 +620,8 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/08.01-rock-tunnel.plan.json
-frlg 08.01-rock-tunnel from Route10_PokemonCenter_1F (7, 4) north: 8 route, 5 game_action, 10 step, 11 legs, 8 battle, 3 branch
+== autostory/plans/08.01a-route10-to-rock-tunnel-b1f.plan.json
+frlg 08.01a-route10-to-rock-tunnel-b1f from Route10_PokemonCenter_1F (7, 4) north: 3 route, 2 game_action, 3 step, 1 legs, 1 battle
 below_route10_tree: [walk] route to Route10 (10, 21) north
 cut_route10_tree: [cut_tree] game_action {"direction":"north"} => Route10 (10, 20) north
 west_of_tree: step west => Route10 (9, 20) west
@@ -632,6 +632,12 @@ above_ashton_line: [walk] legs south 6, east 21, west 12, south 1, west 2
 ashton_line: [trainer_line] step south
 pokemaniac_ashton: battle => RockTunnel_1F (24, 10) south
 b1f_south_ladder: [walk] route to RockTunnel_B1F (38, 28) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/08.01b-rock-tunnel-b1f-south.plan.json
+frlg 08.01b-rock-tunnel-b1f-south from RockTunnel_B1F (38, 28) north: 3 legs, 3 step, 3 battle, 1 branch, 2 route, 1 game_action
 winston_line_end: [walk] legs west 5, south 10, north 1, west 1
 winston_line: [trainer_line] step west
 pokemaniac_winston: battle => RockTunnel_B1F (29, 37) west
@@ -645,11 +651,23 @@ allen_line: [trainer_line] step west
 hiker_allen: battle => RockTunnel_B1F (36, 12) west
 west_of_b1f_ladder: [walk] legs west 4, north 10
 1f_west_ladder: [walk] route to RockTunnel_1F (4, 2) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/08.01c-rock-tunnel-1f-west.plan.json
+frlg 08.01c-rock-tunnel-1f-west from RockTunnel_1F (4, 2) north: 1 legs, 1 step, 1 battle, 1 branch, 1 route
 above_lenny_line: [walk] legs east 2, south 7
 lenny_line: [trainer_line] step east
 hiker_lenny: battle => RockTunnel_1F (7, 9) east
 lucas_repel_branch: branch when option:use_mail_glitch=true { then: [lenny_repel_wear: [walk] route to RockTunnel_1F (18, 24); use_repel_middle_ladder_default: [use_item] game_action {"item":"repel"}]; else: [] }
 b1f_middle_ladder: [walk] route to RockTunnel_B1F (27, 12) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/08.01d-rock-tunnel-b1f-west.plan.json
+frlg 08.01d-rock-tunnel-b1f-west from RockTunnel_B1F (27, 12) north: 1 game_action, 3 legs, 2 step, 2 battle, 1 route
 use_repel_middle_ladder: [use_item] game_action {"item":"repel"} skip_if option:use_mail_glitch=true
 east_of_sofia_line: [walk] legs south 3, west 12, south 1, west 2
 sofia_line: [trainer_line] step west
@@ -659,6 +677,12 @@ dudley_line: [trainer_line] step west
 hiker_dudley: battle => RockTunnel_B1F (5, 15) west
 past_cooper: [walk] legs west 4, north 13, south 1
 1f_east_ladder: [walk] route to RockTunnel_1F (45, 21) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/08.01e-rock-tunnel-to-route10-south.plan.json
+frlg 08.01e-rock-tunnel-to-route10-south from RockTunnel_1F (45, 21) north: 1 branch, 3 legs, 1 step, 1 battle, 1 game_action, 1 route
 repel_before_dana_branch: branch when option:use_mail_glitch=true { then: [repel_before_dana: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 above_dana_line: [walk] legs west 6, south 5, east 6, west 1, south 4, west 5, south 5, west 2, north 3, west 6, north 3, west 3, south 2
 dana_line: [trainer_line] step west

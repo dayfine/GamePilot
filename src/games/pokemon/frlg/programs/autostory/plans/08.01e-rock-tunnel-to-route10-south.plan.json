@@ -1,0 +1,214 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: 1F from the ladder (45, 21) to the south mouth (18, 37) and out to Route 10. Dana (26, 28) looks south over (26, 29..31), the only way west to the south mouth: stepped into along row 31 from (27..29, 31). Oliver, Ariana and Leah are walked round. Every floor tile of the tunnel has wild encounters, so the legs end on walls, ladders or someone standing still, which the walker holds again after a battle. An open leg (two tiles or more, not to a wall) is followed only by legs a tile of error in it can't send astray. The game is saved in the tunnel, as in Mt. Moon (04.05b); the Repel steps left are part of the save. Rock Tunnel is dark without Flash. Split from 08.01-rock-tunnel, events unchanged (pokefirered RockTunnel_1F, RockTunnel_B1F map.json and scripts.inc)."
+  },
+  "checkpoint": {
+    "id": "08.01e-rock-tunnel-to-route10-south",
+    "title": "Rock Tunnel 1F, east side: Dana, and out to Route 10",
+    "start": {
+      "map": "RockTunnel_1F",
+      "tiles": [
+        [45, 21]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "repel_before_dana_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "repel_before_dana",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel",
+              "if_held": true
+            },
+            "why": "refresh Repel before the final 1F corridor to Dana"
+          }
+        ]
+      },
+      {
+        "id": "above_dana_line",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 6
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 6
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            },
+            {
+              "direction": "west",
+              "tiles": 5
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 6
+            },
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Rock Tunnel dark-cave wall-anchored legs; west to the wall (39, 21), down column 39 to Ariana (39, 27), east to the wall (45, 26), down column 44 to the wall (44, 30), west to the wall (39, 30), down to the wall (39, 35), west to (37, 35), up to the wall (37, 32), west to the wall (31, 32), up to (31, 29), west to (28, 29) and down to the wall (28, 31)"
+      },
+      {
+        "id": "dana_line",
+        "kind": "step",
+        "args": {
+          "direction": "west"
+        },
+        "why": "along row 31 onto (26, 31), the end of Dana's line: she walks down to (26, 30)",
+        "action": "trainer_line"
+      },
+      {
+        "id": "picnicker_dana",
+        "kind": "battle",
+        "declared_after": {
+          "map": "RockTunnel_1F",
+          "tiles": [
+            [26, 31]
+          ],
+          "facing": "west"
+        },
+        "why": "Meowth, Oddish and Pidgey"
+      },
+      {
+        "id": "to_dana_repel_wear",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 5
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "RockTunnel_1F",
+          "tiles": [
+            [21, 31]
+          ],
+          "facing": "west"
+        },
+        "why": "not_using_planner_route: walk 5 tiles west to (21, 31) where the middle-ladder Repel wears off with zero unrepelled steps"
+      },
+      {
+        "id": "use_repel_south_mouth",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "repel"
+        },
+        "why": "refresh Repel at (21, 31) so the south-exit walk has no wild battles"
+      },
+      {
+        "id": "above_south_mouth",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 5
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 5
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: dark-cave wall-anchored legs from (22, 31) to (18, 36) above the south exit under fresh Repel"
+      },
+      {
+        "id": "route10_south",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "Route10",
+            "tiles": [
+              [8, 58]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "onto the mouth (18, 37), out onto Route 10"
+      }
+    ]
+  }
+}
