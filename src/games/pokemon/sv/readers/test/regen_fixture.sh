@@ -766,6 +766,30 @@ ga_images="
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/grass-ahead.shifted.probes.jsonl"
 
+bg_dir="$work/beyond-grass"
+mkdir -p "$bg_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" beyond-grass > "$bg_dir/spec.json"
+bg_images="
+  $(cd "$here" && ls images/beyond-grass/*.jpg)
+  images/floor-underfoot/grass-in-shade-subtitles.jpg
+  images/grass-ahead/river-ahead.jpg
+  images/grass-ahead/slope-in-shade.jpg
+  images/lone-tree/far-from-riverbank.jpg
+  images/standout-pokemon/girafarig-downhill.jpg
+  images/standout-pokemon/none-white-flowers.jpg
+  images/standout-pokemon/venomoth-before-shaded-rock.jpg
+  images/walkable-ground/open-meadow.jpg
+  images/walkable-ground/rock-wall-ahead.jpg
+  images/walkable-ground/sunlit-meadow-open.jpg
+"
+(cd "$here" && "$tool" --spec "$bg_dir/spec.json" --viewport native $bg_images) \
+  > "$here/fixtures/beyond-grass.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bg_dir/shifted" $bg_images)
+(cd "$bg_dir/shifted" && "$tool" --spec "$bg_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/beyond-grass.shifted.probes.jsonl"
+
 lt_dir="$work/lone-tree"
 mkdir -p "$lt_dir/shifted"
 "_build/default/$here/write_probe_spec.exe" lone-tree > "$lt_dir/spec.json"

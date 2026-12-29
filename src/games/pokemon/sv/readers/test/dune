@@ -906,6 +906,21 @@
   image_probe_fixtures))
 
 (test
+ (name test_beyond_grass)
+ (modules test_beyond_grass)
+ (deps
+  (glob_files fixtures/beyond-grass*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  gamepilot.sv_rules
+  image_probe_fixtures))
+
+(test
  (name test_lone_tree)
  (modules test_lone_tree)
  (deps

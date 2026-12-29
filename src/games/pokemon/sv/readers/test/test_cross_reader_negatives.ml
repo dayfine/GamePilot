@@ -179,9 +179,11 @@ let minimap_overlaps =
     ball "grass-edge" (All_but [ "battle-menu" ]);
     north "grass-edge" (All_but [ "battle-menu" ]);
     ball "grass-ahead" All;
+    ball "beyond-grass" All;
     ball "lone-tree" All;
     ball "station-huts" (All_but [ "close-from-below" ]);
     north "grass-ahead" All;
+    north "beyond-grass" All;
     north "lone-tree" All;
     north "station-huts" (All_but [ "close-from-below" ]);
   ]
@@ -276,6 +278,7 @@ let known_defects =
        shade, a black frame"
       [
         ("alert-mark-shade", 2);
+        ("beyond-grass", 2);
         ("cave-pokemon", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);
