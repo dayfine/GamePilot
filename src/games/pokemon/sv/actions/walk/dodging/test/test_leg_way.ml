@@ -147,12 +147,34 @@ let its_course_is_where_the_leg_leads _ =
     (t.source.course !(t.estimate) ~t_ms:1_300.)
     (is_some_and (float_equal ~epsilon:0.5 20.))
 
-let is_never_known_to_be_on_level_ground _ =
-  let t = lead two_legs in
-  ignore (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.));
+let is_level_unless_the_leg_warns_of_a_slope _ =
+  let on_level_ground slope =
+    let leg = { over_there with slope } in
+    let t = lead (route ~landmarks:[ "tree"; "huts" ] [ leg; to_the_huts ]) in
+    ignore (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.));
+    t.source.on_level_ground !(t.estimate) ~t_ms:1_300.
+  in
   assert_that
-    (t.source.on_level_ground !(t.estimate) ~t_ms:1_300.)
-    (equal_to false)
+    (List.map on_level_ground [ None; Some Down; Some Up ])
+    (elements_are [ equal_to true; equal_to false; equal_to false ])
+
+let is_level_again_after_the_slope _ =
+  let slope = { over_there with toward = None; slope = Some Down } in
+  let t = lead (route ~landmarks:[ "huts" ] [ slope; to_the_huts ]) in
+  let level () = t.source.on_level_ground !(t.estimate) ~t_ms:2_000. in
+  let before = level () in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that (before, level ()) (equal_to (false, true))
+
+(* No leg is left to say so. *)
+let is_not_said_to_be_level_once_over _ =
+  let t = lead (route [ { over_there with toward = None } ]) in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  let level () = t.source.on_level_ground !(t.estimate) ~t_ms:2_000. in
+  let before = level () in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that (before, level ()) (equal_to (true, false))
 
 (* {1 Which leg} *)
 
@@ -267,8 +289,12 @@ let () =
            >:: a_small_turn_across_the_back_waits;
            "its course is where the leg leads"
            >:: its_course_is_where_the_leg_leads;
-           "it is never known to be on level ground"
-           >:: is_never_known_to_be_on_level_ground;
+           "it is on level ground unless the leg warns of a slope"
+           >:: is_level_unless_the_leg_warns_of_a_slope;
+           "it is level again after the slope"
+           >:: is_level_again_after_the_slope;
+           "it is not said to be level once over"
+           >:: is_not_said_to_be_level_once_over;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"

@@ -98,7 +98,8 @@ let walk t (route : Legs.t) ahead estimate play =
   in
   let way = Way.make route ~read ~heading:from.heading in
   let camera =
-    Camera_leveller.camera (Camera_leveller.make ~picture:t.picture)
+    Camera_leveller.camera
+      (Camera_leveller.make ~picture:t.picture ~when_lost:May_slope)
   in
   t.walk <- Some walk;
   let result =

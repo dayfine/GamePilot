@@ -8,8 +8,11 @@
 type t
 (** One walk's camera, and what its pictures showed. *)
 
-val make : picture:Wire.box -> t
-(** Before the walk's first picture. *)
+val make : picture:Wire.box -> when_lost:Sv_motion.Camera_level.ground -> t
+(** Before the walk's first picture. [when_lost] is what the ground is taken
+    for, unless the walk knows it to be level, once its start, a map or a
+    battle's end last told the camera's tilt a while ago. A walk that reads no
+    maps is soon lost. *)
 
 val on : t -> Sv_dodging.Way_source.event -> t
 (** Keeps where the grass ends in a picture. A battle levels the camera itself:
@@ -25,7 +28,7 @@ val wish :
 (** Asked at [t_ms], for sticks that start at [start_ms]; a wish counts as done.
     [As_it_is] too by an old picture, by one without grass, or soon after a
     tilt. Grass that fills the picture of a camera that looks far down has it
-    look up only on level ground, or once maps have read none for a while. *)
+    look up only on ground that is level or taken for it. *)
 
 val camera : t -> Sv_dodging.Way_source.camera
 (** All of this, for a source. *)

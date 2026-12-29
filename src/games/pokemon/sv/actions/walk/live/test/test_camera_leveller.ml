@@ -52,9 +52,9 @@ let wish t t_ms =
   wish
 
 (* It has set off for 200 s. *)
-let on_the_way ?(on_level_ground = fun ~t_ms:_ -> false)
-    ?(opening = [ move 200_000 ]) () =
-  let level = Leveller.make ~picture:Far_view_picture.picture in
+let on_the_way ?(when_lost = Sv_motion.Camera_level.Level)
+    ?(on_level_ground = fun ~t_ms:_ -> false) ?(opening = [ move 200_000 ]) () =
+  let level = Leveller.make ~picture:Far_view_picture.picture ~when_lost in
   { level; estimate = ref (estimate opening); on_level_ground }
 
 type push = { start_ms : float; up : float; hold_ms : int }
@@ -228,6 +228,17 @@ let test_lost_by_the_time_it_is_asked _ =
   assert_that (asked (lost_ms -. 1.)) as_it_is;
   assert_that (asked lost_ms) asks_to_look_up
 
+(* A walk that reads no maps: only ground known to be level has it look up. *)
+let test_lost_where_the_ground_may_slope _ =
+  let asked level =
+    let on_level_ground ~t_ms:_ = level in
+    let t = on_the_way ~when_lost:May_slope ~on_level_ground () in
+    shown t (grass (lost_ms +. 900.));
+    wish t (lost_ms +. 1_000.)
+  in
+  assert_that (asked false) as_it_is;
+  assert_that (asked true) asks_to_look_up
+
 (* The wait after a tilt goes on through a battle. *)
 let test_rests_through_a_battle _ =
   let t = on_the_way ~on_level_ground:(fun ~t_ms:_ -> true) () in
@@ -272,7 +283,8 @@ let test_no_grass_in_the_newest_picture _ =
 
 let test_as_a_camera _ =
   let camera =
-    Leveller.camera (Leveller.make ~picture:Far_view_picture.picture)
+    Leveller.camera
+      (Leveller.make ~picture:Far_view_picture.picture ~when_lost:Level)
   in
   assert_that camera.probes
     (equal_to (Sv_readers.Grass_edge.probes ~picture:Far_view_picture.picture));
@@ -333,6 +345,8 @@ let () =
            "a push from below a lowered camera"
            >:: test_a_push_from_below_a_lowered_camera;
            "lost by the time it is asked" >:: test_lost_by_the_time_it_is_asked;
+           "lost where the ground may slope"
+           >:: test_lost_where_the_ground_may_slope;
            "rests through a battle" >:: test_rests_through_a_battle;
            "level where the picture was taken"
            >:: test_level_where_the_picture_was_taken;

@@ -5,12 +5,14 @@ type edge = { at_ms : float; below : float }
 
 type t = {
   probes : Wire.probe_spec list;
+  when_lost : Level.ground;
   edge : edge option;  (** of the last picture that was read *)
   pushed_ms : float;  (** the start of the last sticks with a push *)
 }
 
-let make ~picture =
+let make ~picture ~when_lost =
   {
+    when_lost;
     probes = Sv_readers.Grass_edge.probes ~picture;
     edge = None;
     pushed_ms = Float.neg_infinity;
@@ -48,7 +50,9 @@ let due t estimate ~on_level_ground ~t_ms ~start_ms =
     let tilted = Estimate.tilted estimate ~tilt ~from_ms ~to_ms:start_ms in
     let lost = t_ms -. Estimate.tilt_known_ms estimate >= times.lost_ms in
     let ground : Level.ground =
-      if lost || on_level_ground ~t_ms:edge.at_ms then Level else May_slope
+      if on_level_ground ~t_ms:edge.at_ms then Level
+      else if lost then t.when_lost
+      else May_slope
     in
     let by =
       Level.step_if_horizon ground ~edge_below:edge.below ~tilt ~tilted
