@@ -5,16 +5,16 @@ type t = {
   words : Battle_words.t;
 }
 
-let probes ~cast ~names ~picture =
+let probes ~names ~picture =
   Battle_cursor.probes ~picture
   @ Battle_panel.probes ~picture
   @ Ally_target.probes ~picture
-  @ Battle_words.probes ~cast ~names ~picture
+  @ Battle_words.probes ~names ~picture
 
-let read ~cast m =
+let read ~party m =
   {
     cursor = Battle_cursor.read m;
     panel = Battle_panel.read m;
     ally = Ally_target.read m;
-    words = Battle_words.read ~cast m;
+    words = Battle_words.read ~party m;
   }
