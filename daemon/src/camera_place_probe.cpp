@@ -14,8 +14,8 @@ std::future<CameraPlace> read_on(
     const cv::Mat& picture, std::int64_t seq, double t_ms) {
   return thread.run([held = std::weak_ptr(reader), picture, seq, t_ms] {
     CameraPlace place{seq, t_ms, {}};
-    if (const auto reader = held.lock()) {
-      place.hits = reader->read(picture);
+    if (const auto still_held = held.lock()) {
+      place.hits = still_held->read(picture);
     }
     return place;
   });

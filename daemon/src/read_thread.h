@@ -24,8 +24,9 @@ class ReadThread {
   ReadThread(const ReadThread&) = delete;
   ReadThread& operator=(const ReadThread&) = delete;
 
-  // Queues `read`, a function without arguments; what it returns comes through
-  // the future. It runs while the caller goes on, so it must own what it uses.
+  // Queues `read`, a function without arguments; what it returns or throws
+  // comes through the future. It runs while the caller goes on, so it must own
+  // what it uses.
   template <class Read>
   std::future<std::invoke_result_t<Read>> run(Read read) {
     auto task =

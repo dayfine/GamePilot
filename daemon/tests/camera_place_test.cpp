@@ -415,7 +415,7 @@ std::string upload_line() {
 
 // A server stopped while A is held and a picture is being read lets go of A
 // before it waits for the read: when run() returns, with the server and its
-// worker still there.
+// read thread still there.
 void check_stop_mid_read(const cv::Mat& wall) {
   cv::Mat screen;
   cv::resize(wall, screen, cv::Size(1920, 1080));
@@ -445,7 +445,7 @@ void check_stop_mid_read(const cv::Mat& wall) {
   CHECK(client.send_all(
       R"({"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"probes":[{"id":"place","kind":"core.camera_place@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","focal":0.65,"work_width":1920,"maps":[")" +
       map + "\"]}]}}\n"));
-  // The frame that brings a place also hands the worker the next picture.
+  // The frame that brings a place also queues the next picture's read.
   CHECK(line_comes(client, lines, R"("hits")", line));
 
   stop.store(true);
