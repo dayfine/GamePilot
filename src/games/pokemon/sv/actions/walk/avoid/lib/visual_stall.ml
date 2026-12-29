@@ -1,7 +1,17 @@
-type t = { since_ms : float option; read_ms : float }
+(* One band locked by itself: since when, and when last. *)
+type locked = { since_ms : float; last_ms : float }
+
+type t = {
+  since_ms : float option;
+  read_ms : float;
+  left : locked option;
+  right : locked option;
+}
+
 type verdict = Moving | Stalled of int
 
 let stall_ms = 1000
+let one_band_ms = 2000
 let min_response = 0.6
 let peak_response = 0.65
 
@@ -10,7 +20,15 @@ let peak_response = 0.65
    band too. Wedged on a rock or cliff it runs < 0.015/s with both bands
    locked. *)
 let max_still_speed_per_s = 0.022
-let create () = { since_ms = None; read_ms = Float.neg_infinity }
+
+(* One band by itself must be stiller and surer. Against a fence it reads
+   0.000..0.008/s at 0.9 or better; running over smooth grass, mostly 0.009/s or
+   more, or less sure. *)
+let locked_response = 0.9
+let locked_speed_per_s = 0.0085
+
+let create () =
+  { since_ms = None; read_ms = Float.neg_infinity; left = None; right = None }
 
 type band = { speed_per_s : float; response : float }
 type bands = { left : band option; right : band option }
@@ -40,7 +58,7 @@ let still = function
 let warm_up_ms = 600.
 let warming_up t ~t_ms = t_ms -. t.read_ms <= warm_up_ms
 
-let judge t ~t_ms bands =
+let judge_both (t : t) ~t_ms bands =
   let read = { t with read_ms = t_ms } in
   if bands = unread && warming_up t ~t_ms then (t, Moving)
   else if not (still bands) then ({ read with since_ms = None }, Moving)
@@ -50,3 +68,38 @@ let judge t ~t_ms bands =
     | Some s ->
         let held = int_of_float (t_ms -. s) in
         (read, if held >= stall_ms then Stalled held else Moving)
+
+let is_locked b =
+  b.response >= locked_response && b.speed_per_s < locked_speed_per_s
+
+(* New sticks, or a friend at the band's edge, leave it unsure or not read for a
+   moment. *)
+let unsure_ms = 1000.
+
+let look_at_band (locked : locked option) ~t_ms band =
+  let kept =
+    Option.bind locked (fun (l : locked) ->
+        if t_ms -. l.last_ms > unsure_ms then None else locked)
+  in
+  match band with
+  | Some b when is_locked b ->
+      let since_ms =
+        Option.fold ~none:t_ms ~some:(fun (l : locked) -> l.since_ms) kept
+      in
+      Some { since_ms; last_ms = t_ms }
+  | Some b when b.speed_per_s >= max_still_speed_per_s -> None
+  | Some _ | None -> kept
+
+(* For how long a band locked on this very frame has been so. *)
+let locked_for ~t_ms = function
+  | Some (l : locked) when l.last_ms = t_ms -> int_of_float (t_ms -. l.since_ms)
+  | Some _ | None -> 0
+
+let judge (t : t) ~t_ms (bands : bands) =
+  let left = look_at_band t.left ~t_ms bands.left in
+  let right = look_at_band t.right ~t_ms bands.right in
+  let t, verdict = judge_both ({ t with left; right } : t) ~t_ms bands in
+  let held = max (locked_for ~t_ms left) (locked_for ~t_ms right) in
+  match verdict with
+  | Moving when held >= one_band_ms -> (t, Stalled held)
+  | Moving | Stalled _ -> (t, verdict)

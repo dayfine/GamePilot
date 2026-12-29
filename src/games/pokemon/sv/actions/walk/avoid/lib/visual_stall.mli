@@ -1,7 +1,8 @@
 (** Visual stall detector for map-free overworld walks (such as Area Zero),
     judging how the ground left and right of the player sprite moves. When
     correlated optical flow stays near zero for {!stall_ms} while the player is
-    trying to walk forward, the walk is snagged on a rock, fence or wall.
+    trying to walk forward, the walk is snagged on a rock, fence or wall. One
+    side locked for {!one_band_ms} is enough: friends walk through the other.
     GamePilot's own. *)
 
 type t
@@ -10,7 +11,7 @@ type t
 (** Result of updating the stall watch on one frame. *)
 type verdict =
   | Moving
-      (** The ground moves, has not stood still for {!stall_ms} yet, or was not
+      (** The ground moves, has not stood still for long enough yet, or was not
           read on this frame: a stall goes on after a frame without a reading.
       *)
   | Stalled of int
@@ -19,6 +20,11 @@ type verdict =
 
 val stall_ms : int
 (** 1000 ms of sustained near-zero ground flow counts as stalled. *)
+
+val one_band_ms : int
+(** 2000 ms of one band locked, whatever the other reads, counts as stalled too:
+    it is stiller and more surely matched than {!stall_ms} asks of the two. Up
+    to a second without a locked reading does not end it; motion does. *)
 
 val create : unit -> t
 (** A fresh stall watch with no accumulated stall time. *)

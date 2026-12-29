@@ -81,6 +81,86 @@ let a_moment_without_a_reading _ =
   assert_that (with_a_gap 590.) (is_verdict (Stall.Stalled 1200));
   assert_that (with_a_gap 610.) moving
 
+(* Pressed on a rope fence in the cavern, friends walking through the right band:
+   some of our own walk's readings. *)
+let on_the_fence =
+  let read t_ms (ls, lr) (rs, rr) =
+    (t_ms, { Stall.left = band ls lr; right = band rs rr })
+  in
+  [
+    read 27490. (0.001, 0.99) (0.007, 0.95);
+    read 28080. (0.001, 1.) (0.007, 1.);
+    read 28420. (0.001, 0.99) (0.007, 1.);
+    read 28910. (0.004, 0.57) (0.055, 0.79);
+    read 29120. (0.004, 0.52) (0.025, 0.88);
+    read 29310. (0.005, 0.92) (0.009, 1.);
+    read 29520. (0.001, 0.98) (0.006, 1.);
+  ]
+
+let one_band_is_enough _ =
+  assert_that (after on_the_fence) (is_verdict (Stall.Stalled 2030));
+  let sides (t_ms, { Stall.left; right }) =
+    (t_ms, { Stall.left = right; right = left })
+  in
+  assert_that
+    (after (List.map sides on_the_fence))
+    (is_verdict (Stall.Stalled 2030))
+
+let left_only speed response : Stall.bands =
+  { left = band speed response; right = band 0.2 0.9 }
+
+(* [bands] every 0.5 s from the start to [ms]. *)
+let every_half_second ms bands =
+  List.init ((ms / 500) + 1) (fun i -> (float_of_int (i * 500), bands))
+
+let locked_by_itself _ =
+  let locked ms = after (every_half_second ms (left_only 0.008 0.91)) in
+  assert_that (locked 1500) moving;
+  assert_that (locked 2000) (is_verdict (Stall.Stalled 2000));
+  assert_that (after (every_half_second 4000 (left_only 0.009 0.95))) moving;
+  assert_that (after (every_half_second 4000 (left_only 0.008 0.89))) moving
+
+(* Unsure for up to a second it stays locked; moving once it does not. *)
+let between_locked_readings _ =
+  let locked = left_only 0.001 0.95 in
+  let with_one_at ms bands =
+    after
+      [
+        (0., locked);
+        (1000., locked);
+        (1500., bands);
+        (1000. +. ms, locked);
+        (3000., locked);
+      ]
+  in
+  let unsure = left_only 0.02 0.3 in
+  assert_that (with_one_at 1000. unsure) (is_verdict (Stall.Stalled 3000));
+  assert_that (with_one_at 1010. unsure) moving;
+  assert_that (with_one_at 1000. (left_only 0.023 0.3)) moving
+
+(* Not on a frame where that band itself is unsure. *)
+let locked_on_the_frame_itself _ =
+  let until = every_half_second 2500 (left_only 0.001 0.95) in
+  assert_that (after (until @ [ (2700., left_only 0.02 0.3) ])) moving
+
+(* Running over smooth grass by the entrance: the right band alone reads still. *)
+let running_over_smooth_grass _ =
+  let read (speed, response) : Stall.bands =
+    { left = band 0.019 0.5; right = band speed response }
+  in
+  [
+    (0.011, 0.86);
+    (0.011, 0.85);
+    (0.01, 0.89);
+    (0.009, 0.95);
+    (0.009, 0.93);
+    (0.009, 0.94);
+    (0.007, 0.92);
+    (0.01, 0.91);
+  ]
+  |> List.mapi (fun i r -> (float_of_int (i * 400), read r))
+  |> fun frames -> assert_that (after frames) moving
+
 let unread_at t_ms = (t_ms, Stall.unread)
 
 (* On the frame itself nothing is known; the stall goes on after it. *)
@@ -128,6 +208,11 @@ let () =
            "both stand still" >:: both_stand_still;
            "one band alone" >:: one_band_alone;
            "running over grass" >:: running_over_grass;
+           "one band is enough" >:: one_band_is_enough;
+           "locked by itself" >:: locked_by_itself;
+           "between locked readings" >:: between_locked_readings;
+           "locked on the frame itself" >:: locked_on_the_frame_itself;
+           "running over smooth grass" >:: running_over_smooth_grass;
            "a moment without a reading" >:: a_moment_without_a_reading;
            "not stalled while not read" >:: not_stalled_while_not_read;
            "a moment late in a stall" >:: a_moment_late_in_a_stall;
