@@ -44,6 +44,15 @@ let every_100_ms ~from_ms ~to_ms =
 let answers ?batches t times look =
   List.map (fun t_ms -> sees_at ?batches t t_ms look) times
 
+(* The same with the camera where it led at the time before. *)
+let answers_ahead ?batches t times look =
+  let answer t_ms =
+    let course = t.source.course !(t.estimate) ~t_ms in
+    sees_at ?batches t t_ms
+      { look with camera = Option.value course ~default:0. }
+  in
+  List.map answer times
+
 (* The same with every stretch it gives taken, and all that was sent then. *)
 let taken t times look =
   let sent = ref running in
@@ -269,6 +278,65 @@ let each_leg_has_its_own_two_minutes _ =
   let on_second = answers t ~batches:long second (grass_and_huts_at 0.) in
   assert_that (given_up (on_first @ on_second)) is_empty
 
+(* {1 A leg that ended too early} *)
+
+let on_bare : Legs.until = On_ground { ground = Bare; after = None }
+
+(* On bare ground from the start, so the first two legs end at once; the camera
+   is at 5 degrees as the second begins. *)
+let ends_too_early ~asked =
+  let first = leg "on" ~go:(To_the Right) on_bare in
+  let second = leg "down" ~go:(To_the Right) on_bare in
+  lead ~asked (route ~landmarks:[ "huts" ] [ first; second; to_the_huts ])
+
+let goes_back_a_leg_then_two _ =
+  let legs = ref [] in
+  let asked (leg : Legs.leg) =
+    if List.nth_opt !legs 0 <> Some leg.name then legs := leg.name :: !legs
+  in
+  let t = ends_too_early ~asked in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:50_000. in
+  ignore (answers_ahead t times nothing);
+  let name = equal_to ~printer:Fun.id in
+  let huts = name "to the huts" in
+  assert_that (List.rev !legs)
+    (elements_are
+       [
+         name "on";
+         name "down";
+         huts;
+         name "down";
+         huts;
+         name "on";
+         name "down";
+         huts;
+       ])
+
+(* On grass by then, the leg goes on, and to the side it went to before. *)
+let runs_the_leg_again_from_its_heading _ =
+  let t = ends_too_early ~asked:ignore in
+  let bare = every_100_ms ~from_ms:1_000. ~to_ms:12_000. in
+  ignore (answers_ahead t bare nothing);
+  let on_grass = every_100_ms ~from_ms:12_100. ~to_ms:28_000. in
+  let runs =
+    runs (answers_ahead t on_grass { nothing with ground = Some Grass })
+  in
+  assert_that (List.hd (List.rev runs)) (leads_to 180.)
+
+let gives_up_after_three_times_back _ =
+  let t = ends_too_early ~asked:ignore in
+  let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
+  let long = [ batch [ ahead 400_000 ] ] in
+  let given_up =
+    List.filter (function Source.Give_up _ -> true | _ -> false)
+  in
+  let early = answers_ahead t ~batches:long (until 1_000. 65_000.) nothing in
+  assert_that (given_up early) is_empty;
+  let late = answers_ahead t ~batches:long (until 65_100. 85_000.) nothing in
+  assert_that
+    (List.hd (List.rev late))
+    (gives_up (contains_substring "to the huts"))
+
 (* {1 A battle} *)
 
 let runs_at_once_after_a_flee _ =
@@ -315,4 +383,9 @@ let () =
            >:: gives_up_with_pictures_far_apart;
            "a battle is not counted" >:: a_battle_is_not_counted;
            "it runs at once after a flee" >:: runs_at_once_after_a_flee;
+           "it goes back a leg, then two" >:: goes_back_a_leg_then_two;
+           "it runs the leg again from its heading"
+           >:: runs_the_leg_again_from_its_heading;
+           "it gives up after three times back"
+           >:: gives_up_after_three_times_back;
          ])

@@ -7,13 +7,15 @@ module Path = Sv_ways.Planned_path
 module Walked = Sv_ways.Legs_walked
 
 type read = leg:Legs.leg -> Estimate.t -> Effects.measurements -> Shown.t option
-type on_leg = { leg : Legs.leg; lead : Lead.t; run_ms : float }
+type on_leg = { leg : Legs.leg; came : float; lead : Lead.t; run_ms : float }
 type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 
 type t = {
   read : read;
   walked : Walked.t;
   on_leg : on_leg option;  (** [None] after the last leg's end *)
+  ended : on_leg list;  (** the last first *)
+  times_back : int;
   shown_ms : float;  (** when the newest picture read was taken *)
   counted_ms : float option;
       (** until when the leg's time is counted; [None] before the first picture
@@ -26,12 +28,17 @@ let ms_per_s = 1000.
 (* The longest leg of the recorded walks takes about 50 s. *)
 let longest_leg_ms = 120_000.
 
+(* Each time a leg further back: a leg that ended too early may have taken the
+   next with it. *)
+let most_times_back = 3
+
 (* A smaller turn waits for the next stretch. *)
 let least_turn_deg = 5.
 
-let on walked ~came =
-  Walked.leg walked
-  |> Option.map (fun leg -> { leg; lead = Lead.start leg ~came; run_ms = 0. })
+let begin_leg ~came leg =
+  { leg; came; lead = Lead.start leg ~came; run_ms = 0. }
+
+let on walked ~came = Option.map (begin_leg ~came) (Walked.leg walked)
 
 let make (route : Legs.t) ~read ~heading =
   let walked = Walked.start route.legs in
@@ -39,6 +46,8 @@ let make (route : Legs.t) ~read ~heading =
     read;
     walked;
     on_leg = on walked ~came:heading;
+    ended = [];
+    times_back = 0;
     shown_ms = Float.neg_infinity;
     counted_ms = None;
     laid = None;
@@ -55,15 +64,38 @@ let opening t (pose : Sv_motion.Goal_walk.pose) =
   let heading = Option.value (heading t) ~default:pose.heading in
   straight pose ~heading ~for_ms:(Limits.of_delays delays).on_one_picture_ms
 
-let take_in t (look : Shown.t) =
-  let walked = Walked.look t.walked look in
-  let on_leg =
-    match t.on_leg with
-    | Some on_leg when Walked.leg walked = Some on_leg.leg ->
-        Some { on_leg with lead = Lead.look on_leg.lead look }
-    | Some _ | None -> on walked ~came:look.camera
+(* The leg before began too early if what this one leads to is not there. *)
+let back t =
+  let times_back = t.times_back + 1 in
+  let walked = Walked.back t.walked ~by:times_back in
+  let begun = Option.to_list t.on_leg @ t.ended in
+  let rec again = function
+    | first :: ended when Walked.leg walked = Some first.leg ->
+        {
+          t with
+          walked;
+          times_back;
+          ended;
+          on_leg = on walked ~came:first.came;
+        }
+    | _ :: ended -> again ended
+    | [] -> t
   in
-  { t with walked; on_leg; shown_ms = look.at_ms }
+  again begun
+
+let next_leg t (look : Shown.t) =
+  let walked = Walked.look t.walked look in
+  match t.on_leg with
+  | Some on_leg when Walked.leg walked = Some on_leg.leg ->
+      let lead = Lead.look on_leg.lead look in
+      let t = { t with walked; on_leg = Some { on_leg with lead } } in
+      if Lead.in_vain lead && t.times_back < most_times_back then back t else t
+  | Some _ | None ->
+      let ended = Option.to_list t.on_leg @ t.ended in
+      { t with walked; ended; on_leg = on walked ~came:look.camera }
+
+let take_in t (look : Shown.t) =
+  { (next_leg t look) with shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =
@@ -116,6 +148,10 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
   | Some { leg; run_ms; _ } when run_ms > longest_leg_ms ->
       let s = longest_leg_ms /. ms_per_s in
       (Give_up (Printf.sprintf "the leg %S did not end in %.0f s" leg.name s), t)
+  | Some { leg; lead; _ } when Lead.in_vain lead ->
+      ( Give_up
+          (Printf.sprintf "nothing to see of where the leg %S leads" leg.name),
+        t )
   | Some { lead; _ } ->
       let heading = Lead.heading lead in
       if waits_to_begin t estimate ~t_ms then (Nothing_new, t)

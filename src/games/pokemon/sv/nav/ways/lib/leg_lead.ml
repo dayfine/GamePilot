@@ -13,6 +13,7 @@ type search = {
   looks : float list;  (** the one the player runs at first *)
   looked_ms : float;  (** with the camera there *)
   then_to : float;
+  in_vain : bool;  (** if it ends with nothing found *)
 }
 
 (* Where the landmark led last. *)
@@ -30,6 +31,7 @@ type t = {
   recent : lead list;  (** newest first *)
   last_lead : last_lead option;  (** [None] until its landmark leads *)
   unled_ms : float;  (** of pictures since the count last began *)
+  in_vain : bool;
   heading : float;
 }
 
@@ -79,7 +81,7 @@ let start (leg : Legs.leg) ~came =
         let half_round = turned side search_deg in
         let then_to = turned side side_deg in
         let looks = [ half_round ] in
-        (half_round, Some { looks; looked_ms = 0.; then_to })
+        (half_round, Some { looks; looked_ms = 0.; then_to; in_vain = false })
   in
   {
     leg;
@@ -89,6 +91,7 @@ let start (leg : Legs.leg) ~came =
     recent = [];
     last_lead = None;
     unled_ms = 0.;
+    in_vain = false;
     heading = wrap heading;
   }
 
@@ -171,15 +174,24 @@ let last_lead (leg : Legs.leg) (look : Way_shown.t) toward =
   in
   { toward; on = (if off < 0. then Left else Right); gone_by }
 
+(* One that never led is looked for as if it had, where the leg leads. *)
 let lost t =
-  match t.last_lead with
-  | Some { gone_by = true; _ } | None -> None
-  | Some last -> Some last
+  match (t.leg.toward, t.last_lead, t.leg.go) with
+  | None, _, _ | Some _, Some { gone_by = true; _ }, _ -> None
+  | Some _, Some last, _ -> Some last
+  | Some _, None, To_the on -> Some { toward = t.heading; on; gone_by = false }
+  | Some _, None, Ahead ->
+      Some { toward = t.heading; on = Right; gone_by = false }
 
 let begun t { toward; on; _ } =
   let look side = wrap (toward +. to_the side search_deg) in
   let search =
-    { looks = [ look on; look (other on) ]; looked_ms = 0.; then_to = toward }
+    {
+      looks = [ look on; look (other on) ];
+      looked_ms = 0.;
+      then_to = toward;
+      in_vain = Option.is_none t.last_lead;
+    }
   in
   { t with search = Some search; heading = look on }
 
@@ -193,7 +205,14 @@ let searched t (look : Way_shown.t) search =
   | _ :: (next :: _ as looks) ->
       let search = { search with looks; looked_ms = 0. } in
       { t with search = Some search; heading = next }
-  | _ -> { t with search = None; unled_ms = 0.; heading = search.then_to }
+  | _ ->
+      {
+        t with
+        search = None;
+        unled_ms = 0.;
+        in_vain = search.in_vain;
+        heading = search.then_to;
+      }
 
 (* Read where it led last, if too seldom to lead. *)
 let still_there t look =
@@ -212,7 +231,8 @@ let led_by_nothing t (look : Way_shown.t) =
       | Some last when t.unled_ms >= lost_ms -> begun t last
       | Some _ | None -> t)
 
-let led t heading = { t with heading; search = None; unled_ms = 0. }
+let led t heading =
+  { t with heading; search = None; unled_ms = 0.; in_vain = false }
 
 let look t (look : Way_shown.t) =
   let turning =
@@ -234,3 +254,4 @@ let look t (look : Way_shown.t) =
   { t with recent; seen_ms = look.at_ms }
 
 let heading t = t.heading
+let in_vain t = t.in_vain
