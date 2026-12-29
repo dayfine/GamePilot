@@ -71,6 +71,9 @@ let area_zero_without_minimap =
     "station-floor-plates";
   ]
 
+let cave_without_minimap =
+  [ "dugtrio-battle-garganacl-far"; "garganacl-under-crystals" ]
+
 let minimap_overlaps =
   let ball = overlap "Overworld" "the minimap's yellow ball" in
   let north = overlap "Radar_north" "the minimap's N" in
@@ -153,6 +156,12 @@ let minimap_overlaps =
            "venomoth-and-arven-leaping";
          ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
+    ball "cave-pokemon" (All_but cave_without_minimap);
+    north "cave-pokemon"
+      (All_but
+         ([ "scream-tail-garganacl-dudunsparce"; "dudunsparce-near-huts" ]
+         @ cave_without_minimap));
+    flag "cave-pokemon" (All_but cave_without_minimap);
     ball "grass-edge" (All_but [ "battle-menu" ]);
     north "grass-edge" (All_but [ "battle-menu" ]);
     ball "grass-ahead" All;
@@ -171,12 +180,16 @@ let alert_overlaps =
            "girafarig-shade-alert";
            "pawmi-pack-near";
          ]);
+    overlap "Alert_mark" "a wild Pokémon's alert mark" "cave-pokemon"
+      (Only [ "garganacl-near-and-far" ]);
   ]
 
 let battle_overlaps =
   let battle = Only [ "battle-menu" ] in
   [
     overlap "Battle_menu" "a battle's menu on Run" "grass-edge" battle;
+    overlap "Battle_menu" "a battle's menu on Battle" "cave-pokemon"
+      (Only [ "dugtrio-battle-garganacl-far" ]);
     overlap "Wild_ball_button" "a wild battle's ball button" "grass-edge" battle;
   ]
 
@@ -225,6 +238,7 @@ let known_defects =
       "any white in its box reads as the arrow: the map app, move lists, a \
        keyboard"
       [
+        ("cave-pokemon", 1);
         ("map_app", 28);
         ("new-game", 1);
         ("overworld", 1);
@@ -243,6 +257,7 @@ let known_defects =
        shade, a black frame"
       [
         ("alert-mark-shade", 2);
+        ("cave-pokemon", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);
         ("station-huts", 1);
@@ -283,6 +298,14 @@ let one_scene_readers : one_scene list =
          (Live_walk_and_talk.olive_roll subscribes its probe for that step \
          alone)";
       reason = "used in a single scene of the game, a single step of the plan";
+    };
+    {
+      reader = "Standout_cave";
+      read_in =
+        "nothing yet; its follow-up is the walk through Area Zero's cave";
+      reason =
+        "finds whatever is warm, pink or pale over blue stone, so a blue menu \
+         or map is full of it";
     };
     {
       reader = "Standout_pokemon";

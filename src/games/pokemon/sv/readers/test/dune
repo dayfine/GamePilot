@@ -776,6 +776,18 @@
   image_probe_fixtures))
 
 (test
+ (name test_standout_cave)
+ (modules test_standout_cave)
+ (deps
+  (glob_files fixtures/cave-pokemon.*))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_overworld_pokemon_perception)
  (modules test_overworld_pokemon_perception)
  (deps

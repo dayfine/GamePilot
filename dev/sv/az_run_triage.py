@@ -37,7 +37,7 @@ FOCAL_WIDTHS = 1260.0 / 1920.0  # Camera_focal.widths
 FAR_BAND_FOCAL_1920 = 1400.0
 FAR_BAND_STALL_MAD = 1.5
 
-# Overworld_pokemon / Cave_pokemon / Alert_mark constants (matching PR #1946)
+# Overworld_pokemon / Alert_mark constants (matching PR #1946)
 PLAYER_BOX = (860.0, 580.0, 1060.0, 1000.0)  # (x1, y1, x2, y2) body/feet box
 PLAYER_HEAD_BOX = (820.0, 540.0, 1100.0, 625.0)  # centred player hair/hat box
 MINIMAP_BOX = (1560.0, 720.0, 1920.0, 1080.0)
