@@ -28,7 +28,6 @@ val candidates : memory -> string list -> string list
 val choose :
   game_steps -> memory -> medicines:string list -> string list -> string option
 (** The first of the wanted items the pocket holds, the cursor on it; [None]
-    when it holds none. The pocket is read for all [medicines] the first time
-    the best wanted item is not under the cursor, and again after an item it
-    held is not found. A pocket that does not read is searched for each item in
-    turn. *)
+    when it holds none. Reads the pocket once for all [medicines], unless the
+    best wanted item is already under the cursor; searches item by item when
+    the pocket does not read. *)
