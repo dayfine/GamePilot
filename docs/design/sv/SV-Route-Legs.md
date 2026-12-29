@@ -17,9 +17,9 @@ a missing reader or a missing rule, not a reason for numbers in the plan.
 
 Station 2 to Station 3:
 
-1. Right, along the grass slope, the river below on the left, until past the corner of the rock
-   wall on the right.
-2. Left, down to the river and across it, until grass.
+1. Right, along the grass slope and down to the river, the rock wall on the right, until on the
+   riverbed.
+2. Across the river, until grass.
 3. To the tree and past it, the tree on the right, until the huts are in sight.
 4. To the huts, until someone talks.
 
@@ -27,18 +27,13 @@ Station 2 to Station 3:
 {
   "legs": [
     {
-      "leg": "along the slope above the river",
+      "leg": "along the slope, down to the river",
       "go": "right",
-      "pass": {"landmark": "corner of the rock wall", "on": "right"},
-      "beside": {"left": "river"},
-      "until": {"passed": "corner of the rock wall"}
-    },
-    {
-      "leg": "down to the river and across",
-      "go": "left",
       "slope": "down",
-      "until": {"ground": "grass", "after": "bare"}
+      "beside": {"left": "river", "right": "wall"},
+      "until": {"ground": "bare", "after": "grass"}
     },
+    {"leg": "across the river", "go": "ahead", "until": {"ground": "grass", "after": "bare"}},
     {
       "leg": "past the tree",
       "go": "ahead",
@@ -48,7 +43,6 @@ Station 2 to Station 3:
     {"leg": "to the huts", "go": "ahead", "to": "huts", "until": {"scene": "dialog"}}
   ],
   "landmarks": {
-    "corner of the rock wall": {"looks": "dark rock face rising from the grass", "read_by": "rock_wall"},
     "tree": {"looks": "a single tree on the far bank", "read_by": "lone_tree"},
     "huts": {"looks": "white hexagonal huts with blue roof edges", "read_by": "station_huts"}
   }
@@ -68,7 +62,7 @@ would tell someone who already does that.
 | `pass` | A landmark to run past, and the side it is `on` |
 | `keep` | `left` or `right`: the side to take where the way divides or the ground is open |
 | `slope` | `down` or `up`. Down, the way on is hidden until the camera looks down |
-| `beside` | What lies close on a side: a `drop`, a `fence` or a `river` |
+| `beside` | What lies close on a side: a `wall`, a `drop`, a `fence` or a `river` |
 | `until` | What ends the leg |
 
 `leg`, `go` and `until` are required. `until` is one of:
@@ -97,7 +91,8 @@ neither does, the leg needs a better landmark.
 3. **A landmark in view gives the heading**, read again in every picture: straight at it for `to`,
    to the open side of it for `pass`.
 4. **With no landmark in view the corridor gives the heading.** What blocks one side makes the walk
-   lean to the other. `keep` decides where two ways are open.
+   lean to the other. A `wall` that is `beside` the way is followed where it turns. `keep` decides
+   where two ways are open.
 5. **A leg's warnings turn the camera and bound the dodges.** `slope` tilts it until the way on
    shows. No dodge goes toward a `drop` that is `beside` the way. An edge that no leg names is no
    reason to stop.
