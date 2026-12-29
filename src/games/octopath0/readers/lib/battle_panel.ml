@@ -37,6 +37,7 @@ type colour = {
   yellow_least : float;
   dark_most : float;
   dark_spread : float;
+  sliver_most : float;
 }
 
 let limits =
@@ -49,6 +50,7 @@ let limits =
     yellow_least = 130.;
     dark_most = 45.;
     dark_spread = 12.;
+    sliver_most = 90.;
   }
 
 let lit ({ r; g; b } : Wire.rgb) =
@@ -62,17 +64,23 @@ let dark ({ r; g; b } : Wire.rgb) =
   and least = Float.min r (Float.min g b) in
   most <= limits.dark_most && most -. least <= limits.dark_spread
 
+(* A few HP leave a bar narrower than its box: too dim for a lit one, brighter
+   than an empty one. *)
+let sliver ({ r; g; b } : Wire.rgb) =
+  Float.max r (Float.max g b) <= limits.sliver_most
+
 let mean m p state =
   Option.map
     (fun (s : Switch.Solid_color.stats) -> s.mean)
     (Switch.Box_color.read m (id p state))
 
-type bar = Standing | Down | Unread
+type bar = Lit | Sliver | Down | Unread
 
 let bar m p =
   let is test state = Option.fold ~none:false ~some:test (mean m p state) in
-  if is lit Resting || is lit Acting then Standing
+  if is lit Resting || is lit Acting then Lit
   else if is dark Resting then Down
+  else if is sliver Resting then Sliver
   else Unread
 
 let acts m row =
@@ -82,8 +90,8 @@ let acts m row =
 let read m =
   let bars = List.map (fun p -> (p, bar m p)) Party_member.places in
   let is state (_, b) = b = state in
-  if List.exists (is Unread) bars || not (List.exists (is Standing) bars) then
-    None
+  let count state = List.length (List.filter (is state) bars) in
+  if count Unread > 0 || count Lit <= count Sliver then None
   else
     Some
       {

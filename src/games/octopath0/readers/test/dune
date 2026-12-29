@@ -26,3 +26,15 @@
   gamepilot.octopath0_readers)
  (preprocess
   (pps ppx_deriving.show ppx_test_matcher)))
+
+(test
+ (name test_battle_panel)
+ (modules test_battle_panel)
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  matchers
+  ounit2
+  gamepilot.octopath0_readers)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
