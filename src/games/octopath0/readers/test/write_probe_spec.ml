@@ -27,4 +27,5 @@ let () =
         (Battle_screen.probes ~cast ~names ~picture:native
         @ Ship_menu.probes ~cast ~names ~picture:native
         @ Field_place.probes ~names ~picture:native
-        @ Party_cards.name_probes ~cast ~names ~picture:native)
+        @ Party_cards.name_probes ~cast ~names ~picture:native
+        @ Party_cards.money_probe ~picture:native)

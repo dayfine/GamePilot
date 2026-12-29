@@ -131,14 +131,14 @@ let tests : test list =
                   Captured_party.kosmos;
                 ]));
     "the money in the main menu"
-    >:: on "menu/main-four-hurt.jpg" Party_cards.money
+    >:: on "menu/main-four-hurt.jpg" (Party_cards.money ~cast)
           (is_some_and (equal_to ~printer:string_of_int 248991));
     "the money on the recovery page"
-    >:: on "menu/front-healed.jpg" Party_cards.money
+    >:: on "menu/front-healed.jpg" (Party_cards.money ~cast)
           (is_some_and (equal_to ~printer:string_of_int 298991));
     "no money on the formation page"
-    >:: on "menu/formation-swapped.jpg" Party_cards.money is_none;
-    "no money at sea" >:: on "field/sea.jpg" Party_cards.money is_none;
+    >:: on "menu/formation-swapped.jpg" (Party_cards.money ~cast) is_none;
+    "no money at sea" >:: on "field/sea.jpg" (Party_cards.money ~cast) is_none;
     "no cards at sea" >:: on "field/sea.jpg" (Party_cards.cards ~cast) is_none;
   ]
 
