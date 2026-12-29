@@ -1,15 +1,17 @@
 (* A source of a walk's way that answers by the event alone, and corrects the
    estimate by it. *)
-let rec source ?(ground = []) ?course ?(corrects = fun _ estimate -> estimate)
-    ~camera answer : Sv_dodging.Way_source.t =
+let rec source ?(ground = []) ?(beside = Sv_rules.Route_legs.nothing_beside)
+    ?course ?(corrects = fun _ estimate -> estimate) ~camera answer :
+    Sv_dodging.Way_source.t =
   {
     probes = [];
     on =
       (fun estimate event ->
-        let next = source ~ground ?course ~corrects ~camera answer in
+        let next = source ~ground ~beside ?course ~corrects ~camera answer in
         { answer = answer event; estimate = corrects event estimate; next });
     course = (fun _ ~t_ms:_ -> course);
     on_level_ground = (fun _ ~t_ms:_ -> false);
+    beside;
     ground;
     camera;
   }

@@ -13,6 +13,10 @@ type measured = { left_room : float option; right_room : float option }
 val not_measured : measured
 (** Neither side known. *)
 
+val within : measured -> Sv_rules.Route_legs.beside -> measured
+(** The same with no room on a side where the player
+    {!Sv_rules.Route_legs.can_fall}. *)
+
 type look = { left_blocked : bool; right_blocked : bool }
 (** The sides on which a picture shows no ground to run on. *)
 

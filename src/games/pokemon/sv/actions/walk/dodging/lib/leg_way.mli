@@ -32,4 +32,4 @@ val source : t -> camera:Way_source.camera -> Way_source.t
 (** The walk's way. A new stretch comes when the leg leads elsewhere than the
     sticks sent, when they run out and after a flee. It also gives up on a leg
     that took two minutes, battles left out. The ground is level on a leg that
-    warns of no slope. *)
+    warns of no slope, and beside the way lies what the leg names there. *)

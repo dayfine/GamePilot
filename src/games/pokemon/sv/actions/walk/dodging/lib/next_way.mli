@@ -31,6 +31,9 @@ val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
 val ground : t -> Sv_avoid.Rock_room.points
 (** {!Way_source.t}'s [ground]. *)
 
+val beside : t -> Sv_rules.Route_legs.beside
+(** {!Way_source.t}'s. *)
+
 val course : t -> Sv_place.Walk_estimate.t -> t_ms:float -> float option
 (** {!Way_source.t}'s. *)
 

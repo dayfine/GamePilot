@@ -98,8 +98,7 @@ let from_wall estimate batch walk ~t_ms ~stick bands =
     Sv_motion.Walk_pose.restarted (Sv_avoid.Line_place.pose walk.known.walk)
   in
   let wall =
-    Sv_avoid.Wall_turn.look walk.wall Sv_rules.Route_legs.nothing_beside
-      ~restarted ~t_ms
+    Sv_avoid.Wall_turn.look walk.wall (Asked_way.beside walk) ~restarted ~t_ms
       ~camera_turns:(camera_turns estimate ~t_ms)
       steering bands
   in

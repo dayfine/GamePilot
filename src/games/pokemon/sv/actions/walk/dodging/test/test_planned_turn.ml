@@ -147,6 +147,14 @@ let turns_from_a_rock _ =
   assert_that after (asks_for 120.);
   assert_that (turning after) (is true)
 
+let first_away_from_the_wall_beside_its_way _ =
+  let source =
+    Made_up_source.source ~beside:{ left = None; right = Some Wall }
+      ~camera:Sv_dodging.Way_source.camera_left_alone (fun _ -> Nothing_new)
+  in
+  let way = Some (Sv_dodging.Next_way.make source) in
+  assert_that (held_up { on_its_way with way }) (asks_for (-120.))
+
 (* From 2 s on the sticks also turn the camera: pictures show it from about
    2.2 s on, [ms] long. The ground read moves with it. *)
 let turned_camera ms =
@@ -301,6 +309,8 @@ let suite =
          "the ground seen last holds" >:: the_ground_seen_last_holds;
          "past the room" >:: past_the_room;
          "turns from a rock" >:: turns_from_a_rock;
+         "first away from the wall beside its way"
+         >:: first_away_from_the_wall_beside_its_way;
          "not ended by the camera's turn" >:: not_ended_by_the_cameras_turn;
          "not while a dodge steers" >:: not_while_a_dodge_steers;
          "not while it runs from one" >:: not_while_it_runs_from_one;

@@ -152,6 +152,20 @@ let turned_no_farther_than_its_room _ =
   assert_that after.now.walk.turn.want (near 0.);
   assert_that after.ends (is false)
 
+let not_toward_an_edge_beside_its_way _ =
+  let wants left right =
+    let source =
+      Made_up_source.source ~beside:{ left; right }
+        ~camera:Source.camera_left_alone (fun _ -> Nothing_new)
+    in
+    let walk = { (from_the_start ()) with way = Some (Next_way.make source) } in
+    (on_frame ~seen:sees_one (started walk) 2_400.).now.walk.turn.want
+  in
+  assert_that (wants None None) (near 15.);
+  assert_that (wants (Some Drop) None) (near 15.);
+  assert_that (wants None (Some Drop)) (lt (module Float_ord) 0.);
+  assert_that (wants (Some River) (Some Drop)) (near 0.)
+
 let never_turned_as_it_stands _ =
   let walk = from_the_start ~moves:[ Sv_motion.Stick_moves.still 5_000 ] () in
   let after = on_frame ~seen:sees_one (started walk) 2_400. in
@@ -388,6 +402,8 @@ let suite =
          "not for a frame from before its sticks"
          >:: not_for_a_frame_from_before_its_sticks;
          "turned no farther than its room" >:: turned_no_farther_than_its_room;
+         "not toward an edge beside its way"
+         >:: not_toward_an_edge_beside_its_way;
          "never turned as it stands" >:: never_turned_as_it_stands;
          "on to its line's end" >:: on_to_its_lines_end;
          "its way goes first" >:: its_way_goes_first;

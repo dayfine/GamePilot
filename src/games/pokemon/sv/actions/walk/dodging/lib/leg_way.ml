@@ -165,6 +165,11 @@ let on_level_ground t =
   | Some { leg; _ } -> Option.is_none leg.slope
   | None -> false
 
+let beside t =
+  Option.fold ~none:Legs.nothing_beside
+    ~some:(fun { leg; _ } -> leg.Legs.beside)
+    t.on_leg
+
 let hears t estimate (event : Way_source.event) : Way_source.answer * t =
   let t_ms = Way_source.at_ms event in
   match event with
@@ -194,6 +199,7 @@ let rec source t ~camera : Way_source.t =
         { answer; estimate; next = source t ~camera });
     course = (fun _ ~t_ms:_ -> heading t);
     on_level_ground = (fun _ ~t_ms:_ -> on_level_ground t);
+    beside = beside t;
     ground = [];
     camera;
   }
