@@ -18,6 +18,12 @@ val lead : Effects.measurements -> float option
 val grass_in_view : Effects.measurements -> float option
 (** The share of grass above the feet, [0..1]; [None] with its probe missing. *)
 
+val on_grass : Effects.measurements -> bool option
+(** Whether grass or something else fills the ground round the feet, by its
+    colours. [None] over a mix, and with its probe missing. Grass in deep shade
+    may read as [None] or [Some false], and so may a last strip of it under the
+    feet with gravel ahead. *)
+
 val read : Effects.measurements -> floor option
 (** [None] where neither leads clearly, as over a mix, on grass in deep shade or
     in near black, over blue shade with grass in view, and with a probe missing.

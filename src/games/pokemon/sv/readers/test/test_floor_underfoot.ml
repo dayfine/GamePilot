@@ -61,6 +61,23 @@ let expected =
   @ all (Some Cave_stone) (cave @ misread_as_cave)
   @ all None (shaded_gravel @ mixed)
 
+(* On grass, but in deep shade or with other ground beside it. *)
+let partly_grass = [ "none-grass-before-cave-mouth"; "girafarig-shade-alert" ]
+
+(* The shoes are on the last of the grass, below the probe's box; the gravel
+   ahead fills it. *)
+let misread_as_bare = [ "station-doorstep-in-shade" ]
+
+let bare =
+  List.map fst expected
+  |> List.filter (fun name ->
+         not (List.mem name (grass @ partly_grass @ misread_as_bare)))
+
+let on_grass_expected =
+  let all answer = List.map (fun name -> (name, answer)) in
+  all (Some true) grass @ all None partly_grass
+  @ all (Some false) (bare @ misread_as_bare)
+
 let shifts = 9
 
 let fixture name =
@@ -83,6 +100,20 @@ let test_picture (path, probes) =
   assert_that
     (read (measured probes))
     (floor (List.assoc (name_of path) expected))
+
+let answer =
+  equal_to ~printer:(Option.fold ~none:"neither" ~some:string_of_bool)
+
+let test_on_grass (path, probes) =
+  path >:: fun _ ->
+  assert_that
+    (on_grass (measured probes))
+    (answer (List.assoc (name_of path) on_grass_expected))
+
+let test_never_answers wrong names (path, probes) =
+  path >:: fun _ ->
+  if List.mem (name_of path) names then
+    assert_that (on_grass (measured probes)) (not_ (answer (Some wrong)))
 
 (* A shift may leave a floor unread, never take it for the other. *)
 let test_never_the_other names other (path, probes) =
@@ -107,6 +138,18 @@ let test_missing_probe _ =
             field (fun p -> read (measured p)) (floor (Some Cave_stone));
             field (fun p -> read (measured (List.tl p))) (floor None);
             field (fun p -> read (measured [ List.hd p ])) (floor None);
+          ]))
+
+let test_on_grass_without_its_probe _ =
+  let probes =
+    List.assoc_opt "images/floor-underfoot/grass-in-sun.jpg" pictures
+  in
+  assert_that probes
+    (is_some_and
+       (all_of
+          [
+            field (fun p -> on_grass (measured p)) (answer (Some true));
+            field (fun p -> on_grass (measured (List.tl p))) (answer None);
           ]))
 
 let print_headroom label pictures =
@@ -139,6 +182,12 @@ let () =
            "every picture is there" >:: test_every_picture;
            "nothing with a probe missing" >:: test_missing_probe;
            "pictures" >::: List.map test_picture pictures;
+           "on grass or not" >::: List.map test_on_grass pictures;
+           "neither without its probe" >:: test_on_grass_without_its_probe;
+           "shifted grass is not bare"
+           >::: List.map (test_never_answers false grass) shifted;
+           "shifted bare ground is no grass"
+           >::: List.map (test_never_answers true bare) shifted;
            "shifted grass is no cave"
            >::: List.map (test_never_the_other grass Cave_stone) shifted;
            "shifted shaded gravel is no cave"

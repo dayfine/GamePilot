@@ -38,6 +38,15 @@ let lead m =
   | Some grass, Some stone -> Some (grass -. stone)
   | _ -> None
 
+let least_on_grass = 0.5
+let most_off_grass = 0.15
+
+let on_grass m =
+  Option.bind (share m feet_id feet 0) (fun grass ->
+      if grass >= least_on_grass then Some true
+      else if grass <= most_off_grass then Some false
+      else None)
+
 let least_lead = 0.4
 let most_grass_in_cave = 0.03
 
