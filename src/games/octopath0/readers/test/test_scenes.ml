@@ -314,9 +314,19 @@ let cards_only_on_the_menu fixture =
        (field misread (equal_to ~printer:(String.concat ", ") [])))
 
 (* A picture scoring in this band would make the 0.75 threshold a guess. The
-   hands do on battle frames, but are read only on their own page. *)
+   hands do on battle frames, but are read only on their own page, so they are
+   split by the page instead of by the score; a high "no" is another page's
+   hand at that spot. *)
 let margin = (0.7, 0.8)
 let is_hand id = String.ends_with ~suffix:"_hand" id
+
+let shows frame id score =
+  let menu = (reading frame).menu in
+  match id with
+  | "octopath0.menu.main_hand" -> menu.main_row <> None
+  | "octopath0.menu.skill_hand" -> menu.on_first_skill
+  | "octopath0.menu.item_hand" -> menu.item_row <> None
+  | _ -> score >= 0.75
 
 (* Prints, for each picture, its weakest score where it shows and its strongest
    where it does not, over the scenes and their shifted copies. *)
@@ -329,7 +339,7 @@ let headroom _ =
                List.filter_map
                  (function
                    | id, Wire.Template_ncc { score; _ } ->
-                       Some (id, (score, f.path))
+                       Some (id, (shows f id score, score, f.path))
                    | _ -> None)
                  f.probes))
       [ "scenes"; "shifted" ]
@@ -338,7 +348,8 @@ let headroom _ =
     let mine =
       List.filter_map (fun (i, s) -> if i = id then Some s else None) scores
     in
-    let yes, no = List.partition (fun (score, _) -> score >= 0.75) mine in
+    let yes, no = List.partition (fun (shown, _, _) -> shown) mine in
+    let scored = List.map (fun (_, score, path) -> (score, path)) in
     let best pick = function
       | [] -> "none"
       | s :: rest ->
@@ -346,15 +357,16 @@ let headroom _ =
           Printf.sprintf "%.3f (%s)" score path
     in
     Printf.printf "headroom %s: weakest yes %s, strongest no %s\n" id
-      (best min yes) (best max no)
+      (best min (scored yes))
+      (best max (scored no))
   in
   List.iter print (List.sort_uniq compare (List.map fst scores));
   let close =
     List.filter
-      (fun (id, (score, _)) ->
+      (fun (id, (_, score, _)) ->
         (not (is_hand id)) && score > fst margin && score < snd margin)
       scores
-    |> List.map (fun (id, (score, path)) ->
+    |> List.map (fun (id, (_, score, path)) ->
            Printf.sprintf "%s %.3f on %s" id score path)
   in
   assert_that close (equal_to ~printer:(String.concat "\n") [])
