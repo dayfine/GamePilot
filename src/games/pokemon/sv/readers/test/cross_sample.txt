@@ -198,6 +198,12 @@ beyond-grass/wall-behind-braviaries.jpg
 beyond-grass/wall-corner-by-river.jpg
 beyond-grass/wall-far-right.jpg
 beyond-grass/wall-over-slope.jpg
+bare-patch/dip-behind-herd.jpg
+bare-patch/dip-behind-player.jpg
+bare-patch/dip-beside-tree.jpg
+bare-patch/dip-far-left-venomoth.jpg
+bare-patch/dip-near-girafarig.jpg
+bare-patch/dip-with-frosmoth.jpg
 lone-tree/close-crown-overhead.jpg
 lone-tree/crown-left-of-trunk.jpg
 lone-tree/crown-over-middle.jpg

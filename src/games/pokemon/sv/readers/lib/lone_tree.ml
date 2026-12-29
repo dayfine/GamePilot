@@ -34,8 +34,6 @@ let probes ~picture =
          ~open_size:(solid_side, solid_side)
          ~min_area:(solid_side *. solid_side) ())
 
-let area (b : Wire.Blob_find.blob) = b.fill *. b.w *. b.h
-
 let inside (patch : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
   b.x >= patch.x && b.y >= patch.y
   && b.x +. b.w <= patch.x +. patch.w
@@ -43,8 +41,8 @@ let inside (patch : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
 
 let is_smooth solid patch =
   let parts = List.filter (inside patch) solid in
-  List.fold_left (fun sum b -> sum +. area b) 0. parts
-  > most_solid *. area patch
+  List.fold_left (fun sum b -> sum +. Standout_shapes.pixels b) 0. parts
+  > most_solid *. Standout_shapes.pixels patch
 
 let joined (a : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
   let x = Float.min a.x b.x and y = Float.min a.y b.y in
@@ -63,14 +61,6 @@ let rec whole_crown (piece : Wire.Blob_find.blob) others =
   | [], _ -> piece
   | near, rest -> whole_crown (List.fold_left joined piece near) rest
 
-let box_of (b : Wire.Blob_find.blob) : Switch.Native_box.t =
-  {
-    x = int_of_float b.x;
-    y = int_of_float b.y;
-    w = int_of_float b.w;
-    h = int_of_float b.h;
-  }
-
 let read m =
   let solid = Switch.Find_probe.read m solid_id in
   let is_crown (b : Wire.Blob_find.blob) =
@@ -79,8 +69,10 @@ let read m =
   let largest_first =
     Switch.Find_probe.read m patches_id
     |> List.filter is_crown
-    |> List.sort (fun a b -> Float.compare (area b) (area a))
+    |> List.sort (fun a b ->
+           Standout_shapes.(Float.compare (pixels b) (pixels a)))
   in
   match largest_first with
   | [] -> None
-  | largest :: others -> Some (box_of (whole_crown largest others))
+  | largest :: others ->
+      Some (Switch.Find_probe.box_of (whole_crown largest others))

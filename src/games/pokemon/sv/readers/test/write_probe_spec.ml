@@ -346,6 +346,8 @@ let () =
       print (Sv_readers.Beyond_grass.probes ~picture:native)
   | [| _; "map-place-menu" |] ->
       print (Sv_readers.Map_place_menu.probes ~picture:native)
+  | [| _; "bare-patch" |] ->
+      print (Sv_readers.Bare_patch.probes ~picture:native)
   | [| _; "lone-tree" |] -> print (Sv_readers.Lone_tree.probes ~picture:native)
   | [| _; "floor-underfoot" |] ->
       print (Sv_readers.Floor_underfoot.probes ~picture:native)
