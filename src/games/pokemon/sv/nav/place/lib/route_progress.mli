@@ -29,13 +29,15 @@ val behind : t -> int
 
 val at_end : t -> Sv_motion.Goal_walk.pose -> bool
 (** Whether the way to the last place is run: every other place is behind, it is
-    near, and little is left along the way there, from the place before it or,
-    on a route of one place, from where the walk began. *)
+    near, little is left along the way there, and the player is in line with it
+    or well past it. That way is from the place before it or, on a route of one
+    place, from where the walk began. *)
 
 val to_go : t -> Sv_motion.Goal_walk.pose -> bool
 (** Whether there is still way to go to the last place: another one is left, or
     more than a little is left along the way there, or the player is well to its
-    side. Neither this nor {!at_end} holds well past it. *)
+    side; well past it, further to its side. This and {!at_end} may both be
+    false, never both true. *)
 
 val end_heading : t -> float option
 (** Of the way to the last place; [None] for an empty route. *)
