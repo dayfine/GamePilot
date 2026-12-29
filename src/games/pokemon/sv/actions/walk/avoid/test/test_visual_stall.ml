@@ -143,7 +143,8 @@ let locked_on_the_frame_itself _ =
   let until = every_half_second 2500 (left_only 0.001 0.95) in
   assert_that (after (until @ [ (2700., left_only 0.02 0.3) ])) moving
 
-(* Running over smooth grass by the entrance: the right band alone reads still. *)
+(* The right band's readings while running over smooth grass by the entrance. The
+   times and the left band are made up. *)
 let running_over_smooth_grass _ =
   let read (speed, response) : Stall.bands =
     { left = band 0.019 0.5; right = band speed response }
@@ -160,6 +161,13 @@ let running_over_smooth_grass _ =
   ]
   |> List.mapi (fun i r -> (float_of_int (i * 400), read r))
   |> fun frames -> assert_that (after frames) moving
+
+(* One band locked from the start, the other still only later. *)
+let as_long_as_the_first_band _ =
+  let locked = every_half_second 2000 (left_only 0.001 0.95) in
+  let both = both (band 0.001 0.95) in
+  let later = List.map (fun ms -> (ms, both)) [ 2500.; 3000.; 3500. ] in
+  assert_that (after (locked @ later)) (is_verdict (Stall.Stalled 3500))
 
 let unread_at t_ms = (t_ms, Stall.unread)
 
@@ -212,6 +220,7 @@ let () =
            "locked by itself" >:: locked_by_itself;
            "between locked readings" >:: between_locked_readings;
            "locked on the frame itself" >:: locked_on_the_frame_itself;
+           "as long as the first band" >:: as_long_as_the_first_band;
            "running over smooth grass" >:: running_over_smooth_grass;
            "a moment without a reading" >:: a_moment_without_a_reading;
            "not stalled while not read" >:: not_stalled_while_not_read;

@@ -18,11 +18,11 @@ let peak_response = 0.65
 (* In pictures a second. Moving grass runs 0.02..0.35/s, or reads as still with at
    least one band's response low, on dark grass with subtitles over the other
    band too. Wedged on a rock or cliff it runs < 0.015/s with both bands
-   locked. *)
+   sure. *)
 let max_still_speed_per_s = 0.022
 
-(* One band by itself must be stiller and surer. Against a fence it reads
-   0.000..0.008/s at 0.9 or better; running over smooth grass, mostly 0.009/s or
+(* One band by itself must be stiller and surer. Against a fence it mostly
+   reads 0.000..0.008/s at 0.9 or better; running over smooth grass, mostly 0.009/s or
    more, or less sure. *)
 let locked_response = 0.9
 let locked_speed_per_s = 0.0085
@@ -102,4 +102,5 @@ let judge (t : t) ~t_ms (bands : bands) =
   let held = max (locked_for ~t_ms left) (locked_for ~t_ms right) in
   match verdict with
   | Moving when held >= one_band_ms -> (t, Stalled held)
-  | Moving | Stalled _ -> (t, verdict)
+  | Moving -> (t, Moving)
+  | Stalled both -> (t, Stalled (max both held))

@@ -30,7 +30,7 @@ let longest = 3
 
 (* A stall this long after the last turn is another wall's. The way back to the
    same wall takes about half the turn's time, at most 2.3 s, and the stall 1 s
-   to be seen. *)
+   to be seen, or 2 s by one side of the ground alone. *)
 let same_wall_ms = 6000.
 
 (* The right side first; nothing here knows which side is open. *)
