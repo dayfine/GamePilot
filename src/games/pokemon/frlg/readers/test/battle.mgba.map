@@ -1,6 +1,6 @@
-repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-1.png|mail-glitch-04/mg05-recycle-1__ally.png
-repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-2.png|mail-glitch-04/mg05-recycle-2__ally.png
-repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-3.png|mail-glitch-04/mg05-recycle-3__ally.png
+repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-1.png|mail-glitch-04/mg05-recycle-1__ally-foeleft.png
+repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-2.png|mail-glitch-04/mg05-recycle-2__ally-foeleft.png
+repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/mail-glitch-04-inspect/mg05-recycle-3.png|mail-glitch-04/mg05-recycle-3__ally-foeleft.png
 repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/emu-1/screenshots-779/20261122-004503-01.05.png|screenshots-779/20261122-004503-01.05__none.png
 repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/emu-1/screenshots-779/20261122-011503-03.02.png|screenshots-779/20261122-011503-03.02__none.png
 repo src/games/pokemon/frlg/readers/test/images/run_sweeps/mgba/emu-1/screenshots-779/20261122-012505-03.02.png|screenshots-779/20261122-012505-03.02__none.png
@@ -52,3 +52,8 @@ repo src/games/pokemon/frlg/readers/test/images/battle/mgba/dex-route10/ekans-op
 repo src/games/pokemon/frlg/readers/test/images/battle/mgba/dex-route10/ekans-menu.png|dex-route10/ekans-menu__none.png
 repo src/games/pokemon/frlg/readers/test/images/battle/mgba/dex-route10/voltorb-opening.png|dex-route10/voltorb-opening__arrow.png
 repo src/games/pokemon/frlg/readers/test/images/battle/mgba/dex-route10/voltorb-menu.png|dex-route10/voltorb-menu__none.png
+repo src/games/pokemon/frlg/readers/test/images/battle/mgba/lea-and-jed/both-foes-menu.png|lea-and-jed/both-foes-menu__ally-foeleft.png
+repo src/games/pokemon/frlg/readers/test/images/battle/mgba/lea-and-jed/both-foes-first-menu.jpg|lea-and-jed/both-foes-first-menu__ally-foeleft.jpg
+repo src/games/pokemon/frlg/readers/test/images/battle/mgba/lea-and-jed/both-foes-accuracy-fell.jpg|lea-and-jed/both-foes-accuracy-fell__ally-foeleft.jpg
+repo src/games/pokemon/frlg/readers/test/images/battle/mgba/lea-and-jed/left-foe-fainted-menu.jpg|lea-and-jed/left-foe-fainted-menu__ally.jpg
+repo src/games/pokemon/frlg/readers/test/images/battle/mgba/lea-and-jed/left-foe-fainted-text.jpg|lea-and-jed/left-foe-fainted-text__ally.jpg

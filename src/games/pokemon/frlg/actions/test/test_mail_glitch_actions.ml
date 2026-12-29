@@ -191,7 +191,8 @@ let moves_of slot =
 
 (* The whole battle: two Berry-turn menus, four setup menus, then the sweep
    until it is over. *)
-let double ?(restored = true) ?(party = party) battle () =
+let double ?(restored = true) ?(party = party) ?(foe_left_turns = 0) battle () =
+  let turns_left = ref foe_left_turns in
   recorded (fun call ->
       let fake_game_steps : Mail_glitch_battle.game_steps =
         {
@@ -206,6 +207,10 @@ let double ?(restored = true) ?(party = party) battle () =
             (fun ~slot () ->
               call (Printf.sprintf "pp %d" slot);
               restored);
+          foe_left_stands =
+            (fun () ->
+              decr turns_left;
+              !turns_left >= 0);
           battle =
             (fun wrap script ->
               B.Scripted_battle.run
@@ -216,6 +221,15 @@ let double ?(restored = true) ?(party = party) battle () =
         }
       in
       Mail_glitch_battle.run fake_game_steps battle_plan)
+
+let charizard_slots ~depleted_move () =
+  match
+    Mail_glitch_battle.find_slots ~lead:chding_moves
+      ~holder:[ "mega-kick"; "flamethrower"; "smokescreen"; "wing-attack" ]
+      ~recycler:mimien_moves ~depleted_move
+  with
+  | Ok s -> Printf.sprintf "sweep %d, knock out %d" s.sweep s.knock_out
+  | Error e -> e
 
 let menus n = List.init n (fun _ -> Battle.Action_menu)
 
@@ -241,16 +255,44 @@ let double_battle_cases =
         with
         | Ok s ->
             Printf.sprintf
-              "knock off %d, sand attack %d, surf %d, bite %d, blizzard %d, \
-               recycle %d"
-              s.knock_off s.sand_attack s.surf s.bite s.depleted s.recycle
+              "knock off %d, sand attack %d, sweep %d, knock out %d, blizzard \
+               %d, recycle %d"
+              s.knock_off s.sand_attack s.sweep s.knock_out s.depleted s.recycle
         | Error e -> e)
-      "knock off 0, sand attack 1, surf 0, bite 2, blizzard 1, recycle 1";
+      "knock off 0, sand attack 1, sweep 0, knock out 2, blizzard 1, recycle 1";
+    case "slots: Charizard's Wing Attack, not Fire on Flash Fire"
+      (charizard_slots ~depleted_move:"mega-kick")
+      "sweep 3, knock out 3";
+    case "slots: the depleted move is not the attack"
+      (charizard_slots ~depleted_move:"wing-attack")
+      "sweep 0, knock out 0";
     case "the fork's run: Berry turn, Knock Off, two switches, Recycle, sweep"
       (double { events = menus 9 @ [ Battle.Battle_over ]; moves = [] })
       "summary 1; summary 2; summary 3; step north; move 1 foe left; move 2 \
        foe left; move 0 ally; pp 1; switch 2; switch 2; move 1 default; move 0 \
        default; move 1 default; move 0 default; after => ok";
+    case "Rapidash stands two turns: knocked out before Knock Off"
+      (double ~foe_left_turns:2
+         { events = menus 11 @ [ Battle.Battle_over ]; moves = [] })
+      "summary 1; summary 2; summary 3; step north; move 1 foe left; move 2 \
+       foe left; move 1 foe right; move 2 foe left; move 1 foe right; move 2 \
+       foe left; move 0 ally; pp 1; switch 2; switch 2; move 1 default; move 0 \
+       default; after => ok";
+    case "Rapidash never falls: the switches start after the last turn"
+      (double ~foe_left_turns:30
+         { events = menus 18 @ [ Battle.Battle_over ]; moves = [] })
+      ("summary 1; summary 2; summary 3; step north; move 1 foe left; move 2 \
+        foe left; "
+      ^ String.concat ""
+          (List.init Mail_glitch_battle.knock_out_turns (fun _ ->
+               "move 1 foe right; move 2 foe left; "))
+      ^ "move 0 ally; pp 1; switch 2; switch 2; move 1 default; after => ok");
+    case "a member faints while Rapidash stands"
+      (double ~foe_left_turns:2
+         { events = menus 4 @ [ Battle.Switch_in ]; moves = [] })
+      "summary 1; summary 2; summary 3; step north; move 1 foe left; move 2 \
+       foe left; move 1 foe right; move 2 foe left => failed \
+       double_battle_failed: a member fainted and the script sends in no more";
     case "the Berry did not restore Blizzard: stop before the switch"
       (double ~restored:false { events = menus 9; moves = [] })
       "summary 1; summary 2; summary 3; step north; move 1 foe left; move 2 \

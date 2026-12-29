@@ -9,6 +9,7 @@
      nopp    the move menu, its PP red   nohp    the battle text box with no
              HP box, arrow or YES/NO: what an evolution shows
      ally    a double battle's HP boxes on the player's side
+     foeleft the left foe's HP box in a double battle
      caught  the Poké Ball mark on a wild foe's HP box: its species caught
      none    none of these
 
@@ -50,6 +51,11 @@ let readers =
     };
     { reader = "no_pp_left"; verdict = Move_pp.no_pp_left; tag = "nopp" };
     { reader = "ally_boxes"; verdict = Battle_screen.ally_boxes; tag = "ally" };
+    {
+      reader = "foe_left_box";
+      verdict = Battle_screen.foe_left_box;
+      tag = "foeleft";
+    };
     { reader = "caught_mark"; verdict = Caught_mark.caught; tag = "caught" };
     {
       reader = "evolution_shows";

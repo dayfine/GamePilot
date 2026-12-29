@@ -51,6 +51,10 @@ val ally_boxes : Effects.measurements -> bool
     Not in the fork, whose Mail Glitch battle loop has no evolution hold to tell
     them from. Measured on mGBA only. *)
 
+val foe_left_box : Effects.measurements -> bool
+(** The left foe's HP box in a double battle, the upper of the two at the top
+    left; it goes away when that foe faints. Not in the fork. *)
+
 val hp_box : Effects.measurements -> bool
 (** The player's or the foe's HP box, on a battle background that is neither
     white nor the sand of a battle in a cave, or a double battle's
