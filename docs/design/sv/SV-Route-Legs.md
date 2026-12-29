@@ -17,8 +17,8 @@ a missing reader or a missing rule, not a reason for numbers in the plan.
 
 Station 2 to Station 3:
 
-1. Along the grass slope, the river below on the left, until past the corner of the rock wall on
-   the right.
+1. Right, along the grass slope, the river below on the left, until past the corner of the rock
+   wall on the right.
 2. Left, down to the river and across it, until grass.
 3. To the tree and past it, the tree on the right, until the huts are in sight.
 4. To the huts, until someone talks.
@@ -28,7 +28,7 @@ Station 2 to Station 3:
   "legs": [
     {
       "leg": "along the slope above the river",
-      "go": "ahead",
+      "go": "right",
       "pass": {"landmark": "corner of the rock wall", "on": "right"},
       "beside": {"left": "river"},
       "until": {"passed": "corner of the rock wall"}
