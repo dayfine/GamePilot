@@ -49,6 +49,7 @@ let batch : Walk.batch =
 (* Pressed against a rock for 1.2 s, and turning from it. *)
 let from_a_rock =
   let look wall t_ms =
-    Wall.look wall ~restarted:0. ~t_ms Own Made_up_ground.stands
+    Wall.look wall ~restarted:0. ~t_ms ~camera_turns:false Own
+      Made_up_ground.stands
   in
   List.fold_left look Wall.start [ 0.; 400.; 800.; 1_200. ]

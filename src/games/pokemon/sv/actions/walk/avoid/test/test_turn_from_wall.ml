@@ -45,7 +45,9 @@ let bands (left, right) : Stall.bands =
 (* Each frame's time and the turn after it. *)
 let turns ?(steering = fun _ -> Turn.Own) readings =
   let frame (stall, turn, seen) (t_ms, left, right) =
-    let stall, verdict = Stall.judge stall ~t_ms (bands (left, right)) in
+    let stall, verdict =
+      Stall.judge stall ~t_ms ~camera_turns:false (bands (left, right))
+    in
     let turn = Turn.look turn ~restarted:0. ~t_ms (steering t_ms) verdict in
     let deg = Option.value (Turn.turned_deg turn ~restarted:0.) ~default:0. in
     (stall, turn, (t_ms, deg) :: seen)

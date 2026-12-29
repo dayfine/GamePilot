@@ -32,9 +32,11 @@ let since_when ~t_ms turn : Visual_stall.verdict -> float option = function
       Some (t_ms -. float_of_int ms)
   | Stalled _ | Moving -> None
 
-let look t ~restarted ~t_ms steering bands =
+let look t ~restarted ~t_ms ~camera_turns steering bands =
   let before = if t_ms -. t.asked_ms > longest_unasked_ms then start else t in
-  let stall, verdict = Visual_stall.judge before.stall ~t_ms bands in
+  let stall, verdict =
+    Visual_stall.judge before.stall ~t_ms ~camera_turns bands
+  in
   let turn =
     Turn_from_wall.look before.turn ~restarted ~t_ms steering verdict
   in

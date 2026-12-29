@@ -69,6 +69,24 @@ let laid_from_the_player estimate batch walk ~stick ~t_ms =
   |> Sv_avoid.Line_place.laid walk.known.walk
   |> Known_on_plane.with_walk walk.known
 
+(* The ground's motion is read between two pictures up to 300 ms apart, and the
+   time a picture shows the sticks of is known to about 100 ms. Another 100 ms
+   further back, a camera that often swings leaves too few pictures to tell. *)
+let between_pictures_ms = 300.
+let shown_within_ms = 100.
+let still_camera_deg = 0.3
+
+let camera_turns estimate ~t_ms =
+  let heading ms =
+    (Estimate.at estimate ~t_ms:(Estimate.shown_ms estimate ms)).heading
+  in
+  let shown = heading t_ms in
+  let off ms =
+    Float.abs (Sv_rules.Goal_route.wrap (heading (t_ms +. ms) -. shown))
+  in
+  Float.max (off (-.between_pictures_ms)) (off shown_within_ms)
+  > still_camera_deg
+
 (* A dodge's turn goes first. After the turn from the rock the walk goes on from
    where the player is: its old line leads to the rock again. *)
 let from_wall estimate batch walk ~t_ms ~stick bands =
@@ -80,7 +98,9 @@ let from_wall estimate batch walk ~t_ms ~stick bands =
     Sv_motion.Walk_pose.restarted (Sv_avoid.Line_place.pose walk.known.walk)
   in
   let wall =
-    Sv_avoid.Wall_turn.look walk.wall ~restarted ~t_ms steering bands
+    Sv_avoid.Wall_turn.look walk.wall ~restarted ~t_ms
+      ~camera_turns:(camera_turns estimate ~t_ms)
+      steering bands
   in
   let walk = { walk with wall } in
   match Sv_avoid.Wall_turn.deg wall ~restarted with

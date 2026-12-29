@@ -13,12 +13,18 @@ let is_verdict =
     | Stall.Moving -> "moving"
     | Stalled ms -> Printf.sprintf "stalled %d ms" ms)
 
-let after frames =
-  let judge (stall, _) (t_ms, bands) = Stall.judge stall ~t_ms bands in
+(* Each frame with whether the camera turns on it. *)
+let after_seen frames =
+  let judge (stall, _) (t_ms, camera_turns, bands) =
+    Stall.judge stall ~t_ms ~camera_turns bands
+  in
   snd (List.fold_left judge (Stall.create (), Stall.Moving) frames)
 
+let after frames =
+  after_seen (List.map (fun (t_ms, bands) -> (t_ms, false, bands)) frames)
+
 (* What the same readings for 1.5 s say. *)
-let held bands = after [ (0., bands); (1500., bands) ]
+let held bands = after [ (0., bands); (800., bands); (1500., bands) ]
 let stalled = is_verdict (Stall.Stalled 1500)
 let moving = is_verdict Stall.Moving
 
@@ -76,9 +82,9 @@ let running_over_grass _ =
 (* New sticks start the probes anew: the first pictures have no reading. *)
 let a_moment_without_a_reading _ =
   let with_a_gap ms =
-    after [ (0., still); (ms, Stall.unread); (1200., still) ]
+    after [ (0., still); (ms, Stall.unread); (1000., still) ]
   in
-  assert_that (with_a_gap 590.) (is_verdict (Stall.Stalled 1200));
+  assert_that (with_a_gap 590.) (is_verdict (Stall.Stalled 1000));
   assert_that (with_a_gap 610.) moving
 
 (* Pressed on a rope fence in the cavern, friends walking through the right band:
@@ -173,7 +179,9 @@ let unread_at t_ms = (t_ms, Stall.unread)
 
 (* On the frame itself nothing is known; the stall goes on after it. *)
 let not_stalled_while_not_read _ =
-  let until_unread = [ (0., still); (1500., still); unread_at 1600. ] in
+  let until_unread =
+    [ (0., still); (800., still); (1500., still); unread_at 1600. ]
+  in
   assert_that (after until_unread) moving;
   assert_that
     (after (until_unread @ [ (1700., still) ]))
@@ -198,6 +206,77 @@ let long_without_a_reading _ =
     List.init 20 (fun i -> unread_at (float_of_int (i + 1) *. 100.))
   in
   assert_that (after (((0., still) :: unread) @ [ (2100., still) ])) moving
+
+(* {1 While the camera turns} *)
+
+let sweeps = both (band 0.05 0.9)
+let camera_still t_ms = (t_ms, false, still)
+let camera_turning t_ms = (t_ms, true, sweeps)
+
+(* Pinned at a boulder while the way led flips by 3 degrees: of each 800 ms the
+   camera turns for some 500, and the sticks' first result tells nothing. *)
+let pinned_while_the_way_flips _ =
+  let flip t_ms =
+    [
+      camera_still t_ms;
+      (t_ms +. 200., true, Stall.unread);
+      camera_turning (t_ms +. 400.);
+      camera_turning (t_ms +. 600.);
+    ]
+  in
+  let frames = flip 0. @ flip 800. @ [ camera_still 1600. ] in
+  assert_that (after_seen frames) (is_verdict (Stall.Stalled 1600))
+
+(* On the frame itself nothing is known, still as the ground may read. *)
+let not_stalled_while_it_turns _ =
+  let frames = List.map camera_still [ 0.; 800.; 1500. ] in
+  assert_that (after_seen (frames @ [ (1600., true, still) ])) moving
+
+let a_long_turn_starts_over _ =
+  let turned until_ms =
+    let ms = List.init 8 (fun i -> float_of_int (i + 1) *. 100.) in
+    after_seen
+      ((camera_still 0. :: List.map camera_turning ms)
+      @ [ camera_turning until_ms; camera_still (until_ms +. 100.) ])
+  in
+  assert_that (turned 900.) (is_verdict (Stall.Stalled 1000));
+  assert_that (turned 910.) moving
+
+(* A frame not read, right after the turn, is as soon after one that was. *)
+let unread_after_a_turn _ =
+  let turn = List.map camera_turning [ 300.; 600.; 800. ] in
+  let frames = (camera_still 0. :: turn) @ [ (900., false, Stall.unread) ] in
+  assert_that
+    (after_seen (frames @ [ camera_still 1000. ]))
+    (is_verdict (Stall.Stalled 1000))
+
+(* Frames not read tell no more than the turn does, before it or after it. *)
+let unread_frames_do_not_lengthen_it _ =
+  let not_read t_ms = (t_ms, false, Stall.unread) in
+  let with_between frames =
+    after_seen ((camera_still 0. :: frames) @ [ camera_still 1600. ])
+  in
+  assert_that
+    (with_between [ camera_turning 400.; not_read 700.; camera_turning 1050. ])
+    moving;
+  assert_that
+    (with_between [ camera_turning 500.; camera_turning 1000.; not_read 1500. ])
+    moving
+
+(* Running over grass, the camera's turn before it, is no stall. *)
+let runs_after_a_turn _ =
+  let runs = (700., false, both (band 0.2 0.8)) in
+  let frames = [ camera_still 0.; camera_turning 500.; runs ] in
+  assert_that (after_seen (frames @ [ camera_still 1100. ])) moving
+
+let one_band_through_a_turn _ =
+  let locked t_ms =
+    (t_ms, false, { Stall.left = band 0.001 0.95; right = band 0.2 0.9 })
+  in
+  let frames = [ locked 0.; locked 800.; camera_turning 1000. ] in
+  assert_that
+    (after_seen (frames @ [ locked 1500.; locked 2000. ]))
+    (is_verdict (Stall.Stalled 2000))
 
 let in_words _ =
   assert_that
@@ -226,5 +305,13 @@ let () =
            "not stalled while not read" >:: not_stalled_while_not_read;
            "a moment late in a stall" >:: a_moment_late_in_a_stall;
            "long without a reading" >:: long_without_a_reading;
+           "pinned while the way flips" >:: pinned_while_the_way_flips;
+           "not stalled while it turns" >:: not_stalled_while_it_turns;
+           "a long turn starts over" >:: a_long_turn_starts_over;
+           "unread after a turn" >:: unread_after_a_turn;
+           "unread frames do not lengthen it"
+           >:: unread_frames_do_not_lengthen_it;
+           "runs after a turn" >:: runs_after_a_turn;
+           "one band through a turn" >:: one_band_through_a_turn;
            "in words" >:: in_words;
          ])

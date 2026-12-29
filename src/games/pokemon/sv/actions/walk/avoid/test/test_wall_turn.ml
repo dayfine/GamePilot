@@ -13,8 +13,9 @@ let both speed_per_s : Stall.bands =
 let still = both 0.0003
 let running = both 0.2
 
-let look ?(restarted = 0.) ?(steering = Turn.Own) ?(bands = still) wall t_ms =
-  Wall.look wall ~restarted ~t_ms steering bands
+let look ?(restarted = 0.) ?(steering = Turn.Own) ?(bands = still)
+    ?(camera_turns = false) wall t_ms =
+  Wall.look wall ~restarted ~t_ms ~camera_turns steering bands
 
 let looks ?restarted ?steering ?bands wall times =
   List.fold_left (look ?restarted ?steering ?bands) wall times
@@ -48,6 +49,15 @@ let half_a_second_without_a_picture _ =
   let turning = looks Wall.start (until 1000) in
   assert_that (Wall.turning (look turning 1490.)) (is true);
   assert_that (Wall.turning (look turning 1510.)) (is false)
+
+(* The picture moves with the camera, over a player who stands all along. *)
+let turns_once_the_camera_is_still _ =
+  let wall = looks Wall.start (until 800) in
+  let seen camera_turns = look ~bands:running ~camera_turns wall 1000. in
+  let then_still wall = Wall.deg (look wall 1200.) ~restarted:0. in
+  assert_that (Wall.turning (seen true)) (is false);
+  assert_that (then_still (seen true)) (turn 120.);
+  assert_that (then_still (seen false)) is_none
 
 (* A turn made after new stretches had turned the unturned stick 10 to the right
    in all; at 30 the stick itself has gone 20 farther, and the way run stays. *)
@@ -106,6 +116,7 @@ let () =
     >::: [
            "turns after a second" >:: turns_after_a_second;
            "half a second without a picture" >:: half_a_second_without_a_picture;
+           "turns once the camera is still" >:: turns_once_the_camera_is_still;
            "a new stretch keeps the way run" >:: a_new_stretch_keeps_the_way_run;
            "stands since the gap" >:: stands_since_the_gap;
            "since when it stands" >:: since_when_it_stands;
