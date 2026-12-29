@@ -163,6 +163,73 @@ let test_a_landmark_leads_before_the_turn_is_done _ =
        [ (3, shows [ sight "huts" 20. 30. ]) ])
     (is 25.)
 
+let turned camera = { nothing with camera }
+
+(* Pictures 0.2 s apart: the first with the camera turned begins the search. *)
+let test_half_round_first_for_a_landmark _ =
+  let to_the side = leg ~go:(To_the side) ~toward:(To "huts") huts in
+  assert_that (after ~came:20. (to_the Right) []) (is 70.);
+  assert_that (after ~came:20. (to_the Left) []) (is (-30.));
+  assert_that (after ~came:(-170.) (to_the Left) []) (is 140.);
+  let past = Pass { landmark = "tree"; on = Right } in
+  assert_that (after (leg ~go:(To_the Left) ~toward:past huts) []) (is (-50.));
+  assert_that (after (to_the Left) [ (15, turned (-45.)) ]) (is (-50.));
+  assert_that (after (to_the Left) [ (16, turned (-45.)) ]) (is (-90.));
+  assert_that (after (to_the Right) [ (16, turned 45.) ]) (is 90.)
+
+let to_huts_on_the_left = leg ~go:(To_the Left) ~toward:(To "huts") huts
+
+let test_the_way_round_is_no_time_to_look _ =
+  assert_that
+    (after to_huts_on_the_left [ (20, nothing); (14, turned (-50.)) ])
+    (is (-50.));
+  assert_that
+    (after to_huts_on_the_left [ (20, nothing); (15, turned (-50.)) ])
+    (is (-90.))
+
+(* As after a battle. *)
+let test_a_gap_is_no_time_to_look _ =
+  assert_that
+    (after ~step_ms:1_001. to_huts_on_the_left [ (9, turned (-50.)) ])
+    (is (-50.));
+  assert_that
+    (after ~step_ms:1_000. to_huts_on_the_left [ (4, turned (-50.)) ])
+    (is (-90.))
+
+(* As in a dodge. *)
+let test_turned_away_is_no_time_to_look _ =
+  let away = (20, turned 0.) in
+  assert_that
+    (after to_huts_on_the_left [ (6, turned (-50.)); away; (9, turned (-50.)) ])
+    (is (-50.));
+  assert_that
+    (after to_huts_on_the_left
+       [ (6, turned (-50.)); away; (10, turned (-50.)) ])
+    (is (-90.))
+
+(* Two seconds of looking, half a minute without a picture, and one more. *)
+let test_looking_goes_on_after_a_gap _ =
+  let after_all times =
+    List.map (fun at_ms -> { (turned (-50.)) with at_ms }) times
+    |> List.fold_left Lead.look (Lead.start to_huts_on_the_left ~came:0.)
+    |> Lead.heading
+  in
+  let looked = [ 0.; 500.; 1_000.; 1_500.; 2_000.; 32_000.; 32_500. ] in
+  assert_that (after_all looked) (is (-50.));
+  assert_that (after_all (looked @ [ 33_000. ])) (is (-90.))
+
+let test_what_led_once_ends_the_search _ =
+  let seen = { (turned (-50.)) with sights = [ sight "huts" (-40.) (-30.) ] } in
+  assert_that
+    (after to_huts_on_the_left [ (3, seen); (30, turned (-50.)) ])
+    (is (-35.));
+  let wall = { (turned (-50.)) with walls = (wall (-20.)).walls } in
+  assert_that
+    (after
+       (leg ~go:(To_the Left) ~toward:(To "huts") ~right:Wall huts)
+       [ (4, wall); (30, turned (-50.)) ])
+    (is (-20.))
+
 let test_the_middle_reading_across_the_cut _ =
   assert_that
     (after along_wall [ (1, wall 170.); (1, wall (-178.)); (1, wall (-170.)) ])
@@ -198,6 +265,16 @@ let () =
            "once turned it may look back" >:: test_once_turned_it_may_look_back;
            "a landmark leads before the turn is done"
            >:: test_a_landmark_leads_before_the_turn_is_done;
+           "half round first for a landmark"
+           >:: test_half_round_first_for_a_landmark;
+           "the way round is no time to look"
+           >:: test_the_way_round_is_no_time_to_look;
+           "a gap is no time to look" >:: test_a_gap_is_no_time_to_look;
+           "turned away is no time to look"
+           >:: test_turned_away_is_no_time_to_look;
+           "looking goes on after a gap" >:: test_looking_goes_on_after_a_gap;
+           "what led once ends the search"
+           >:: test_what_led_once_ends_the_search;
            "the middle reading across the cut"
            >:: test_the_middle_reading_across_the_cut;
            "on by the last" >:: test_on_by_the_last;

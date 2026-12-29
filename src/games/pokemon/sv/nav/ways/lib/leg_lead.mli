@@ -18,4 +18,6 @@ val look : t -> Way_shown.t -> t
 val heading : t -> float
 (** Where to run, in degrees: past a landmark, the end of it on the open side.
     With nothing read yet, on as before, or square to the side the leg sets off
-    to; with nothing read any more, on by the last. *)
+    to: half round first if it runs to or past a landmark, and square after 3
+    seconds of looking to that side. With nothing read any more, on by the last.
+*)
