@@ -231,6 +231,14 @@ let charizard_slots ~depleted_move () =
   | Ok s -> Printf.sprintf "sweep %d, knock out %d" s.sweep s.knock_out
   | Error e -> e
 
+let lead_slot lead () =
+  match
+    Mail_glitch_battle.find_slots ~lead ~holder:blastoise_moves
+      ~recycler:mimien_moves ~depleted_move:"blizzard"
+  with
+  | Ok s -> Printf.sprintf "lead %d" s.lead
+  | Error e -> e
+
 let menus n = List.init n (fun _ -> Battle.Action_menu)
 
 let double_battle_cases =
@@ -255,11 +263,17 @@ let double_battle_cases =
         with
         | Ok s ->
             Printf.sprintf
-              "knock off %d, sand attack %d, sweep %d, knock out %d, blizzard \
-               %d, recycle %d"
-              s.knock_off s.sand_attack s.sweep s.knock_out s.depleted s.recycle
+              "knock off %d, lead %d, sweep %d, knock out %d, blizzard %d, \
+               recycle %d"
+              s.knock_off s.lead s.sweep s.knock_out s.depleted s.recycle
         | Error e -> e)
-      "knock off 0, sand attack 1, sweep 0, knock out 2, blizzard 1, recycle 1";
+      "knock off 0, lead 1, sweep 0, knock out 2, blizzard 1, recycle 1";
+    case "slots: the lead without Sand-Attack uses Peck"
+      (lead_slot [ "leer"; "knock-off"; "peck"; "fury-attack" ])
+      "lead 2";
+    case "slots: the lead with neither fails"
+      (lead_slot [ "leer"; "knock-off"; "fury-attack" ])
+      "no member knows sand-attack or peck";
     case "slots: Charizard's Wing Attack, not Fire on Flash Fire"
       (charizard_slots ~depleted_move:"mega-kick")
       "sweep 3, knock out 3";
