@@ -50,12 +50,18 @@ let layout_species path =
       ((t.place.box, t.place.slot), t.national))
     selection.all_targets
 
+(* The captured runs are from when the living dex began at box 1. *)
+let living_dex_species ~box ~slot =
+  Icon_templates.living_dex_species
+    ~box:(box + Icon_templates.first_living_box - 1)
+    ~slot
+
 let living_templates frames =
   List.concat_map
     (fun (box, (_, m)) ->
       if box <= last_living_box then
         Icon_templates.harvest ~box
-          ~species:(fun slot -> Icon_templates.living_dex_species ~box ~slot)
+          ~species:(fun slot -> living_dex_species ~box ~slot)
           m
       else [])
     frames

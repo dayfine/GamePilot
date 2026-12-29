@@ -12,10 +12,10 @@ Runs on: the Switch.
 
 - Pokémon HOME is installed and its tile is among the first 8 tiles on the Switch's HOME menu.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
-- HOME holds the living dex: odd box `b`, slot `s` holds National Dex `15 * (b - 1) + s`, boxes
-  1 to 69. The program learns each species' icon there, so each team member's living-dex slot
-  must hold that species (Skeledirge box 61 slot 11, Iron Hands 67 slot 2, Sylveon 47 slot 10,
-  Gholdengo 67 slot 10, Azumarill 13 slot 4, Annihilape 65 slot 19).
+- HOME holds the living dex: odd box `b`, slot `s` holds National Dex `15 * (b - 21) + s`, boxes
+  21 to 89. The program learns each species' icon there, so each team member's living-dex slot
+  must hold that species (Skeledirge box 81 slot 11, Iron Hands 87 slot 2, Sylveon 67 slot 10,
+  Gholdengo 87 slot 10, Azumarill 33 slot 4, Annihilape 85 slot 19).
 - The Switch's capture is the whole 1920x1080 picture (the daemon's `--viewport native`).
 
 <!-- needs: SV's plans state no needs -->

@@ -44,7 +44,7 @@ Give each as `--options KEY=VALUE`:
 <!-- /generated -->
 
 To sync boxes that are not consecutive, such as the living dex's odd boxes, list them in one run
-instead of one run per box: `--options home_boxes=61,63,65,67,69`. Each run of consecutive boxes
+instead of one run per box: `--options home_boxes=81,83,85,87,89`. Each run of consecutive boxes
 (`61,62,63` is one) is synced as with `home_start` and `box_count`, all in one Pokémon HOME
 session: HOME is opened once, each range is deposited, saved, returned and saved in turn, the
 game's boxes reopened from HOME's main menu between ranges, and HOME is closed only after the last.

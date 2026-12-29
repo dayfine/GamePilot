@@ -21,11 +21,17 @@ let frame probes : Wire.frame = { seq = 1; t_ms = 0.; probes }
 let image_frame name = frame (List.assoc ("./" ^ name) fixtures)
 let living_boxes = [ 1; 3; 5; 7; 9 ]
 
+(* The frames are from when the living dex began at box 1. *)
+let living_dex_species ~box ~slot =
+  Icon_templates.living_dex_species
+    ~box:(box + Icon_templates.first_living_box - 1)
+    ~slot
+
 let living =
   List.concat_map
     (fun box ->
       Icon_templates.harvest ~box
-        ~species:(fun slot -> Icon_templates.living_dex_species ~box ~slot)
+        ~species:(fun slot -> living_dex_species ~box ~slot)
         (image_frame (Printf.sprintf "icons-box-%d.png" box)))
     living_boxes
 
