@@ -20,6 +20,8 @@ type t =
   | Message_no_escape  (** 無法, of "無法脫逃". *)
   | Message_escaped  (** 順利, of "順利脫逃". *)
   | Prompt_land  (** 登陸, beside the ship at an island. *)
+  | Prompt_land_near
+      (** The same prompt, drawn larger when the ship is right at the shore. *)
   | Boat  (** The boat at the cave's landing. *)
   | Octopus_lookout  (** The pillar over the path where the octopus sits. *)
 

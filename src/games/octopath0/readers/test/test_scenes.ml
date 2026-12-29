@@ -98,6 +98,7 @@ let expected =
         ("octopus-again", "octopus lookout");
         ("octopus", "octopus lookout");
         ("sea-can-land", "at sea, can land");
+        ("sea-can-land-near", "at sea, can land");
         ("sea", "at sea");
       ] );
     ( "menu",

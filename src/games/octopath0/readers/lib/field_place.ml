@@ -10,6 +10,7 @@ let sea_map : (string * Switch.Native_box.t) list =
 let landmarks : (Screen_template.t * Switch.Native_box.t) list =
   [
     (Prompt_land, { x = 780; y = 290; w = 330; h = 150 });
+    (Prompt_land_near, { x = 780; y = 290; w = 330; h = 150 });
     (Boat, { x = 840; y = 800; w = 200; h = 180 });
     (Octopus_lookout, { x = 850; y = 40; w = 270; h = 195 });
   ]
@@ -41,7 +42,7 @@ let read m =
       List.for_all
         (fun (id, _) -> Switch.Solid_color.holds m id is_map_grey)
         sea_map;
-    can_land = shows Prompt_land;
+    can_land = shows Prompt_land || shows Prompt_land_near;
     boat = shows Boat;
     octopus_lookout = shows Octopus_lookout;
   }

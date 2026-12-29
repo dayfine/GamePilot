@@ -12,6 +12,7 @@ type t =
   | Message_no_escape
   | Message_escaped
   | Prompt_land
+  | Prompt_land_near
   | Boat
   | Octopus_lookout
 
@@ -34,6 +35,7 @@ let all =
       Message_no_escape;
       Message_escaped;
       Prompt_land;
+      Prompt_land_near;
       Boat;
       Octopus_lookout;
     ]
@@ -64,6 +66,7 @@ let stem = function
   | Message_no_escape -> "message_no_escape"
   | Message_escaped -> "message_escaped"
   | Prompt_land -> "prompt_land"
+  | Prompt_land_near -> "prompt_land_near"
   | Boat -> "boat"
   | Octopus_lookout -> "octopus_lookout"
 
