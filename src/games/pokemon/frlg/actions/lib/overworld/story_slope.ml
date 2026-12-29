@@ -10,9 +10,8 @@ let roll_tile_ms = 100
 let roll_tile_slowest_ms = 150
 let brake_settle_ms = 300
 
-(* Four frames. The first step in a new direction needs three (bike.c: one turns
-   the player, the next ends the turn, the third moves), so the C++'s 40 ms
-   sometimes only turned; a tile takes six or more, so a tap never moves two. *)
+(* Longer than the C++'s 40 ms, which sometimes only turned the player; shorter
+   than a tile's walk, so a tap never moves two. *)
 let step_tap_ms = 66
 let step_hold_ms = 320
 let search_a_ms = 160
