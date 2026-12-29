@@ -28,11 +28,6 @@ type trigger = Static_encounter_presses.trigger =
   | Give_sapphire
 [@@deriving show]
 
-type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]
-
-type how = Gift_targets.how = Prize of prize | Dialog of dialog
-[@@deriving show]
-
 type press_sequence = Frlg_rng.Press_sequence.t =
   | Wild
   | Super_rod
@@ -210,54 +205,29 @@ let timing_tests =
               ~use_teachy_tv:false T.no_calibrations)) );
   ]
 
-let is_gift ~how =
-  field (fun (t : Gift_targets.t) -> t.how) (equal_to ~printer:show_how how)
-
-let gift species = Option.get (Gift_targets.find species)
+let is_gift dialog =
+  field
+    (fun (t : Gift_targets.t) -> t.dialog)
+    (equal_to ~printer:show_dialog dialog)
 
 let gift_targets_tests =
   [
     ( "hitmonchan is the dojo ball's gift" >:: fun _ ->
       assert_that
         (Gift_targets.find "hitmonchan")
-        (is_some_and (is_gift ~how:(Dialog Dojo_ball))) );
+        (is_some_and (is_gift Dojo_ball)) );
     ( "the three starters are starter balls" >:: fun _ ->
       assert_that
         (List.map Gift_targets.find [ "bulbasaur"; "squirtle"; "charmander" ])
-        (each (is_some_and (is_gift ~how:(Dialog Starter_ball)))) );
+        (each (is_some_and (is_gift Starter_ball))) );
     ( "omanyte is the fossil scientist's gift" >:: fun _ ->
       assert_that
         (Gift_targets.find "omanyte")
-        (is_some_and (is_gift ~how:(Dialog Fossil_scientist))) );
-    ( "dratini is prize row 2 for 2800 coins" >:: fun _ ->
+        (is_some_and (is_gift Fossil_scientist)) );
+    ( "both games' prizes are the prize counter's" >:: fun _ ->
       assert_that
-        (Gift_targets.find "dratini")
-        (is_some_and (is_gift ~how:(Prize { row = 2; coins = 2800 }))) );
-    ( "porygon is prize row 4 for 9999 coins" >:: fun _ ->
-      assert_that
-        (Gift_targets.find "porygon")
-        (is_some_and (is_gift ~how:(Prize { row = 4; coins = 9999 }))) );
-    ( "every prize's row is its row in Game_corner's FireRed prizes" >:: fun _ ->
-      let prizes =
-        List.filter_map
-          (fun (t : Gift_targets.t) ->
-            match t.how with
-            | Prize p -> Some (t.species, p.row)
-            | Dialog _ -> None)
-          Gift_targets.all
-      in
-      assert_that prizes
-        (equal_to
-           (List.mapi (fun row s -> (s, row)) Game_corner.fire_red_prizes)) );
-    ( "a prize is claimed at the prize counter on its row" >:: fun _ ->
-      assert_that
-        ( Gift_targets.dialog (gift "scyther"),
-          Gift_targets.prize_row (gift "scyther") )
-        (equal_to (Prize_counter, 3)) );
-    ( "a dialog gift reads no prize row" >:: fun _ ->
-      assert_that
-        (Gift_targets.prize_row (gift "lapras"))
-        (equal_to ~printer:string_of_int 0) );
+        (List.map Gift_targets.find [ "dratini"; "scyther"; "pinsir" ])
+        (each (is_some_and (is_gift Prize_counter))) );
     ( "an encounter is not a gift" >:: fun _ ->
       assert_that (Gift_targets.find "zapdos") is_none );
     ( "an unknown species lists the gifts" >:: fun _ ->
