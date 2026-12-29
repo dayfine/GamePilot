@@ -6,6 +6,10 @@ let heal_hp_threshold = 0.55
 let heal_items = [ "full-restore"; "hyper-potion"; "super-potion"; "potion" ]
 let sleep_items = [ "full-restore"; "full-heal"; "awakening" ]
 let par_items = [ "full-restore"; "full-heal"; "parlyz-heal" ]
+
+let medicines =
+  List.sort_uniq String.compare (heal_items @ sleep_items @ par_items)
+
 let bag_open_timeout_ms = 4000
 
 let read_forget_list () : Pokemon_battle.Level_up.forget_list =
@@ -14,9 +18,14 @@ let read_forget_list () : Pokemon_battle.Level_up.forget_list =
     known = List.init known_moves_count Summary_moves.read_row;
   }
 
-type cure_memory = { mutable no_sleep : bool; mutable no_par : bool }
+type cure_memory = {
+  mutable no_sleep : bool;
+  mutable no_par : bool;
+  bag : Heal_item_search.memory;
+}
 
-let fresh_cure_memory () = { no_sleep = false; no_par = false }
+let fresh_cure_memory () =
+  { no_sleep = false; no_par = false; bag = Heal_item_search.fresh_memory () }
 
 let player_status_now () =
   Option.bind (Effects.read ()) Battle_hud.player_status
@@ -81,6 +90,21 @@ let select_heal_slug slug =
 
 let try_select_heal items =
   List.find_opt (fun slug -> Result.is_ok (select_heal_slug slug)) items
+
+let in_items read = Result.value (Menu_step.result read) ~default:None
+
+let heal_search_steps : Heal_item_search.game_steps =
+  {
+    at_cursor =
+      (fun slug ->
+        Option.is_some (in_items (fun () -> Bag_items.row_at_cursor slug)));
+    read_held =
+      (fun slugs ->
+        in_items (fun () ->
+            Bag_items.to_top ();
+            Bag_items.held_in_items slugs));
+    select = (fun slug -> Result.is_ok (select_heal_slug slug));
+  }
 
 let wait_for_battle_return ~hold_ms ~cooldown_ms =
   let rec loop tries =
@@ -188,26 +212,31 @@ let record_missing_status_cure mem = function
   | Some Paralyzed -> mem.no_par <- true
   | Some (Healthy | Other_status) | None -> ()
 
-let pick_and_use_heal ~log mem status items () =
+let choose_and_use_heal ~log mem status items =
+  match Heal_item_search.choose heal_search_steps mem.bag ~medicines items with
+  | None ->
+      record_missing_status_cure mem status;
+      Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
+      false
+  | Some slug -> apply_selected_heal ~log slug
+
+let pick_and_use_heal ~log mem status items =
   match Menu_input.run (fun () -> Bag_items.turn_to Items) with
   | Error _ ->
       Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
       false
-  | Ok () -> (
-      match try_select_heal items with
-      | None ->
-          record_missing_status_cure mem status;
-          Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
-          false
-      | Some slug -> apply_selected_heal ~log slug)
+  | Ok () -> choose_and_use_heal ~log mem status items
 
 let use_battle_heal ~log mem
     (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
   if item.row >= 0 then false
   else
     let status = player_status_now () in
-    let items = cure_items_for mem in
-    open_battle_bag () && pick_and_use_heal ~log mem status items ()
+    match Heal_item_search.candidates mem.bag (cure_items_for mem) with
+    | [] ->
+        record_missing_status_cure mem status;
+        false
+    | items -> open_battle_bag () && pick_and_use_heal ~log mem status items
 
 let battle_game_steps ~log ?on_frame () =
   let history = ref Heal_policy.Hit_history.start in

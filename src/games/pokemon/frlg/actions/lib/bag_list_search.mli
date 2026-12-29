@@ -36,3 +36,7 @@ val taps_to_reveal : int -> int
 val find : game_steps -> string -> found
 (** From the list's top. After a scroll the bottom row is read again while it
     shows no name or still the one above, so no item is passed unread. *)
+
+val names : game_steps -> string list option
+(** Every name in the list, from its top down to CANCEL (left out), rows read as
+    {!find} reads them; [None] when a row did not read. *)

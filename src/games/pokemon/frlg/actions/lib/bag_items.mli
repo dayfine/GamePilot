@@ -100,6 +100,11 @@ val count : log:(string -> unit) -> string -> int option
     the count did not read. Not in the fork, whose end check reads counts with
     its own bag reader. Fails as {!open_pocket_top}, or as [unknown_item]. *)
 
+val held_in_items : string list -> string list option
+(** In the open Items pocket, from the list's top: which of these slugs it
+    holds, in their order, the list read once down to CANCEL; [None] when a row
+    does not read. The list is left scrolled. *)
+
 val list_row : string -> int option
 (** In the item's open pocket, from the list's top: its row in the list (from
     0), the rows read down to it as {!select} reads them; [None] when the pocket

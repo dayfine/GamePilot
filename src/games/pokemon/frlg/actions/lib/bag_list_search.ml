@@ -26,19 +26,29 @@ let rec read_scrolled steps ~above rereads =
       read_scrolled steps ~above (rereads - 1)
   | text -> text
 
-let rec find_from steps name ~above k =
+(* List row [k], scrolled to from row [k - 1], and the screen row it shows on. *)
+let read_list_row steps ~above k =
   let taps = taps_to_reveal k in
-  let row = if taps > 0 then shown_rows - 1 else k in
-  let text =
-    if taps = 0 then steps.read_row row
-    else (
-      steps.tap_down (taps - taps_to_reveal (k - 1));
-      read_scrolled steps ~above max_rereads)
-  in
-  match text with
-  | Some text when text = name -> Found { index = k; row }
-  | Some text when text = cancel -> Absent
-  | Some _ when k < max_list_rows -> find_from steps name ~above:text (k + 1)
-  | Some _ | None -> Unread
+  if taps = 0 then (k, steps.read_row k)
+  else (
+    steps.tap_down (taps - taps_to_reveal (k - 1));
+    (shown_rows - 1, read_scrolled steps ~above max_rereads))
+
+let rec find_from steps name ~above k =
+  match read_list_row steps ~above k with
+  | row, Some text when text = name -> Found { index = k; row }
+  | _, Some text when text = cancel -> Absent
+  | _, Some text when k < max_list_rows ->
+      find_from steps name ~above:(Some text) (k + 1)
+  | _, (Some _ | None) -> Unread
 
 let find steps name = find_from steps name ~above:None 0
+
+let rec names_from steps ~above ~read k =
+  match read_list_row steps ~above k with
+  | _, Some text when text = cancel -> Some (List.rev read)
+  | _, Some text when k < max_list_rows ->
+      names_from steps ~above:(Some text) ~read:(text :: read) (k + 1)
+  | _, (Some _ | None) -> None
+
+let names steps = names_from steps ~above:None ~read:[] 0
