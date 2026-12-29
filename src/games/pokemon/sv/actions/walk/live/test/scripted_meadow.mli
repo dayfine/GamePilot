@@ -88,6 +88,19 @@ val walks_route :
 (** Plays a plan's walk by the places of this one of the routes, as on the
     console: these maps held, the meadow's [search] looking in them. *)
 
+val by_legs :
+  readers:(module Sv_walk_live.Landmark_reader.S) list ->
+  routes:(string * Sv_rules.Route_legs.t) list ->
+  t ->
+  Sv_walk_live.Live_leg_route.t
+(** What plays the meadow's walks by the legs of these routes, with these
+    readers. *)
+
+val walks_by_legs :
+  Sv_walk_live.Live_leg_route.t -> t -> string -> (unit, string) result
+(** Plays a plan's walk by the legs of its route of this name, as on the
+    console. *)
+
 val asks_its_way :
   ?camera:
     (Scripted_source.asked -> start_ms:float -> Sv_ways.Path_sticks.camera_wish) ->

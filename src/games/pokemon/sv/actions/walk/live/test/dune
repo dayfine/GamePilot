@@ -111,9 +111,13 @@
   gamepilot.sv_dodging
   gamepilot.sv_walk_live))
 
-(test
- (name test_live_place_route)
- (modules test_live_place_route scripted_meadow scripted_source)
+(tests
+ (names test_live_place_route test_live_leg_route)
+ (modules
+  test_live_place_route
+  test_live_leg_route
+  scripted_meadow
+  scripted_source)
  (libraries
   ounit2
   matchers
