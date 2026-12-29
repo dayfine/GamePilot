@@ -411,6 +411,10 @@
 # images/grass-ahead (Violet's Area Zero run frames of 2026-12-27, 1280x720:
 # grass, gravel and rock) and the pictures listed below probed with
 # Grass_ahead's probes (write_probe_spec.exe grass-ahead), the same way.
+# And fixtures/lone-tree.probes.jsonl and its .shifted.probes.jsonl:
+# images/lone-tree (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
+# 1280x720: one tree far and near) and the pictures listed below probed with
+# Lone_tree's probes (write_probe_spec.exe lone-tree), the same way.
 # And fixtures/floor-underfoot.probes.jsonl and its .shifted.probes.jsonl:
 # images/floor-underfoot (both consoles' Area Zero run frames of 2026-12-27 and
 # 2026-12-28, 1280x720: grass, gravel, the cave and the stations) and the
@@ -761,6 +765,34 @@ ga_images="
 (cd "$ga_dir/shifted" && "$tool" --spec "$ga_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/grass-ahead.shifted.probes.jsonl"
+
+lt_dir="$work/lone-tree"
+mkdir -p "$lt_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" lone-tree > "$lt_dir/spec.json"
+lt_images="
+  $(cd "$here" && ls images/lone-tree/*.jpg)
+  images/grass-ahead/lawn-below-ramp.jpg
+  images/grass-ahead/river-ahead.jpg
+  images/grass-ahead/slope-in-shade.jpg
+  images/overworld-pokemon/girafarig-straight-ahead.jpg
+  images/overworld-pokemon/none-ledge.jpg
+  images/standout-pokemon/girafarig-by-arven.jpg
+  images/standout-pokemon/none-tree-close.jpg
+  images/standout-pokemon/none-white-flowers.jpg
+  images/standout-pokemon/raichu-before-rock.jpg
+  images/standout-pokemon/venomoth-and-item-beam.jpg
+  images/walkable-ground/open-meadow.jpg
+  images/walkable-ground/rock-wall-ahead.jpg
+  images/walkable-ground/sunlit-meadow-open.jpg
+  images/walkable-ground/violet-level-meadow.jpg
+"
+(cd "$here" && "$tool" --spec "$lt_dir/spec.json" --viewport native $lt_images) \
+  > "$here/fixtures/lone-tree.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$lt_dir/shifted" $lt_images)
+(cd "$lt_dir/shifted" && "$tool" --spec "$lt_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/lone-tree.shifted.probes.jsonl"
 
 fu_dir="$work/floor-underfoot"
 mkdir -p "$fu_dir/shifted"

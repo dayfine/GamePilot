@@ -342,6 +342,7 @@ let () =
       print (Sv_readers.Grass_edge.line_probes ~picture:native)
   | [| _; "grass-ahead" |] ->
       print (Sv_readers.Grass_ahead.probes ~picture:native)
+  | [| _; "lone-tree" |] -> print (Sv_readers.Lone_tree.probes ~picture:native)
   | [| _; "floor-underfoot" |] ->
       print (Sv_readers.Floor_underfoot.probes ~picture:native)
   | [| _; "walkable-ground" |] ->
