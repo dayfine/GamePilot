@@ -1,9 +1,15 @@
 module Legs = Sv_rules.Route_legs
 
+type passing = {
+  last : Way_shown.sight option;
+      (** [None] after a break: the player may be on its other side since *)
+  beside : bool;  (** it was last seen well to its side *)
+}
+
 type t = {
   legs : Legs.leg list;  (** the one the player is on first *)
   came_from : bool;  (** the ground its end comes after was run on *)
-  beside : bool;  (** the landmark it passes was last seen well to its side *)
+  passing : passing option;  (** the landmark it passes, once seen *)
   since_ms : float option;
       (** its end has shown in every picture that tells since *)
   told_ms : float;  (** the last picture that told of its end *)
@@ -15,27 +21,64 @@ let hold_ms = 700.
 (* Between two pictures that tell further apart anything may have shown. *)
 let longest_gap_ms = 600.
 
-(* A landmark lost nearer the picture's middle is hidden, not passed. *)
+(* A landmark lost nearer the picture's middle, with no other of its kind to be
+   seen, is hidden, not passed. *)
 let to_the_side_deg = 15.
+
+(* Readings of one landmark can lie this far clear of each other. *)
+let same_within_deg = 5.
+
+(* From the picture's middle to its edge. *)
+let half_view_deg = Sv_rules.Camera_focal.(degrees_right full_hd_width_px)
 
 let start legs =
   {
     legs;
     came_from = false;
-    beside = false;
+    passing = None;
     since_ms = None;
     told_ms = Float.neg_infinity;
   }
 
 let leg t = match t.legs with [] -> None | leg :: _ -> Some leg
 
-let is_beside (look : Way_shown.t) (side : Legs.side) sight =
-  let right =
-    Sv_rules.Goal_route.wrap (Way_shown.middle sight -. look.camera)
-  in
+(* How far right of the picture's middle, in degrees. *)
+let in_picture (look : Way_shown.t) sight =
+  Sv_rules.Goal_route.wrap (Way_shown.middle sight -. look.camera)
+
+let is_beside look (side : Legs.side) sight =
+  let right = in_picture look sight in
   match side with
   | Right -> right >= to_the_side_deg
   | Left -> right <= -.to_the_side_deg
+
+(* As the player runs past a landmark, its heading moves to its own side. So one
+   that shows clear of it on the other side is another of its kind. *)
+let is_another (side : Legs.side) ~(last : Way_shown.sight)
+    (sight : Way_shown.sight) =
+  let clear =
+    match side with
+    | Right -> last.left -. sight.right
+    | Left -> sight.left -. last.right
+  in
+  Sv_rules.Goal_route.wrap clear > same_within_deg
+
+(* The landmark it passes in this picture, if it is still to be seen. *)
+let followed t side (look : Way_shown.t) name =
+  let is_it sight =
+    match t.passing with
+    | Some { last = Some last; _ } -> not (is_another side ~last sight)
+    | Some { last = None; _ } | None -> true
+  in
+  Option.bind (Way_shown.sight_of look name) (fun sight ->
+      if is_it sight then Some sight else None)
+
+let sees_it_pass t side look landmark =
+  match followed t side look landmark with
+  | None -> t
+  | Some sight ->
+      let beside = is_beside look side sight in
+      { t with passing = Some { last = Some sight; beside } }
 
 (* What the leg's end needs to have come before it. *)
 let before t (leg : Legs.leg) (look : Way_shown.t) =
@@ -45,33 +88,48 @@ let before t (leg : Legs.leg) (look : Way_shown.t) =
         t.came_from || Option.is_none after || look.ground = after
       in
       { t with came_from }
-  | Passed _, Some (Pass { landmark; on }) ->
-      let beside =
-        Way_shown.sight_of look landmark
-        |> Option.fold ~none:t.beside ~some:(is_beside look on)
-      in
-      { t with beside }
+  | Passed _, Some (Pass { landmark; on }) -> sees_it_pass t on look landmark
   | (Passed _ | In_sight _ | Scene _), _ -> t
+
+(* Only a picture of where it was last seen tells that it is there no more. *)
+let shows_its_place look last =
+  Float.abs (in_picture look last) <= half_view_deg
+
+let is_passed t side look name =
+  let is_gone = Option.is_none (followed t side look name) in
+  let another_shows = Option.is_some (Way_shown.sight_of look name) in
+  match t.passing with
+  | None -> false
+  | Some { beside; last } ->
+      let gone_from_view =
+        another_shows
+        && Option.fold ~none:false ~some:(shows_its_place look) last
+      in
+      is_gone && (beside || gone_from_view)
 
 (* Whether the picture shows the leg's end; [None] when it cannot be told. *)
 let shows_end t (leg : Legs.leg) (look : Way_shown.t) =
-  let in_view name = Option.is_some (Way_shown.sight_of look name) in
-  match leg.until with
-  | On_ground { ground; _ } ->
+  match (leg.until, leg.toward) with
+  | On_ground { ground; _ }, _ ->
       Option.map (fun g -> t.came_from && g = ground) look.ground
-  | In_sight name ->
+  | In_sight name, _ ->
       (* A reader misses a landmark in some pictures. *)
-      if in_view name then Some true else None
-  | Passed name -> Some (t.beside && not (in_view name))
-  | Scene _ -> Some false
+      Option.map (fun _ -> true) (Way_shown.sight_of look name)
+  | Passed name, Some (Pass { on; _ }) -> Some (is_passed t on look name)
+  | (Passed _ | Scene _), _ -> Some false
+
+(* A battle may have moved the player. *)
+let set_down t =
+  let anywhere passing = { passing with last = None } in
+  { t with passing = Option.map anywhere t.passing }
 
 let look t (look : Way_shown.t) =
   match t.legs with
   | [] -> t
   | leg :: rest -> (
-      let t = before t leg look in
-      let shown = shows_end t leg look in
       let unbroken = look.at_ms -. t.told_ms <= longest_gap_ms in
+      let t = before (if unbroken then t else set_down t) leg look in
+      let shown = shows_end t leg look in
       let since_ms = if unbroken then t.since_ms else None in
       let t =
         if Option.is_none shown then t else { t with told_ms = look.at_ms }
