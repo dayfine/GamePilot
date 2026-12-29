@@ -25,6 +25,11 @@ open Frlg_checkpoints
 
 let wire_log = "mg04_walk_two_fled_battles.wire.jsonl"
 
+(* The left foe's HP box, read since the log was recorded: only the Mail Glitch
+   double battle turns on it, never this walk. *)
+let new_probes =
+  Replay.Allowed [ "battle.foe_left.top"; "battle.foe_left.body" ]
+
 (* The state path as the committed log names it. *)
 let start_state = "mg04_start.ss"
 
@@ -76,7 +81,7 @@ let replayed_walk () =
   let world = Result.get_ok (Checkpoint_run.load_world ()) in
   let outcome =
     match
-      Replay.run
+      Replay.run ~new_probes
         (Result.get_ok (Replay.log_of_file wire_log))
         (fun () -> Checkpoint_run.run options world (walk_plan ()))
     with
