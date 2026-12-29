@@ -1,0 +1,206 @@
+(* Sv_readers.Beyond_grass on real pictures of a rock wall and of a river beyond
+   the grass, near and far, in the sun and in shade, and of lawns with neither;
+   then on each with its colours shifted nine ways; and strip by strip. *)
+open OUnit2
+open Matchers
+open Sv_readers
+
+type sight = {
+  rock : float option;  (** where it ends on the left, in degrees *)
+  bed : float option;  (** its middle *)
+}
+
+let expected =
+  [
+    ("wall-across", { rock = Some (-31.4); bed = None });
+    ("wall-corner-by-river", { rock = Some 8.7; bed = Some (-21.8) });
+    ("wall-far-right", { rock = Some 18.9; bed = Some (-19.9) });
+    (* Wrong: the waterfall's foot counts with the river, which is further left.
+    *)
+    ("wall-over-slope", { rock = Some (-2.2); bed = Some (-9.7) });
+    ("wall-behind-braviaries", { rock = Some (-8.7); bed = Some (-17.9) });
+    ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-7.6) });
+    (* Wrong: the pale gravel on the left counts with the river, which is nearly
+       ahead. *)
+    ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-25.5) });
+    (* The river is left of the player; the waterfall reads as its bed. *)
+    ("girafarig-downhill", { rock = Some 14.9; bed = Some 7.6 });
+    (* A Venomoth stands before the wall, and its end is read there. *)
+    ("slope-in-shade", { rock = Some 20.9; bed = None });
+    ("river-below-lawn", { rock = None; bed = Some (-7.6) });
+    ("river-close", { rock = None; bed = Some (-5.4) });
+    ("none-white-flowers", { rock = None; bed = Some (-9.7) });
+    (* The wall is on the left. *)
+    ("rock-wall-ahead", { rock = None; bed = None });
+    ("sunlit-meadow-open", { rock = None; bed = None });
+    (* Pale cliffs, and no river: read as one. *)
+    ("far-from-riverbank", { rock = Some 2.2; bed = Some (-19.9) });
+    ("open-meadow", { rock = None; bed = Some (-7.6) });
+    (* Wrong: the river fills the view, and what grass there is lies below the
+       strips, so it reads as rock all across. *)
+    ("river-ahead", { rock = Some (-37.3); bed = None });
+  ]
+
+let shifts = 9
+
+let fixture name =
+  Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
+
+let pictures = fixture "beyond-grass"
+let shifted = fixture "beyond-grass.shifted"
+let name_of path = Filename.remove_extension (Filename.basename path)
+let sight (path, _) = List.assoc (name_of path) expected
+let read probes = Beyond_grass.read { seq = 1; t_ms = 0.; probes }
+let rock probes = Option.bind (read probes) Beyond_grass.rock_on_the_right
+let bed probes = Option.bind (read probes) Beyond_grass.riverbed
+
+let is_at ?(within = 0.1) = function
+  | None -> is_none
+  | Some degrees -> is_some_and (float_equal ~epsilon:within degrees)
+
+let test_picture p =
+  fst p >:: fun _ ->
+  assert_that (rock (snd p)) (is_at (sight p).rock);
+  assert_that (bed (snd p)) (is_at (sight p).bed)
+
+let test_every_picture _ =
+  let n = List.length expected in
+  assert_that (List.length pictures) (equal_to n);
+  assert_that (List.length shifted) (equal_to (shifts * n))
+
+(* Shifted colours can hide a strip or two of the rock, or light it. *)
+let steady_within = 10.
+
+let kept wanted seen =
+  let shown =
+    List.filter_map
+      (fun p -> Option.map (fun at -> (at, seen (snd p))) (wanted (sight p)))
+      shifted
+  in
+  let near (at, seen) =
+    Option.fold ~none:false
+      ~some:(fun seen -> Float.abs (seen -. at) <= steady_within)
+      seen
+  in
+  (List.length (List.filter near shown), List.length shown)
+
+let rock_kept = kept (fun s -> s.rock) rock
+let bed_kept = kept (fun s -> s.bed) bed
+let least_rock_kept = 80
+let least_bed_kept = 80
+
+let test_steady _ =
+  assert_that (fst rock_kept) (ge (module Int_ord) least_rock_kept);
+  assert_that (fst bed_kept) (ge (module Int_ord) least_bed_kept)
+
+let strips = 40
+let grass_top = 300.
+
+let blob filter ?(fill = 1.) y h : Wire.Blob_find.blob =
+  {
+    filter;
+    x = 0.;
+    y;
+    w = 48.;
+    h;
+    fill;
+    stray = None;
+    score = None;
+    overlap = None;
+    ground = None;
+  }
+
+let grass = blob 0 grass_top 460.
+let over_grass ?fill filter = [ grass; blob ?fill filter 0. grass_top ]
+let rock_strip = over_grass 1
+let bed_strip = over_grass 3
+
+(* Strips as given, from the picture's left; plain grass elsewhere. *)
+let made_up given =
+  List.init strips (fun i ->
+      let blobs = Option.value (List.assoc_opt i given) ~default:[ grass ] in
+      ("sv.beyond_grass." ^ string_of_int i, Wire.Find { blobs }))
+
+let from_to a b blobs = List.init (b - a + 1) (fun i -> (a + i, blobs))
+
+(* Where a strip's left side lies: strip 20 begins at the picture's middle. *)
+let side strip = Some (Sv_rules.Camera_focal.degrees_right (strip *. 48.))
+
+let test_degrees _ =
+  let at = Sv_rules.Camera_focal.degrees_right in
+  assert_that (at 960.) (float_equal ~epsilon:0.001 0.);
+  assert_that (at (960. +. 1260.)) (float_equal ~epsilon:0.001 45.);
+  assert_that (at (960. -. 1260.)) (float_equal ~epsilon:0.001 (-45.))
+
+let test_rock_followed _ =
+  let ends given at = assert_that (rock (made_up given)) (is_at at) in
+  ends (from_to 25 39 rock_strip) (side 25.);
+  ends (from_to 25 39 (over_grass 2)) (side 25.);
+  ends (from_to 25 39 []) (side 25.);
+  (* Two strips without rock are a gap, three an end. *)
+  ends (from_to 25 30 rock_strip @ from_to 33 39 rock_strip) (side 25.);
+  ends (from_to 25 30 rock_strip @ from_to 34 39 rock_strip) (side 34.);
+  (* Three of the last five strips. *)
+  ends (from_to 35 37 rock_strip) (side 35.);
+  ends (from_to 34 36 rock_strip) None;
+  ends (from_to 0 30 rock_strip) None;
+  ends (from_to 25 39 bed_strip) None
+
+let test_bed_middle _ =
+  let middle given at = assert_that (bed (made_up given)) (is_at at) in
+  middle (from_to 10 14 bed_strip) (side 12.5);
+  (* The strip in the middle of them, however far the others lie. *)
+  middle (from_to 10 12 bed_strip @ from_to 30 31 bed_strip) (side 12.5);
+  middle (from_to 10 13 bed_strip) (side 12.5);
+  middle (from_to 10 12 bed_strip) None;
+  middle (from_to 10 14 rock_strip) None
+
+let test_right_above_the_grass _ =
+  let all blobs = from_to 30 39 blobs in
+  let is_rock blobs =
+    assert_that (rock (made_up (all blobs))) (is_at (side 30.))
+  in
+  let is_no_rock blobs = assert_that (rock (made_up (all blobs))) is_none in
+  is_rock (over_grass ~fill:0.45 1);
+  is_no_rock (over_grass ~fill:0.35 1);
+  (* Both rock colours together. *)
+  is_rock (over_grass ~fill:0.25 1 @ [ blob 2 ~fill:0.25 0. grass_top ]);
+  (* It ends 25 rows above the grass, or stands lower than the grass begins. *)
+  is_no_rock [ grass; blob 1 0. (grass_top -. 25.) ];
+  is_no_rock [ grass; blob 1 grass_top 200. ];
+  (* Grass on a ledge above does not count; the largest patch does. *)
+  is_rock (blob 0 20. 50. :: over_grass 1);
+  is_rock (blob 0 ~fill:0.2 0. 700. :: over_grass 1);
+  (* The grass reaches the picture's top. *)
+  is_no_rock [ blob 0 6. 700.; blob 1 0. 6. ];
+  is_rock [ blob 0 7. 700.; blob 1 0. 7. ]
+
+let test_missing_strip _ =
+  assert_bool "all there" (Option.is_some (read (made_up [])));
+  assert_bool "one missing" (Option.is_none (read (List.tl (made_up []))))
+
+let print_headroom () =
+  let line what (kept, all) held =
+    Printf.printf
+      "beyond-grass: with shifted colours the %s stays within %.0f degrees in \
+       %d of %d pictures (%d held)\n\
+       %!"
+      what steady_within kept all held
+  in
+  line "rock's end" rock_kept least_rock_kept;
+  line "riverbed's middle" bed_kept least_bed_kept
+
+let () =
+  print_headroom ();
+  run_test_tt_main
+    ("sv beyond_grass"
+    >::: [
+           "every picture is there" >:: test_every_picture;
+           "pictures" >::: List.map test_picture pictures;
+           "most readings stay in shifted colours" >:: test_steady;
+           "columns to degrees" >:: test_degrees;
+           "rock is followed from the right edge" >:: test_rock_followed;
+           "the riverbed's middle" >:: test_bed_middle;
+           "what stands right above the grass" >:: test_right_above_the_grass;
+           "every strip is needed" >:: test_missing_strip;
+         ])

@@ -15,3 +15,7 @@ val px : width_px:float -> float
 
 val widths : float
 (** The focal length in frame widths, any width. *)
+
+val degrees_right : float -> float
+(** How far right of where the camera looks a full-HD picture's column lies, in
+    degrees; negative to the left. *)

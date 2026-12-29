@@ -167,7 +167,5 @@ let read line m =
   | _ -> None
 
 let degrees_right row =
-  let half_turn = 180. in
-  let middle = float_of_int row.box.x +. (float_of_int row.box.w /. 2.) in
-  let off = middle -. (Sv_rules.Camera_focal.full_hd_width_px /. 2.) in
-  Float.atan (off /. Sv_rules.Camera_focal.full_hd_px) *. half_turn /. Float.pi
+  Sv_rules.Camera_focal.degrees_right
+    (float_of_int row.box.x +. (float_of_int row.box.w /. 2.))
