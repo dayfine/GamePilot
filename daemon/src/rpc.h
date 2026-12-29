@@ -135,6 +135,8 @@ struct ProbeSpec {
   UprightQuadsSpec upright_quads;
   // core.ocr@1 only.
   OcrSpec ocr;
+  // core.pixel_shifts@1 only.
+  PixelShiftsProbeSpec pixel_shifts;
 };
 
 struct SubscribeParams {

@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 1812,
+    "load": 0,
+    "t_ms": 30200.0,
+    "probes": {
+      "ground": {
+        "kind": "core.pixel_shifts@1",
+        "seq": 1805,
+        "t_ms": 30083.3,
+        "dt_ms": 216.7,
+        "cols": 3,
+        "rows": 2,
+        "dx": "EADY/wAAAQD///9/",
+        "dy": "AAAAAQD/CAAAgIAA",
+        "miss": "AAEY//8I"
+      }
+    }
+  }
+}

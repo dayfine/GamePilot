@@ -4,7 +4,7 @@
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe spec. *)
 
-type box = { x : float; y : float; w : float; h : float }
+type box = Probe_box.t = { x : float; y : float; w : float; h : float }
 (** Where a probe looks: left, top, width and height, normalized 0..1 to the
     game picture (the [hello] backend's [viewport]), not to the frame. *)
 
@@ -51,6 +51,7 @@ type probe_spec = {
   upright_quads : Upright_quads.params option;
       (** [core.upright_quads@1] only *)
   ocr : Ocr.params option;  (** [core.ocr@1] only *)
+  pixel_shifts : Pixel_shifts.params option;  (** [core.pixel_shifts@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -96,6 +97,9 @@ val upright_quads_kind : string
 
 val ocr_kind : string
 (** ["core.ocr@1"], the kind {!ocr_probe} subscribes. *)
+
+val pixel_shifts_kind : string
+(** ["core.pixel_shifts@1"], the kind {!pixel_shifts_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -207,6 +211,11 @@ val upright_quads_probe :
 val ocr_probe :
   id:string -> box:box -> delivery:delivery -> Ocr.params -> probe_spec
 (** [core.ocr@1]: the text of the one line in [box]. *)
+
+val pixel_shifts_probe :
+  id:string -> box:box -> delivery:delivery -> Pixel_shifts.params -> probe_spec
+(** A [core.pixel_shifts@1] probe: how far each part of the picture moved since
+    an earlier one. The daemon refuses a [box] that is not the whole picture. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or

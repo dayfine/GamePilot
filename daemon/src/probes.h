@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "keyframe_match.h"
+#include "pixel_shifts.h"
 #include "viewport.h"
 
 namespace gamepilot {
@@ -253,10 +254,26 @@ struct OcrText {
   double confidence = 0;  // the characters' mean probability, 0 for no text
 };
 
+// Settings for core.pixel_shifts@1. "Work pixels" are those of the picture
+// resized to work_width.
+struct PixelShiftsProbeSpec {
+  int work_width = 320;    // height by the picture's aspect
+  double min_dt_ms = 0;    // pictures closer than this to the last are skipped
+  PixelShiftsSpec shifts;  // step in work pixels
+};
+
+struct PixelShiftsReading {
+  // The newer of the two pictures, which an earlier frame may have brought.
+  std::int64_t seq = 0;
+  double t_ms = 0;
+  double dt_ms = 0;    // from the older one to it
+  PixelShifts shifts;  // in work pixels
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
                  FindResult, GrayPixels, MotionFlowResult, KeyframeMatch,
-                 CameraPlace, UprightQuads, OcrText>;
+                 CameraPlace, UprightQuads, OcrText, PixelShiftsReading>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -270,6 +287,7 @@ inline constexpr std::string_view kKeyframeMatchKind = "core.keyframe_match@1";
 inline constexpr std::string_view kCameraPlaceKind = "core.camera_place@1";
 inline constexpr std::string_view kUprightQuadsKind = "core.upright_quads@1";
 inline constexpr std::string_view kOcrKind = "core.ocr@1";
+inline constexpr std::string_view kPixelShiftsKind = "core.pixel_shifts@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();

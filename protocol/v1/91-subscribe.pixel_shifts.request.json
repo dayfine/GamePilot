@@ -1,0 +1,30 @@
+{
+  "jsonrpc": "2.0",
+  "id": 89,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "ground",
+        "kind": "core.pixel_shifts@1",
+        "box": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "delivery": "latest",
+        "focal": 0.65625,
+        "work_width": 320,
+        "step": 4,
+        "planes": [
+          {
+            "up": [0.0, -0.93969, -0.34202],
+            "move_per_s": [0.0, -0.82941, 2.27877]
+          }
+        ],
+        "min_dt_ms": 200.0
+      }
+    ]
+  }
+}
