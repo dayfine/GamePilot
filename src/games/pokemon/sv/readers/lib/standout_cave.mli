@@ -3,9 +3,11 @@
     cave alone: over grass, water or shaded rock it reads people and stones as
     Pokémon.
 
-    Not read: a blue, violet, grey or dark Pokémon, most small far ones, and one
-    narrower than the player right beside them. Part of a person can be read as
-    a Pokémon. *)
+    A shape with some skin, red hair or orange cloth in it is a person.
+
+    Not read: a blue, violet, grey or dark Pokémon, most small far ones, one
+    that touches a person, a narrow one right beside the player, and a Garganacl
+    cut off there. A bag, glove or shoe can still be read as a Pokémon. *)
 
 val stone : Wire.Blob_find.filter
 (** The colour of the cave's floor, lit or shaded. *)
