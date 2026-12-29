@@ -18,6 +18,9 @@ val name_probes :
 val number_probes : picture:Wire.box -> Wire.probe_spec list
 (** The numbers' pixels: HP and SP of each card, and the money. *)
 
+val money_probe : picture:Wire.box -> Wire.probe_spec list
+(** The money's pixels alone; {!number_probes} has them too. *)
+
 val members :
   cast:Party_cast.t ->
   Effects.measurements ->
@@ -31,5 +34,6 @@ val cards :
   (Party_place.t * card) list option
 (** The eight cards with their numbers; [None] unless all of them read. *)
 
-val money : Effects.measurements -> int option
-(** The money held; not shown on the formation page. *)
+val money : cast:Party_cast.t -> Effects.measurements -> int option
+(** The money held; [None] unless {!members} reads, because a battle shows a
+    member's HP in the same place. Not shown on the formation page. *)

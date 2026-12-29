@@ -4,7 +4,7 @@
 # - fixtures/scenes.probes.jsonl: every scene under scenes/<theme>/*.jpg (battle,
 #   menu and field: 1080p captures at JPEG quality 70 or 720p recording frames;
 #   other: 720p recording frames that show none of them) with every reader's
-#   probes but the cards' numbers;
+#   probes but the cards' HP and SP;
 # - fixtures/cards.probes.jsonl: the cards' names and numbers on the menu scenes
 #   named below (the numbers' pixels are large, so not on every scene);
 # - fixtures/shifted.probes.jsonl and fixtures/cards_shifted.probes.jsonl: the
