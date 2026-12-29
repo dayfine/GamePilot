@@ -1,0 +1,27 @@
+(** The eight cards beside the ship's menu: who stands where and their HP and
+    SP, and the money above them. Its probes send the numbers' pixels: subscribe
+    them only for a read. *)
+
+type points = { now : int; most : int }
+(** HP or SP, as the card writes it. *)
+
+type card = { member : Party_member.t; hp : points; sp : points }
+(** One card. *)
+
+val name_probes :
+  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
+(** Every member's name on every card. *)
+
+val number_probes : picture:Wire.box -> Wire.probe_spec list
+(** The numbers' pixels: HP and SP of each card, and the money. *)
+
+val members :
+  Effects.measurements -> (Party_member.place * Party_member.t) list option
+(** Who stands in each of the eight places; [None] unless every card shows one
+    name and all eight differ. *)
+
+val cards : Effects.measurements -> (Party_member.place * card) list option
+(** The eight cards with their numbers; [None] unless all of them read. *)
+
+val money : Effects.measurements -> int option
+(** The money held; not shown on the formation page. *)

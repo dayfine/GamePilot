@@ -10,6 +10,7 @@ changelog:
         - "game:plza"
         - "game:sv"
         - "game:swsh"
+        - "game:octopath0"
     - title: Hub UI
       labels:
         - "area:ui"

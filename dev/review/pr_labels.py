@@ -25,7 +25,7 @@ import os
 import subprocess
 import sys
 
-GAMES = ("game:frlg", "game:bdsp", "game:sv", "game:plza", "game:swsh")
+GAMES = ("game:frlg", "game:bdsp", "game:sv", "game:plza", "game:swsh", "game:octopath0")
 CORE = "core"
 CAP = 5
 LIST_LIMIT = "300"
