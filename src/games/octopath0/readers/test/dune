@@ -1,0 +1,24 @@
+(executable
+ (name write_probe_spec)
+ (modules write_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.octopath0_readers))
+
+(test
+ (name test_scenes)
+ (modules test_scenes)
+ (deps fixtures/scenes.probes.jsonl)
+ (libraries
+  gamepilot.effects
+  gamepilot.table_test
+  gamepilot.reader_test_scenes
+  gamepilot.octopath0_readers))
+
+(test
+ (name test_party_cards)
+ (modules test_party_cards)
+ (deps fixtures/cards.probes.jsonl)
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.table_test
+  gamepilot.octopath0_readers))
