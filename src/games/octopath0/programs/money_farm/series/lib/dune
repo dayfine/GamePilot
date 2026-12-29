@@ -1,0 +1,16 @@
+(library
+ (name octopath0_money_farm_series)
+ (public_name gamepilot.octopath0_money_farm_series)
+ (libraries
+  yojson
+  gamepilot.engine_run
+  gamepilot.engine_series
+  gamepilot.json_field
+  gamepilot.live_run
+  gamepilot.octopath0_money_farm
+  gamepilot.repo_io
+  gamepilot.run_flags
+  gamepilot.run_options
+  gamepilot.switch
+  gamepilot.watch_report
+  gamepilot.wire))

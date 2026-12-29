@@ -233,9 +233,8 @@ let bdsp_story =
 
 let octopath0 =
   switch_only_family ~game:"Octopath 0"
-    ~load_title:(fun ~plan_dir:_ _ -> Error "octopath0 has no plans yet")
-    ~run_series:(no_runner "octopath0 has no runner yet.")
-    ()
+    ~load_title:Octopath0_money_farm_series.Money_farm_runs.load_title
+    ~run_series:Octopath0_money_farm_series.Money_farm_runs.run_series ()
 
 let all =
   [

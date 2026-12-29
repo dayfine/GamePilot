@@ -1,0 +1,11 @@
+(tests
+ (names test_ship_healing test_trips)
+ (modules test_ship_healing test_trips scripted_menu)
+ (deps
+  (glob_files ../../assets/walks/*.tsv))
+ (libraries
+  gamepilot.octopath0_actions
+  gamepilot.octopath0_readers
+  gamepilot.switch
+  gamepilot.table_test
+  gamepilot.wire))

@@ -1,0 +1,157 @@
+module Cursor = Octopath0_readers.Battle_cursor
+module Member = Octopath0_readers.Party_member
+module Screen = Octopath0_readers.Battle_screen
+module Words = Octopath0_readers.Battle_words
+
+type beat =
+  | Turn of {
+      actor : Member.t;
+      row : int;
+      opens_on : Cursor.t;
+      fallen : Member.place list;
+      max_boost : bool;
+    }
+  | Message of Words.message
+  | Playing of Member.place list
+  | Nothing
+
+(* Where an open turn's menus are. *)
+type menu =
+  | At of Cursor.t
+  | Target of string * Member.place option  (** a skill's target *)
+
+type game = {
+  mutable beats : beat list;
+  mutable menu : menu option;  (** [None]: as the turn opened *)
+  mutable partner : bool;  (** ZR brought the back partner in *)
+  mutable boosts : int;
+  mutable own_list : bool;  (** the open skill list is 自己的技能 *)
+  moves : Buffer.t;
+}
+
+let front row : Member.place = { row; side = Front }
+let commands = 7
+let skills = 5
+
+let confirm game move =
+  Buffer.add_string game.moves (move ^ "; ");
+  game.beats <- List.tl game.beats;
+  game.menu <- None;
+  game.partner <- false;
+  game.boosts <- 0
+
+let actor_of game actor = if game.partner then Member.Thief else actor
+
+let press_a game actor = function
+  | At (Commands 5) -> confirm game (Member.name actor ^ " defends")
+  | At (Commands 6) -> confirm game (Member.name actor ^ " escapes")
+  | At (Commands r) ->
+      game.own_list <- r = 1;
+      game.menu <- Some (At (Skills 0))
+  | At (Skills r) ->
+      let list = if game.own_list then "own" else "learned" in
+      let skill =
+        Printf.sprintf "%s %s %d boost %d" (Member.name actor) list r
+          game.boosts
+      in
+      let ally =
+        if (not game.own_list) && r = 0 then Some (front 0) else None
+      in
+      game.menu <- Some (Target (skill, ally))
+  | Target (skill, None) -> confirm game skill
+  | Target (skill, Some at) ->
+      confirm game (skill ^ " on " ^ Member.place_text at)
+
+let shift by count r = (r + by + count) mod count
+
+let press_arrow game by = function
+  | At (Commands r) -> game.menu <- Some (At (Commands (shift by commands r)))
+  | At (Skills r) -> game.menu <- Some (At (Skills (shift by skills r)))
+  | Target (skill, Some at) ->
+      let at =
+        { at with row = shift by (List.length Member.places / 2) at.row }
+      in
+      game.menu <- Some (Target (skill, Some at))
+  | Target (_, None) -> ()
+
+let press game button =
+  match game.beats with
+  | Turn t :: _ -> (
+      let menu = Option.value ~default:(At t.opens_on) game.menu in
+      let actor = actor_of game t.actor in
+      match (button, menu) with
+      | Wire.A, _ -> press_a game actor menu
+      | Up, _ -> press_arrow game (-1) menu
+      | Down, _ -> press_arrow game 1 menu
+      | B, At (Skills _) ->
+          game.menu <- Some (At (Commands (if game.own_list then 1 else 2)))
+      | R, At (Skills _) -> game.boosts <- Int.min 3 (game.boosts + 1)
+      | L, At (Skills _) -> game.boosts <- Int.max 0 (game.boosts - 1)
+      | ZR, At (Commands _) -> game.partner <- true
+      | _ -> ())
+  | _ -> ()
+
+let no_words : Words.t = { actor = None; boost = None; message = None }
+
+let blank : Screen.t =
+  { cursor = None; panel = None; ally = None; words = no_words }
+
+let turn_screen game ~actor ~row ~opens_on ~fallen ~max_boost : Screen.t =
+  let menu = Option.value ~default:(At opens_on) game.menu in
+  let cursor, ally =
+    match menu with At c -> (Some c, None) | Target (_, ally) -> (None, ally)
+  in
+  let boost : Words.boost =
+    match game.boosts with
+    | 0 -> Unboosted
+    | 3 when max_boost -> Full
+    | _ -> Partly
+  in
+  let actor = if cursor = None then None else Some (actor_of game actor) in
+  {
+    cursor;
+    ally;
+    panel = Some { acting_row = Some row; fallen };
+    words = { actor; boost = Some boost; message = None };
+  }
+
+let screen game =
+  match game.beats with
+  | Turn { actor; row; opens_on; fallen; max_boost } :: _ ->
+      turn_screen game ~actor ~row ~opens_on ~fallen ~max_boost
+  | Message m :: _ -> { blank with words = { no_words with message = Some m } }
+  | Playing fallen :: _ ->
+      { blank with panel = Some { acting_row = None; fallen } }
+  | Nothing :: _ | [] -> blank
+
+(* Time passes only while nothing waits for a press. *)
+let rec await game ~timeout_ms holds =
+  let s = screen game in
+  if holds s then Some s
+  else
+    match game.beats with
+    | (Message _ | Playing _ | Nothing) :: (_ :: _ as later) ->
+        game.beats <- later;
+        await game ~timeout_ms holds
+    | _ -> None
+
+let steps beats =
+  let game =
+    {
+      beats;
+      menu = None;
+      partner = false;
+      boosts = 0;
+      own_list = true;
+      moves = Buffer.create 256;
+    }
+  in
+  let steps : Octopath0_actions.Battle_turn.game_steps =
+    {
+      await = (fun ~timeout_ms holds -> await game ~timeout_ms holds);
+      press = press game;
+      wait = ignore;
+      log = ignore;
+    }
+  in
+  (steps, fun () -> Buffer.contents game.moves)

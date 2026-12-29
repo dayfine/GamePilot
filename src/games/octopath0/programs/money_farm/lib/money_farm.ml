@@ -1,66 +1,100 @@
-type goal = { rounds : int; money : int option }
-type battle_end = Paid | Given_up of Reset_rule.reason
+module Healing = Octopath0_actions.Ship_healing
+
+type goal = { paid_rounds : int; money : int option }
 
 type game_steps = {
-  read_money : unit -> (int, string) result;
-  needs_rest : unit -> (bool, string) result;
-  rest : unit -> (unit, string) result;
+  rest : unit -> (Healing.result, string) result;
   find_battle : unit -> (unit, string) result;
-  fight : unit -> (battle_end, string) result;
+  fight : unit -> (Octopus_battle.t, string) result;
+  return_to_ship : unit -> (unit, string) result;
   reset : unit -> (unit, string) result;
   log : string -> unit;
 }
 
-type progress = { fought : int; paid : int; earned : int }
+type progress = { paid : int; resets : int; earned : int }
 type failure = { why : string; so_far : progress }
 
 let ( let* ) = Result.bind
+let most_resets_in_a_row = 5
 
 let met goal progress =
-  progress.fought >= goal.rounds
+  progress.paid >= goal.paid_rounds
   || Option.fold ~none:false ~some:(fun m -> progress.earned >= m) goal.money
 
-let rest_if_needed steps =
-  let* tired = steps.needs_rest () in
-  if tired then steps.rest () else Ok ()
-
-let fight_one steps =
-  let* () = rest_if_needed steps in
+(* One round, from the ship to the ship. *)
+let round steps =
   let* () = steps.find_battle () in
-  let* battle_end = steps.fight () in
-  match battle_end with
-  | Paid -> Ok 1
-  | Given_up reason ->
-      steps.log (Printf.sprintf "Reset: %s." (Reset_rule.text reason));
-      let* () = steps.reset () in
-      Ok 0
+  let* battle = steps.fight () in
+  let* () =
+    match battle.ending with
+    | Paid -> steps.return_to_ship ()
+    | Given_up _ -> steps.reset ()
+  in
+  Ok battle
 
-let round steps ~start_money progress =
-  let* paid = fight_one steps in
-  let* money = steps.read_money () in
-  Ok
-    {
-      fought = progress.fought + 1;
-      paid = progress.paid + paid;
-      earned = money - start_money;
-    }
+let count progress (battle : Octopus_battle.t) =
+  match battle.ending with
+  | Paid -> { progress with paid = progress.paid + 1 }
+  | Given_up _ -> { progress with resets = progress.resets + 1 }
 
-let log_progress steps goal p =
+(* [before] is the rest before the round, [after] the one after it. The back row
+   regains SP in a battle, so the SP is what the party is short of. *)
+let log_round steps goal progress (battle : Octopus_battle.t)
+    ~(before : Healing.result) ~(after : Healing.result) =
+  let ending =
+    match battle.ending with
+    | Paid -> "paid"
+    | Given_up reason -> "reset, " ^ Reset_rule.text reason
+  in
+  let sp = Int.max 0 (before.sp_left - after.sp_found) + after.sp_spent in
   steps.log
-    (Printf.sprintf "Battle %d of %d: %d paid, %d money earned." p.fought
-       goal.rounds p.paid p.earned)
+    (Printf.sprintf
+       "Round %d: %s; %d down, %d SP spent; %d of %d rounds paid, %d resets, \
+        %d money earned."
+       (progress.paid + progress.resets)
+       ending battle.fallen sp progress.paid goal.paid_rounds progress.resets
+       progress.earned)
 
-let rec farm steps goal ~start_money progress =
-  if met goal progress then Ok progress
+type state = {
+  progress : progress;
+  rested : Healing.result;  (** the last rest *)
+  start_money : int;
+  row_of_resets : int;
+}
+
+let next_state steps goal now battle =
+  let progress = count now.progress battle in
+  match steps.rest () with
+  | Error why -> Error { why; so_far = progress }
+  | Ok rested ->
+      let earned = rested.money - now.start_money in
+      let progress = { progress with earned } in
+      log_round steps goal progress battle ~before:now.rested ~after:rested;
+      let row_of_resets =
+        match battle.ending with
+        | Octopus_battle.Paid -> 0
+        | Given_up _ -> now.row_of_resets + 1
+      in
+      Ok { now with progress; rested; row_of_resets }
+
+let may_go_on now =
+  if now.row_of_resets >= most_resets_in_a_row then
+    Error (Printf.sprintf "%d resets in a row" now.row_of_resets)
+  else now.rested.fit
+
+let rec farm steps goal now =
+  let stop why = Error { why; so_far = now.progress } in
+  if met goal now.progress then Ok now.progress
   else
-    match round steps ~start_money progress with
-    | Error why -> Error { why; so_far = progress }
-    | Ok progress ->
-        log_progress steps goal progress;
-        farm steps goal ~start_money progress
+    match Result.bind (may_go_on now) (fun () -> round steps) with
+    | Error why -> stop why
+    | Ok battle ->
+        Result.bind (next_state steps goal now battle) (farm steps goal)
 
 let run steps goal =
-  let nothing = { fought = 0; paid = 0; earned = 0 } in
-  match steps.read_money () with
-  | Error why -> Error { why; so_far = nothing }
-  | Ok start_money -> farm steps goal ~start_money nothing
+  let progress = { paid = 0; resets = 0; earned = 0 } in
+  match steps.rest () with
+  | Error why -> Error { why; so_far = progress }
+  | Ok rested ->
+      let start_money = rested.money in
+      farm steps goal { progress; rested; start_money; row_of_resets = 0 }

@@ -1,3 +1,9 @@
-(test
- (name test_money_farm)
- (libraries gamepilot.table_test gamepilot.octopath0_money_farm))
+(tests
+ (names test_money_farm test_octopus_battle)
+ (modules test_money_farm test_octopus_battle scripted_battle)
+ (libraries
+  gamepilot.octopath0_actions
+  gamepilot.octopath0_money_farm
+  gamepilot.octopath0_readers
+  gamepilot.table_test
+  gamepilot.wire))

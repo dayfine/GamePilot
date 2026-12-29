@@ -8,16 +8,18 @@ let game =
     switch = None;
   }
 
-let max_battles = 9999
+let max_rounds = 9999
 let max_money = 9_999_999
 
 let money_farm_options : Run_options.declared list =
   [
     {
       key = "rounds";
-      value = Int_range (1, max_battles);
-      presence = Default "50";
-      doc = "The most battles to fight before stopping.";
+      value = Int_range (1, max_rounds);
+      presence = Default "75";
+      doc =
+        "The rounds to play: each must take the money and end on the ship, so \
+         a round that ends in a reset does not count.";
     };
     {
       key = "money";
@@ -31,8 +33,9 @@ let money_farm =
   Descriptor.make ~id:"octopath0.money_farm" ~game ~name:"Money Farm"
     ~category:Farming
     ~description:
-      "Fights battles in one spot for money, resting when needed (skeleton: \
-       cannot run yet)."
+      "Takes one enemy's money and escapes, again and again, healing on the \
+       ship between rounds."
+    ~checkpoints:"src/games/octopath0/programs/money_farm/plans"
     ~doc:"docs/guide/octopath0/money_farm.md" ~backends:[ Switch ]
     ~viewport:Native ~rules:Octopath0 ~options:money_farm_options ()
 

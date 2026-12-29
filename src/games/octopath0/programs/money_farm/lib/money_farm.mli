@@ -1,47 +1,46 @@
-(** Octopath Traveler 0's money farm: rest when needed, find the battle, take
-    the enemy's money and escape, until the goal is met. A battle that
-    {!Reset_rule} gives up is played again after a reset. It decides only;
+(** Octopath Traveler 0's money farm: on the ship, heal the party; land, let the
+    octopus pay, escape and walk back; until enough rounds have paid. A battle
+    that {!Reset_rule} gives up is followed by a reset. It decides only;
     {!game_steps} reads and plays the game. GamePilot's own. *)
 
 type goal = {
-  rounds : int;  (** the most battles to fight *)
-  money : int option;  (** stop once this much is earned *)
+  paid_rounds : int;  (** The rounds that must pay and end on the ship. *)
+  money : int option;  (** Stop once this much is earned, too. *)
 }
 (** When the farm stops. *)
 
-(** How a battle ended. *)
-type battle_end =
-  | Paid  (** the money was taken and the party is back on the field *)
-  | Given_up of Reset_rule.reason  (** the game must be reset *)
-
 type game_steps = {
-  read_money : unit -> (int, string) result;  (** the money held now *)
-  needs_rest : unit -> (bool, string) result;
-      (** whether the party is too weak for another battle *)
-  rest : unit -> (unit, string) result;
-      (** recover and come back to the farming spot *)
-  find_battle : unit -> (unit, string) result;  (** walk until one starts *)
-  fight : unit -> (battle_end, string) result;
-      (** play the battle until it pays or is given up *)
+  rest : unit -> (Octopath0_actions.Ship_healing.result, string) result;
+      (** Heals the party in the ship's menu and closes it. *)
+  find_battle : unit -> (unit, string) result;
+      (** From the ship into the octopus. *)
+  fight : unit -> (Octopus_battle.t, string) result;
+      (** Plays the battle until the party is out or gives it up. *)
+  return_to_ship : unit -> (unit, string) result;
+      (** From the end of the battle to the ship, where the game saves. *)
   reset : unit -> (unit, string) result;
-      (** restart the game from its last save, at the farming spot *)
-  log : string -> unit;
+      (** Restarts the game from its last save, on the ship. *)
+  log : string -> unit;  (** One line of the run's log. *)
 }
 (** What the farm reads and does in the game. *)
 
 type progress = {
-  fought : int;  (** battles fought *)
-  paid : int;  (** battles that paid *)
-  earned : int;  (** money now less money at the start *)
+  paid : int;  (** Rounds that paid and ended on the ship. *)
+  resets : int;  (** Rounds that ended in a reset. *)
+  earned : int;  (** Money now less money at the start. *)
 }
 (** What a run has done so far. *)
 
 type failure = {
-  why : string;  (** the step that failed *)
-  so_far : progress;  (** up to the last finished round *)
+  why : string;  (** The step that failed. *)
+  so_far : progress;  (** Up to then. *)
 }
 (** Why a run stopped before its goal. *)
 
+val most_resets_in_a_row : int
+(** This many resets with no paid round between them stop the run. *)
+
 val run : game_steps -> goal -> (progress, failure) result
-(** Farm until [goal.rounds] battles are fought or [goal.money] is earned. The
-    first step that fails stops the run. *)
+(** Rests, then plays rounds until the goal is met, resting after each and
+    logging one line for it. The first step that fails stops the run, and so
+    does a party that is not fit for another round. *)

@@ -1,3 +1,9 @@
 (library
  (name octopath0_money_farm)
- (public_name gamepilot.octopath0_money_farm))
+ (public_name gamepilot.octopath0_money_farm)
+ (libraries
+  gamepilot.effects
+  gamepilot.octopath0_actions
+  gamepilot.octopath0_readers
+  gamepilot.switch
+  gamepilot.wire))
