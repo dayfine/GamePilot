@@ -13,6 +13,9 @@ let most_solid = 0.8
 (* A crown hangs above the player's waist; the lawn reaches lower. *)
 let lowest_foot = 750.
 
+(* The trunk and the branches cut a crown into pieces this close together. *)
+let widest_cut = 100.
+
 let whole : Switch.Native_box.t =
   {
     x = 0;
@@ -43,6 +46,23 @@ let is_smooth solid patch =
   List.fold_left (fun sum b -> sum +. area b) 0. parts
   > most_solid *. area patch
 
+let joined (a : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
+  let x = Float.min a.x b.x and y = Float.min a.y b.y in
+  let right = Float.max (a.x +. a.w) (b.x +. b.w) in
+  let foot = Float.max (a.y +. a.h) (b.y +. b.h) in
+  { a with x; y; w = right -. x; h = foot -. y }
+
+(* This piece of a crown with every other that hangs together with it, however
+   much higher or lower. *)
+let rec whole_crown (piece : Wire.Blob_find.blob) others =
+  let is_near (b : Wire.Blob_find.blob) =
+    b.x -. (piece.x +. piece.w) <= widest_cut
+    && piece.x -. (b.x +. b.w) <= widest_cut
+  in
+  match List.partition is_near others with
+  | [], _ -> piece
+  | near, rest -> whole_crown (List.fold_left joined piece near) rest
+
 let box_of (b : Wire.Blob_find.blob) : Switch.Native_box.t =
   {
     x = int_of_float b.x;
@@ -56,6 +76,11 @@ let read m =
   let is_crown (b : Wire.Blob_find.blob) =
     b.y +. b.h <= lowest_foot && not (is_smooth solid b)
   in
-  Switch.Find_probe.read m patches_id
-  |> List.sort (fun a b -> Float.compare (area b) (area a))
-  |> List.find_opt is_crown |> Option.map box_of
+  let largest_first =
+    Switch.Find_probe.read m patches_id
+    |> List.filter is_crown
+    |> List.sort (fun a b -> Float.compare (area b) (area a))
+  in
+  match largest_first with
+  | [] -> None
+  | largest :: others -> Some (box_of (whole_crown largest others))

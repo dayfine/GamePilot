@@ -1,13 +1,13 @@
 (* Sv_readers.Lone_tree on real pictures of Area Zero's trees far and near, in
    the sun and in shade, and of lawns and rock without one; then on each with
-   its colours shifted nine ways; and which of several patches it takes. *)
+   its colours shifted nine ways; and which of several patches it takes, and which it joins. *)
 open OUnit2
 open Matchers
 open Sv_readers
 
 type sight =
-  | Piece of int * int
-      (** the columns the largest unbroken piece of the crown stands between *)
+  | Crown of int * int
+      (** the columns the crown, or what is read of it, stands between *)
   | Either_tree of (int * int) list  (** any of these *)
   | Missed_tree  (** one is in the picture, and the reader does not see it *)
   | No_tree
@@ -15,20 +15,20 @@ type sight =
 let expected =
   [
     (* The whole crown, or all of it that is in the picture. *)
-    ("far-from-riverbank", Piece (612, 1080));
-    ("far-left-in-shade", Piece (111, 888));
-    ("whole-tree-ahead", Piece (610, 1401));
-    ("crown-over-middle", Piece (676, 1657));
-    ("girafarig-by-arven", Piece (1056, 1509));
-    ("raichu-before-rock", Piece (1200, 1560));
-    ("none-ledge", Piece (788, 1296));
-    (* Cut by the trunk or a branch: more leaves stand right of the piece. *)
-    ("crown-left-of-trunk", Piece (841, 1198));
-    ("cut-by-right-edge", Piece (1243, 1621));
-    ("venomoth-and-item-beam", Piece (628, 1138));
-    ("close-crown-overhead", Piece (1065, 1297));
-    (* More leaves stand left of the piece. *)
-    ("girafarig-straight-ahead", Piece (944, 1358));
+    ("far-from-riverbank", Crown (612, 1080));
+    ("far-left-in-shade", Crown (111, 888));
+    ("whole-tree-ahead", Crown (610, 1401));
+    ("crown-over-middle", Crown (676, 1657));
+    ("girafarig-by-arven", Crown (1056, 1509));
+    ("raichu-before-rock", Crown (1200, 1560));
+    ("none-ledge", Crown (788, 1296));
+    ("cut-by-right-edge", Crown (1243, 1919));
+    ("venomoth-and-item-beam", Crown (628, 1721));
+    ("girafarig-straight-ahead", Crown (684, 1358));
+    (* More leaves stand to the right: beyond the wide trunk, or in pieces too
+       small to count. *)
+    ("crown-left-of-trunk", Crown (841, 1427));
+    ("close-crown-overhead", Crown (1065, 1297));
     ("open-meadow", Either_tree [ (150, 609); (1824, 1920) ]);
     ("violet-level-meadow", Either_tree [ (276, 630); (1653, 1920) ]);
     (* Far off in haze; and from above, its crown against the lawn. *)
@@ -70,7 +70,7 @@ let test_picture p =
          seen)
   in
   match sight p with
-  | Piece (left, right) -> one_of [ (left, right) ]
+  | Crown (left, right) -> one_of [ (left, right) ]
   | Either_tree places -> one_of places
   | Missed_tree | No_tree -> assert_that seen is_none
 
@@ -78,16 +78,16 @@ let test_shifted_none p = fst p >:: fun _ -> assert_that (read (snd p)) is_none
 
 (* Shifted colours can part a crown or join it to the lawn. *)
 let left_edge_within = 100
-let least_steady = 80
+let least_steady = 90
 
 let left_edge_kept p =
   match (sight p, read (snd p)) with
-  | Piece (left, _), Some box -> abs (box.x - left) <= left_edge_within
+  | Crown (left, _), Some box -> abs (box.x - left) <= left_edge_within
   | _ -> false
 
 let crowns =
   List.filter
-    (fun p -> match sight p with Piece _ -> true | _ -> false)
+    (fun p -> match sight p with Crown _ -> true | _ -> false)
     shifted
 
 let without_a_tree = List.filter (fun p -> sight p = No_tree) shifted
@@ -127,14 +127,13 @@ let starts_at x read =
     (Option.map (fun (b : Switch.Native_box.t) -> b.x) read)
     (is_some_and (equal_to x))
 
+let box x y w h = is_some_and (equal_to { Switch.Native_box.x; y; w; h })
 let small = blob 100. 50. 200. 100.
 let large = blob 900. 300. 400. 200.
 
 let test_largest_but_the_lawn _ =
   starts_at 900 (read_patches [ small; lawn; large ]);
-  assert_that
-    (read_patches [ small; lawn; large ])
-    (equal_to (Some { Switch.Native_box.x = 900; y = 300; w = 400; h = 200 }));
+  assert_that (read_patches [ small; lawn; large ]) (box 900 300 400 200);
   assert_that (read_patches [ lawn ]) is_none;
   assert_that (read_patches []) is_none
 
@@ -142,6 +141,27 @@ let test_above_the_waist _ =
   let ending y = blob 900. (y -. 200.) 400. 200. in
   starts_at 900 (read_patches [ lawn; small; ending 750. ]);
   starts_at 100 (read_patches [ lawn; small; ending 751. ])
+
+(* [large] stands from 900 to 1300. *)
+let test_pieces_of_one_crown _ =
+  let read others = read_patches (large :: others) in
+  assert_that (read [ blob 1400. 200. 100. 50. ]) (box 900 200 600 300);
+  assert_that (read [ blob 1401. 200. 100. 50. ]) (box 900 300 400 200);
+  assert_that (read [ blob 700. 450. 100. 90. ]) (box 700 300 600 240);
+  assert_that (read [ blob 699. 450. 100. 90. ]) (box 900 300 400 200);
+  assert_that (read [ blob 1000. 10. 100. 90. ]) (box 900 10 400 490)
+
+let test_pieces_in_a_row _ =
+  let far = blob 1650. 300. 100. 100. and between = blob 1400. 300. 150. 100. in
+  assert_that (read_patches [ far; large ]) (box 900 300 400 200);
+  assert_that (read_patches [ far; large; between ]) (box 900 300 850 200)
+
+let test_only_leaves_are_joined _ =
+  let beside = blob ~fill:0.5 1400. 300. 200. 100. in
+  let solid = [ blob ~fill:1. 1400. 300. 100. 100. ] in
+  assert_that (read_patches [ large; beside ]) (box 900 300 700 200);
+  assert_that (read_patches ~solid [ large; beside ]) (box 900 300 400 200);
+  assert_that (read_patches [ large; lawn ]) (box 900 300 400 200)
 
 (* [large] has 40,000 pixels: two solid parts of it hold 31,600 or 32,400. *)
 let test_not_smooth _ =
@@ -176,6 +196,9 @@ let () =
            >::: List.map test_shifted_none without_a_tree;
            "most crowns stay in shifted colours" >:: test_most_steady;
            "the largest patch but the lawn" >:: test_largest_but_the_lawn;
+           "pieces of one crown" >:: test_pieces_of_one_crown;
+           "pieces in a row" >:: test_pieces_in_a_row;
+           "only leaves are joined" >:: test_only_leaves_are_joined;
            "a crown is above the waist" >:: test_above_the_waist;
            "a smooth patch is no tree" >:: test_not_smooth;
            ( "nothing without the probes" >:: fun _ ->
