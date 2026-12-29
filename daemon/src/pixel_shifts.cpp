@@ -46,6 +46,11 @@ cv::Mat landings(const cv::Mat& shift) {
   return landing;
 }
 
+bool lies_in(cv::Size size, cv::Vec2f point) {
+  return point[0] >= 0 && point[0] <= static_cast<float>(size.width - 1) &&
+         point[1] >= 0 && point[1] <= static_cast<float>(size.height - 1);
+}
+
 // Reads flows of two pictures on a grid.
 class GridFlow {
  public:
@@ -94,7 +99,7 @@ class GridFlow {
     const cv::Mat landed = points_ + shift;
     cv::Mat way_back;
     cv::remap(back, way_back, landed, cv::noArray(), cv::INTER_LINEAR,
-              cv::BORDER_CONSTANT, cv::Scalar::all(kNoWayBack));
+              cv::BORDER_REPLICATE);
     cv::Mat guessed = cv::Mat::zeros(rows_, cols_, CV_32FC2);
     if (!guess.empty()) {
       cv::remap(guess, guessed, landed, cv::noArray(), cv::INTER_LINEAR,
@@ -107,7 +112,10 @@ class GridFlow {
       for (int col = 0; col < cols_; col++) {
         const cv::Vec2f found = shift.at<cv::Vec2f>(row, col);
         const cv::Vec2f whole = found + guessed.at<cv::Vec2f>(row, col);
-        const double miss = cv::norm(found + way_back.at<cv::Vec2f>(row, col));
+        const double miss =
+            lies_in(newest.size(), points_.at<cv::Vec2f>(row, col) + whole)
+                ? cv::norm(found + way_back.at<cv::Vec2f>(row, col))
+                : kNoWayBack;
         shifts.push_back({whole[0], whole[1],
                           std::min(static_cast<float>(miss), kNoWayBack)});
       }

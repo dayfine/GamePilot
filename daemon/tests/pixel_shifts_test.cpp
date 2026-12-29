@@ -54,14 +54,14 @@ void check_a_moved_picture() {
   const PixelShiftsSpec spec;
   const PixelShifts found = pixel_shifts(newest, earlier, kDtMs, spec);
   int off = 0;
-  int leaving_told = 0;
+  int told = 0;
   int leaving = 0;
   for (std::size_t i = 0; i < found.shifts.size(); i++) {
     const PixelShift& shift = found.shifts[i];
     const cv::Point2d point = at(found, spec.step, i);
     if (point.x > 320 - 6 || point.y < 3) {
       leaving++;
-      leaving_told += shift.miss > kNoWayBack / 4 ? 1 : 0;
+      told += shift.miss == kNoWayBack ? 1 : 0;
     } else if (point.x > 16 && point.x < 296 && point.y > 16 && point.y < 164) {
       off += std::hypot(shift.dx - 6, shift.dy + 3) > 0.5 || shift.miss > 0.5
                  ? 1
@@ -69,7 +69,7 @@ void check_a_moved_picture() {
     }
   }
   CHECK(off == 0);
-  CHECK(leaving > 0 && leaving_told == leaving);
+  CHECK(leaving > 0 && told == leaving);
 }
 
 // A level ground seen by a camera tilted 20 degrees down that runs ahead.
@@ -101,6 +101,37 @@ cv::Mat ground_picture(const cv::Mat& pattern, double ahead) {
   cv::remap(pattern, picture, from, cv::noArray(), cv::INTER_LINEAR,
             cv::BORDER_WRAP);
   return picture;
+}
+
+// With a plane named too, a shift that leads out of the picture has no way
+// back. The camera steps aside, so the ground leaves at one side.
+void check_ground_that_leaves() {
+  const cv::Mat scene = texture(cv::Size(400, 180), 3);
+  const cv::Mat earlier = scene(cv::Rect(cv::Point(0, 0), kSize));
+  const cv::Mat newest = scene(cv::Rect(cv::Point(40, 0), kSize));
+  PixelShiftsSpec spec;
+  spec.focal = kFocal;
+  // A wall straight ahead, one height away, 40 pixels further right before.
+  const double aside = 40 / (kFocal * kSize.width) / (kDtMs / 1000);
+  spec.planes = {{{0, 0, -1}, {aside, 0, 0}}};
+  const PixelShifts found = pixel_shifts(newest, earlier, kDtMs, spec);
+  int right = 0;
+  int out = 0;
+  int out_told = 0;
+  for (std::size_t i = 0; i < found.shifts.size(); i++) {
+    const PixelShift& shift = found.shifts[i];
+    const cv::Point2d point = at(found, spec.step, i);
+    right += std::hypot(shift.dx - 40, shift.dy) < 1 && shift.miss < 1 ? 1 : 0;
+    if (point.x + shift.dx > kSize.width - 1 || point.x + shift.dx < 0 ||
+        point.y + shift.dy > kSize.height - 1 || point.y + shift.dy < 0) {
+      out++;
+      out_told += shift.miss == kNoWayBack ? 1 : 0;
+    }
+  }
+  std::fprintf(stderr, "beside a wall: %d right, %d of %d out told\n", right,
+               out_told, out);
+  CHECK(right > 3000);
+  CHECK(out > 100 && out_told == out);
 }
 
 // Points of the picture's lower half whose shift is the ground's to a pixel.
@@ -138,8 +169,14 @@ void check_the_ground() {
   const int named = right_on_the_ground({ground()});
   std::fprintf(stderr, "ground points right: %d alone, %d with its plane\n",
                alone, named);
-  CHECK(named > 1500);
+  CHECK(named > 1750);
   CHECK(alone < named / 2);
+  // A plane named a little too slow still leads to the ground's own shifts.
+  PassingPlane slower = ground();
+  slower.move_per_s = slower.move_per_s * 0.9;
+  const int near = right_on_the_ground({slower});
+  std::fprintf(stderr, "with a plane a tenth too slow: %d\n", near);
+  CHECK(near > 1700);
   // A plane that is not there takes nothing away.
   PassingPlane wrong = ground();
   wrong.move_per_s = wrong.move_per_s * -1;
@@ -152,5 +189,6 @@ int main() {
   check_grid();
   check_a_moved_picture();
   check_the_ground();
+  check_ground_that_leaves();
   return TEST_RESULT();
 }

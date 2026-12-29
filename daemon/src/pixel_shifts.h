@@ -29,8 +29,8 @@ struct PixelShiftsSpec {
 struct PixelShift {
   float dx = 0;
   float dy = 0;
-  // How far from the point the way there and back ends; kNoWayBack when the
-  // way there leaves the picture.
+  // How far from the point the way there and back ends, at most kNoWayBack;
+  // that much too when the shift leads out of the picture.
   float miss = 0;
 };
 
@@ -42,7 +42,8 @@ struct PixelShifts {
   std::vector<PixelShift> shifts;  // row by row; the first at (step / 2) twice
 };
 
-// `newest` and `earlier` are CV_8U pictures of one size, taken `dt_ms` apart.
+// `newest` and `earlier` are CV_8U pictures of one size, at least 12 pixels
+// each way, taken `dt_ms` apart.
 // Of the shifts found for a point, without a plane and round each, the one with
 // the least miss is given.
 PixelShifts pixel_shifts(const cv::Mat& newest, const cv::Mat& earlier,
