@@ -5,6 +5,12 @@
     as a riverbed, so ask only where one of them is expected. GamePilot's own.
 *)
 
+val pale_grey : Wire.Blob_find.filter
+(** The light grey of a river's bed, and of a pale rock in the sun. *)
+
+val rock_blue : Wire.Blob_find.filter
+(** Dark blue rock: a wall in the shade, or a pale rock's cracks. *)
+
 type t
 (** One picture's strips. *)
 

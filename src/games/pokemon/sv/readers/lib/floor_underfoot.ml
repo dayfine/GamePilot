@@ -18,8 +18,12 @@ let probe ~picture id box filters =
     (Wire.Blob_find.params ~hsv:true ~filters ~min_area:Grass_ahead.least_area
        ())
 
+(* A blob's [filter] counts along these. *)
+let round_the_feet =
+  [ grass; Standout_cave.stone; Beyond_grass.pale_grey; Beyond_grass.rock_blue ]
+
 let probes ~picture =
-  probe ~picture feet_id feet [ grass; Standout_cave.stone ]
+  probe ~picture feet_id feet round_the_feet
   @ probe ~picture view_id view [ grass ]
 
 let share m id (box : Switch.Native_box.t) filter =
@@ -41,10 +45,25 @@ let lead m =
 let least_on_grass = 0.5
 let most_off_grass = 0.15
 
+(* Pale stone fills a boulder's face too, but with dark cracks and shaded sides.
+   A river's bed and gravel, where pale, have next to none. *)
+let least_pale_face = 0.3
+let least_cracks = 0.06
+
+let pale_and_dark m =
+  match (share m feet_id feet 2, share m feet_id feet 3) with
+  | Some pale, Some dark -> Some (pale, dark)
+  | _ -> None
+
+let faces_a_rock m =
+  match pale_and_dark m with
+  | Some (pale, dark) -> pale >= least_pale_face && dark >= least_cracks
+  | None -> false
+
 let on_grass m =
   Option.bind (share m feet_id feet 0) (fun grass ->
       if grass >= least_on_grass then Some true
-      else if grass <= most_off_grass then Some false
+      else if grass <= most_off_grass && not (faces_a_rock m) then Some false
       else None)
 
 let least_lead = 0.4
