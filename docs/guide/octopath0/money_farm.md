@@ -72,7 +72,8 @@ battle or the way back does not go as planned (a wild battle on the walk, for on
 not count.
 
 Each round leaves one line in the log: whether it paid or why it was reset, the members down, the SP
-spent, the items used, and the totals so far.
+spent, the items used, and the totals so far. With `--watch` the page's Counters card shows the rounds
+paid and played, the resets by reason, the items used, the money earned and the minutes per paid round.
 
 ## When it stops
 

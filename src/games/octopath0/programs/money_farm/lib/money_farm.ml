@@ -2,6 +2,13 @@ module Healing = Octopath0_actions.Ship_healing
 
 type goal = { paid_rounds : int; money : int option }
 
+type progress = {
+  paid : int;
+  resets : Reset_rule.reason list;
+  items_used : int;
+  earned : int;
+}
+
 type game_steps = {
   rest : unit -> (Healing.result, string) result;
   find_battle : unit -> (unit, string) result;
@@ -9,9 +16,9 @@ type game_steps = {
   return_to_ship : unit -> (unit, string) result;
   reset : unit -> (unit, string) result;
   log : string -> unit;
+  show : goal -> progress -> unit;
 }
 
-type progress = { paid : int; resets : int; earned : int }
 type failure = { why : string; so_far : progress }
 
 let ( let* ) = Result.bind
@@ -44,7 +51,7 @@ let round steps =
 let count progress (battle : Octopus_battle.t) =
   match battle.ending with
   | Paid -> { progress with paid = progress.paid + 1 }
-  | Given_up _ -> { progress with resets = progress.resets + 1 }
+  | Given_up reason -> { progress with resets = reason :: progress.resets }
 
 (* [before] is the rest before the round, [after] the one after it. The back row
    regains SP in a battle, so the SP is what the party is short of. *)
@@ -60,9 +67,10 @@ let log_round steps goal progress (battle : Octopus_battle.t)
     (Printf.sprintf
        "Round %d: %s; %d down, %d SP spent, %d items used; %d of %d rounds \
         paid, %d resets, %d money earned."
-       (progress.paid + progress.resets)
+       (progress.paid + List.length progress.resets)
        ending battle.fallen sp after.items_used progress.paid goal.paid_rounds
-       progress.resets progress.earned)
+       (List.length progress.resets)
+       progress.earned)
 
 type state = {
   progress : progress;
@@ -77,8 +85,10 @@ let next_state steps goal now battle =
   | Error why -> Error { why; so_far = progress }
   | Ok rested ->
       let earned = rested.money - now.start_money in
-      let progress = { progress with earned } in
+      let items_used = progress.items_used + rested.items_used in
+      let progress = { progress with earned; items_used } in
       log_round steps goal progress battle ~before:now.rested ~after:rested;
+      steps.show goal progress;
       let row_of_resets =
         match battle.ending with
         | Octopus_battle.Paid -> 0
@@ -101,9 +111,11 @@ let rec farm steps goal now =
         Result.bind (next_state steps goal now battle) (farm steps goal)
 
 let run steps goal =
-  let progress = { paid = 0; resets = 0; earned = 0 } in
+  let progress = { paid = 0; resets = []; items_used = 0; earned = 0 } in
   match steps.rest () with
   | Error why -> Error { why; so_far = progress }
   | Ok rested ->
       let start_money = rested.money in
+      let progress = { progress with items_used = rested.items_used } in
+      steps.show goal progress;
       farm steps goal { progress; rested; start_money; row_of_resets = 0 }

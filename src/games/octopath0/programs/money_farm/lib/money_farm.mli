@@ -9,6 +9,15 @@ type goal = {
 }
 (** When the farm stops. *)
 
+type progress = {
+  paid : int;  (** Rounds that paid and ended on the ship. *)
+  resets : Reset_rule.reason list;
+      (** Why each round that ended in a reset did, the latest first. *)
+  items_used : int;  (** Items from the bag, the first rest's included. *)
+  earned : int;  (** Money now less money at the start. *)
+}
+(** What a run has done so far. *)
+
 type game_steps = {
   rest : unit -> (Octopath0_actions.Ship_healing.result, string) result;
       (** Heals the party in the ship's menu and closes it. *)
@@ -21,15 +30,10 @@ type game_steps = {
   reset : unit -> (unit, string) result;
       (** Restarts the game from its last save, on the ship. *)
   log : string -> unit;  (** One line of the run's log. *)
+  show : goal -> progress -> unit;
+      (** Shows the counters, at the start and after each round. *)
 }
 (** What the farm reads and does in the game. *)
-
-type progress = {
-  paid : int;  (** Rounds that paid and ended on the ship. *)
-  resets : int;  (** Rounds that ended in a reset. *)
-  earned : int;  (** Money now less money at the start. *)
-}
-(** What a run has done so far. *)
 
 type failure = {
   why : string;  (** The step that failed. *)

@@ -2,6 +2,7 @@ module Actions = Octopath0_actions
 module Readers = Octopath0_readers
 
 let ( let* ) = Result.bind
+let ms_a_minute = 60_000.
 
 let rest ~log ~names ~picture () =
   let steps = Actions.Ship_healing.live_game_steps ~log ~names ~picture in
@@ -22,6 +23,11 @@ let game_steps ~log ~picture ~tile =
     Effects.with_probes (Readers.Field_place.probes ~names ~picture) f
   in
   let trip = Actions.Island_trip.live_game_steps ~log in
+  let started = Effects.now () in
+  let show goal progress =
+    let minutes = (Effects.now () -. started) /. ms_a_minute in
+    Watch_report.counters (Farm_counters.rows ~minutes goal progress)
+  in
   let restart = Actions.Game_restart.live_game_steps ~log ~picture ~tile in
   Ok
     {
@@ -33,4 +39,5 @@ let game_steps ~log ~picture ~tile =
         on_the_field (fun () -> Actions.Island_trip.to_ship trip walks);
       reset = on_the_field (fun () -> Actions.Game_restart.run restart);
       log;
+      show;
     }

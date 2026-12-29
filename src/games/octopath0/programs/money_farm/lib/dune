@@ -6,4 +6,5 @@
   gamepilot.octopath0_actions
   gamepilot.octopath0_readers
   gamepilot.switch
+  gamepilot.watch_report
   gamepilot.wire))

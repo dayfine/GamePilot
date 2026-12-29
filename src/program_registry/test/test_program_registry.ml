@@ -61,7 +61,7 @@ let bad_plans () =
           let plan_error =
             match p.rules with
             | Plza_story | Pokemon_home | Plza_gifts -> plza_plan_error
-            | Switch_delete_save -> (
+            | Switch_delete_save | Octopath0 -> (
                 fun file ->
                   match Repo_io.Json_file.read file with
                   | Ok _ -> None
@@ -80,8 +80,6 @@ let bad_plans () =
                   | Ok _ -> None
                   | Error e -> Some (file ^ ": " ^ e))
             | Pokemon_grid -> frlg_plan_error
-            | Octopath0 ->
-                fun file -> Some (file ^ ": octopath0 has no plan format")
             | Bdsp_story -> (
                 fun file ->
                   match Pokemon_engine.Plan_decode.load file with

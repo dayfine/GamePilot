@@ -42,7 +42,7 @@ let create_report (plan : Farm_plan.t) () =
 let log_total ~log (p : Farm.progress) =
   log
     (Printf.sprintf "The farm ends: %d rounds paid, %d resets, %d money earned."
-       p.paid p.resets p.earned)
+       p.paid (List.length p.resets) p.earned)
 
 let farm goal ~log ~picture =
   let* steps =

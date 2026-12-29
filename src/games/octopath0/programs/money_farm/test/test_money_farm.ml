@@ -5,6 +5,7 @@ open OUnit2
 open Matchers
 module Farm = Octopath0_money_farm.Money_farm
 module Battle = Octopath0_money_farm.Octopus_battle
+module Farm_counters = Octopath0_money_farm.Farm_counters
 module Reset_rule = Octopath0_money_farm.Reset_rule
 
 type reason = Reset_rule.reason =
@@ -14,7 +15,19 @@ type reason = Reset_rule.reason =
   | Lost of string
 [@@deriving show { with_path = false }]
 
-type progress = Farm.progress = { paid : int; resets : int; earned : int }
+type progress = Farm.progress = {
+  paid : int;
+  resets : reason list;
+  items_used : int;
+  earned : int;
+}
+[@@deriving show]
+
+type counter = Wire.Watch.counter = {
+  label : string;
+  value : string;
+  until_ms : int option;
+}
 [@@deriving show]
 
 type failure = Farm.failure = { why : string; so_far : progress }
@@ -75,7 +88,7 @@ let fight script game () =
   if ending = Paid then game.money <- game.money + pay;
   Result.map (fun () : Battle.t -> { ending; fallen = 2 }) (note game Fights)
 
-let game_steps ?(log = ignore) script =
+let game_steps ?(log = ignore) ?(show = ignore) script =
   let game = { money = start_money; fought = 0; did = [] } in
   let find_battle () =
     if game.fought >= script.lost_after then Error "no battle found"
@@ -89,6 +102,7 @@ let game_steps ?(log = ignore) script =
       return_to_ship = (fun () -> note game Returns);
       reset = (fun () -> note game Resets);
       log;
+      show = (fun _ progress -> show progress);
     }
   in
   (steps, fun () -> List.rev game.did)
@@ -151,7 +165,7 @@ let test_unread_party _ =
        (equal_to ~printer:show_failure
           {
             why = "no cards shown";
-            so_far = { paid = 0; resets = 0; earned = 0 };
+            so_far = { paid = 0; resets = []; items_used = 0; earned = 0 };
           }))
 
 let test_log _ =
@@ -169,6 +183,53 @@ let test_log _ =
            "Round 2: paid; 2 down, 90 SP spent, 1 items used; 1 of 1 rounds \
             paid, 1 resets, 100 money earned.";
        ])
+
+let test_shows_each_round _ =
+  let shown = ref [] in
+  let show (p : progress) = shown := (p.paid, p.items_used) :: !shown in
+  let steps, _ = game_steps ~show script in
+  assert_that (Farm.run steps { paid_rounds = 2; money = None }) is_ok;
+  assert_that (List.rev !shown)
+    (equal_to ~printer:[%show: (int * int) list] [ (0, 0); (1, 1); (2, 2) ])
+
+let shows ~minutes progress rows _ =
+  let counter (label, value) = { label; value; until_ms = None } in
+  assert_that
+    (Farm_counters.rows ~minutes { paid_rounds = 75; money = None } progress)
+    (equal_to ~printer:[%show: counter list] (List.map counter rows))
+
+let counters =
+  [
+    "no pace and no reasons before the first round"
+    >:: shows ~minutes:0.
+          { paid = 0; resets = []; items_used = 1; earned = 0 }
+          [
+            ("Rounds paid", "0 of 75");
+            ("Rounds played", "0");
+            ("Resets", "0");
+            ("Items used", "1");
+            ("Money earned", "0");
+          ];
+    "resets are counted by reason"
+    >:: shows ~minutes:9.
+          {
+            paid = 4;
+            resets = [ No_money; Collector_down; No_money; Too_many_down 5 ];
+            items_used = 6;
+            earned = 200000;
+          }
+          [
+            ("Rounds paid", "4 of 75");
+            ("Rounds played", "8");
+            ("Resets", "4");
+            ("Resets: money taker fell first", "1");
+            ("Resets: skill took no money", "2");
+            ("Resets: too many fell", "1");
+            ("Items used", "6");
+            ("Money earned", "200000");
+            ("Minutes per paid round", "2.2");
+          ];
+  ]
 
 let resets_for collecting ~down reason _ =
   assert_that
@@ -188,25 +249,36 @@ let reset_rule =
     "nobody down" >:: resets_for (Not_moved { down = false }) ~down:0 None;
   ]
 
-let two_paid = { paid = 2; resets = 0; earned = 200 }
+let two_paid = { paid = 2; resets = []; items_used = 2; earned = 200 }
 
-let five_resets =
-  { why = "5 resets in a row"; so_far = { paid = 1; resets = 5; earned = 100 } }
+let five_resets reason =
+  {
+    why = "5 resets in a row";
+    so_far =
+      {
+        paid = 1;
+        resets = List.init 5 (fun _ -> reason);
+        items_used = 6;
+        earned = 100;
+      };
+  }
 
 let farm =
   [
     "stops after its paid rounds"
-    >:: meets_goal script ~rounds:3 { paid = 3; resets = 0; earned = 300 };
+    >:: meets_goal script ~rounds:3
+          { paid = 3; resets = []; items_used = 3; earned = 300 };
     "stops once the money is earned"
     >:: meets_goal ~money:150 script ~rounds:9 two_paid;
     "a reset round does not count toward the goal"
-    >:: meets_goal one_reset ~rounds:2 { two_paid with resets = 1 };
+    >:: meets_goal one_reset ~rounds:2
+          { two_paid with resets = [ No_money ]; items_used = 3 };
     "a round given up resets, rests and goes on"
     >:: takes
           { script with endings = [ given_up Collector_down ] }
           after_a_reset;
     "stops after several resets in a row"
-    >:: fails resets_after_one_paid ~rounds:9 five_resets;
+    >:: fails resets_after_one_paid ~rounds:9 (five_resets No_money);
     "a party that is not fit fights no more"
     >:: fails
           { script with tired_after = 2 }
@@ -215,13 +287,23 @@ let farm =
     "a party that is not fit after the last round still made it"
     >:: meets_goal { script with tired_after = 2 } ~rounds:2 two_paid;
     "a walk that fails resets, and stops it when it goes on failing"
-    >:: fails { script with lost_after = 1 } ~rounds:5 five_resets;
+    >:: fails
+          { script with lost_after = 1 }
+          ~rounds:5
+          (five_resets (Lost "no battle found"));
     "a failed walk back resets, rests and goes on"
     >:: takes ~change:first_return_fails script after_a_reset;
     "a party it cannot read stops it before a battle" >:: test_unread_party;
     "logs a line for each round" >:: test_log;
+    "shows its counters at the start and after each round"
+    >:: test_shows_each_round;
   ]
 
 let () =
   run_test_tt_main
-    ("money_farm" >::: [ "reset_rule" >::: reset_rule; "farm" >::: farm ])
+    ("money_farm"
+    >::: [
+           "reset_rule" >::: reset_rule;
+           "farm" >::: farm;
+           "counters" >::: counters;
+         ])
