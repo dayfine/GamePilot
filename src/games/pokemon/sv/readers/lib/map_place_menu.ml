@@ -21,8 +21,11 @@ let probes ~picture =
   @ Switch.Box_color.probe ~picture ~id:top_id top
   @ Switch.Box_color.probe ~picture ~id:bottom_id bottom
 
-(* The fork's relaxed white for the menu's translucent background. *)
-let min_rgb_sum = 500.
+(* The menu's translucent background is over 640. A river's light grey bed
+   covers the strips a menu needs with less than 570. From 590 on, a white map
+   may lose its bottom strip only, and read as the menu with no Fly here. The
+   fork takes 500. *)
+let min_rgb_sum = 580.
 let max_stddev_sum = 25.
 
 let white m id =

@@ -181,10 +181,12 @@ let minimap_overlaps =
     ball "grass-ahead" All;
     ball "beyond-grass" All;
     ball "lone-tree" All;
+    ball "map-place-menu" All;
     ball "station-huts" (All_but [ "close-from-below" ]);
     north "grass-ahead" All;
     north "beyond-grass" All;
     north "lone-tree" All;
+    north "map-place-menu" All;
     north "station-huts" (All_but [ "close-from-below" ]);
   ]
 

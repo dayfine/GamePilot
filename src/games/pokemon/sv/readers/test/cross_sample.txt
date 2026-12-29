@@ -192,3 +192,5 @@ lone-tree/far-from-riverbank.jpg
 lone-tree/far-left-in-shade.jpg
 lone-tree/none-tree-above-view.jpg
 lone-tree/whole-tree-ahead.jpg
+map-place-menu/river-bed-crossing.jpg
+map-place-menu/river-bed-low-bank.jpg
