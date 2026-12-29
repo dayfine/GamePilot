@@ -17,7 +17,10 @@ type game_steps = {
 }
 
 let run_slot = 3
-let flee_limit_ms = 30_000
+
+(* Room for a few Runs that fail and a lead that then faints: such a Run costs
+   the turn, about 9 s with the wild's attack, and a faint about 15 s. *)
+let flee_limit_ms = 60_000
 let trapped_limit_ms = 90_000
 let ms_per_s = 1000
 let step_wait_ms = 400
@@ -35,8 +38,8 @@ let step_toward_run steps slot =
   else Input.press steps.submit Wire.Down
 
 (* A flee whose Run brings the battle menu back [trapped_runs] times is
-   trapped (a failed Run takes no turn), so it fights on with [trapped_move]
-   (Tackle), in case the first move does not hurt this wild. *)
+   taken for trapped, so it fights on with [trapped_move] (Tackle), in case the
+   first move does not hurt this wild. *)
 let trapped_runs = 3
 let trapped_move = 2
 
@@ -106,9 +109,10 @@ let blackout steps =
 type fled = Fled | Fled_fainted
 
 let flee_timeout steps =
-  Error
-    (steps.failed "flee_failed"
-       "could not flee wild battle back to the overworld within 30 s.")
+  let limit_s = flee_limit_ms / ms_per_s in
+  Printf.sprintf "could not flee wild battle back to the overworld within %d s."
+    limit_s
+  |> steps.failed "flee_failed" |> Result.error
 
 let trapped_timeout steps =
   Error
