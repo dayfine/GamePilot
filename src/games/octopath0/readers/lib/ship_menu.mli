@@ -1,7 +1,7 @@
 (** The menu X opens on the ship: which of its pages shows, and where the hand
     is. The party's cards beside it are {!Party_cards}'s. *)
 
-(** A page the farm uses. *)
+(** A page of the menu. *)
 type page =
   | Main  (** The list of 道具, 恢復技能 and the rest. *)
   | Recovery  (** 恢復技能: healers, their skills, the skill's targets. *)
@@ -21,7 +21,7 @@ type t = {
   healing_tab : bool;  (** The bag shows its tab of healing items. *)
   item_row : int option;  (** The hand's row in the bag's list, 0 at the top. *)
   item_rows : (Healing_item.t * int) list;
-      (** The rows of the items the farm uses; a plum's is the larger plum's
+      (** The rows of the {!Healing_item} items; a plum's is the larger plum's
           when the small ones are used up. *)
 }
 (** The menu on one frame. *)
