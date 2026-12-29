@@ -133,7 +133,7 @@ let miss_catch ~log ~species ~chipper ~catch_mode
       Catch_chip_plan.apply ~log ~ball:policy.ball_name c foe policy
   | _ -> policy
 
-let check_misses_found ~where ~catch_misses ~visual_shiny_check =
+let misses_ok ~where ~catch_misses ~visual_shiny_check =
   if catch_misses || visual_shiny_check then Ok ()
   else Json_field.error "%scatch_misses false needs visual_shiny_check" where
 
