@@ -133,7 +133,9 @@ let test_stop_sees_the_frame's_pokemon_and_marks _ =
       assert_that t_ms (float_equal 500.);
       let shown =
         Sv_walk_live.Picture_on_ground.things ~tilt
-          ~pokemon:(Sv_readers.Standout_pokemon.sightings frame)
+          ~pokemon:
+            (Sv_readers.Standout_pokemon.sightings Sv_readers.Standout_lawn.area
+               frame)
           ~marks:(Sv_readers.Alert_mark.marks frame)
           ~walkable_ground:(Sv_readers.Walkable_ground.read frame)
           ()
@@ -213,7 +215,8 @@ let test_every_picture_is_looked_at _ =
        (ids
           (Sv_readers.Battle_menu.probes ~picture
           @ Sv_walk.Ground_flow.probes ~picture
-          @ Sv_readers.Standout_pokemon.probes ~picture
+          @ Sv_readers.Standout_pokemon.probes Sv_readers.Standout_lawn.area
+              ~picture
           @ Sv_readers.Alert_mark.probes ~picture
           @ Sv_readers.Curious_mark.probes ~picture
           @ Sv_readers.Walkable_ground.probes ~picture)))

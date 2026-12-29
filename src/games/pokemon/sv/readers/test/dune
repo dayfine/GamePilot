@@ -843,6 +843,17 @@
   matchers))
 
 (test
+ (name test_standout_area)
+ (modules test_standout_area)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers))
+
+(test
  (name test_standout_pokemon)
  (modules test_standout_pokemon)
  (deps

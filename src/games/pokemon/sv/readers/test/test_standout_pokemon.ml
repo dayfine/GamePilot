@@ -1,4 +1,4 @@
-(* Sv_readers.Standout_pokemon over real frames of Area Zero's open ground:
+(* Sv_readers.Standout_lawn over real frames of Area Zero's open ground:
    console A's runs of 2026-12-22 to 26, with wild Pokémon in shade and sun, or
    with companions, trees, flowers, sparkles, water, station walls or the
    player's own Pokémon; and seven of the hand drives of 2026-12-14 (640 wide,
@@ -8,7 +8,7 @@
    channel 12 up or down changes the hue, so there only a floor is held. *)
 open OUnit2
 open Matchers
-module Standout = Sv_readers.Standout_pokemon
+module Standout = Sv_readers.Standout_lawn
 module Overworld = Sv_readers.Overworld_pokemon
 
 type kind = Standout.kind = Warm | Dark_blue | Red_and_white | Violet | Vivid
@@ -235,7 +235,10 @@ let near = 30.
 let is_near (kind, (x, y)) (seen, (fx, fy)) =
   seen = kind && Float.abs (fx -. x) <= near && Float.abs (fy -. y) <= near
 
-let seen_in probes = Standout.seen (measurements probes)
+let found_in probes =
+  Switch.Find_probe.read (measurements probes) Standout.area.id
+
+let seen_in probes = Standout.seen (found_in probes)
 
 let places_in probes =
   List.map
@@ -274,7 +277,7 @@ let piece colour (x, y) (w, h) : Wire.Blob_find.blob =
   List.mapi (fun i _ -> blob i) Colours.filters |> List.find (Colours.is colour)
 
 let kinds_in blobs =
-  seen_in [ (Standout.probe_id, Wire.Find { blobs }) ]
+  seen_in [ (Standout.area.id, Wire.Find { blobs }) ]
   |> List.map (fun (s : Standout.sighting) -> s.kind)
 
 let yellow_at place size =
@@ -342,9 +345,7 @@ let count_found_and_missed _ =
 module Shapes = Sv_readers.Standout_shapes
 module Looks = Sv_readers.Standout_looks
 
-let shapes_in (_, probes) =
-  Switch.Find_probe.read (measurements probes) Standout.probe_id
-  |> Shapes.shapes
+let shapes_in (_, probes) = found_in probes |> Shapes.shapes
 
 (* Station 3 from outside, its yellow walls and door frame. *)
 let is_station (path, _) =

@@ -1,5 +1,5 @@
-(** What {!Standout_pokemon}'s probe finds, joined into shapes: the coloured
-    pieces that touch, their box, and how much of it is each colour. *)
+(** What {!Standout_lawn}'s probe finds, joined into shapes: the coloured pieces
+    that touch, their box, and how much of it is each colour. *)
 
 type box = { left : float; right : float; top : float; bottom : float }
 (** Pixels of the 1920x1080 frame. *)

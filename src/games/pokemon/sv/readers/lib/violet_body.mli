@@ -1,6 +1,6 @@
 (** Light violet to pink bodies (Venomoth, Espeon, Chansey) by their colour
-    alone, for {!Standout_pokemon}: no grass, rock, path or water is that colour
-    in light or shade, so it does not matter what stands behind. *)
+    alone, for {!Standout_lawn}: no grass, rock, path or water is that colour in
+    light or shade, so it does not matter what stands behind. *)
 
 val seen : Wire.Blob_find.blob list -> Standout_shapes.box list
 (** Every such body in the probe's pieces that is large, wide and solid enough,
