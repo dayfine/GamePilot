@@ -414,6 +414,10 @@
 # images/lone-tree (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
 # 1280x720: one tree far and near) and the pictures listed below probed with
 # Lone_tree's probes (write_probe_spec.exe lone-tree), the same way.
+# And fixtures/bare-patch.probes.jsonl and its .shifted.probes.jsonl:
+# images/bare-patch (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
+# 1280x720: the dip at the lawn's end) and the pictures listed below probed with
+# Bare_patch's probes (write_probe_spec.exe bare-patch), the same way.
 # And fixtures/floor-underfoot.probes.jsonl and its .shifted.probes.jsonl:
 # images/floor-underfoot (both consoles' Area Zero run frames of 2026-12-27 to
 # 2026-12-29, 1280x720: grass, gravel, a river's bed, a boulder's face, the cave
@@ -788,6 +792,40 @@ bg_images="
 (cd "$bg_dir/shifted" && "$tool" --spec "$bg_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/beyond-grass.shifted.probes.jsonl"
+
+bp_dir="$work/bare-patch"
+mkdir -p "$bp_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" bare-patch > "$bp_dir/spec.json"
+bp_images="
+  $(cd "$here" && ls images/bare-patch/*.jpg)
+  images/floor-underfoot/boulder-face.jpg
+  images/floor-underfoot/river-bed-sunlit-bank.jpg
+  images/grass-ahead/lawn-below-ramp.jpg
+  images/grass-ahead/river-ahead.jpg
+  images/grass-ahead/rocky-ramp.jpg
+  images/lone-tree/whole-tree-ahead.jpg
+  images/overworld-pokemon/girafarig-at-edge.jpg
+  images/overworld-pokemon/girafarig-straight-ahead.jpg
+  images/overworld-pokemon/none-boulder-shoulder.jpg
+  images/overworld-pokemon/none-stream-subtitle.jpg
+  images/standout-pokemon/girafarig-by-arven.jpg
+  images/standout-pokemon/girafarig-low-in-sun.jpg
+  images/standout-pokemon/raichu-before-rock.jpg
+  images/standout-pokemon/talonflame-by-nemona.jpg
+  images/standout-pokemon/venomoth-and-arven-leaping.jpg
+  images/walkable-ground/open-meadow.jpg
+  images/walkable-ground/river-rock-wall.jpg
+  images/walkable-ground/rock-wall-ahead.jpg
+  images/walkable-ground/sunlit-meadow-open.jpg
+  images/walkable-ground/violet-level-meadow.jpg
+"
+(cd "$here" && "$tool" --spec "$bp_dir/spec.json" --viewport native $bp_images) \
+  > "$here/fixtures/bare-patch.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bp_dir/shifted" $bp_images)
+(cd "$bp_dir/shifted" && "$tool" --spec "$bp_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/bare-patch.shifted.probes.jsonl"
 
 lt_dir="$work/lone-tree"
 mkdir -p "$lt_dir/shifted"

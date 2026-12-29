@@ -181,11 +181,13 @@ let minimap_overlaps =
     ball "grass-ahead" All;
     ball "beyond-grass" All;
     ball "lone-tree" All;
+    ball "bare-patch" All;
     ball "map-place-menu" All;
     ball "station-huts" (All_but [ "close-from-below" ]);
     north "grass-ahead" All;
     north "beyond-grass" All;
     north "lone-tree" All;
+    north "bare-patch" All;
     north "map-place-menu" All;
     north "station-huts" (All_but [ "close-from-below" ]);
   ]
@@ -242,9 +244,10 @@ let known_defects =
       [
         ("main_menu", 2); ("new-game", 4); ("remember-moves", 1); ("starter", 1);
       ];
-    defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
+    defect "Lock_plate" "a dark pill-sized patch reads as the level pill"
       [
         ("alert-mark-shade", 1);
+        ("bare-patch", 1);
         ("floor-underfoot", 2);
         ("grass-ahead", 1);
         ("map_app", 2);
@@ -294,8 +297,9 @@ let known_defects =
        list's"
       [ ("summary", 13) ];
     defect "Esp_training_screen"
-      "a black or near-black frame reads as the bubble's white edges"
-      [ ("floor-underfoot", 2); ("overworld", 1) ];
+      "a black or near-black frame, or a smooth grey cliff, reads as the \
+       bubble's white edges"
+      [ ("bare-patch", 1); ("floor-underfoot", 2); ("overworld", 1) ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"

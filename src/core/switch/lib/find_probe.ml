@@ -7,6 +7,14 @@ let probe ?template ~picture ~id box params =
 let read m id =
   match Effects.probe m id with Some (Wire.Find { blobs }) -> blobs | _ -> []
 
+let box_of (b : Wire.Blob_find.blob) : Native_box.t =
+  {
+    x = int_of_float b.x;
+    y = int_of_float b.y;
+    w = int_of_float b.w;
+    h = int_of_float b.h;
+  }
+
 type argb_range = { min : int; max : int }
 
 let channel_bits = 8
