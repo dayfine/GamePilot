@@ -211,7 +211,7 @@ let counters =
             ("Money earned", "0");
           ];
     "resets are counted by reason"
-    >:: shows ~minutes:9.
+    >:: shows ~minutes:10.
           {
             paid = 4;
             resets = [ No_money; Collector_down; No_money; Too_many_down 5 ];
@@ -227,7 +227,7 @@ let counters =
             ("Resets: too many fell", "1");
             ("Items used", "6");
             ("Money earned", "200000");
-            ("Minutes per paid round", "2.2");
+            ("Minutes per paid round", "2.5");
           ];
   ]
 
