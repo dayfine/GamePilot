@@ -1,18 +1,21 @@
 (** A battle played from a script: menus that answer presses as the game's do,
     between messages that come and go. *)
 
+val party : Octopath0_money_farm.Farm_party.t
+(** The party that fights. *)
+
 (** What the game shows next. *)
 type beat =
   | Turn of {
-      actor : Octopath0_readers.Party_member.t;
+      actor : Octopath0_money_farm.Farm_party.role;
       row : int;  (** The acting row. *)
       opens_on : Octopath0_readers.Battle_cursor.t;
-      fallen : Octopath0_readers.Party_member.place list;
+      fallen : Octopath0_readers.Party_place.t list;
       max_boost : bool;  (** Three R reach MAX. *)
     }  (** A member's turn, open until a move is confirmed. *)
   | Message of Octopath0_readers.Battle_words.message
       (** A message, shown on one frame. *)
-  | Playing of Octopath0_readers.Party_member.place list
+  | Playing of Octopath0_readers.Party_place.t list
       (** An action plays, with these members down. *)
   | Spark
       (** For one frame a skill's sparks look like an open list with no name. *)
@@ -24,15 +27,14 @@ type skill_list = Own | Learned
 (** A move that was confirmed. *)
 type move =
   | Uses of {
-      who : Octopath0_readers.Party_member.t;
+      who : Octopath0_money_farm.Farm_party.role;
       list : skill_list;
       row : int;  (** Its row in the list. *)
       boost : int;  (** How often R was pressed, at most 3. *)
-      on : Octopath0_readers.Party_member.place option;
-          (** The ally it is for. *)
+      on : Octopath0_readers.Party_place.t option;  (** The ally it is for. *)
     }  (** A skill. *)
-  | Defends of Octopath0_readers.Party_member.t
-  | Escapes of Octopath0_readers.Party_member.t
+  | Defends of Octopath0_money_farm.Farm_party.role
+  | Escapes of Octopath0_money_farm.Farm_party.role
 [@@deriving show]
 
 val steps :

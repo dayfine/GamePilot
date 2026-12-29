@@ -1,7 +1,7 @@
 module Turn = Octopath0_actions.Battle_turn
 module Screen = Octopath0_readers.Battle_screen
 module Words = Octopath0_readers.Battle_words
-module Member = Octopath0_readers.Party_member
+module Place = Octopath0_readers.Party_place
 
 type ending = Paid | Given_up of Reset_rule.reason
 type t = { ending : ending; fallen : int }
@@ -59,12 +59,10 @@ let turn_screen (steps : Turn.game_steps) =
   | Some _ -> None
   | None -> still_open 1
 
-let reset_reason phase s =
+let reset_reason ~(party : Farm_party.t) phase s =
   let down = fallen s in
   let collector_down =
-    List.exists
-      (fun (p : Member.place) -> p.row = (Member.home Collector).row)
-      down
+    List.exists (fun (p : Place.t) -> p.row = (party Collector).home.row) down
   in
   let collecting : Reset_rule.collecting =
     match phase with
@@ -100,7 +98,7 @@ let await_done (steps : Turn.game_steps) move ~actor =
   in
   ignore (steps.await ~timeout_ms:timing.done_ms changed : Screen.t option)
 
-let take_turn (steps : Turn.game_steps) phase (s : Screen.t) =
+let take_turn ~party (steps : Turn.game_steps) phase (s : Screen.t) =
   let actor = s.words.actor in
   let acting_row = Option.bind s.panel (fun p -> p.acting_row) in
   let paid =
@@ -109,13 +107,15 @@ let take_turn (steps : Turn.game_steps) phase (s : Screen.t) =
     | Money_taken | Escaping -> true
   in
   let move =
-    Octopus_tactics.move ~paid ~fallen:(fallen s)
+    Octopus_tactics.move ~party ~paid ~fallen:(fallen s)
       ~acting_row:(Option.value ~default:0 acting_row)
-      actor
+      (Option.bind actor (Farm_party.role_of party))
   in
   steps.log
     (Printf.sprintf "Battle: %s, %s."
-       (Option.fold ~none:"unknown member" ~some:Member.name actor)
+       (Option.fold ~none:"unknown member"
+          ~some:(fun (who : Octopath0_readers.Character.t) -> who.name)
+          actor)
        (Octopus_tactics.text move));
   let* phase = do_move steps phase move in
   await_done steps move ~actor;
@@ -153,44 +153,44 @@ let on_silence (steps : Turn.game_steps) now =
     steps.press Wire.A;
     Ok (Some { now with prodded = true }))
 
-let rec play (steps : Turn.game_steps) now =
+let rec play ~party (steps : Turn.game_steps) now =
   let reacts s = event ~heard:now.heard s <> None in
   let next = steps.await ~timeout_ms:timing.event_ms reacts in
   match (next, Option.bind next (event ~heard:now.heard)) with
   | _ when now.moves = 0 -> Error "the battle does not end"
   | Some _, Some (Said Escaped) -> Ok { ending = Paid; fallen = now.down }
-  | Some _, Some (Said m) -> play steps (on_message now m)
+  | Some _, Some (Said m) -> play ~party steps (on_message now m)
   | Some _, Some Turn_open -> (
       match turn_screen steps with
-      | Some s -> on_turn steps now s
-      | None -> play steps { now with moves = now.moves - 1 })
-  | Some _, Some Many_down -> on_many_down steps now
+      | Some s -> on_turn ~party steps now s
+      | None -> play ~party steps { now with moves = now.moves - 1 })
+  | Some _, Some Many_down -> on_many_down ~party steps now
   | _ -> (
       let* still = on_silence steps now in
       match still with
-      | Some now -> play steps now
+      | Some now -> play ~party steps now
       | None -> Ok { ending = Paid; fallen = now.down })
 
-and on_turn steps now s =
+and on_turn ~party steps now s =
   let down = List.length (fallen s) in
-  match reset_reason now.phase s with
+  match reset_reason ~party now.phase s with
   | Some reason -> Ok { ending = Given_up reason; fallen = down }
   | None ->
-      let* phase = take_turn steps now.phase s in
+      let* phase = take_turn ~party steps now.phase s in
       let moves = now.moves - 1 in
-      play steps { phase; heard = None; down; moves; prodded = false }
+      play ~party steps { phase; heard = None; down; moves; prodded = false }
 
 (* Read once more: an animation over the panel can darken bars. *)
-and on_many_down steps now =
+and on_many_down ~party steps now =
   steps.wait timing.settle_ms;
   match Octopath0_actions.Game_screen.now steps with
   | Some s when many_down s ->
       let down = List.length (fallen s) in
       Ok { ending = Given_up (Too_many_down down); fallen = down }
-  | Some _ | None -> play steps { now with moves = now.moves - 1 }
+  | Some _ | None -> play ~party steps { now with moves = now.moves - 1 }
 
-let fight steps =
-  play steps
+let fight ~party steps =
+  play ~party steps
     {
       phase = Before_money;
       heard = None;

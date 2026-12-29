@@ -3,5 +3,5 @@
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The hand's blobs over the panel. *)
 
-val read : Effects.measurements -> Party_member.place option
+val read : Effects.measurements -> Party_place.t option
 (** The member the hand is on; [None] when none is being chosen. *)

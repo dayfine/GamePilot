@@ -9,8 +9,7 @@ type game_steps = {
       (** The cards with their numbers, on the main or the recovery page. *)
   read_members :
     unit ->
-    ( (Octopath0_readers.Party_member.place * Octopath0_readers.Party_member.t)
-      list,
+    ( (Octopath0_readers.Party_place.t * Octopath0_readers.Character.t) list,
       string )
     result;
       (** Who stands where, on any page. *)
@@ -20,6 +19,7 @@ type game_steps = {
 
 val live_game_steps :
   log:(string -> unit) ->
+  cast:Octopath0_readers.Party_cast.t ->
   names:Octopath0_readers.Screen_template.names ->
   picture:Wire.box ->
   game_steps
@@ -38,6 +38,6 @@ type result = {
 }
 (** What healing found and left. *)
 
-val heal : game_steps -> (result, string) Stdlib.result
+val heal : setup:Party_setup.t -> game_steps -> (result, string) Stdlib.result
 (** From the ship: reads the money, heals the party and puts everyone at home,
     and closes the menu. An error leaves the menu open where it stopped. *)

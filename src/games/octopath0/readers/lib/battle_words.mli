@@ -15,17 +15,20 @@ type message =
   | Escaped  (** 順利脫逃: the battle ends. *)
 
 type t = {
-  actor : Party_member.t option;
-      (** Whose turn it is; [None] for a member without a picture of their name,
-          or when no list is open. *)
+  actor : Character.t option;
+      (** Whose turn it is; [None] when no list is open or it is none of the
+          cast's [actors]. *)
   boost : boost option;  (** [None] when the pill does not show. *)
   message : message option;
 }
 (** The words and badges on one frame. *)
 
 val probes :
-  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
+  cast:Party_cast.t ->
+  names:Screen_template.names ->
+  picture:Wire.box ->
+  Wire.probe_spec list
 (** The names, badges and messages. *)
 
-val read : Effects.measurements -> t
+val read : cast:Party_cast.t -> Effects.measurements -> t
 (** What shows on this frame. *)

@@ -14,6 +14,9 @@ type t = {
 }
 (** One battle's result. *)
 
-val fight : Octopath0_actions.Battle_turn.game_steps -> (t, string) result
+val fight :
+  party:Farm_party.t ->
+  Octopath0_actions.Battle_turn.game_steps ->
+  (t, string) result
 (** Plays the battle. An error when no turn opens, or the battle outlasts its
     most moves. *)

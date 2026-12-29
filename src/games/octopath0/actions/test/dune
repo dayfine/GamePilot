@@ -1,6 +1,11 @@
 (tests
  (names test_game_screen test_ship_healing test_trips)
- (modules test_game_screen test_ship_healing test_trips scripted_menu)
+ (modules
+  test_game_screen
+  test_ship_healing
+  test_trips
+  scripted_menu
+  scripted_party)
  (deps
   (glob_files ../../assets/walks/*.tsv))
  (libraries

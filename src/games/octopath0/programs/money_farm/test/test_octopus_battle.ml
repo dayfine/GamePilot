@@ -5,7 +5,7 @@ open OUnit2
 open Matchers
 module Battle = Octopath0_money_farm.Octopus_battle
 module Reset_rule = Octopath0_money_farm.Reset_rule
-module Member = Octopath0_readers.Party_member
+module Place = Octopath0_readers.Party_place
 open Scripted_battle
 
 type reason = Reset_rule.reason =
@@ -20,12 +20,12 @@ type ending = Battle.ending = Paid | Given_up of reason
 
 type battle = Battle.t = { ending : ending; fallen : int } [@@deriving show]
 
-let front row : Member.place = { row; side = Front }
-let back row : Member.place = { row; side = Back }
+let front row : Place.t = { row; side = Front }
+let back row : Place.t = { row; side = Back }
 
 let turn ?(opens_on = Octopath0_readers.Battle_cursor.Commands 0) ?(fallen = [])
     ?(max_boost = true) ?row actor =
-  let row = Option.value ~default:(Member.home actor).row row in
+  let row = Option.value ~default:(party actor).home.row row in
   Turn { actor; row; opens_on; fallen; max_boost }
 
 let first_turn =
@@ -87,7 +87,7 @@ let four = [ front 0; back 0; front 1; back 2 ]
 (* The battle makes these moves, in order, and ends so. *)
 let plays beats moves ending ~fallen _ =
   let steps, made = steps beats in
-  let result = Battle.fight steps in
+  let result = Battle.fight ~party steps in
   assert_that (made ())
     (equal_to ~printer:[%show: Scripted_battle.move list] moves);
   assert_that result
@@ -95,7 +95,8 @@ let plays beats moves ending ~fallen _ =
 
 let test_no_turn _ =
   let steps, _ = steps [ Nothing ] in
-  assert_that (Battle.fight steps)
+  assert_that
+    (Battle.fight ~party steps)
     (is_error_and_holds
        (equal_to ~printer:Fun.id "no turn opens in the battle"))
 

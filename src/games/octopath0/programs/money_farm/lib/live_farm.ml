@@ -3,21 +3,23 @@ module Readers = Octopath0_readers
 
 let ( let* ) = Result.bind
 let ms_a_minute = 60_000.
+let party = Farm_party.recorded
+let cast = Farm_party.cast party
 
 let rest ~log ~names ~picture () =
-  let steps = Actions.Ship_healing.live_game_steps ~log ~names ~picture in
-  Effects.with_probes (Readers.Ship_menu.probes ~names ~picture) (fun () ->
-      Actions.Ship_healing.heal steps)
+  let steps = Actions.Ship_healing.live_game_steps ~log ~cast ~names ~picture in
+  Effects.with_probes (Readers.Ship_menu.probes ~cast ~names ~picture)
+    (fun () -> Actions.Ship_healing.heal ~setup:(Farm_party.setup party) steps)
 
 let fight ~log ~names ~picture () =
   let steps =
-    Actions.Game_screen.live_game_steps ~log Readers.Battle_screen.read
+    Actions.Game_screen.live_game_steps ~log (Readers.Battle_screen.read ~cast)
   in
-  Effects.with_probes (Readers.Battle_screen.probes ~names ~picture) (fun () ->
-      Octopus_battle.fight steps)
+  Effects.with_probes (Readers.Battle_screen.probes ~cast ~names ~picture)
+    (fun () -> Octopus_battle.fight ~party steps)
 
 let game_steps ~log ~picture ~tile =
-  let* names = Actions.Template_upload.upload () in
+  let* names = Actions.Template_upload.upload ~cast in
   let* walks = Actions.Island_trip.load_walks () in
   let on_the_field f () =
     Effects.with_probes (Readers.Field_place.probes ~names ~picture) f

@@ -25,14 +25,18 @@ let probes ~names ~picture =
       (fun (t, box) -> Screen_template.probe ~names ~picture ~id:(id t) t box)
       landmarks
 
-(* The map's plain grey: (163, 170, 169), within 20 per channel. *)
-type grey = { least : float; most : float; stddev_sum : float }
+(* The map's plain grey, (163, 170, 169): its channels stay close together
+   whatever the capture's brightness (0.9 to 1.1 times) or tint (12 levels). *)
+type grey = { least : float; most : float; spread : float; stddev_sum : float }
 
-let map_grey = { least = 150.; most = 185.; stddev_sum = 20. }
+let map_grey = { least = 138.; most = 198.; spread = 26.; stddev_sum = 20. }
 
 let is_map_grey (s : Switch.Solid_color.stats) =
   let { Wire.r; g; b } = s.mean in
-  List.for_all (fun c -> c > map_grey.least && c < map_grey.most) [ r; g; b ]
+  let least = Float.min r (Float.min g b)
+  and most = Float.max r (Float.max g b) in
+  least > map_grey.least && most < map_grey.most
+  && most -. least <= map_grey.spread
   && Switch.Solid_color.sum s.stddev <= map_grey.stddev_sum
 
 let read m =

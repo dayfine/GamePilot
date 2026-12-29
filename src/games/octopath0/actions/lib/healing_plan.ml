@@ -1,13 +1,14 @@
-module Member = Octopath0_readers.Party_member
+module Character = Octopath0_readers.Character
+module Place = Octopath0_readers.Party_place
 module Cards = Octopath0_readers.Party_cards
 
-type party = (Member.place * Cards.card) list
+type party = (Place.t * Cards.card) list
 
 type step =
   | Revive
   | Heal_front
-  | Use_item of Octopath0_readers.Healing_item.t * Member.place
-  | Swap of Member.place * Member.place
+  | Use_item of Octopath0_readers.Healing_item.t * Place.t
+  | Swap of Place.t * Place.t
   | Ready
 
 (* What 復活處理, 恢復魔法 and BP傳遞 cost. *)
@@ -25,36 +26,39 @@ let is_down (_, (c : Cards.card)) = c.hp.now = 0
 let hurt (_, (c : Cards.card)) =
   c.hp.now * percent < c.hp.most * nearly_full_percent
 
-let on side ((p : Member.place), _) = p.side = side
+let on side ((p : Place.t), _) = p.side = side
 let is who (_, (c : Cards.card)) = c.member = who
 
 let with_sp party who ~least ~for_ =
   match List.find_opt (is who) party with
-  | None -> Error (Member.name who ^ " is not in the party")
+  | None -> Error (who.Character.name ^ " is not in the party")
   | Some card when is_down card ->
-      Error (Printf.sprintf "%s is down and cannot %s" (Member.name who) for_)
+      Error (Printf.sprintf "%s is down and cannot %s" who.Character.name for_)
   | Some (_, card) when card.sp.now < least ->
       Error
-        (Printf.sprintf "%s has %d SP and needs %d to %s" (Member.name who)
+        (Printf.sprintf "%s has %d SP and needs %d to %s" who.Character.name
            card.sp.now least for_)
   | Some _ -> Ok ()
 
-let away (at, (c : Cards.card)) = Member.home c.member <> at
+(* The member's home, when they stand elsewhere. *)
+let home_from setup (at, (c : Cards.card)) =
+  Option.bind (Party_setup.home setup c.member) (fun home ->
+      if home = at then None else Some (at, home))
 
 (* The first member away from home changes places with whoever is there; the
    hand goes from the front to the back, as it was played. *)
-let homeward party =
-  match List.find_opt away party with
-  | Some (({ side = Front; _ } as at), c) -> Swap (at, Member.home c.member)
-  | Some (at, c) -> Swap (Member.home c.member, at)
+let homeward setup party =
+  match List.find_map (home_from setup) party with
+  | Some ((({ side = Front; _ } : Place.t) as at), home) -> Swap (at, home)
+  | Some (at, home) -> Swap (home, at)
   | None -> Ready
 
-let forward party =
+let forward (setup : Party_setup.t) party =
   let gives_way c =
-    on Member.Front c && (not (hurt c)) && not (is Member.Healer c)
+    on Place.Front c && (not (hurt c)) && not (is setup.healer c)
   in
   match
-    ( List.find_opt (fun c -> on Member.Back c && hurt c) party,
+    ( List.find_opt (fun c -> on Place.Back c && hurt c) party,
       List.find_opt gives_way party )
   with
   | Some (back, _), Some (front, _) -> Some (Swap (front, back))
@@ -63,29 +67,32 @@ let forward party =
 (* The step, or first the item its caster needs for it. *)
 let cast_by party who ~least step =
   match List.find_opt (is who) party with
-  | None -> Error (Member.name who ^ " is not in the party")
+  | None -> Error (who.Character.name ^ " is not in the party")
   | Some ((at, _) as card) when is_down card -> Ok (Use_item (Revive_olive, at))
   | Some (at, card) when card.sp.now < least -> Ok (Use_item (Sp_plum, at))
   | Some _ -> Ok step
 
-let next party =
+let next ~(setup : Party_setup.t) party =
   if List.exists is_down party then
-    cast_by party Reviver ~least:revive_sp Revive
+    cast_by party setup.reviver ~least:revive_sp Revive
   else
-    match forward party with
+    match forward setup party with
     | Some swap -> Ok swap
-    | None when List.exists (fun c -> on Member.Front c && hurt c) party ->
-        cast_by party Healer ~least:heal_sp Heal_front
-    | None -> cast_by party Healer ~least:ready_sp (homeward party)
+    | None when List.exists (fun c -> on Place.Front c && hurt c) party ->
+        cast_by party setup.healer ~least:heal_sp Heal_front
+    | None -> cast_by party setup.healer ~least:ready_sp (homeward setup party)
 
-let check_ready party =
-  match List.find_opt away party with
-  | Some (at, c) ->
-      Error
-        (Printf.sprintf "%s stands at %s" (Member.name c.member)
-           (Member.place_text at))
+let check_ready ~(setup : Party_setup.t) party =
+  let away (who, home) =
+    List.exists
+      (fun (at, (c : Cards.card)) -> c.member = who && at <> home)
+      party
+  in
+  match List.find_opt away setup.homes with
+  | Some ((who : Character.t), home) ->
+      Error (Printf.sprintf "%s is not at %s" who.name (Place.text home))
   | None ->
-      with_sp party Healer ~least:ready_sp
+      with_sp party setup.healer ~least:ready_sp
         ~for_:"pass BP in a battle and heal after it"
 
 let fallen party = List.length (List.filter is_down party)

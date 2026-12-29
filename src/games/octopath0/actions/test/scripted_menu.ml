@@ -1,16 +1,17 @@
-module Member = Octopath0_readers.Party_member
+module Character = Octopath0_readers.Character
+module Place = Octopath0_readers.Party_place
+module Party = Scripted_party
 module Cards = Octopath0_readers.Party_cards
 module Menu = Octopath0_readers.Ship_menu
 module Item = Octopath0_readers.Healing_item
 
 type member =
-  (Member.t
-  [@printer fun out who -> Format.pp_print_string out (Member.name who)])
+  (Character.t
+  [@printer fun out (who : Character.t) -> Format.pp_print_string out who.name])
 [@@deriving show]
 
 type place =
-  (Member.place
-  [@printer fun out at -> Format.pp_print_string out (Member.place_text at)])
+  (Place.t[@printer fun out at -> Format.pp_print_string out (Place.text at)])
 [@@deriving show]
 
 type item =
@@ -27,13 +28,13 @@ type action =
 type screen =
   | Ship
   | Main of int
-  | Healers of Member.t
-  | Skill of Member.t
-  | Targets of Member.t
+  | Healers of Character.t
+  | Skill of Character.t
+  | Targets of Character.t
   | Tabs of bool  (** the healing tab is chosen *)
   | Bag of int
-  | Item_target of { item : Item.t; hand : Member.place }
-  | Formation of { hand : Member.place; picked : Member.place option }
+  | Item_target of { item : Item.t; hand : Place.t }
+  | Formation of { hand : Place.t; picked : Place.t option }
 
 type game = {
   mutable screen : screen;
@@ -53,19 +54,17 @@ let revived = 600
 
 let start ?(hp = []) ?(sp = []) ?(at = []) ?(swaps_work = true)
     ?(bag = [ (Item.Sp_plum, 6); (Revive_olive, 11) ]) () =
-  let card member =
+  let card (member, home) =
     let of_ given most : Cards.points =
       { now = Option.value ~default:most (List.assoc_opt member given); most }
     in
-    let place =
-      Option.value ~default:(Member.home member) (List.assoc_opt member at)
-    in
+    let place = Option.value ~default:home (List.assoc_opt member at) in
     (place, { Cards.member; hp = of_ hp most_hp; sp = of_ sp most_sp })
   in
   {
     screen = Ship;
     main_row = items_row;
-    party = List.map card Member.all;
+    party = List.map card Party.setup.homes;
     bag;
     swaps_work;
     did = [];
@@ -78,10 +77,10 @@ let marked game who =
   let first_down =
     match List.find_opt down game.party with Some (p, _) -> [ p ] | None -> []
   in
-  let hurt ((p : Member.place), (c : Cards.card)) =
+  let hurt ((p : Place.t), (c : Cards.card)) =
     p.side = Front && c.hp.now < c.hp.most
   in
-  if who = Member.Reviver then first_down
+  if who = Party.reviver then first_down
   else List.map fst (List.filter hurt game.party)
 
 let change game place f =
@@ -89,8 +88,8 @@ let change game place f =
     List.map (fun (p, c) -> (p, if p = place then f c else c)) game.party
 
 let cast game who =
-  let gain = if who = Member.Reviver then revived else healed in
-  let cost = if who = Member.Reviver then 24 else 12 in
+  let gain = if who = Party.reviver then revived else healed in
+  let cost = if who = Party.reviver then 24 else 12 in
   let targets = marked game who in
   let pay (c : Cards.card) =
     if c.member = who then { c with sp = { c.sp with now = c.sp.now - cost } }
@@ -122,7 +121,7 @@ let use game (item : Item.t) at =
 
 let press_a game =
   match game.screen with
-  | Main r when r = Menu.recovery_row -> game.screen <- Healers Healer
+  | Main r when r = Menu.recovery_row -> game.screen <- Healers Party.healer
   | Healers who -> game.screen <- Skill who
   | Skill who -> if marked game who <> [] then game.screen <- Targets who
   | Targets who -> cast game who
@@ -156,8 +155,8 @@ let press_b game =
 let turn_row by count row = (row + by + count) mod count
 let bag_rows = 19
 
-let press_card (hand : Member.place) by = function
-  | Wire.Left -> { hand with side = Member.Front }
+let press_card (hand : Place.t) by = function
+  | Wire.Left -> { hand with side = Place.Front }
   | Right -> { hand with side = Back }
   | _ -> { hand with row = turn_row by 4 hand.row }
 
@@ -168,7 +167,8 @@ let press_arrow game (button : Wire.button) =
       game.main_row <- turn_row by main_rows r;
       game.screen <- Main game.main_row
   | Healers who ->
-      game.screen <- Healers (if who = Healer then Reviver else Healer)
+      game.screen <-
+        Healers (if who = Party.healer then Party.reviver else Party.healer)
   | Formation { hand; picked } ->
       game.screen <- Formation { hand = press_card hand by button; picked }
   | Item_target { item; hand } ->

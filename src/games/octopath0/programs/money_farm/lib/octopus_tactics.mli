@@ -1,5 +1,6 @@
 (** What the member whose turn it is does against the octopus: everyone helps
-    [Collector] take its money, then the thief gets the party out. Pure. *)
+    [Collector] ({!Farm_party.role}) take its money, then the thief gets the
+    party out. Pure. *)
 
 (** One member's move. *)
 type move =
@@ -9,10 +10,11 @@ type move =
   | Defend  (** 防禦. *)
 
 val move :
+  party:Farm_party.t ->
   paid:bool ->
-  fallen:Octopath0_readers.Party_member.place list ->
+  fallen:Octopath0_readers.Party_place.t list ->
   acting_row:int ->
-  Octopath0_readers.Party_member.t option ->
+  Farm_party.role option ->
   move
 (** The acting member's move; one not known, or with no part in the plan,
     defends. Once [paid], row 3 escapes with [Thief], brought in by ZR; with the

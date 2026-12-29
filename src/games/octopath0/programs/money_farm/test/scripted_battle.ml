@@ -1,16 +1,19 @@
 module Cursor = Octopath0_readers.Battle_cursor
-module Member = Octopath0_readers.Party_member
+module Farm_party = Octopath0_money_farm.Farm_party
+module Place = Octopath0_readers.Party_place
 module Screen = Octopath0_readers.Battle_screen
 module Words = Octopath0_readers.Battle_words
 
+let party = Farm_party.recorded
+
 type member =
-  (Member.t
-  [@printer fun out who -> Format.pp_print_string out (Member.name who)])
+  (Farm_party.role
+  [@printer
+    fun out role -> Format.pp_print_string out (party role).Farm_party.who.name])
 [@@deriving show]
 
 type place =
-  (Member.place
-  [@printer fun out at -> Format.pp_print_string out (Member.place_text at)])
+  (Place.t[@printer fun out at -> Format.pp_print_string out (Place.text at)])
 [@@deriving show]
 
 type skill_list = Own | Learned [@@deriving show { with_path = false }]
@@ -29,21 +32,21 @@ type move =
 
 type beat =
   | Turn of {
-      actor : Member.t;
+      actor : Farm_party.role;
       row : int;
       opens_on : Cursor.t;
-      fallen : Member.place list;
+      fallen : Place.t list;
       max_boost : bool;
     }
   | Message of Words.message
-  | Playing of Member.place list
+  | Playing of Place.t list
   | Spark
   | Nothing
 
 (* Where an open turn's menus are. *)
 type menu =
   | At of Cursor.t
-  | Target of (Member.place option -> move) * Member.place option
+  | Target of (Place.t option -> move) * Place.t option
       (** a skill's target; the move once it is known *)
 
 type game = {
@@ -55,7 +58,7 @@ type game = {
   mutable moves : move list;  (** the last first *)
 }
 
-let front row : Member.place = { row; side = Front }
+let front row : Place.t = { row; side = Front }
 let commands = 7
 let skills = 5
 
@@ -66,7 +69,7 @@ let confirm game move =
   game.partner <- false;
   game.boosts <- 0
 
-let actor_of game actor = if game.partner then Member.Thief else actor
+let actor_of game actor = if game.partner then Farm_party.Thief else actor
 
 let press_a game actor = function
   | At (Commands 5) -> confirm game (Defends actor)
@@ -90,9 +93,7 @@ let press_arrow game by = function
   | At (Commands r) -> game.menu <- Some (At (Commands (shift by commands r)))
   | At (Skills r) -> game.menu <- Some (At (Skills (shift by skills r)))
   | Target (skill, Some at) ->
-      let at =
-        { at with row = shift by (List.length Member.places / 2) at.row }
-      in
+      let at = { at with row = shift by (List.length Place.all / 2) at.row } in
       game.menu <- Some (Target (skill, Some at))
   | Target (_, None) -> ()
 
@@ -129,7 +130,9 @@ let turn_screen game ~actor ~row ~opens_on ~fallen ~max_boost : Screen.t =
     | 3 when max_boost -> Full
     | _ -> Partly
   in
-  let actor = if cursor = None then None else Some (actor_of game actor) in
+  let actor =
+    if cursor = None then None else Some (party (actor_of game actor)).who
+  in
   {
     cursor;
     ally;

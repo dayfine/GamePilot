@@ -1,5 +1,5 @@
 module Turn = Octopath0_actions.Battle_turn
-module Member = Octopath0_readers.Party_member
+module Place = Octopath0_readers.Party_place
 
 type move = Use of Turn.skill | Bring_reserve | Escape | Defend
 
@@ -21,13 +21,13 @@ let net : Turn.skill =
     target = Marked_target;
   }
 
-let pass_bp : Turn.skill =
+let pass_bp (party : Farm_party.t) : Turn.skill =
   {
     name = "BP傳遞";
     list = Learned_skills;
     row = 0;
     boost = As_far_as_it_goes;
-    target = Ally (Member.home Collector);
+    target = Ally (party Collector).home;
   }
 
 let collect : Turn.skill =
@@ -39,16 +39,17 @@ let collect : Turn.skill =
     target = Marked_target;
   }
 
-let before_the_money : Member.t option -> move = function
+let before_the_money party : Farm_party.role option -> move = function
   | Some Decoy -> Use taunt
   | Some Netter -> Use net
-  | Some Healer -> Use pass_bp
+  | Some Healer -> Use (pass_bp party)
   | Some Collector -> Use collect
   | Some (Reviver | Netter_reserve | Thief | Collector_reserve) | None -> Defend
 
-let after_the_money ~fallen ~acting_row (actor : Member.t option) =
-  let thief_row = (Member.home Thief).row in
-  let down = List.filter (fun (p : Member.place) -> p.row = thief_row) fallen in
+let after_the_money (party : Farm_party.t) ~fallen ~acting_row
+    (actor : Farm_party.role option) =
+  let thief_row = (party Thief).home.row in
+  let down = List.filter (fun (p : Place.t) -> p.row = thief_row) fallen in
   match (actor, down) with
   | _, _ :: _ :: _ | Some Thief, _ -> Escape
   | Some Decoy, [] when acting_row = thief_row -> Bring_reserve
@@ -56,9 +57,9 @@ let after_the_money ~fallen ~acting_row (actor : Member.t option) =
   | Some Netter, _ -> Use net
   | _ -> Defend
 
-let move ~paid ~fallen ~acting_row actor =
-  if paid then after_the_money ~fallen ~acting_row actor
-  else before_the_money actor
+let move ~party ~paid ~fallen ~acting_row actor =
+  if paid then after_the_money party ~fallen ~acting_row actor
+  else before_the_money party actor
 
 let takes_money = function
   | Use skill -> skill = collect

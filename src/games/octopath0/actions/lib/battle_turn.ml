@@ -1,9 +1,9 @@
 module Screen = Octopath0_readers.Battle_screen
 module Cursor = Octopath0_readers.Battle_cursor
-module Member = Octopath0_readers.Party_member
+module Place = Octopath0_readers.Party_place
 
 type game_steps = Screen.t Game_screen.game_steps
-type target = Marked_target | Ally of Member.place
+type target = Marked_target | Ally of Place.t
 type boost = No_boost | As_far_as_it_goes | Only_at_max
 
 type skill = {
@@ -117,7 +117,7 @@ let boosted (steps : game_steps) = function
       if not full then press_times steps Wire.L max_boosts;
       full
 
-let ally_row (place : Member.place) (s : Screen.t) =
+let ally_row (place : Place.t) (s : Screen.t) =
   match s.ally with
   | Some at when at.side = place.side -> Some at.row
   | Some _ | None -> None

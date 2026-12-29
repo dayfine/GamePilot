@@ -4,8 +4,9 @@
 open OUnit2
 open Matchers
 open Scripted_menu
+open Scripted_party
 module Healing = Octopath0_actions.Ship_healing
-module Member = Octopath0_readers.Party_member
+module Place = Octopath0_readers.Party_place
 
 type healing = Healing.result = {
   money : int;
@@ -18,14 +19,14 @@ type healing = Healing.result = {
 }
 [@@deriving show, test_matcher]
 
-let front row : Member.place = { row; side = Front }
-let back row : Member.place = { row; side = Back }
+let front row : Place.t = { row; side = Front }
+let back row : Place.t = { row; side = Back }
 let number = equal_to ~printer:string_of_int
 let did actions = equal_to ~printer:[%show: Scripted_menu.action list] actions
 
 (* Healing [game] does [actions], in order, and leaves a fit party. *)
 let heals game actions ~fallen ~sp_spent _ =
-  let result = Healing.heal (steps game) in
+  let result = Healing.heal ~setup (steps game) in
   assert_that (Scripted_menu.actions game) (did actions);
   assert_that result
     (is_ok_and_holds
@@ -35,14 +36,14 @@ let heals game actions ~fallen ~sp_spent _ =
   assert_that (closed game) (equal_to ~printer:string_of_bool true)
 
 let stops game actions ~why _ =
-  let result = Healing.heal (steps game) in
+  let result = Healing.heal ~setup (steps game) in
   assert_that (Scripted_menu.actions game) (did actions);
   assert_that result (is_error_and_holds (equal_to ~printer:Fun.id why))
 
 let test_counts_items _ =
-  let game = start ~sp:[ (Healer, 16) ] () in
+  let game = start ~sp:[ (healer, 16) ] () in
   assert_that
-    (Healing.heal (steps game))
+    (Healing.heal ~setup (steps game))
     (is_ok_and_holds (field (fun r -> r.Healing.items_used) (number 1)))
 
 let tests =
@@ -51,31 +52,31 @@ let tests =
     >:: heals (start ()) [] ~fallen:0 ~sp_spent:0;
     "heals the front until it is nearly full"
     >:: heals
-          (start ~hp:[ (Healer, 700); (Decoy, 1500) ] ())
-          [ Casts Healer; Casts Healer ]
+          (start ~hp:[ (healer, 700); (fighter 3, 1500) ] ())
+          [ Casts healer; Casts healer ]
           ~fallen:0 ~sp_spent:24;
     "revives everyone first"
     >:: heals
-          (start ~hp:[ (Healer, 0); (Netter, 0) ] ())
-          [ Casts Reviver; Casts Reviver; Casts Healer; Casts Healer ]
+          (start ~hp:[ (healer, 0); (fighter 2, 0) ] ())
+          [ Casts reviver; Casts reviver; Casts healer; Casts healer ]
           ~fallen:2 ~sp_spent:72;
     "brings a hurt back member forward and home again"
     >:: heals
-          (start ~hp:[ (Collector_reserve, 1000); (Healer, 1000) ] ())
+          (start ~hp:[ (reserve 4, 1000); (healer, 1000) ] ())
           [
             Swaps (front 1, back 3);
-            Casts Healer;
-            Casts Healer;
+            Casts healer;
+            Casts healer;
             Swaps (front 1, back 3);
           ]
           ~fallen:0 ~sp_spent:24;
     "brings several hurt back members forward"
     >:: heals
-          (start ~hp:[ (Reviver, 1500); (Thief, 1500) ] ())
+          (start ~hp:[ (reviver, 1500); (reserve 3, 1500) ] ())
           [
             Swaps (front 1, back 0);
             Swaps (front 2, back 2);
-            Casts Healer;
+            Casts healer;
             Swaps (front 1, back 0);
             Swaps (front 2, back 2);
           ]
@@ -85,55 +86,58 @@ let tests =
           (start
              ~hp:
                [
-                 (Netter, 1500); (Decoy, 1500); (Collector, 1500); (Thief, 1500);
+                 (fighter 2, 1500);
+                 (fighter 3, 1500);
+                 (fighter 4, 1500);
+                 (reserve 3, 1500);
                ]
              ())
           [
-            Casts Healer;
+            Casts healer;
             Swaps (front 1, back 2);
-            Casts Healer;
+            Casts healer;
             Swaps (front 1, back 2);
           ]
           ~fallen:0 ~sp_spent:24;
     "puts members found away from home back"
     >:: heals
-          (start ~at:[ (Thief, front 2); (Decoy, back 2) ] ())
+          (start ~at:[ (reserve 3, front 2); (fighter 3, back 2) ] ())
           [ Swaps (front 2, back 2) ]
           ~fallen:0 ~sp_spent:0;
     "gives the fallen second healer an olive"
     >:: heals
-          (start ~hp:[ (Reviver, 0) ] ())
+          (start ~hp:[ (reviver, 0) ] ())
           [
             Uses (Revive_olive, back 0);
             Swaps (front 1, back 0);
-            Casts Healer;
-            Casts Healer;
+            Casts healer;
+            Casts healer;
             Swaps (front 1, back 0);
           ]
           ~fallen:1 ~sp_spent:24;
     "gives the second healer a plum when she cannot pay"
     >:: heals
-          (start ~hp:[ (Netter, 0) ] ~sp:[ (Reviver, 23) ] ())
-          [ Uses (Sp_plum, back 0); Casts Reviver; Casts Healer; Casts Healer ]
+          (start ~hp:[ (fighter 2, 0) ] ~sp:[ (reviver, 23) ] ())
+          [ Uses (Sp_plum, back 0); Casts reviver; Casts healer; Casts healer ]
           ~fallen:1 ~sp_spent:48;
     "gives the healer plums until he can pay for a round"
     >:: heals
-          (start ~sp:[ (Healer, 16) ] ())
+          (start ~sp:[ (healer, 16) ] ())
           [ Uses (Sp_plum, front 0) ]
           ~fallen:0 ~sp_spent:0;
     "gives the healer a plum to heal the front"
     >:: heals
-          (start ~hp:[ (Decoy, 1500) ] ~sp:[ (Healer, 11) ] ())
-          [ Uses (Sp_plum, front 0); Casts Healer ]
+          (start ~hp:[ (fighter 3, 1500) ] ~sp:[ (healer, 11) ] ())
+          [ Uses (Sp_plum, front 0); Casts healer ]
           ~fallen:0 ~sp_spent:12;
     "counts the items it used" >:: test_counts_items;
     "stops when the plums are used up"
     >:: stops
-          (start ~sp:[ (Healer, 16) ] ~bag:[] ())
+          (start ~sp:[ (healer, 16) ] ~bag:[] ())
           [] ~why:"the bag shows no 恢復SP的李子";
     "stops when two members did not change places"
     >:: stops
-          (start ~hp:[ (Collector_reserve, 1000) ] ~swaps_work:false ())
+          (start ~hp:[ (reserve 4, 1000) ] ~swaps_work:false ())
           [ Swaps (front 1, back 3) ]
           ~why:"the two members did not change places";
   ]

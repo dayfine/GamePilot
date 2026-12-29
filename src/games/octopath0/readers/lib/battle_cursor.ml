@@ -32,8 +32,10 @@ let probes ~picture = White_hand.probe ~picture ~id ~whiter_than size box
 
 type rows = { first : float; pitch : float; sway : float; reach : float }
 
-(* The sway-free height of the first command, the rows' pitch, and how far off
-   a row a hand may be: 45 captures were all within 2 px of a row. *)
+(* The camera sways the list right and up together, so a hand's height is its
+   top plus a tenth of its left edge. Here: that height for the first command,
+   the rows' pitch, and how far off a row a hand may be (45 captures were all
+   within 2 px of a row). *)
 let command_rows = { first = 763.05; pitch = 39.; sway = 0.1; reach = 3. }
 let first_skill = 810.75
 

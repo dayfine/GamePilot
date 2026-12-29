@@ -9,7 +9,7 @@ type game_steps = Octopath0_readers.Battle_screen.t Game_screen.game_steps
 type target =
   | Marked_target
       (** The one the game marks by itself: the only enemy, or the member. *)
-  | Ally of Octopath0_readers.Party_member.place  (** This party member. *)
+  | Ally of Octopath0_readers.Party_place.t  (** This party member. *)
 
 (** How much BP a skill takes. *)
 type boost =

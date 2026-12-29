@@ -1,4 +1,5 @@
-module Member = Octopath0_readers.Party_member
+module Character = Octopath0_readers.Character
+module Place = Octopath0_readers.Party_place
 module Cards = Octopath0_readers.Party_cards
 module Menu = Octopath0_readers.Ship_menu
 module Item = Octopath0_readers.Healing_item
@@ -7,7 +8,7 @@ module Walk = Ship_menu_walk
 type game_steps = {
   menu : Menu.t Game_screen.game_steps;
   read_party : unit -> (Healing_plan.party, string) result;
-  read_members : unit -> ((Member.place * Member.t) list, string) result;
+  read_members : unit -> ((Place.t * Character.t) list, string) result;
   read_money : unit -> (int, string) result;
 }
 
@@ -49,8 +50,7 @@ let open_healer steps who =
   in
   steps.menu.press Wire.A;
   Result.map ignore
-    (Walk.expect steps.menu
-       ~what:(Member.name who ^ "'s first skill")
+    (Walk.expect steps.menu ~what:(who.Character.name ^ "'s first skill")
        (fun s -> s.on_first_skill))
 
 let sp_of party who =
@@ -69,15 +69,15 @@ let cast steps ~before ~allowed who =
         s.card_hands <> [])
   in
   if not (List.for_all allowed s.card_hands) then
-    Error (Member.name who ^ "'s skill marks a member it should not")
+    Error (who.Character.name ^ "'s skill marks a member it should not")
   else (
     steps.menu.press Wire.A;
     steps.menu.wait cast_ms;
     let* after = steps.read_party () in
     if sp_of after who < sp_of before who then Walk.back_to_main steps.menu
-    else Error (Member.name who ^ "'s skill was not cast"))
+    else Error (who.Character.name ^ "'s skill was not cast"))
 
-let toward (target : Member.place) (here : Member.place) =
+let toward (target : Place.t) (here : Place.t) =
   match (here.side, target.side) with
   | Front, Back -> Wire.Right
   | Back, Front -> Left
@@ -160,7 +160,7 @@ let use_item steps ~before item place =
       if worked item place ~before ~after then Walk.back_to_main steps.menu
       else Error (Item.name item ^ " did not work")
 
-let do_step steps party = function
+let do_step ~(setup : Party_setup.t) steps party = function
   | Healing_plan.Revive ->
       steps.menu.log "Healing: reviving a fallen member.";
       let is_down place =
@@ -168,20 +168,20 @@ let do_step steps party = function
         | Some (c : Cards.card) -> c.hp.now = 0
         | None -> false
       in
-      cast steps ~before:party ~allowed:is_down Reviver
+      cast steps ~before:party ~allowed:is_down setup.reviver
   | Heal_front ->
       steps.menu.log "Healing: healing the front.";
-      let in_front (p : Member.place) = p.side = Front in
-      cast steps ~before:party ~allowed:in_front Healer
+      let in_front (p : Place.t) = p.side = Front in
+      cast steps ~before:party ~allowed:in_front setup.healer
   | Use_item (item, place) ->
       steps.menu.log
         (Printf.sprintf "Healing: %s for %s." (Item.name item)
-           (Member.place_text place));
+           (Place.text place));
       use_item steps ~before:party item place
   | Swap (a, b) ->
       steps.menu.log
-        (Printf.sprintf "Healing: swapping %s and %s." (Member.place_text a)
-           (Member.place_text b));
+        (Printf.sprintf "Healing: swapping %s and %s." (Place.text a)
+           (Place.text b));
       swap steps a b
   | Ready -> Ok ()
 
@@ -197,23 +197,23 @@ let spend spent step ~before ~after =
       { spent with sp = (spent.sp + Healing_plan.(sp before - sp after)) }
 
 (* The healed party, and what healing it took beyond [spent]. *)
-let rec heal_party steps ~left ~spent party =
-  let* step = Healing_plan.next party in
+let rec heal_party ~setup steps ~left ~spent party =
+  let* step = Healing_plan.next ~setup party in
   match step with
   | Ready -> Ok (party, spent)
   | _ when left = 0 -> Error "the party is still not healed"
   | step ->
-      let* () = do_step steps party step in
+      let* () = do_step ~setup steps party step in
       let* after = steps.read_party () in
       let spent = spend spent step ~before:party ~after in
-      heal_party steps ~left:(left - 1) ~spent after
+      heal_party ~setup steps ~left:(left - 1) ~spent after
 
-let heal steps =
+let heal ~setup steps =
   let* () = Walk.open_menu steps.menu in
   let* money = steps.read_money () in
   let* found = steps.read_party () in
   let* healed, spent =
-    heal_party steps ~left:most_steps ~spent:{ sp = 0; items = 0 } found
+    heal_party ~setup steps ~left:most_steps ~spent:{ sp = 0; items = 0 } found
   in
   let* () = Walk.close_menu steps.menu in
   Ok
@@ -224,7 +224,7 @@ let heal steps =
       items_used = spent.items;
       sp_found = Healing_plan.sp found;
       sp_left = Healing_plan.sp healed;
-      fit = Healing_plan.check_ready healed;
+      fit = Healing_plan.check_ready ~setup healed;
     }
 
 let most_reads = 12
@@ -243,18 +243,19 @@ let agreeing_reads ~what read =
   in
   go None most_reads
 
-let live_game_steps ~log ~names ~picture =
-  let name_probes = Cards.name_probes ~names ~picture in
+let live_game_steps ~log ~cast ~names ~picture =
+  let name_probes = Cards.name_probes ~cast ~names ~picture in
   let number_probes = Cards.number_probes ~picture in
   let reading probes ~what read () =
     Effects.with_probes probes (fun () -> agreeing_reads ~what read)
   in
   {
-    menu = Game_screen.live_game_steps ~log Menu.read;
+    menu = Game_screen.live_game_steps ~log (Menu.read ~cast);
     read_party =
       reading
         (name_probes @ number_probes)
-        ~what:"the party's cards" Cards.cards;
-    read_members = reading name_probes ~what:"the party's names" Cards.members;
+        ~what:"the party's cards" (Cards.cards ~cast);
+    read_members =
+      reading name_probes ~what:"the party's names" (Cards.members ~cast);
     read_money = reading number_probes ~what:"the money" Cards.money;
   }

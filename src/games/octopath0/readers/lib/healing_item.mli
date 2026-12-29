@@ -6,7 +6,7 @@ type t =
   | Revive_olive  (** 復活的橄欖: revives one member. *)
 
 val name : t -> string
-(** Its name in the game. *)
+(** Its name in the Traditional Chinese game. *)
 
 val all : t list
 (** Both. *)
