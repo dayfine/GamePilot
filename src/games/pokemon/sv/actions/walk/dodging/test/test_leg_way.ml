@@ -1,0 +1,292 @@
+(* Sv_dodging.Leg_way: what a walk led by its legs answers, picture by picture. *)
+open OUnit2
+open Matchers
+open Led_by_legs
+module Plane = Sv_overworld_sim.Sim_geometry
+
+let on_grass_again : Legs.until = On_ground { ground = Grass; after = None }
+let over_there = leg "over there" ~toward:(To "tree") on_grass_again
+let to_the_huts = leg "to the huts" ~toward:(To "huts") (Scene Dialog)
+let two_legs = route ~landmarks:[ "tree"; "huts" ] [ over_there; to_the_huts ]
+
+(* {1 What it is asked} *)
+
+let nothing : Shown.t =
+  {
+    at_ms = 0.;
+    camera = 0.;
+    ground = Some Bare;
+    sights = [];
+    walls = { on_left = None; on_right = None };
+    riverbed = None;
+  }
+
+let sees name heading : Shown.sight =
+  { landmark = name; left = heading -. 2.; right = heading +. 2. }
+
+let tree_at heading = { nothing with sights = [ sees "tree" heading ] }
+
+(* Over the first leg's end, the huts there. *)
+let grass_and_huts_at heading =
+  { nothing with ground = Some Grass; sights = [ sees "huts" heading ] }
+
+(* Its answer at this time, a picture 0.3 s old showing this. *)
+let sees_at ?batches t t_ms (look : Shown.t) =
+  t.shown := Some (fun _ -> { look with at_ms = t_ms -. 300. });
+  ask ?batches t t_ms
+
+let every_100_ms ~from_ms ~to_ms =
+  List.init
+    (int_of_float ((to_ms -. from_ms) /. 100.) + 1)
+    (fun i -> from_ms +. (100. *. float_of_int i))
+
+(* Its answers to the same view at each of these times. *)
+let answers ?batches t times look =
+  List.map (fun t_ms -> sees_at ?batches t t_ms look) times
+
+(* The same with every stretch it gives taken, and all that was sent then. *)
+let taken t times look =
+  let sent = ref running in
+  let answer t_ms =
+    let answer = sees_at ~batches:!sent t t_ms look in
+    let take run =
+      let { moves; worked_out } = laid t run in
+      sent := !sent @ [ batch ~from_ms:worked_out.start_ms moves ]
+    in
+    (match answer with Source.Run run -> take run | _ -> ());
+    answer
+  in
+  let answers = List.map answer times in
+  (answers, !sent)
+
+(* The heading of a straight path. *)
+let leads (path : Sv_ways.Planned_path.t) =
+  match List.rev path.points with
+  | [] -> assert_failure "a path has points"
+  | last :: _ ->
+      Plane.heading_of { x = last.x -. path.from.x; y = last.y -. path.from.y }
+
+let leads_to heading = path (field leads (float_equal ~epsilon:0.5 heading))
+
+let runs answers =
+  List.filter (function Source.Run _ -> true | _ -> false) answers
+
+(* {1 Where it runs} *)
+
+let sets_off_to_the_side _ =
+  let to_the go =
+    opening_path (route [ { to_the_huts with go; toward = None } ])
+  in
+  assert_that (leads (to_the Ahead)) (float_equal ~epsilon:0.5 0.);
+  assert_that (leads (to_the (To_the Right))) (float_equal ~epsilon:0.5 90.);
+  assert_that (leads (to_the (To_the Left))) (float_equal ~epsilon:0.5 (-90.))
+
+let runs_to_what_the_leg_names _ =
+  let t = lead two_legs in
+  nothing_new (sees_at t 1_000. nothing);
+  let turns = runs (answers t [ 1_100.; 1_200.; 1_300. ] (tree_at 20.)) in
+  assert_that turns (elements_are [ leads_to 20. ])
+
+let a_small_turn_waits _ =
+  let turns_for heading =
+    let times = every_100_ms ~from_ms:1_000. ~to_ms:3_000. in
+    runs (fst (taken (lead two_legs) times (tree_at heading)))
+  in
+  assert_that (turns_for 4.) is_empty;
+  assert_that (turns_for 6.) (elements_are [ leads_to 6. ]);
+  assert_that (turns_for 60.) (elements_are [ leads_to 60. ])
+
+(* Until the new sticks are under way a picture still shows the old ones. *)
+let one_turn_at_a_time _ =
+  let t = lead two_legs in
+  let turns = runs (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 20.)) in
+  assert_that turns (size_is 1);
+  List.iter nothing_new (answers t [ 1_300.; 1_400.; 1_500. ] (tree_at 60.))
+
+(* The turn begins at 1.55 s if it is taken, which shows by 1.9 s. *)
+let a_turn_not_taken_is_given_again _ =
+  let t = lead two_legs in
+  let first = answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 20.) in
+  assert_that (runs first) (elements_are [ leads_to 20. ]);
+  nothing_new (sees_at t 1_800. (tree_at 20.));
+  assert_that (sees_at t 1_900. (tree_at 20.)) (leads_to 20.)
+
+(* Turned aside since, the walk will not be where the turn begins. *)
+let a_turn_from_elsewhere_is_not_waited_for _ =
+  let t = lead two_legs in
+  let first = answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 20.) in
+  assert_that (runs first) (elements_are [ leads_to 20. ]);
+  let aside = { (ahead 30_000) with x = 1.; y = 0. } in
+  let batches = running @ [ batch ~from_ms:1_200. [ aside ] ] in
+  assert_that (sees_at t ~batches 1_300. (tree_at 20.)) (leads_to 20.)
+
+let runs_on_as_the_sticks_run_out _ =
+  let t = lead two_legs in
+  let batches = [ batch [ ahead 3_000 ] ] in
+  nothing_new (sees_at t ~batches 1_500. nothing);
+  assert_that (sees_at t ~batches 2_700. nothing) (leads_to 0.)
+
+(* From 178 degrees to -178 is a turn of 4. *)
+let a_small_turn_across_the_back_waits _ =
+  let t = lead two_legs in
+  let turning = every_100_ms ~from_ms:1_000. ~to_ms:8_000. in
+  let _, sent = taken t turning (tree_at 178.) in
+  let batches = sent @ [ batch ~from_ms:8_000. [ ahead 30_000 ] ] in
+  let turns_for heading ~from_ms =
+    let times = every_100_ms ~from_ms ~to_ms:(from_ms +. 2_000.) in
+    runs (answers t ~batches times (tree_at heading))
+  in
+  assert_that (turns_for 178. ~from_ms:9_000.) is_empty;
+  assert_that (turns_for (-178.) ~from_ms:12_000.) is_empty
+
+let its_course_is_where_the_leg_leads _ =
+  let t = lead two_legs in
+  ignore
+    (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 20.) : Source.answer list);
+  assert_that
+    (t.source.course !(t.estimate) ~t_ms:1_300.)
+    (is_some_and (float_equal ~epsilon:0.5 20.))
+
+let is_never_known_to_be_on_level_ground _ =
+  let t = lead two_legs in
+  ignore (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.));
+  assert_that
+    (t.source.on_level_ground !(t.estimate) ~t_ms:1_300.)
+    (equal_to false)
+
+(* {1 Which leg} *)
+
+let the_next_leg_leads_on _ =
+  let t = lead two_legs in
+  let over = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  let turns = runs (answers t over (grass_and_huts_at (-30.))) in
+  assert_that turns (not_ is_empty);
+  assert_that (List.rev turns |> List.hd) (leads_to (-30.))
+
+(* The camera is at 40 degrees as the first leg ends. *)
+let left_is_from_where_the_camera_is _ =
+  let to_the_left = leg "left" ~go:(To_the Left) (Scene Dialog) in
+  let t = lead (route ~landmarks:[ "tree" ] [ over_there; to_the_left ]) in
+  let over = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  let look = { nothing with ground = Some Grass; camera = 40. } in
+  assert_that
+    (List.rev (runs (answers t over look)) |> List.hd)
+    (leads_to (-50.))
+
+let asks_for_the_leg_it_is_on _ =
+  let legs = ref [] in
+  let asked (leg : Legs.leg) =
+    if List.nth_opt !legs 0 <> Some leg.name then legs := leg.name :: !legs
+  in
+  let t = lead ~asked two_legs in
+  let over = every_100_ms ~from_ms:1_000. ~to_ms:2_500. in
+  ignore (answers t over (grass_and_huts_at 0.));
+  let name = equal_to ~printer:Fun.id in
+  assert_that (List.rev !legs)
+    (elements_are [ name "over there"; name "to the huts" ])
+
+(* One picture alone may be wrong, however often it is given. *)
+let the_same_picture_counts_once _ =
+  let t = lead two_legs in
+  t.shown := Some (fun _ -> { (tree_at 20.) with at_ms = 700. });
+  let again = every_100_ms ~from_ms:1_000. ~to_ms:3_000. in
+  assert_that (runs (List.map (ask t) again)) is_empty
+
+let is_at_its_end_after_the_last_leg _ =
+  let t = lead (route [ { over_there with toward = None } ]) in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  let last = answers t times (grass_and_huts_at 0.) |> List.rev |> List.hd in
+  is_at_the_end last;
+  is_at_the_end (path_on t (Fled 2_100.))
+
+(* {1 A leg that does not end} *)
+
+let long = [ batch [ ahead 400_000 ] ]
+let given_up = List.filter (function Source.Give_up _ -> true | _ -> false)
+
+let gives_up_by_the_legs_name _ =
+  let t = lead two_legs in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:122_000. in
+  let kept, late = List.partition (fun t_ms -> t_ms <= 120_900.) times in
+  assert_that (given_up (answers t ~batches:long kept (tree_at 0.))) is_empty;
+  let last = List.rev (answers t ~batches:long late (tree_at 0.)) |> List.hd in
+  assert_that last
+    (gives_up
+       (all_of [ contains_substring "over there"; contains_substring "120 s" ]))
+
+let is_given_up_at t ~batches t_ms =
+  assert_that (given_up [ ask ~batches t (t_ms -. 1_000.) ]) is_empty;
+  assert_that (given_up [ ask ~batches t t_ms ]) (size_is 1)
+
+let gives_up_with_nothing_read _ =
+  let t = lead two_legs in
+  ignore (ask ~batches:long t 1_000. : Source.answer);
+  is_given_up_at t ~batches:long 121_100.
+
+let gives_up_with_pictures_far_apart _ =
+  let t = lead two_legs in
+  let times = List.init 171 (fun i -> 1_000. +. (700. *. float_of_int i)) in
+  let all = answers t ~batches:long times (tree_at 0.) in
+  assert_that (given_up all) is_empty;
+  is_given_up_at t ~batches:long 121_100.
+
+(* A minute on the leg, seventy seconds of battle, and a minute more. *)
+let a_battle_is_not_counted _ =
+  let t = lead two_legs in
+  let before = every_100_ms ~from_ms:1_000. ~to_ms:61_000. in
+  ignore (answers t ~batches:long before (tree_at 0.) : Source.answer list);
+  nothing_new (path_on t ~batches:long (Battle_began 61_000.));
+  ignore (path_on t ~batches:long (Fled 131_000.) : Source.answer);
+  is_given_up_at t ~batches:long 191_100.
+
+let each_leg_has_its_own_two_minutes _ =
+  let t = lead two_legs in
+  let first = every_100_ms ~from_ms:1_000. ~to_ms:80_000. in
+  let second = every_100_ms ~from_ms:80_100. ~to_ms:160_000. in
+  let on_first = answers t ~batches:long first (tree_at 0.) in
+  let on_second = answers t ~batches:long second (grass_and_huts_at 0.) in
+  assert_that (given_up (on_first @ on_second)) is_empty
+
+(* {1 A battle} *)
+
+let runs_at_once_after_a_flee _ =
+  let t = lead two_legs in
+  ignore
+    (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 20.) : Source.answer list);
+  nothing_new (path_on t (Battle_began 5_000.));
+  assert_that (path_on t (Fled 9_000.)) (leads_to 20.)
+
+let () =
+  run_test_tt_main
+    ("leg way"
+    >::: [
+           "it sets off to the leg's side" >:: sets_off_to_the_side;
+           "it runs to what the leg names" >:: runs_to_what_the_leg_names;
+           "a small turn waits" >:: a_small_turn_waits;
+           "a small turn across the back waits"
+           >:: a_small_turn_across_the_back_waits;
+           "its course is where the leg leads"
+           >:: its_course_is_where_the_leg_leads;
+           "it is never known to be on level ground"
+           >:: is_never_known_to_be_on_level_ground;
+           "one turn at a time" >:: one_turn_at_a_time;
+           "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
+           "a turn from elsewhere is not waited for"
+           >:: a_turn_from_elsewhere_is_not_waited_for;
+           "it runs on as the sticks run out" >:: runs_on_as_the_sticks_run_out;
+           "the next leg leads on" >:: the_next_leg_leads_on;
+           "left is from where the camera is"
+           >:: left_is_from_where_the_camera_is;
+           "it asks for the leg it is on" >:: asks_for_the_leg_it_is_on;
+           "the same picture counts once" >:: the_same_picture_counts_once;
+           "after the last leg it is at its end"
+           >:: is_at_its_end_after_the_last_leg;
+           "it gives up by the leg's name" >:: gives_up_by_the_legs_name;
+           "each leg has its own two minutes"
+           >:: each_leg_has_its_own_two_minutes;
+           "it gives up with nothing read" >:: gives_up_with_nothing_read;
+           "it gives up with pictures far apart"
+           >:: gives_up_with_pictures_far_apart;
+           "a battle is not counted" >:: a_battle_is_not_counted;
+           "it runs at once after a flee" >:: runs_at_once_after_a_flee;
+         ])

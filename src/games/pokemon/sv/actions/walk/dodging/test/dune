@@ -29,7 +29,9 @@
   test_dodge_sticks
   test_dodge_sticks_asking
   test_place_way
-  test_place_way_walks)
+  test_place_way_walks
+  test_leg_way
+  test_leg_way_walks)
  (modules
   test_dodge_frame
   test_next_way
@@ -51,7 +53,12 @@
   test_dodge_sticks_asking
   test_place_way
   test_place_way_walks
+  test_leg_way
+  test_leg_way_walks
+  led_walk
   led_by_places
+  led_by_legs
+  walked_in_sim
   made_up_walk)
  (deps walk_places.json)
  (preprocess

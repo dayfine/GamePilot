@@ -24,6 +24,8 @@ type answer =
   | Give_up of string
   | At_the_end
 
+let camera_still_turns = Unknown "the camera is still being turned"
+
 type camera = {
   probes : Wire.probe_spec list;
   on : event -> camera;

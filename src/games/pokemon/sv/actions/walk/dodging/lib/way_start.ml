@@ -8,6 +8,9 @@ type t = {
   before : float * float;
 }
 
+let limits estimate =
+  Sv_motion.Loop_limits.of_delays (Walk_estimate.delays estimate)
+
 let straight_from sent ~from_ms ~to_ms =
   let rec first at_ms : Walk.stick_move list -> float option = function
     | m :: rest when m.right_stick <> (0., 0.) ->
@@ -33,8 +36,7 @@ let holds estimate ~at_ms (pose : Sv_motion.Goal_walk.pose) =
   Float.hypot (there.x -. pose.x) (there.y -. pose.y) <= elsewhere
 
 let is_begun estimate ~t_ms ~at_ms =
-  let delays = Walk_estimate.delays estimate in
-  t_ms >= at_ms +. (Sv_motion.Loop_limits.of_delays delays).taken_by_ms
+  t_ms >= at_ms +. (limits estimate).taken_by_ms
 
 let find estimate ~from_ms ~until_ms =
   straight_from (Walk_estimate.sticks estimate) ~from_ms ~to_ms:until_ms

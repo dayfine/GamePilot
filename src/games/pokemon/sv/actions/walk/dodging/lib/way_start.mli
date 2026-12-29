@@ -9,6 +9,9 @@ type t = {
 }
 (** The start of a way. *)
 
+val limits : Sv_place.Walk_estimate.t -> Sv_motion.Loop_limits.t
+(** Those of the loop the walk runs in. *)
+
 val straight_from :
   Sv_motion.Sent_sticks.t -> from_ms:float -> to_ms:float -> float option
 (** When no push of the camera is under way, from [from_ms] on, which is not

@@ -42,6 +42,9 @@ type answer =
   | Give_up of string  (** not known for too long: the walk fails, for this *)
   | At_the_end  (** the whole way is run, and no scene has ended the walk *)
 
+val camera_still_turns : answer
+(** [Unknown], for as long as no stretch can begin ({!Way_start.find}). *)
+
 type camera = {
   probes : Wire.probe_spec list;  (** as the source's *)
   on : event -> camera;  (** each event *)
