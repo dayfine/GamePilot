@@ -9,14 +9,15 @@ let strip_width = Switch.Native_box.frame_width / strips
 let height = 760
 let least_area = 60.
 
-(* 0xffHHSSVV: hue, saturation, value. The rock is dark, blue or grey; the bed
-   is light grey. *)
+(* 0xffHHSSVV: hue, saturation, value. The rock is dark, blue or grey. The
+   river is light and faintly blue, its bed as its water, where a sunlit boulder
+   is plain grey. *)
 let rock_blue = Switch.Find_probe.filter { min = 0xff600000; max = 0xffb4ff72 }
 let rock_grey = Switch.Find_probe.filter { min = 0xff000000; max = 0xff5f4572 }
-let pale_grey = Switch.Find_probe.filter { min = 0xff00005f; max = 0xffb45fd7 }
+let pale_blue = Switch.Find_probe.filter { min = 0xff5a165f; max = 0xffb45fff }
 
 (* A blob's [filter] counts along these. *)
-let filters = [ Grass_edge.grass_colours; rock_blue; rock_grey; pale_grey ]
+let filters = [ Grass_edge.grass_colours; rock_blue; rock_grey; pale_blue ]
 let is_grass (b : Wire.Blob_find.blob) = b.filter = 0
 let is_rock (b : Wire.Blob_find.blob) = b.filter = 1 || b.filter = 2
 let is_bed (b : Wire.Blob_find.blob) = b.filter = 3

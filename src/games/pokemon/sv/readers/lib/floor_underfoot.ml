@@ -3,6 +3,9 @@ type floor = Grass | Cave_stone
 (* Grass in sun or shade. The cave's green light is darker, or bluer. *)
 let grass = Switch.Find_probe.filter { min = 0xff22373c; max = 0xff55ffff }
 
+(* A river's bed, and a pale rock in the sun. *)
+let pale_grey = Switch.Find_probe.filter { min = 0xff00005f; max = 0xffb45fd7 }
+
 (* The ground round the feet, at the camera's usual tilts; the second is all
    above it. *)
 let feet : Switch.Native_box.t = { x = 480; y = 670; w = 960; h = 334 }
@@ -20,7 +23,7 @@ let probe ~picture id box filters =
 
 (* A blob's [filter] counts along these. *)
 let round_the_feet =
-  [ grass; Standout_cave.stone; Beyond_grass.pale_grey; Beyond_grass.rock_blue ]
+  [ grass; Standout_cave.stone; pale_grey; Beyond_grass.rock_blue ]
 
 let probes ~picture =
   probe ~picture feet_id feet round_the_feet
