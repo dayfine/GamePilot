@@ -1,4 +1,4 @@
-type t = { acting_row : int option; fallen : Party_member.place list }
+type t = { acting_row : int option; fallen : Party_place.t list }
 
 (* Where a bar's left end is in the top row, and how far left it moves when its
    row acts; rows are [pitch] apart. *)
@@ -7,17 +7,17 @@ type strip = { at : Switch.Native_box.t; acting_dx : int }
 let front = { at = { x = 1522; y = 101; w = 5; h = 3 }; acting_dx = -30 }
 let back = { at = { x = 1716; y = 96; w = 6; h = 2 }; acting_dx = -30 }
 let pitch = 135
-let strip = function Party_member.Front -> front | Back -> back
+let strip = function Party_place.Front -> front | Back -> back
 
 type state = Resting | Acting
 
-let id (p : Party_member.place) state =
+let id (p : Party_place.t) state =
   Printf.sprintf "octopath0.battle_panel.%s.%d.%s"
     (match p.side with Front -> "front" | Back -> "back")
     p.row
     (match state with Resting -> "resting" | Acting -> "acting")
 
-let box (p : Party_member.place) state =
+let box (p : Party_place.t) state =
   let s = strip p.side in
   let dx = match state with Resting -> 0 | Acting -> s.acting_dx in
   Switch.Native_box.shifted ~dx ~dy:(p.row * pitch) s.at
@@ -26,7 +26,7 @@ let probes ~picture =
   let bar p state =
     Switch.Box_color.probe ~picture ~id:(id p state) (box p state)
   in
-  List.concat_map (fun p -> bar p Resting @ bar p Acting) Party_member.places
+  List.concat_map (fun p -> bar p Resting @ bar p Acting) Party_place.all
 
 type colour = {
   green_over : float;  (** green over red and over blue *)
@@ -40,6 +40,9 @@ type colour = {
   sliver_most : float;
 }
 
+(* A bar fading in is a green 28 over red, a lit one at least 35 over. A capture
+   tinted red or blue brings a lit bar into that gap: the panel is then not
+   read, never misread (test_scenes.ml). *)
 let limits =
   {
     green_over = 30.;
@@ -85,10 +88,10 @@ let bar m p =
 
 let acts m row =
   Option.fold ~none:false ~some:lit
-    (mean m { row; side = Party_member.Front } Acting)
+    (mean m { row; side = Party_place.Front } Acting)
 
 let read m =
-  let bars = List.map (fun p -> (p, bar m p)) Party_member.places in
+  let bars = List.map (fun p -> (p, bar m p)) Party_place.all in
   let is state (_, b) = b = state in
   let count state = List.length (List.filter (is state) bars) in
   if count Unread > 0 || count Lit <= count Sliver then None

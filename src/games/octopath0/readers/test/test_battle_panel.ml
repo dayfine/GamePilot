@@ -6,9 +6,8 @@ open Matchers
 open Octopath0_readers
 
 type place =
-  (Party_member.place
-  [@printer
-    fun out at -> Format.pp_print_string out (Party_member.place_text at)])
+  (Party_place.t
+  [@printer fun out at -> Format.pp_print_string out (Party_place.text at)])
 [@@deriving show]
 
 type panel = Battle_panel.t = { acting_row : int option; fallen : place list }
@@ -28,7 +27,7 @@ let panel resting =
   let probe id mean =
     (id, Wire.Color_stats { mean; stddev = { r = 0.; g = 0.; b = 0. } })
   in
-  let bars (at : Party_member.place) =
+  let bars (at : Party_place.t) =
     let side = match at.side with Front -> "front" | Back -> "back" in
     let id = Printf.sprintf "octopath0.battle_panel.%s.%d.%s" side at.row in
     let acts = at.row = 2 && at.side = Front in
@@ -38,9 +37,9 @@ let panel resting =
     ]
   in
   Battle_panel.read
-    { seq = 0; t_ms = 0.; probes = List.concat_map bars Party_member.places }
+    { seq = 0; t_ms = 0.; probes = List.concat_map bars Party_place.all }
 
-let netter : Party_member.place = { row = 1; side = Front }
+let netter : Party_place.t = { row = 1; side = Front }
 
 let reads name resting expected =
   name >:: fun _ ->

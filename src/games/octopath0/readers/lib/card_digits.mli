@@ -1,5 +1,4 @@
-(** The menu's numbers ("634/2191", "298991") in a box of grey pixels: the light
-    glyphs are cut apart and each compared with the ten digits' shapes. *)
+(** The menu's numbers ("634/2191", "298991") in a box of grey pixels. *)
 
 type picture = { width : int; height : int; pixels : string }
 (** 8-bit grey pixels, row by row ([core.gray_pixels@1]). *)

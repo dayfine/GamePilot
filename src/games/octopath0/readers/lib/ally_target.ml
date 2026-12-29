@@ -28,7 +28,7 @@ let grid =
 
 let near a b = Float.abs (a -. b) <= grid.reach
 
-let place_at (x, y) : Party_member.place option =
+let place_at (x, y) : Party_place.t option =
   let r = Float.round ((y -. grid.first_y) /. grid.pitch) in
   let row = int_of_float r in
   if not (near y (grid.first_y +. (r *. grid.pitch)) && row >= 0 && row < 4)
