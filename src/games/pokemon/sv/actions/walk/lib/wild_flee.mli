@@ -75,7 +75,7 @@ type fled =
   | Fled_fainted  (** after Run on the faint prompt: the lead fainted *)
 
 val flee : game_steps -> (fled, Engine_run.Failure.cause) result
-(** Runs until the overworld shows: [flee_failed] after 30 s,
+(** Runs until the overworld shows: [flee_failed] after 60 s,
     [trapped_fight_failed] when a trapped fight does not end in 90 s,
     [blacked_out] at once on {!blacked_out}. Run on the faint prompt when it
     shows ({!off_menu}). *)
