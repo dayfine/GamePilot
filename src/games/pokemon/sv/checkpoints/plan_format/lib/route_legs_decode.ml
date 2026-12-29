@@ -32,7 +32,7 @@ let toward ~where obj =
 let beside ~where obj =
   let* sides = F.object_opt ~where "beside" obj in
   match sides with
-  | None -> Ok { left = None; right = None }
+  | None -> Ok Sv_rules.Route_legs.nothing_beside
   | Some [] -> F.error "%sbeside must name a side." where
   | Some sides ->
       let where = where ^ "beside." in
