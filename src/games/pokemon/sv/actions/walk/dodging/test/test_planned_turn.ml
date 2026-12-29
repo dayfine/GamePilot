@@ -125,15 +125,16 @@ let stands = Made_up_ground.stands
 let runs : Stall.bands =
   { left = Some { speed_per_s = 0.5; response = 1. }; right = None }
 
-let look ?(batch = batch) ?(stick = (0., 1.)) bands walk t_ms =
+let look ?(estimate = estimate) ?(batch = batch) ?(stick = (0., 1.)) bands walk
+    t_ms =
   Turn.from_wall estimate batch walk ~t_ms ~stick bands
 
 (* Pictures 200 ms apart. *)
-let rec looks ?batch ?stick bands ~from_ms ~to_ms walk =
+let rec looks ?estimate ?batch ?stick bands ~from_ms ~to_ms walk =
   if from_ms > to_ms then walk
   else
-    look ?batch ?stick bands walk (float_of_int from_ms)
-    |> looks ?batch ?stick bands ~from_ms:(from_ms + 200) ~to_ms
+    look ?estimate ?batch ?stick bands walk (float_of_int from_ms)
+    |> looks ?estimate ?batch ?stick bands ~from_ms:(from_ms + 200) ~to_ms
 
 let held_up ?stick walk = looks ?stick stands ~from_ms:1_000 ~to_ms:2_000 walk
 let on_its_way = walking (ran ~deg:30. 3_600.)
@@ -145,6 +146,29 @@ let turns_from_a_rock _ =
   let after = held_up on_its_way in
   assert_that after (asks_for 120.);
   assert_that (turning after) (is true)
+
+(* From 2 s on the sticks also turn the camera: pictures show it from about
+   2.2 s on, [ms] long. The ground read moves with it. *)
+let turned_camera ms =
+  sent ~from_ms:2_000.
+    [ ahead ~camera:(0.35, 0.) ms; ahead 4_000 ]
+    (sent ~from_ms:0. moves standing)
+
+let not_ended_by_the_cameras_turn _ =
+  let after ?estimate moved_ms =
+    looks ?estimate stands ~from_ms:1_600 ~to_ms:(moved_ms - 200) on_its_way
+    |> looks ?estimate runs ~from_ms:moved_ms ~to_ms:moved_ms
+    |> looks ?estimate stands ~from_ms:(moved_ms + 200) ~to_ms:2_800
+    |> turning
+  in
+  (* 9 degrees, and then 3. *)
+  assert_that (after ~estimate:(turned_camera 300) 2_400) (is true);
+  assert_that (after ~estimate:(turned_camera 100) 2_400) (is true);
+  (* Read between a picture of the turn and one after it. *)
+  assert_that (after ~estimate:(turned_camera 300) 2_600) (is true);
+  (* Just before the turn is due to show. *)
+  assert_that (after ~estimate:(turned_camera 100) 2_100) (is true);
+  assert_that (after 2_400) (is false)
 
 (* One 2 s ahead is dodged from 2.4 s on. *)
 let not_while_a_dodge_steers _ =
@@ -277,6 +301,7 @@ let suite =
          "the ground seen last holds" >:: the_ground_seen_last_holds;
          "past the room" >:: past_the_room;
          "turns from a rock" >:: turns_from_a_rock;
+         "not ended by the camera's turn" >:: not_ended_by_the_cameras_turn;
          "not while a dodge steers" >:: not_while_a_dodge_steers;
          "not while it runs from one" >:: not_while_it_runs_from_one;
          "not while the stick rests" >:: not_while_the_stick_rests;

@@ -4,6 +4,7 @@ type locked = { since_ms : float; last_ms : float }
 type t = {
   since_ms : float option;
   read_ms : float;
+  told_ms : float;  (** the last reading that told of the ground *)
   left : locked option;
   right : locked option;
 }
@@ -28,7 +29,13 @@ let locked_response = 0.9
 let locked_speed_per_s = 0.0085
 
 let create () =
-  { since_ms = None; read_ms = Float.neg_infinity; left = None; right = None }
+  {
+    since_ms = None;
+    read_ms = Float.neg_infinity;
+    told_ms = Float.neg_infinity;
+    left = None;
+    right = None;
+  }
 
 type band = { speed_per_s : float; response : float }
 type bands = { left : band option; right : band option }
@@ -95,7 +102,7 @@ let locked_for ~t_ms = function
   | Some (l : locked) when l.last_ms = t_ms -> int_of_float (t_ms -. l.since_ms)
   | Some _ | None -> 0
 
-let judge (t : t) ~t_ms (bands : bands) =
+let judge_ground (t : t) ~t_ms (bands : bands) =
   let left = look_at_band t.left ~t_ms bands.left in
   let right = look_at_band t.right ~t_ms bands.right in
   let t, verdict = judge_both ({ t with left; right } : t) ~t_ms bands in
@@ -104,3 +111,12 @@ let judge (t : t) ~t_ms (bands : bands) =
   | Moving when held >= one_band_ms -> (t, Stalled held)
   | Moving -> (t, Moving)
   | Stalled both -> (t, Stalled (max both held))
+
+(* The camera's own turn moves the whole picture, over a player who stands as
+   over one who runs. *)
+let judge t ~t_ms ~camera_turns bands =
+  let t = if t_ms -. t.told_ms > unsure_ms then create () else t in
+  if camera_turns then ({ t with read_ms = t_ms }, Moving)
+  else
+    let told_ms = if bands = unread then t.told_ms else t_ms in
+    judge_ground { t with told_ms } ~t_ms bands
