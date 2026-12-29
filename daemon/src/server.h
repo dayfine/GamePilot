@@ -76,7 +76,7 @@ struct ServerOptions {
   // `fast`); frame and batch_done t_ms stay game time (server.cpp).
   double speed = 1;
   std::string log_path;               // wire log; empty = none
-  std::string ocr_model;  // core.ocr@1's model folder; empty = none
+  std::string ocr_model;              // core.ocr@1's model folder; empty = none
   // The log is a session's (--session-log, v1.29): no frame notifications, no
   // attached run's lines (they go to its own folder).
   bool session_log = false;

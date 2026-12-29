@@ -1,8 +1,11 @@
 // core.ocr@1: the text of one line in a picture, read by a PaddleOCR
 // recognition model (rec.onnx and dict.txt, as Packages' Resources/PaddleOCR
-// has them) through OpenCV's dnn module. The steps are those of Arduino-Source's
+// has them) through OpenCV's dnn module. After Arduino-Source's
 // ML_PaddleOCRPipeline.cpp: the line scaled to the model's height, its scores
-// decoded greedily (CTC).
+// decoded greedily (CTC). Unlike it, the box is read as given (the C++ crops it
+// to the text and pads a narrow crop), and a long line is squeezed into the
+// fixed 320 columns (the C++ widens the input): a probe's box should be tight
+// around one short line.
 
 #pragma once
 
@@ -53,8 +56,8 @@ class OcrModel {
   mutable cv::dnn::Net net_;
 };
 
-// The model of the folder a daemon was started with (--ocr-model), loaded when
-// the first probe needs it.
+// The model of the folder a daemon was started with (--ocr-model), loaded once:
+// by the server at its start, else by the first probe that needs it.
 class OcrModelFolder {
  public:
   OcrModelFolder() = default;  // none

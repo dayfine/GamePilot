@@ -4,7 +4,8 @@
 // notification.
 //
 //   probe_images --spec probes.json [--viewport x,y,w,h|nso-gba|native]
-//                [--game-size WxH] [--dt-ms MS] [--ocr-model DIR] image.png [image.png ...]
+//                [--game-size WxH] [--dt-ms MS] [--ocr-model DIR] image.png
+//                [image.png ...]
 //
 // The spec file holds the `subscribe` params ({"probes": [...]}); a
 // core.template_match@1 probe's `template`, a core.find@1 probe's
@@ -45,7 +46,8 @@ namespace pa = PokemonAutomation;
 int usage() {
   std::fputs(
       "usage: probe_images --spec FILE [--viewport x,y,w,h|nso-gba|native] "
-      "[--game-size WxH] [--dt-ms MS] [--ocr-model DIR] IMAGE.png [IMAGE.png ...]\n",
+      "[--game-size WxH] [--dt-ms MS] [--ocr-model DIR] IMAGE.png [IMAGE.png "
+      "...]\n",
       stderr);
   return 2;
 }
@@ -147,9 +149,8 @@ pa::JsonValue image_line(const std::string& path,
     mapped_probes.reserve(probes.size());
     for (const gp::ProbeSpec& probe : probes) {
       try {
-        mapped_probes.push_back(
-            gp::map_probe(probe, templates, viewport, image.cols, image.rows,
-                          {}, ocr_model));
+        mapped_probes.push_back(gp::map_probe(
+            probe, templates, viewport, image.cols, image.rows, {}, ocr_model));
       } catch (const gp::RpcError& error) {
         throw InputError{path + ": " + error.what()};
       }
@@ -219,8 +220,9 @@ int main(int argc, char** argv) {
     for (std::size_t index = 0; index < image_paths.size(); index++) {
       const double t_ms = static_cast<double>(index) * dt_ms;
       const std::string line =
-          gp::to_line(image_line(image_paths[index], probes, templates, ocr_model,
-                                 viewport, t_ms, mapped_probes, mapped_size)) +
+          gp::to_line(image_line(image_paths[index], probes, templates,
+                                 ocr_model, viewport, t_ms, mapped_probes,
+                                 mapped_size)) +
           "\n";
       std::fputs(line.c_str(), stdout);
     }

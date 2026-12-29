@@ -801,8 +801,7 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(1812, 0, 30200.0,
                            probe_results_json({{"place", place}})) ==
         files.at("83-frame.camera_place.notification.json"));
-  const ProbeResult name = 
-      OcrText{2401, 40016.7, "火焰魔法 Lv.3", 0.98765};
+  const ProbeResult name = OcrText{2401, 40016.7, "火焰魔法 Lv.3", 0.98765};
   CHECK(frame_notification(2408, 0, 40133.3,
                            probe_results_json({{"skill", name}})) ==
         files.at("90-frame.ocr.notification.json"));

@@ -84,16 +84,10 @@ let watch_args ~checkpoint watch =
    "Orphans and crashes"). *)
 let holder_args () = [ "--holder-pid"; string_of_int (Unix.getpid ()) ]
 
-(* PaddleOCR's model for Chinese, Japanese and English. *)
-let packaged_ocr_model = "third_party/Packages/Resources/PaddleOCR/chinese"
-
 let ocr_args () =
-  let folder =
-    match Sys.getenv_opt "GAMEPILOT_OCR_MODEL" with
-    | Some dir when dir <> "" -> Some dir
-    | _ -> Repo_io.Repo_files.locate packaged_ocr_model
-  in
-  Option.fold ~none:[] ~some:(fun dir -> [ "--ocr-model"; dir ]) folder
+  match Sys.getenv_opt "GAMEPILOT_OCR_MODEL" with
+  | Some dir when dir <> "" -> [ "--ocr-model"; dir ]
+  | Some _ | None -> []
 
 let ready_line = "daemon: listening on"
 let bind_line = "daemon: cannot bind "
