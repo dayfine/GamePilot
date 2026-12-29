@@ -22,9 +22,9 @@ let probes ~picture =
   @ Switch.Box_color.probe ~picture ~id:bottom_id bottom
 
 (* The menu's translucent background is over 640. A river's light grey bed
-   covers the strips a menu needs with less than 570. From 590 on, a white map
-   may lose its bottom strip only, and read as the menu with no Fly here. The
-   fork takes 500. *)
+   stays below the limit in the strips a menu needs, or is less plain than a
+   menu. From 590 on, a white map may lose its bottom strip only, and read as
+   the menu with no Fly here. The fork takes 500. *)
 let min_rgb_sum = 580.
 let max_stddev_sum = 25.
 

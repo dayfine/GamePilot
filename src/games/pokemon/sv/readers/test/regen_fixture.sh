@@ -58,8 +58,8 @@
 # dex-counts), each written as a PGM. And
 # images/map-place-menu (Violet's Area Zero run frames of 2026-12-29, 1280x720:
 # a river's light grey bed, and no menu) is probed into
-# fixtures/cross.probes.jsonl and, shifted 9 ways, into
-# fixtures/map-place-menu.shifted.probes.jsonl
+# fixtures/cross.probes.jsonl and the two fixtures of floor-underfoot below,
+# and, shifted 9 ways, into fixtures/map-place-menu.shifted.probes.jsonl
 # (write_probe_spec.exe map-place-menu). And
 # fixtures/summary.shifted.probes.jsonl: every frame in scenes/summary (the
 # summary's info and moves pages, the moves page's menu, the remember list at
@@ -415,9 +415,9 @@
 # 1280x720: one tree far and near) and the pictures listed below probed with
 # Lone_tree's probes (write_probe_spec.exe lone-tree), the same way.
 # And fixtures/floor-underfoot.probes.jsonl and its .shifted.probes.jsonl:
-# images/floor-underfoot (both consoles' Area Zero run frames of 2026-12-27 and
-# 2026-12-28, 1280x720: grass, gravel, the cave and the stations) and the
-# pictures listed below probed with Floor_underfoot's probes
+# images/floor-underfoot (both consoles' Area Zero run frames of 2026-12-27 to
+# 2026-12-29, 1280x720: grass, gravel, a river's bed, a boulder's face, the cave
+# and the stations) and the pictures listed below probed with Floor_underfoot's probes
 # (write_probe_spec.exe floor-underfoot), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
@@ -836,6 +836,8 @@ fu_images="
   images/cave-pokemon/none-hut-door.jpg
   images/grass-ahead/rocky-ramp.jpg
   images/grass-edge/battle-menu.jpg
+  images/map-place-menu/river-bed-crossing.jpg
+  images/map-place-menu/river-bed-low-bank.jpg
   images/standout-pokemon/girafarig-shade-alert.jpg
   images/standout-pokemon/none-companions-from-above.jpg
   images/standout-pokemon/none-river.jpg
