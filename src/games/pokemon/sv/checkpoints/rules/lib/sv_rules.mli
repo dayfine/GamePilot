@@ -36,6 +36,9 @@ module Glide = Glide
 module Described_route = Described_route
 (** {!Described_route}: a long walk as a few legs a person would describe. *)
 
+module Route_legs = Route_legs
+(** {!Route_legs}: the legs that are the whole plan of a long walk. *)
+
 module Transfer_zone = Transfer_zone
 (** {!Transfer_zone}: the box slots a team crosses through to and from HOME. *)
 

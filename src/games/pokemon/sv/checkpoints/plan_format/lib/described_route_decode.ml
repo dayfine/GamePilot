@@ -31,32 +31,12 @@ let headings ~where obj =
         items
   | _ -> F.error "%sheading_deg must be a list of one or more headings." where
 
-let sides = [ ("left", Left); ("right", Right) ]
-let slopes = [ ("down", Down); ("up", Up) ]
-let grounds = [ ("grass", Grass); ("bare", Bare) ]
-
-let one_of ~where key words said =
-  match List.assoc_opt said words with
-  | Some meant -> Ok meant
-  | None ->
-      F.error "%s%s must be %s, not %S." where key
-        (String.concat " or " (List.map fst words))
-        said
-
-let word ~where key words obj =
-  let* said = F.string ~where key obj in
-  one_of ~where key words said
-
-let word_opt ~where key words obj =
-  if F.has key obj then Result.map Option.some (word ~where key words obj)
-  else Ok None
-
 let until ~where leg =
   let* obj = Engine_plan_format.Plan_fields.object_field ~where "until" leg in
   let where = where ^ "until." and whole = where ^ "until" in
   match obj with
   | [ ("ground", _) ] ->
-      let+ ground = word ~where "ground" grounds obj in
+      let+ ground = Leg_words.(word ~where "ground" grounds obj) in
       Until_ground ground
   | [ ("heading_deg", json) ] ->
       let+ deg = heading ~where "heading_deg" json in
@@ -85,10 +65,10 @@ let leg ~where obj : (leg, string) result =
   let* name = F.string ~where "leg" obj in
   let* note = F.string_opt ~where "note" obj in
   let* headings_deg = headings ~where obj in
-  let* keep = word_opt ~where "keep" sides obj in
-  let* slope = word_opt ~where "slope" slopes obj in
+  let* keep = Leg_words.(word_opt ~where "keep" sides obj) in
+  let* slope = Leg_words.(word_opt ~where "slope" slopes obj) in
   let* drop = strings ~where "drop" obj in
-  let* drop = F.map_list (one_of ~where "drop" sides) drop in
+  let* drop = F.map_list Leg_words.(one_of ~where "drop" sides) drop in
   let* confirm = strings ~where "confirm" obj in
   let+ until = until ~where obj in
   { name; note; headings_deg; keep; slope; drop; confirm; until }

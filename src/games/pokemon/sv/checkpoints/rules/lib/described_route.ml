@@ -31,19 +31,13 @@ let rec each check = function
       let* () = check item in
       each check rest
 
-(* All are looked up by name, each kind on its own. *)
-let rec twice = function
-  | [] -> None
-  | name :: rest -> if List.mem name rest then Some name else twice rest
-
 let check_names { legs; landmarks; sights } =
   let cues = List.map (fun (cue : cue) -> cue.name) in
-  let legs = List.map (fun (leg : leg) -> leg.name) legs in
-  match (twice legs, twice (cues landmarks), twice (cues sights)) with
-  | Some name, _, _ -> error "two legs are named %S" name
-  | None, Some name, _ -> error "two landmarks are named %S" name
-  | None, None, Some name -> error "two sights are named %S" name
-  | None, None, None -> Ok ()
+  let* () =
+    Named_once.check ~kind:"legs" (List.map (fun (leg : leg) -> leg.name) legs)
+  in
+  let* () = Named_once.check ~kind:"landmarks" (cues landmarks) in
+  Named_once.check ~kind:"sights" (cues sights)
 
 let described ~leg ~kind cues name =
   match List.find_opt (fun (cue : cue) -> cue.name = name) cues with
