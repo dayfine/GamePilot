@@ -1,0 +1,4 @@
+(library
+ (name octopath0_readers)
+ (public_name gamepilot.octopath0_readers)
+ (libraries gamepilot.effects gamepilot.switch gamepilot.wire))

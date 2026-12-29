@@ -48,7 +48,7 @@ prs "7 2026-12-01T00:00:00Z game:sv" "8 2026-12-01T00:00:00Z stacked" \
     "9 2026-12-01T00:00:00Z game:sv,core" "10 2026-12-01T00:00:00Z core,review:user"
 has "a game label passes" "exit 0" "$(run 7)"
 has "no scope label fails" "exit 1" "$(run 8)"
-has "no scope label names the labels" "game:frlg, game:bdsp, game:sv, game:plza, game:swsh" "$(run 8)"
+has "no scope label names the labels" "game:frlg, game:bdsp, game:sv, game:plza, game:swsh, game:octopath0" "$(run 8)"
 has "no scope label names core" "or core (engine" "$(run 8)"
 has "two scope labels fail" "has 2 scope labels (core, game:sv)" "$(run 9)"
 has "two scope labels exit 1" "exit 1" "$(run 9)"
