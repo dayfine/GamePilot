@@ -50,7 +50,7 @@ void check_color_stats() {
   // A box thinner than a pixel still covers one.
   CHECK(gba_pixels(Box{0.999, 0.999, 0.0001, 0.0001}).area() == 1);
   CHECK(is_known_probe_kind("core.color_stats@1"));
-  CHECK(!is_known_probe_kind("core.ocr@1"));
+  CHECK(!is_known_probe_kind("core.barcode@1"));
 }
 
 void check_template_match() {

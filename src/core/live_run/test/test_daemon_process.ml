@@ -42,6 +42,12 @@ let test_holder_pid _ =
     (is_ok_and_holds
        (contains_substring ("--holder-pid " ^ string_of_int (Unix.getpid ()))))
 
+(* The dune file sets GAMEPILOT_OCR_MODEL. *)
+let test_ocr_model _ =
+  skip_if (not posix) "POSIX only";
+  assert_that (started_args ())
+    (is_ok_and_holds (contains_substring "--ocr-model /models/chinese"))
+
 let test_port_holder _ =
   skip_if (not (has_lsof ())) "needs lsof";
   let fd = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
@@ -65,6 +71,7 @@ let () =
     ("daemon_process"
     >::: [
            "a daemon is told its holder's PID" >:: test_holder_pid;
+           "a daemon is told the OCR model's folder" >:: test_ocr_model;
            "the process on a port is found" >:: test_port_holder;
            "a process's name is found" >:: test_command_of_self;
          ])

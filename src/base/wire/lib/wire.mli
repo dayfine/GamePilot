@@ -119,6 +119,7 @@ type probe_spec = Probe.probe_spec = {
   camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
   upright_quads : Upright_quads.params option;
       (** [core.upright_quads@1] only *)
+  ocr : Ocr.params option;  (** [core.ocr@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -185,6 +186,9 @@ module Camera_place = Camera_place
 
 module Upright_quads = Upright_quads
 (** [core.upright_quads@1]'s params and quads. *)
+
+module Ocr = Ocr
+(** [core.ocr@1]'s params and text. *)
 
 module Base64 = Base64
 (** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates and
@@ -266,6 +270,10 @@ val upright_quads_probe :
 (** [core.upright_quads@1]: pale four-sided figures with upright sides near the
     params' line, inside [box]. *)
 
+val ocr_probe :
+  id:string -> box:box -> delivery:delivery -> Ocr.params -> probe_spec
+(** [core.ocr@1]: the text of the one line in [box]. *)
+
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
@@ -302,6 +310,7 @@ type probe_result = Probe_result.probe_result =
       (** [core.camera_place@1]: the camera in each map, in order. *)
   | Upright_quads of Upright_quads.t
       (** [core.upright_quads@1]: the quads found, the palest level first. *)
+  | Ocr of Ocr.t  (** [core.ocr@1]: the line of text read. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {

@@ -80,6 +80,7 @@ int usage() {
       "[--record-max-mb N]\n"
       "         [--record-every-ms 1000] [--record-width 640]\n"
       "         [--keepawake SECONDS] [--keepawake-key KEY]\n"
+      "         [--ocr-model DIR] (rec.onnx and dict.txt, for core.ocr@1)\n"
       "       gamepilot_daemon --backend view (--window-pid PID | "
       "--window-app PATH | --replay VIDEO) [--window-title T]\n"
       "         [--crop x,y,w,h | --crop auto] [--stale-s 10] [--name NAME] "

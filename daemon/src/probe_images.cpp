@@ -4,7 +4,7 @@
 // notification.
 //
 //   probe_images --spec probes.json [--viewport x,y,w,h|nso-gba|native]
-//                [--game-size WxH] [--dt-ms MS] image.png [image.png ...]
+//                [--game-size WxH] [--dt-ms MS] [--ocr-model DIR] image.png [image.png ...]
 //
 // The spec file holds the `subscribe` params ({"probes": [...]}); a
 // core.template_match@1 probe's `template`, a core.find@1 probe's
@@ -45,7 +45,7 @@ namespace pa = PokemonAutomation;
 int usage() {
   std::fputs(
       "usage: probe_images --spec FILE [--viewport x,y,w,h|nso-gba|native] "
-      "[--game-size WxH] [--dt-ms MS] IMAGE.png [IMAGE.png ...]\n",
+      "[--game-size WxH] [--dt-ms MS] [--ocr-model DIR] IMAGE.png [IMAGE.png ...]\n",
       stderr);
   return 2;
 }
@@ -137,6 +137,7 @@ cv::Mat load_image(const std::string& path) {
 pa::JsonValue image_line(const std::string& path,
                          const std::vector<gp::ProbeSpec>& probes,
                          const gp::TemplateStore& templates,
+                         const gp::OcrModelFolder& ocr_model,
                          const gp::Viewport& viewport, double t_ms,
                          std::vector<gp::FrameProbe>& mapped_probes,
                          cv::Size& mapped_size) {
@@ -147,7 +148,8 @@ pa::JsonValue image_line(const std::string& path,
     for (const gp::ProbeSpec& probe : probes) {
       try {
         mapped_probes.push_back(
-            gp::map_probe(probe, templates, viewport, image.cols, image.rows));
+            gp::map_probe(probe, templates, viewport, image.cols, image.rows,
+                          {}, ocr_model));
       } catch (const gp::RpcError& error) {
         throw InputError{path + ": " + error.what()};
       }
@@ -173,6 +175,7 @@ int main(int argc, char** argv) {
   std::string spec_path;
   std::vector<std::string> image_paths;
   double dt_ms = 0.0;
+  gp::OcrModelFolder ocr_model;
   constexpr int kGbaWidth = 240;
   constexpr int kGbaHeight = 160;
   gp::Viewport viewport{gp::Box{0, 0, 1, 1}, kGbaWidth, kGbaHeight};
@@ -192,6 +195,8 @@ int main(int argc, char** argv) {
       if (!parse_game_size(argv[++i], viewport)) {
         return usage();
       }
+    } else if (arg == "--ocr-model" && has_value) {
+      ocr_model = gp::OcrModelFolder(argv[++i]);
     } else if (arg == "--dt-ms" && has_value) {
       if (!parse_dt_ms(argv[++i], dt_ms)) {
         return usage();
@@ -214,7 +219,7 @@ int main(int argc, char** argv) {
     for (std::size_t index = 0; index < image_paths.size(); index++) {
       const double t_ms = static_cast<double>(index) * dt_ms;
       const std::string line =
-          gp::to_line(image_line(image_paths[index], probes, templates,
+          gp::to_line(image_line(image_paths[index], probes, templates, ocr_model,
                                  viewport, t_ms, mapped_probes, mapped_size)) +
           "\n";
       std::fputs(line.c_str(), stdout);

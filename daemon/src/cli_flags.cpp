@@ -234,6 +234,9 @@ FlagMatch parse_watch_flag(FlagArgs& args, Flags& flags) {
     flags.server.stream.width = static_cast<int>(width);
     return FlagMatch::kMatched;
   }
+  if (arg == "--ocr-model") {
+    return take_string(args, flags.server.ocr_model);
+  }
   if (arg == "--registry") {
     return take_string(args, flags.server.registry);
   }

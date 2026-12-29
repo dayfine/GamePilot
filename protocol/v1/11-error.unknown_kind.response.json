@@ -5,7 +5,7 @@
     "code": -32001,
     "message": "unknown probe kind",
     "data": {
-      "kind": "core.ocr@1"
+      "kind": "core.barcode@1"
     }
   }
 }

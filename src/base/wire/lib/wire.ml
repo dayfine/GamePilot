@@ -68,6 +68,7 @@ type probe_spec = Probe.probe_spec = {
   keyframe : Keyframe_match.params option;
   camera_place : Camera_place.params option;
   upright_quads : Upright_quads.params option;
+  ocr : Ocr.params option;
   scale : float option;
 }
 
@@ -77,6 +78,7 @@ module Motion_flow = Motion_flow
 module Keyframe_match = Keyframe_match
 module Camera_place = Camera_place
 module Upright_quads = Upright_quads
+module Ocr = Ocr
 module Base64 = Base64
 
 let color_stats_probe = Probe.color_stats_probe
@@ -91,6 +93,7 @@ let motion_flow_probe = Probe.motion_flow_probe
 let keyframe_match_probe = Probe.keyframe_match_probe
 let camera_place_probe = Probe.camera_place_probe
 let upright_quads_probe = Probe.upright_quads_probe
+let ocr_probe = Probe.ocr_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
@@ -106,6 +109,7 @@ type probe_result = Probe_result.probe_result =
   | Keyframe_match of Keyframe_match.t
   | Camera_place of Camera_place.t
   | Upright_quads of Upright_quads.t
+  | Ocr of Ocr.t
   | Other of json
 
 type frame = Probe_result.frame = {
