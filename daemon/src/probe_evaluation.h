@@ -7,7 +7,7 @@
 #include <opencv2/core.hpp>
 #include <optional>
 
-#include "camera_place_worker.h"
+#include "camera_place_probe.h"
 #include "point_map_store.h"
 #include "probes.h"
 #include "rpc.h"
@@ -79,11 +79,11 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
                                           double t_ms = 0.0);
 
 // A core.camera_place@1 probe's result in the frame loop: that of an earlier
-// frame, once `worker` has read it (CameraPlaceProbe::exchange). `frame` is
+// frame, once `thread` has read it (CameraPlaceProbe::exchange). `frame` is
 // `seq`.
 std::optional<ProbeResult> exchange_camera_place(FrameProbe& probe,
                                                  const cv::Mat& frame,
                                                  std::int64_t seq, double t_ms,
-                                                 CameraPlaceWorker& worker);
+                                                 ReadThread& thread);
 
 }  // namespace gamepilot

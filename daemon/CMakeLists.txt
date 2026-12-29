@@ -117,7 +117,7 @@ add_library(gamepilot_core STATIC
   src/blob_find.cpp
   src/board_session.cpp
   src/camera_place.cpp
-  src/camera_place_worker.cpp
+  src/camera_place_probe.cpp
   src/capture_device.cpp
   src/cli_flags.cpp
   src/fake_switch.cpp
@@ -138,6 +138,7 @@ add_library(gamepilot_core STATIC
   src/press_latency.cpp
   src/probe_evaluation.cpp
   src/probes.cpp
+  src/read_thread.cpp
   src/rpc.cpp
   src/run_history.cpp
   src/run_journal.cpp
@@ -231,6 +232,7 @@ foreach(test blob_find_test board_session_test camera_place_test
              keyframe_match_test
              mask_patches_test
              lockstep_speed_test probes_test
+             read_thread_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
              switch_geometry_test upright_quads_test video_capture_test view_source_test watch_test

@@ -148,8 +148,9 @@ runs frames` uses it to show a run's recorded frames.
 | `src/viewport.*` | where the game picture sits in the frame: picture boxes to frame pixels, template scale |
 | `src/work_picture.*` | the gray, resized picture and feature mask that `core.keyframe_match@1` and `core.camera_place@1` share |
 | `src/camera_place.*` | `core.camera_place@1`: SIFT features matched to a point map's points, a camera fitted to them |
+| `src/camera_place_probe.*` | one `core.camera_place@1` probe: its pictures to `src/read_thread.*`, their places to the frame loop |
 | `src/upright_quads.*` | `core.upright_quads@1`: pale four-sided figures with upright sides near a line |
-| `src/camera_place_worker.*` | the thread those reads run on, and the exchange with the frame loop |
+| `src/read_thread.*` | the thread slow probe reads run on, one after the other |
 | `src/probe_evaluation.*` | maps a subscribed probe onto the frame and runs it (daemon and `probe_images`) |
 | `src/probe_images.cpp` | the offline `probe_images` tool |
 | `src/contact_sheet.cpp` | the `contact_sheet` tool: images in one labelled grid |

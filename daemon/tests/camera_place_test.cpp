@@ -1,6 +1,6 @@
 // core.camera_place@1 against cameras of known place: scattered points with
 // made-up descriptors seen by turned cameras, and drawn pictures of a wall
-// through the whole probe, read at once and by the worker; and a server that
+// through the whole probe, read at once and on the thread; and a server that
 // stops while a picture is being read.
 
 #include "camera_place.h"
@@ -11,7 +11,6 @@
 #include <cstdint>
 #include <cstring>
 #include <fstream>
-#include <future>
 #include <iterator>
 #include <memory>
 #include <numbers>
@@ -24,7 +23,7 @@
 #include <variant>
 #include <vector>
 
-#include "camera_place_worker.h"
+#include "camera_place_probe.h"
 #include "check.h"
 #include "comes_true.h"
 #include "fake_console.h"
@@ -324,13 +323,13 @@ void check_repeats_beside_other_work(const PointMapStore& maps,
 // The next result the frame loop gets, showing it `picture` as frames from
 // `seq` on, 10 ms apart; `seq` is then past the frame that brought it.
 std::optional<CameraPlace> next_place(FrameProbe& probe, const cv::Mat& picture,
-                                      CameraPlaceWorker& worker,
+                                      ReadThread& thread,
                                       std::int64_t& seq) {
   constexpr int kFrames = 6000;
   constexpr int kFrameMs = 10;
   for (int i = 0; i < kFrames; i++) {
     const auto result = exchange_camera_place(
-        probe, picture, seq, static_cast<double>(seq * kFrameMs), worker);
+        probe, picture, seq, static_cast<double>(seq * kFrameMs), thread);
     seq++;
     if (result) {
       return std::get<CameraPlace>(*result);
@@ -340,9 +339,9 @@ std::optional<CameraPlace> next_place(FrameProbe& probe, const cv::Mat& picture,
   return std::nullopt;
 }
 
-void check_worker(const PointMapStore& maps, ProbeSpec spec,
+void check_thread(const PointMapStore& maps, ProbeSpec spec,
                   const cv::Mat& picture) {
-  CameraPlaceWorker worker;
+  ReadThread thread;
   spec.camera_place.min_dt_ms = 50;
   FrameProbe probe =
       map_probe(spec, TemplateStore{}, Viewport{}, kWidth, kHeight, maps);
@@ -354,51 +353,32 @@ void check_worker(const PointMapStore& maps, ProbeSpec spec,
   // The picture is copied: the frame changes under the read, as a backend's
   // does.
   cv::Mat frame = picture.clone();
-  CHECK(!exchange_camera_place(probe, frame, 1, 10, worker).has_value());
+  CHECK(!exchange_camera_place(probe, frame, 1, 10, thread).has_value());
   frame.setTo(cv::Scalar(0, 0, 0));
   std::int64_t seq = 2;
   const std::optional<CameraPlace> first =
-      next_place(probe, frame, worker, seq);
+      next_place(probe, frame, thread, seq);
   CHECK(first && first->seq == 1 && first->t_ms == 10);
   CHECK(first && first->hits.size() == 2 && !at_once.empty() &&
         same(first->hits[0], at_once[0]));
   // The black picture read next was at least min_dt_ms after the first.
   const std::optional<CameraPlace> second =
-      next_place(probe, frame, worker, seq);
+      next_place(probe, frame, thread, seq);
   CHECK(second && second->seq >= 6 && !second->hits[0] && !second->hits[1]);
 
-  // A reset forgets the picture with the worker; two probes share the worker.
+  // A reset forgets the picture with the thread; two probes share the thread.
   reset_probe_state(probe);
-  CHECK(!exchange_camera_place(probe, picture, 100, 1000, worker));
+  CHECK(!exchange_camera_place(probe, picture, 100, 1000, thread));
   reset_probe_state(probe);
   seq = 200;
   std::int64_t twin_seq = 300;
-  CHECK(!exchange_camera_place(twin, picture, 299, 2990, worker));
+  CHECK(!exchange_camera_place(twin, picture, 299, 2990, thread));
   const std::optional<CameraPlace> after =
-      next_place(probe, picture, worker, seq);
+      next_place(probe, picture, thread, seq);
   const std::optional<CameraPlace> beside =
-      next_place(twin, picture, worker, twin_seq);
+      next_place(twin, picture, thread, twin_seq);
   CHECK(after && after->seq == 200);
   CHECK(beside && beside->seq == 299);
-}
-
-// A worker that goes ends the read under way and leaves no one waiting for the
-// picture queued behind it.
-void check_worker_goes_mid_read(const cv::Mat& picture) {
-  const auto reader = std::make_shared<const CameraPlaceReader>(
-      make_spec(), Box{0, 0, 1, 1}, 16.0 / 9.0, std::vector<PointMap>());
-  auto worker = std::make_unique<CameraPlaceWorker>();
-  const auto under_way = worker->read(reader, picture, 1, 10);
-  const auto queued = worker->read(reader, picture, 2, 20);
-  const std::chrono::seconds at_once(0);
-  // It reads, or has read already when this thread was held up.
-  CHECK(comes_true([&] {
-    return reader.use_count() > 1 ||
-           under_way.wait_for(at_once) == std::future_status::ready;
-  }));
-  worker.reset();
-  CHECK(under_way.wait_for(at_once) == std::future_status::ready);
-  CHECK(queued.wait_for(at_once) == std::future_status::ready);
 }
 
 // Whether a line with `text` comes from the server; the line is then `found`.
@@ -435,7 +415,7 @@ std::string upload_line() {
 
 // A server stopped while A is held and a picture is being read lets go of A
 // before it waits for the read: when run() returns, with the server and its
-// worker still there.
+// read thread still there.
 void check_stop_mid_read(const cv::Mat& wall) {
   cv::Mat screen;
   cv::resize(wall, screen, cv::Size(1920, 1080));
@@ -465,7 +445,7 @@ void check_stop_mid_read(const cv::Mat& wall) {
   CHECK(client.send_all(
       R"({"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"probes":[{"id":"place","kind":"core.camera_place@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","focal":0.65,"work_width":1920,"maps":[")" +
       map + "\"]}]}}\n"));
-  // The frame that brings a place also hands the worker the next picture.
+  // The frame that brings a place also queues the next picture's read.
   CHECK(line_comes(client, lines, R"("hits")", line));
 
   stop.store(true);
@@ -489,8 +469,7 @@ int main() {
   const cv::Mat picture = picture_from(kVisitor, wall);
   check_pictures(maps, spec, picture);
   check_repeats_beside_other_work(maps, spec, picture);
-  check_worker(maps, spec, picture);
-  check_worker_goes_mid_read(picture);
+  check_thread(maps, spec, picture);
   check_stop_mid_read(wall);
 
   bool refused = false;
