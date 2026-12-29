@@ -155,7 +155,8 @@ In plain words, beyond the table:
 7. **07-glitch-prep, the party.** CH'DING, Blastoise and MIMIEN go to slots 1 to 3. Blastoise gets
    the Leppa Berry and MIMIEN a Retro Mail with one word on it.
 8. **08-activate-and-verify, the battle.** Against Lea & Jed, Blastoise eats its Leppa Berry and
-   MIMIEN switches in. CH'DING knocks off MIMIEN's mail, and MIMIEN uses Recycle to get the berry
+   knocks out Rapidash, whose Fire Spin would keep CH'DING or Blastoise from switching out. Then
+   MIMIEN switches in, CH'DING knocks off MIMIEN's mail, and MIMIEN uses Recycle to get the berry
    back.
 9. **08-activate-and-verify, the check.** MIMIEN must show a held item. Without saving, the program
    reads the glitched mail and copies one Antidote

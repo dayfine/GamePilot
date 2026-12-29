@@ -41,17 +41,28 @@ let apply_options options (plan : plan) =
 type slots = {
   knock_off : int;
   sand_attack : int;
-  surf : int;
-  bite : int;
+  sweep : int;
+  knock_out : int;
   depleted : int;
   recycle : int;
 }
 
-let first_known known candidates =
+let first_known known ~depleted_move candidates =
+  let candidates = List.filter (( <> ) depleted_move) candidates in
   List.find_map (fun m -> List.find_index (String.equal m) known) candidates
 
+(* Lea & Jed's Ninetales, and perhaps their Rapidash, has Flash Fire: Fire
+   moves come last. *)
+let sweep_moves =
+  [ "surf"; "wing-attack"; "slash"; "mega-kick"; "flamethrower"; "razor-leaf" ]
+
+(* Moves that hit one foe: Surf and Razor Leaf hit both, and would end the
+   battle before the glitch. *)
+let knock_out_moves =
+  [ "wing-attack"; "slash"; "mega-kick"; "bite"; "metal-claw"; "ember" ]
+
 let fallback_holder_move known ~depleted_move ~preferred =
-  match first_known known preferred with
+  match first_known known ~depleted_move preferred with
   | Some i -> Ok i
   | None -> (
       let ok m =
@@ -71,34 +82,33 @@ let find_slots ~lead ~holder ~recycler ~depleted_move =
   in
   let* recycle = slot recycler "recycle" in
   let* depleted = slot holder depleted_move in
-  let* bite =
-    fallback_holder_move holder ~depleted_move ~preferred:[ "bite"; "ember" ]
+  let* knock_out =
+    fallback_holder_move holder ~depleted_move ~preferred:knock_out_moves
   in
-  let* surf =
-    fallback_holder_move holder ~depleted_move
-      ~preferred:[ "surf"; "flamethrower"; "wing-attack"; "razor-leaf" ]
+  let* sweep =
+    fallback_holder_move holder ~depleted_move ~preferred:sweep_moves
   in
   let* sand_attack = slot lead "sand-attack" in
   let+ knock_off = slot lead "knock-off" in
-  { knock_off; sand_attack; surf; bite; depleted; recycle }
+  { knock_off; sand_attack; sweep; knock_out; depleted; recycle }
 
 let sweep_menus = 20
+let move ?name slot target = B.Battle_script.Move { slot; target; name }
 
-let move slot target name =
-  B.Battle_script.Move { slot; target; name = Some name }
-
-(* The fork's sweep: Surf from the sweeper on the left, Recycle from MIMIEN on
-   the right, menu after menu. *)
+(* The fork's sweep: its attack from the sweeper on the left, Recycle from
+   MIMIEN on the right, menu after menu. *)
 let sweep s =
   List.init sweep_menus (fun i ->
-      if i mod 2 = 0 then move s.surf Default "surf"
-      else move s.recycle Default "recycle")
+      if i mod 2 = 0 then move s.sweep Default
+      else move s.recycle Default ~name:"recycle")
 
 (* One command per action menu, as the fork. Turn 0: the Leppa Berry restores
    the depleted move at the turn's end. *)
 let script s =
   let berry_turn =
-    [ move s.sand_attack Foe_left "sand-attack"; move s.bite Foe_left "bite" ]
+    [
+      move s.sand_attack Foe_left ~name:"sand-attack"; move s.knock_out Foe_left;
+    ]
   in
   (* Turn 1: Knock Off on the ally while the sweeper switches out for MIMIEN,
      so it takes MIMIEN's Retro Mail; Knock Off's target is RIGHT where the
@@ -106,13 +116,57 @@ let script s =
      back in, Recycle brings back the Berry over the mail. *)
   let setup =
     [
-      move s.knock_off Ally "knock-off";
+      move s.knock_off Ally ~name:"knock-off";
       Switch 2;
       Switch 2;
-      move s.recycle Default "recycle";
+      move s.recycle Default ~name:"recycle";
     ]
   in
   B.Battle_script.make ~opening:(berry_turn @ setup @ sweep s) Stop
+
+(* The menus of the script's Berry turn, one a member. *)
+let berry_turn_menus = 2
+let knock_out_turns = 6
+
+type opening =
+  | Berry_turn of int  (** the script's own menus left *)
+  | Knock_out of int  (** the turns left to knock the left foe out in *)
+  | Attack of int  (** the sweeper's menu of such a turn *)
+  | Setup  (** the script's from here on *)
+
+let use_or_fail (game_steps : _ B.Battle.game_steps) ~slot ~target =
+  match game_steps.use_move ~slot ~target ~expect:None with
+  | B.Battle.Chosen -> ()
+  | Refused | Blocked | Other_move _ | Not_done _ ->
+      M.fail "double_battle_failed"
+        (Printf.sprintf "move %d was not used on Rapidash's turns" slot)
+
+let knock_out_first ~log ~foe_left_stands (s : slots)
+    (game_steps : Frlg_readers.Bag_screen.pocket B.Battle.game_steps) =
+  let opening = ref (Berry_turn berry_turn_menus) in
+  let rec next_event ~timeout_ms =
+    match (game_steps.next_event ~timeout_ms, !opening) with
+    | Action_menu, Berry_turn n when n > 0 ->
+        opening := Berry_turn (n - 1);
+        B.Battle.Action_menu
+    | Action_menu, Berry_turn _ -> turn_start ~timeout_ms knock_out_turns
+    | Action_menu, Knock_out turns -> turn_start ~timeout_ms turns
+    | Action_menu, Attack turns ->
+        use_or_fail game_steps ~slot:s.knock_out ~target:Foe_left;
+        opening := Knock_out (turns - 1);
+        next_event ~timeout_ms
+    | event, _ -> event
+  and turn_start ~timeout_ms turns =
+    if turns > 0 && foe_left_stands () then (
+      log "Mail Glitch: Rapidash stands; knocking it out before the switches.";
+      use_or_fail game_steps ~slot:s.sand_attack ~target:Foe_right;
+      opening := Attack turns;
+      next_event ~timeout_ms)
+    else (
+      opening := Setup;
+      B.Battle.Action_menu)
+  in
+  { game_steps with next_event }
 
 let check_before_first_switch check
     (game_steps : Frlg_readers.Bag_screen.pocket B.Battle.game_steps) =
@@ -133,6 +187,17 @@ let tap ?(hold_ms = 140) ?(cooldown_ms = 260) buttons =
   ignore (Effects.submit (List.map press buttons) : Wire.batch_done)
 
 let move_menu_timeout_ms = 4000
+
+(* The boxes stand still on the action menu: gone this long is fainted. *)
+let foe_box_timeout_ms = 1000
+
+let foe_left_stands () =
+  match
+    Effects.await ~timeout_ms:foe_box_timeout_ms
+      Frlg_readers.Battle_screen.foe_left_box
+  with
+  | Effects.Holds _ -> true
+  | Effects.Timeout -> false
 
 (* The fork's B back out of the move menu: 160 ms held, 500 ms after. *)
 let back_hold_ms = 160
@@ -176,6 +241,7 @@ type game_steps = {
   known_moves : slot:int -> string list;
   start_battle : Grid_geometry.Direction.t -> unit;
   restored : slot:int -> unit -> bool;
+  foe_left_stands : unit -> bool;
   battle :
     (Frlg_readers.Bag_screen.pocket B.Battle.game_steps ->
     Frlg_readers.Bag_screen.pocket B.Battle.game_steps) ->
@@ -207,7 +273,11 @@ let run game_steps plan =
   let s = read_slots game_steps plan in
   game_steps.log "Mail Glitch: starting Lea & Jed's double battle.";
   game_steps.start_battle plan.step_direction;
-  let wrap = check_before_first_switch (game_steps.restored ~slot:s.depleted) in
+  let wrap steps =
+    check_before_first_switch (game_steps.restored ~slot:s.depleted) steps
+    |> knock_out_first ~log:game_steps.log
+         ~foe_left_stands:game_steps.foe_left_stands s
+  in
   match game_steps.battle wrap (script s) with
   | B.Scripted_battle.Failed { why; _ } -> M.fail "double_battle_failed" why
   | B.Scripted_battle.Over _ as over ->
@@ -221,6 +291,7 @@ let live_game_steps ~log ~species_at ~known_moves ~battle =
     known_moves;
     start_battle = step_into_sight ~log;
     restored = pp_restored;
+    foe_left_stands;
     battle;
     after_battle = (fun () -> M.settle_back ~label:"after Lea & Jed" ~log);
     log;

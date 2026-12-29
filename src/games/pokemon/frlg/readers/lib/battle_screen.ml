@@ -87,6 +87,10 @@ let boxes : (string * Wire.box) list =
     ("battle.ally1.body", { x = 0.6; y = 0.4625; w = 0.3; h = 0.00625 });
     ("battle.ally2.bottom", { x = 0.666667; y = 0.6875; w = 0.275; h = 0.00625 });
     ("battle.ally2.body", { x = 0.666667; y = 0.625; w = 0.275; h = 0.00625 });
+    (* The upper of the foes' two boxes (the left foe's), the same two rows of
+       it (y 6 and y 18, x 22-94), 56 pixels above the player's. *)
+    ("battle.foe_left.top", { x = 0.091667; y = 0.0375; w = 0.3; h = 0.00625 });
+    ("battle.foe_left.body", { x = 0.091667; y = 0.1125; w = 0.3; h = 0.00625 });
     (* Measured on an mGBA double battle's move menu, in 240x160 pixels: the
        moves box's top rows (x 10-150, y 118-121), the PP box's (x 168-228),
        and the dark frame between them (x 158-161, y 112-157). *)
@@ -182,6 +186,9 @@ let ally_box m ~edge ~body = ally_edge m edge && white m body
 let ally_boxes m =
   ally_box m ~edge:"battle.ally1.top" ~body:"battle.ally1.body"
   || ally_box m ~edge:"battle.ally2.bottom" ~body:"battle.ally2.body"
+
+let foe_left_box m =
+  ally_box m ~edge:"battle.foe_left.top" ~body:"battle.foe_left.body"
 
 let hp_box m = player_box m || foe_box m || ally_boxes m
 

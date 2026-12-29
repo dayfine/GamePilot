@@ -1,11 +1,12 @@
 (** The ["mail_glitch_double_battle"] game action: Lea & Jed's double battle on
     Route 16 that turns the Mail Glitch on. Ported from the fork's
     Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp. The party: CH'DING
-    (Knock Off) in slot 1, the sweeper (holding a Leppa Berry, its depleted move
-    at 0 PP) in slot 2, MIMIEN (Recycle, holding Retro Mail) in slot 3. Unlike
-    the fork, the species come from the reckoned party ({!Party_roster}), the 0
-    PP before the battle is not checked, and the PP after the Berry turn is only
-    read as not red ({!Frlg_readers.Move_pp}). *)
+    (Knock Off), the sweeper (Leppa Berry, its depleted move at 0 PP), MIMIEN
+    (Recycle, Retro Mail). Unlike the fork, Rapidash is knocked out before the
+    first switch, which its Fire Spin blocks; the species come from the reckoned
+    party ({!Party_roster}); the 0 PP before the battle is not checked, and the
+    PP after the Berry turn is only read as not red ({!Frlg_readers.Move_pp}).
+*)
 
 type plan = {
   knock_off_species : string;
@@ -26,8 +27,8 @@ val apply_options : Run_options.t -> plan -> plan
 type slots = {
   knock_off : int;
   sand_attack : int;
-  surf : int;
-  bite : int;
+  sweep : int;  (** the attack that ends the battle, Surf in the fork *)
+  knock_out : int;  (** the one-foe attack on Rapidash, Bite in the fork *)
   depleted : int;
   recycle : int;
 }
@@ -50,6 +51,21 @@ val script :
 (** The battle's commands in order, the sweep included; an action menu past them
     fails the battle, and so does a member fainting. *)
 
+val knock_out_turns : int
+(** 6: the turns Rapidash gets to fall in after the Berry turn; the switches
+    start then even if it still stands. *)
+
+val knock_out_first :
+  log:(string -> unit) ->
+  foe_left_stands:(unit -> bool) ->
+  slots ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps
+(** The battle's game steps with turns put in between the script's Berry turn
+    and its Knock Off: while the left foe stands, Sand-Attack on the right one
+    and the sweeper's [knock_out] on the left. A fainted foe's trap ends with
+    it. *)
+
 val check_before_first_switch :
   (unit -> bool) ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
@@ -62,6 +78,9 @@ val pp_restored : slot:int -> unit -> bool
 (** From the action menu: FIGHT, the cursor to [slot], the move menu's PP read
     not red, then B back to the action menu. *)
 
+val foe_left_stands : unit -> bool
+(** From the action menu: the left foe's HP box shows. *)
+
 val step_into_sight : log:(string -> unit) -> Grid_geometry.Direction.t -> unit
 (** One step tap (66 ms, then 700 ms, as the fork's
     Overworld/PokemonFRLG_MovementStepPresses.h taps a step), the trainers' text
@@ -73,6 +92,7 @@ type game_steps = {
   known_moves : slot:int -> string list;  (** read on the summary *)
   start_battle : Grid_geometry.Direction.t -> unit;
   restored : slot:int -> unit -> bool;  (** {!pp_restored} live *)
+  foe_left_stands : unit -> bool;  (** {!foe_left_stands} live *)
   battle :
     (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
     Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) ->
