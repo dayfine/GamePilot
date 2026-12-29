@@ -385,6 +385,12 @@ let test_not_in_vain_once_it_leads _ =
   in
   assert_that (looked to_huts (both @ [ on_the_right ])) (not_yet 10.)
 
+let test_not_in_vain_along_a_wall _ =
+  let along = leg ~toward:(To "huts") ~right:Wall huts in
+  assert_that
+    (looked along [ seconds 30 { (wall 40.) with camera = 40. } ])
+    (not_yet 40.)
+
 let test_in_vain_only_if_never_seen _ =
   let searched =
     [ seconds 11 nothing; seconds 4 (facing 60.); seconds 4 (facing (-40.)) ]
@@ -446,5 +452,6 @@ let () =
            "a battle is no time unseen" >:: test_a_battle_is_no_time_unseen;
            "never seen, it is looked for on both sides" >:: test_never_seen;
            "not in vain once it leads" >:: test_not_in_vain_once_it_leads;
+           "not in vain along a wall" >:: test_not_in_vain_along_a_wall;
            "in vain only if never seen" >:: test_in_vain_only_if_never_seen;
          ])
