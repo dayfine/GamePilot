@@ -21,7 +21,7 @@ let box_count_doc ~game_boxes =
 
 let home_boxes_doc =
   "HOME boxes to sync in one HOME session, increasing and comma separated \
-   (61,63,65): each run of consecutive boxes is one range; not with home_start \
+   (81,83,85): each run of consecutive boxes is one range; not with home_start \
    or box_count."
 
 let keep_in_game_doc ~game_boxes =

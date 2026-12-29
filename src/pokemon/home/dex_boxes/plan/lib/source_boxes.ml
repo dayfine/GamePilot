@@ -1,5 +1,5 @@
 let ( let* ) = Result.bind
-let default = "241-260,2-70/2"
+let default = "241-260,22-88/2"
 
 let range first last step =
   List.init (max 0 (((last - first) / step) + 1)) (fun i -> first + (i * step))

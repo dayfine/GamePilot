@@ -20,7 +20,11 @@ type t = {
   odd_box_sync : odd_box_sync list;
 }
 
-let odd_box national = (2 * ((national - 1) / Home_box.capacity)) + 1
+let first_living_box = 21
+
+let odd_box national =
+  first_living_box + (2 * ((national - 1) / Home_box.capacity))
+
 let section_names = [ "swsh_sv_overlap"; "swsh_only"; "sv_only" ]
 
 let section_games = function

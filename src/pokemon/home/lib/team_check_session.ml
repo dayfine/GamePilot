@@ -12,17 +12,18 @@ type game_steps = {
 let row_slots row =
   List.init B.columns (fun c -> ((row - 1) * B.columns) + c + 1)
 
-(* Box 69 holds the last species, 1021 to 1025. *)
-let last_living_box = 69
+let slots_per_box = B.columns * B.slot_rows
+
+(* The [i]th box of the living dex, from 0. *)
+let living_dex_box i = Icon_templates.first_living_box + (2 * i)
 
 let living_dex_boxes =
-  List.init ((last_living_box + 1) / 2) (fun i -> (2 * i) + 1)
-
-let slots_per_box = B.columns * B.slot_rows
+  let last = (Icon_templates.last_national_dex - 1) / slots_per_box in
+  List.init (last + 1) living_dex_box
 
 let living_dex_place national_dex =
   let i = national_dex - 1 in
-  ((2 * (i / slots_per_box)) + 1, (i mod slots_per_box) + 1)
+  (living_dex_box (i / slots_per_box), (i mod slots_per_box) + 1)
 
 let harvest steps box =
   let* m = steps.open_box box in

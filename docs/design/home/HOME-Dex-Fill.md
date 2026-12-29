@@ -45,7 +45,7 @@ A new program, `pokemon_home.dex-fill`, with one checkpoint per step. It is regi
 ### Reading which species is in a slot: icons from the user's own living dex
 
 The living-dex boxes already hold one known copy of each species. Odd box `b`, slot `s` holds
-National Dex `15 * (b - 1) + s`, so boxes 1, 3, …, 69 cover 001–1025. The filled slots of
+National Dex `15 * (b - 21) + s`, so boxes 21, 23, …, 89 cover 001–1025. The filled slots of
 261–289 are known species too. A one-time `harvest` step shoots those boxes and cuts each slot's
 icon into a template per species (gitignored data in the runs folder, like the other templates
 captured on the console).
