@@ -264,9 +264,9 @@
 # shifted as the radar's.
 # And fixtures/cave-pokemon.probes.jsonl and its .shifted.probes.jsonl:
 # images/cave-pokemon (console A's walks through Area Zero's cave, Scarlet,
-# 2026-12-28, kept frames at 1280x720: thirteen with wild Pokemon, three with none;
-# and four smaller, older frames) probed with Standout_cave's probe
-# (write_probe_spec.exe cave-pokemon), shifted as the radar's.
+# 2026-12-28, kept frames at 1280x720, and four smaller, older frames) probed
+# with Standout_cave's probe (write_probe_spec.exe cave-pokemon), shifted as the
+# radar's.
 # fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds
 # readings console A's daemon measured in Ryme's double (10.03 testing-4 to
 # 19, 2026-12-10), cut from the runs' wire logs, each frame's battle-menu

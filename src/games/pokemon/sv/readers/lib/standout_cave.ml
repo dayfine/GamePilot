@@ -14,13 +14,18 @@ let pink_low = filter { min = 0xff00165a; max = 0xff04ffff }
 let pink_high = filter { min = 0xffa0165a; max = 0xffb3ffff }
 let pale = filter { min = 0xff00005f; max = 0xffb346ff }
 let crystal_light = filter { min = 0xff5078c8; max = 0xff96ffff }
-let filters = [ warm; pink_low; pink_high; pale; crystal_light; yellow ]
+
+(* People's skin, red hair and orange clothes: more vivid than a Garganacl's
+   joints or a Scream Tail, redder than a Dugtrio. *)
+let skin = filter { min = 0xff03555a; max = 0xff0cffff }
+let filters = [ warm; pink_low; pink_high; pale; crystal_light; yellow; skin ]
 let found_by colours (b : Wire.Blob_find.blob) = List.mem b.filter colours
 let is_warm = found_by [ 0 ]
 let is_yellow = found_by [ 5 ]
 let is_pink = found_by [ 1; 2 ]
 let is_pale = found_by [ 3 ]
 let is_light = found_by [ 4 ]
+let is_skin = found_by [ 6 ]
 let min_area = 200.
 let margin = 12.
 let under_share = 0.15
@@ -59,7 +64,7 @@ let of_player b =
   && middle > player.left && middle < player.right && b.top >= player.top
 
 let counts lights (b : Wire.Blob_find.blob) =
-  (not (is_light b || is_yellow b))
+  (not (is_light b || is_yellow b || is_skin b))
   && usable Taller_than_letters b
   && (not (of_player (box_around b [])))
   && not (is_crystal lights b)
@@ -73,6 +78,7 @@ type shape = {
           picture *)
   light : float;  (** the vivid light touching it, over its pixels *)
   yellow : float;  (** the yellow touching it, over the warm touching it *)
+  skin : float;  (** the skin in its box, over the box *)
 }
 
 let feet_share = 0.25
@@ -101,6 +107,7 @@ let shape_around blobs first rest =
   let box = box_around first rest in
   let all = pixels_of_all pieces in
   let warm = touching box is_warm blobs in
+  let skin = List.filter (fun b -> is_skin b && inside box b) blobs in
   {
     box;
     pieces;
@@ -108,6 +115,7 @@ let shape_around blobs first rest =
     stands = stands box pieces;
     light = touching box is_light blobs /. all;
     yellow = touching box is_yellow blobs /. Float.max 1. warm;
+    skin = pixels_of_all skin /. (width box *. height box);
   }
 
 let shape_of blobs = function
@@ -177,6 +185,11 @@ let is_slender { box; _ } =
   && box.left > side
   && box.right < picture.right -. side
 
+(* The most seen on a Pokémon that stands alone, all of it in the picture, is a
+   near Dugtrio's 0.035. *)
+let least_skin = 0.05
+let is_person (s : shape) = s.skin >= least_skin || is_slender s
+
 let is_pokemon (s : shape) =
   within heights (height s.box)
   && s.box.bottom >= least_bottom
@@ -184,7 +197,7 @@ let is_pokemon (s : shape) =
   && (not (is_pale_thing s))
   && (not (is_door s))
   && (not (shines s))
-  && not (is_slender s)
+  && not (is_person s)
 
 let sighting_of ({ box; stands; _ } : shape) : Overworld_pokemon.sighting =
   { x = box.left; y = box.top; w = width box; h = height box; grass = stands }
