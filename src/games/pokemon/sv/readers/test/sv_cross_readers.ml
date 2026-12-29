@@ -184,6 +184,7 @@ let not_run =
     ( "Station_huts",
       "its probe needs the grass edge of the same picture: a second pass" );
     ("Grass_ahead", "shares of grass by direction, not a yes or no");
+    ("Floor_underfoot", "which floor the player is on, read in the overworld");
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");

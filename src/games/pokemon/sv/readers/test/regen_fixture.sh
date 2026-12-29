@@ -411,6 +411,11 @@
 # images/grass-ahead (Violet's Area Zero run frames of 2026-12-27, 1280x720:
 # grass, gravel and rock) and the pictures listed below probed with
 # Grass_ahead's probes (write_probe_spec.exe grass-ahead), the same way.
+# And fixtures/floor-underfoot.probes.jsonl and its .shifted.probes.jsonl:
+# images/floor-underfoot (both consoles' Area Zero run frames of 2026-12-27 and
+# 2026-12-28, 1280x720: grass, gravel, the cave and the stations) and the
+# pictures listed below probed with Floor_underfoot's probes
+# (write_probe_spec.exe floor-underfoot), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -756,6 +761,30 @@ ga_images="
 (cd "$ga_dir/shifted" && "$tool" --spec "$ga_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/grass-ahead.shifted.probes.jsonl"
+
+fu_dir="$work/floor-underfoot"
+mkdir -p "$fu_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" floor-underfoot > "$fu_dir/spec.json"
+fu_images="
+  $(cd "$here" && ls images/floor-underfoot/*.jpg)
+  images/cave-pokemon/gible-pack-dark-passage.jpg
+  images/cave-pokemon/none-boulders.jpg
+  images/cave-pokemon/none-hut-door.jpg
+  images/grass-ahead/rocky-ramp.jpg
+  images/grass-edge/battle-menu.jpg
+  images/standout-pokemon/girafarig-shade-alert.jpg
+  images/standout-pokemon/none-companions-from-above.jpg
+  images/standout-pokemon/none-river.jpg
+  images/standout-pokemon/none-station-door-near.jpg
+  images/standout-pokemon/none-station-hall.jpg
+"
+(cd "$here" && "$tool" --spec "$fu_dir/spec.json" --viewport native $fu_images) \
+  > "$here/fixtures/floor-underfoot.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$fu_dir/shifted" $fu_images)
+(cd "$fu_dir/shifted" && "$tool" --spec "$fu_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/floor-underfoot.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"
