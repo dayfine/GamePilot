@@ -1,15 +1,14 @@
-(** The pictures the readers look for on the screen: words, button badges and
-    landmarks cut from 1080p captures of the Traditional Chinese game. Each is
-    found by grayscale correlation inside a search box. *)
+(** The pictures the readers look for on the screen, cut from 1080p captures.
+    Words and names are the Traditional Chinese game's, in the folder
+    [zh-Hant/]; the hand, button badges and landmarks hold for any language.
+    Each is found by grayscale correlation inside a search box. *)
 
 (** One picture. *)
 type t =
-  | Turn_name of Party_member.t
-      (** The acting member's name over the battle's command list; five members
-          have one ({!turn_names}). *)
-  | Card_name of Party_member.t  (** The name on a card of the ship's menu. *)
-  | Healing_name of Party_member.t
-      (** The healer named on the recovery page: [Healer] or [Reviver]. *)
+  | Turn_name of Character.t
+      (** The acting member's name over the battle's command list. *)
+  | Card_name of Character.t  (** The name on a card of the ship's menu. *)
+  | Healing_name of Character.t  (** The healer named on the recovery page. *)
   | Page_main_menu  (** The main menu's title. *)
   | Page_recovery  (** 恢復技能's title. *)
   | Page_formation  (** 編組隊伍's title. *)
@@ -30,17 +29,14 @@ type t =
   | Boat  (** The boat at the cave's landing. *)
   | Octopus_lookout  (** The pillar over the path where the octopus sits. *)
 
-val turn_names : Party_member.t list
-(** The members whose {!Turn_name} there is a picture of. *)
-
-val all : t list
-(** Every picture. *)
+val all : Party_cast.t -> t list
+(** Every picture the readers use for this cast. *)
 
 val folder : string
 (** The pictures' folder, from the repo's root. *)
 
 val file : t -> string
-(** The picture's file name in {!folder}. *)
+(** The picture's path in {!folder}. *)
 
 type names = t -> string
 (** How a probe names a picture: its hash once uploaded to the daemon, its file

@@ -3,9 +3,9 @@ type page = Main | Recovery | Formation | Items
 type t = {
   page : page option;
   main_row : int option;
-  healer : Party_member.t option;
+  healer : Character.t option;
   on_first_skill : bool;
-  card_hands : Party_member.place list;
+  card_hands : Party_place.t list;
   healing_tab : bool;
   item_row : int option;
   item_rows : (Healing_item.t * int) list;
@@ -27,11 +27,11 @@ let tab_box : Switch.Native_box.t = { x = 280; y = 105; w = 150; h = 60 }
 let item_names_box : Switch.Native_box.t =
   { x = 325; y = 185; w = 270; h = 820 }
 
-let healers : Party_member.t list = [ Healer; Reviver ]
-
-let words =
+let words (cast : Party_cast.t) =
   List.map (fun (t, _) -> (t, title_box)) pages
-  @ List.map (fun m -> (Screen_template.Healing_name m, healer_box)) healers
+  @ List.map
+      (fun c -> (Screen_template.Healing_name c, healer_box))
+      cast.healers
   @ [ (Screen_template.Items_tab, tab_box) ]
   @ List.map
       (fun i -> (Screen_template.Item_name i, item_names_box))
@@ -60,14 +60,14 @@ let item_hand =
   }
 
 let card_hand_id = function
-  | Party_member.Front -> "octopath0.menu.card_hand.front"
+  | Party_place.Front -> "octopath0.menu.card_hand.front"
   | Back -> "octopath0.menu.card_hand.back"
 
-let card_hand_box : Party_member.side -> Switch.Native_box.t = function
+let card_hand_box : Party_place.side -> Switch.Native_box.t = function
   | Front -> { x = 1275; y = 90; w = 55; h = 810 }
   | Back -> { x = 1590; y = 90; w = 55; h = 810 }
 
-let sides = [ Party_member.Front; Back ]
+let sides = [ Party_place.Front; Back ]
 
 let card_hand_size : White_hand.size =
   {
@@ -80,9 +80,9 @@ let card_hand_size : White_hand.size =
 
 let whiter_than = 200
 
-let probes ~names ~picture =
+let probes ~cast ~names ~picture =
   let find = Screen_template.probe ~names ~picture in
-  List.concat_map (fun (t, box) -> find ~id:(id t) t box) words
+  List.concat_map (fun (t, box) -> find ~id:(id t) t box) (words cast)
   @ List.concat_map
       (fun h -> find ~id:h.id Menu_hand h.box)
       [ main_hand; skill_hand; item_hand ]
@@ -114,7 +114,7 @@ let row_at rows top =
 let hands_on m side =
   List.filter_map
     (fun (_, top) ->
-      Option.map (fun row -> { Party_member.row; side }) (row_at card_rows top))
+      Option.map (fun row -> { Party_place.row; side }) (row_at card_rows top))
     (White_hand.read m (card_hand_id side))
 
 let item_row_of m item =
@@ -153,16 +153,16 @@ let on_items m page =
        else []);
   }
 
-let on_recovery m page =
+let on_recovery ~(cast : Party_cast.t) m page =
   let named h = Screen_template.shows m (id (Healing_name h)) in
   {
     page with
-    healer = List.find_opt named healers;
+    healer = List.find_opt named cast.healers;
     on_first_skill = Screen_template.shows m skill_hand.id;
     card_hands = card_hands_of m;
   }
 
-let read m =
+let read ~cast m =
   let shown (t, page) =
     if Screen_template.shows m (id t) then Some page else None
   in
@@ -171,6 +171,6 @@ let read m =
   match page with
   | None -> nothing
   | Some Main -> { nothing with main_row = hand_row m main_hand main_rows }
-  | Some Recovery -> on_recovery m nothing
+  | Some Recovery -> on_recovery ~cast m nothing
   | Some Formation -> { nothing with card_hands = card_hands_of m }
   | Some Items -> on_items m nothing

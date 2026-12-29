@@ -1,14 +1,21 @@
+(library
+ (name captured_party)
+ (modules captured_party)
+ (libraries gamepilot.octopath0_readers))
+
 (executable
  (name write_probe_spec)
  (modules write_probe_spec)
- (libraries yojson gamepilot.wire gamepilot.octopath0_readers))
+ (libraries captured_party yojson gamepilot.wire gamepilot.octopath0_readers))
 
 (test
  (name test_scenes)
  (modules test_scenes)
- (deps fixtures/scenes.probes.jsonl)
+ (deps fixtures/scenes.probes.jsonl fixtures/shifted.probes.jsonl)
  (libraries
+  captured_party
   gamepilot.effects
+  gamepilot.wire
   matchers
   ounit2
   gamepilot.reader_test_scenes
@@ -17,8 +24,9 @@
 (test
  (name test_party_cards)
  (modules test_party_cards)
- (deps fixtures/cards.probes.jsonl)
+ (deps fixtures/cards.probes.jsonl fixtures/cards_shifted.probes.jsonl)
  (libraries
+  captured_party
   gamepilot.effects
   gamepilot.wire
   matchers

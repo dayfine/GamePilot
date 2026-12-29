@@ -1,9 +1,14 @@
-(* What every reader but the cards' says about each captured scene: a scene of
-   one kind is also the others' negative, since the whole reading is compared. *)
+(* What every reader says about each captured scene, and about a copy of it with
+   its colours shifted (dev/reader_fixtures/shift_frame.py --one): a scene of
+   one kind is also the others' negative, since the whole reading is compared.
+   The cards' numbers are in test_party_cards.ml. *)
 
 open OUnit2
 open Matchers
 open Octopath0_readers
+
+let cast = Captured_party.cast
+
 module Scenes = Reader_test_scenes
 
 (* The text of a reading, for a failure's message. *)
@@ -15,7 +20,7 @@ let panel_text (p : Battle_panel.t) =
   Printf.sprintf "panel%s%s"
     (opt (fun r -> Printf.sprintf " acting %d" (r + 1)) p.acting_row)
     (String.concat ""
-       (List.map (fun p -> " down " ^ Party_member.place_text p) p.fallen))
+       (List.map (fun p -> " down " ^ Party_place.text p) p.fallen))
 
 let boost_text = function
   | Battle_words.Unboosted -> "unboosted"
@@ -31,10 +36,10 @@ let battle_text (b : Battle_screen.t) =
   words
     [
       opt panel_text b.panel;
-      opt Party_member.name b.words.actor;
+      opt (fun (c : Character.t) -> c.name) b.words.actor;
       opt Battle_cursor.text b.cursor;
       opt boost_text b.words.boost;
-      opt (fun p -> "ally " ^ Party_member.place_text p) b.ally;
+      opt (fun p -> "ally " ^ Party_place.text p) b.ally;
       opt message_text b.words.message;
     ]
 
@@ -49,10 +54,10 @@ let menu_text (m : Ship_menu.t) =
     ([
        opt page_text m.page;
        opt (Printf.sprintf "row %d") m.main_row;
-       opt Party_member.name m.healer;
+       opt (fun (c : Character.t) -> c.name) m.healer;
        shown "first skill" m.on_first_skill;
      ]
-    @ List.map (fun p -> "hand " ^ Party_member.place_text p) m.card_hands
+    @ List.map (fun p -> "hand " ^ Party_place.text p) m.card_hands
     @ [
         shown "healing tab" m.healing_tab;
         opt (Printf.sprintf "item row %d") m.item_row;
@@ -84,8 +89,8 @@ let reading (frame : Scenes.scene_frame) =
     { seq = 0; t_ms = 0.; probes = frame.probes }
   in
   {
-    battle = Battle_screen.read m;
-    menu = Ship_menu.read m;
+    battle = Battle_screen.read ~cast m;
+    menu = Ship_menu.read ~cast m;
     field = Field_place.read m;
   }
 
@@ -119,8 +124,8 @@ let nothing =
       };
   }
 
-let front row : Party_member.place = { row; side = Front }
-let back row : Party_member.place = { row; side = Back }
+let front row : Party_place.t = { row; side = Front }
+let back row : Party_place.t = { row; side = Back }
 
 let battle ?acting ?(fallen = []) ?actor ?cursor ?boost ?ally ?message () =
   {
@@ -169,23 +174,32 @@ let at_sea = { nothing.field with at_sea = true }
 let battle_scenes =
   [
     ( "collector-boost-max",
-      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Full () );
+      battle ~acting:3 ~actor:Captured_party.fen_en ~cursor:(Skills 1)
+        ~boost:Full () );
     ( "collector-skills",
-      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Unboosted ()
-    );
+      battle ~acting:3 ~actor:Captured_party.fen_en ~cursor:(Skills 1)
+        ~boost:Unboosted () );
     ( "decoy-commands",
-      battle ~acting:2 ~actor:Decoy ~cursor:(Commands 1) ~boost:Unboosted () );
+      battle ~acting:2 ~actor:Captured_party.ou_er_bei_ke ~cursor:(Commands 1)
+        ~boost:Unboosted () );
     ("escaped", message Escaped);
+    ("escaped-in-recording", message Escaped);
     ( "healer-boosted",
-      battle ~acting:0 ~actor:Healer ~cursor:(Skills 0) ~boost:Partly () );
+      battle ~acting:0 ~actor:Captured_party.bi_wu_si ~cursor:(Skills 0)
+        ~boost:Partly () );
     ("healer-picks-ally", battle ~acting:0 ~ally:(front 1) ());
     ("healer-picks-collector", battle ~acting:0 ~ally:(front 3) ());
     ("money-received", battle ~acting:3 ~message:Money_received ());
+    ("money-in-recording", battle ~acting:3 ~message:Money_received ());
     ( "netter-after-failed-escape",
-      battle ~acting:1 ~actor:Netter ~cursor:(Skills 0) ~boost:Unboosted () );
+      battle ~acting:1 ~actor:Captured_party.kosmos ~cursor:(Skills 0)
+        ~boost:Unboosted () );
     ( "netter-skills",
-      battle ~acting:1 ~actor:Netter ~cursor:(Skills 3) ~boost:Unboosted () );
+      battle ~acting:1 ~actor:Captured_party.kosmos ~cursor:(Skills 3)
+        ~boost:Unboosted () );
     ("no-escape", message Escape_failed);
+    ("no-escape-in-recording", message Escape_failed);
+    ("no-escape-second-try", message Escape_failed);
     ( "reserve-commands",
       battle ~acting:3
         ~fallen:[ back 3 ]
@@ -193,10 +207,11 @@ let battle_scenes =
     ( "thief-in-front",
       battle ~acting:2
         ~fallen:[ back 3 ]
-        ~actor:Thief ~cursor:(Commands 6) ~boost:Unboosted () );
+        ~actor:Captured_party.ke_er_sa_si ~cursor:(Commands 6) ~boost:Unboosted
+        () );
     ( "turn-opens-in-skills",
-      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Unboosted ()
-    );
+      battle ~acting:3 ~actor:Captured_party.fen_en ~cursor:(Skills 1)
+        ~boost:Unboosted () );
   ]
 
 let field_scenes =
@@ -204,10 +219,14 @@ let field_scenes =
   let lookout = at { nothing.field with octopus_lookout = true } in
   [
     ("landing", at { nothing.field with boat = true });
+    ("landing-second-round", at { nothing.field with boat = true });
+    ("landing-with-place-name", at { nothing.field with boat = true });
     ("octopus-again", lookout);
     ("octopus", lookout);
     ("sea-can-land", at { at_sea with can_land = true });
     ("sea-can-land-near", at { at_sea with can_land = true });
+    ("sea-can-land-second-round", at { at_sea with can_land = true });
+    ("sea-near-place-name", at { at_sea with can_land = true });
     ("sea", at at_sea);
   ]
 
@@ -217,9 +236,10 @@ let menu_scenes =
     ("formation-second", formation (back 3));
     ("formation-swapped", formation (back 3));
     ("formation", formation (front 0));
-    ("front-healed", recovery Healer ~hands:[ front 0 ]);
-    ("heal-targets", recovery Healer ~hands:[ front 0; front 2 ]);
-    ("healer-row", recovery Healer);
+    ("front-healed", recovery Captured_party.bi_wu_si ~hands:[ front 0 ]);
+    ( "heal-targets",
+      recovery Captured_party.bi_wu_si ~hands:[ front 0; front 2 ] );
+    ("healer-row", recovery Captured_party.bi_wu_si);
     ("items-first-tab", menu Items Fun.id);
     ("items-tab", bag ());
     ("items-on-plum", bag ~item_row:6 ());
@@ -227,10 +247,16 @@ let menu_scenes =
     ("plum-target", bag ~hands:[ front 0 ] ());
     ("plum-used", bag ~hands:[ front 0 ] ());
     ("main-four-hurt", menu Main (fun m -> { m with main_row = Some 3 }));
-    ("revive-row", recovery Reviver ~on_first_skill:true);
-    ("revive-target", recovery Reviver ~hands:[ front 3 ]);
-    ("reviver-row", recovery Reviver);
-    ("two-down", recovery Reviver ~hands:[ front 1 ]);
+    ("main-on-recovery", menu Main (fun m -> { m with main_row = Some 4 }));
+    ("main-on-items", menu Main (fun m -> { m with main_row = Some 3 }));
+    ( "revive-row-two-down",
+      recovery Captured_party.xi_ya_sha ~on_first_skill:true );
+    ( "revive-row-one-healed",
+      recovery Captured_party.xi_ya_sha ~on_first_skill:true );
+    ("revive-row", recovery Captured_party.xi_ya_sha ~on_first_skill:true);
+    ("revive-target", recovery Captured_party.xi_ya_sha ~hands:[ front 3 ]);
+    ("reviver-row", recovery Captured_party.xi_ya_sha);
+    ("two-down", recovery Captured_party.xi_ya_sha ~hands:[ front 1 ]);
   ]
 
 let other_scenes =
@@ -238,13 +264,13 @@ let other_scenes =
     (fun name -> (name, nothing))
     [ "battle-opens"; "cave-path"; "title" ]
 
-let fixture = Scenes.load_scenes "fixtures/scenes.probes.jsonl"
+let load name = Scenes.load_scenes ("fixtures/" ^ name ^ ".probes.jsonl")
 
 (* Every scene of the theme reads as expected, and none lacks an expectation. *)
-let reads theme expected =
+let reads ~same fixture theme expected =
   let check frame want =
     let got = reading frame in
-    if got = want then Ok () else Error ("read: " ^ text got)
+    if same got want then Ok () else Error ("read: " ^ text got)
   in
   let errors frames =
     match Scenes.check_theme ~theme ~frames ~expected ~check with
@@ -253,14 +279,93 @@ let reads theme expected =
   in
   let printer es = String.concat "\n" (List.map Scenes.format_theme_error es) in
   theme >:: fun _ ->
-  assert_that fixture (is_ok_and_holds (field errors (equal_to ~printer [])))
+  assert_that (load fixture)
+    (is_ok_and_holds (field errors (equal_to ~printer [])))
+
+let every_theme ~same fixture =
+  fixture
+  >::: [
+         reads ~same fixture "battle" battle_scenes;
+         reads ~same fixture "field" field_scenes;
+         reads ~same fixture "menu" menu_scenes;
+         reads ~same fixture "other" other_scenes;
+       ]
+
+(* A tint can leave the panel unread (battle_panel.ml), but never wrong. *)
+let same_but_unread_panel got want =
+  let panel = if got.battle.panel = None then None else want.battle.panel in
+  got = { want with battle = { want.battle with panel } }
+
+(* The cards' names show on every menu scene and on no other. *)
+let cards_only_on_the_menu fixture =
+  let misread frames =
+    List.filter_map
+      (fun (frame : Scenes.scene_frame) ->
+        let m : Effects.measurements =
+          { seq = 0; t_ms = 0.; probes = frame.probes }
+        in
+        let read = Option.is_some (Party_cards.members ~cast m) in
+        if read = (frame.theme = "menu") then None else Some frame.path)
+      frames
+  in
+  "party cards, " ^ fixture >:: fun _ ->
+  assert_that (load fixture)
+    (is_ok_and_holds
+       (field misread (equal_to ~printer:(String.concat ", ") [])))
+
+(* A picture scoring in this band would make the 0.75 threshold a guess. The
+   hands do on battle frames, but are read only on their own page. *)
+let margin = (0.7, 0.8)
+let is_hand id = String.ends_with ~suffix:"_hand" id
+
+(* Prints, for each picture, its weakest score where it shows and its strongest
+   where it does not, over the scenes and their shifted copies. *)
+let headroom _ =
+  let scores =
+    List.concat_map
+      (fun name ->
+        Result.value ~default:[] (load name)
+        |> List.concat_map (fun (f : Scenes.scene_frame) ->
+               List.filter_map
+                 (function
+                   | id, Wire.Template_ncc { score; _ } ->
+                       Some (id, (score, f.path))
+                   | _ -> None)
+                 f.probes))
+      [ "scenes"; "shifted" ]
+  in
+  let print id =
+    let mine =
+      List.filter_map (fun (i, s) -> if i = id then Some s else None) scores
+    in
+    let yes, no = List.partition (fun (score, _) -> score >= 0.75) mine in
+    let best pick = function
+      | [] -> "none"
+      | s :: rest ->
+          let score, path = List.fold_left pick s rest in
+          Printf.sprintf "%.3f (%s)" score path
+    in
+    Printf.printf "headroom %s: weakest yes %s, strongest no %s\n" id
+      (best min yes) (best max no)
+  in
+  List.iter print (List.sort_uniq compare (List.map fst scores));
+  let close =
+    List.filter
+      (fun (id, (score, _)) ->
+        (not (is_hand id)) && score > fst margin && score < snd margin)
+      scores
+    |> List.map (fun (id, (score, path)) ->
+           Printf.sprintf "%s %.3f on %s" id score path)
+  in
+  assert_that close (equal_to ~printer:(String.concat "\n") [])
 
 let () =
   run_test_tt_main
-    ("scenes"
+    ("octopath0 scenes"
     >::: [
-           reads "battle" battle_scenes;
-           reads "field" field_scenes;
-           reads "menu" menu_scenes;
-           reads "other" other_scenes;
+           every_theme ~same:( = ) "scenes";
+           every_theme ~same:same_but_unread_panel "shifted";
+           cards_only_on_the_menu "scenes";
+           cards_only_on_the_menu "shifted";
+           "headroom" >:: headroom;
          ])

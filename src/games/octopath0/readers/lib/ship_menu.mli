@@ -12,11 +12,11 @@ type t = {
   page : page option;  (** [None] outside the menu or while a page changes. *)
   main_row : int option;
       (** The hand's row in the main list, 0 at the top; only on [Main]. *)
-  healer : Party_member.t option;
-      (** Whose skills the recovery page lists: [Healer] or [Reviver]. *)
+  healer : Character.t option;
+      (** Which of the cast's [healers] has their skills listed. *)
   on_first_skill : bool;
       (** The recovery page's hand is on the healer's first skill. *)
-  card_hands : Party_member.place list;
+  card_hands : Party_place.t list;
       (** The cards a hand is on: the targets, or the formation's cursor. *)
   healing_tab : bool;  (** The bag shows its tab of healing items. *)
   item_row : int option;  (** The hand's row in the bag's list, 0 at the top. *)
@@ -33,8 +33,11 @@ val recovery_row : int
 (** 恢復技能's row in the main list. *)
 
 val probes :
-  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
+  cast:Party_cast.t ->
+  names:Screen_template.names ->
+  picture:Wire.box ->
+  Wire.probe_spec list
 (** The titles, the hands and the healer's name. *)
 
-val read : Effects.measurements -> t
+val read : cast:Party_cast.t -> Effects.measurements -> t
 (** The menu on this frame. *)

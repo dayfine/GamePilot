@@ -5,6 +5,7 @@
 
 open Octopath0_readers
 
+let cast = Captured_party.cast
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let names = Screen_template.file
 
@@ -19,10 +20,11 @@ let () =
   match Sys.argv with
   | [| _; "cards" |] ->
       print
-        (Party_cards.name_probes ~names ~picture:native
+        (Party_cards.name_probes ~cast ~names ~picture:native
         @ Party_cards.number_probes ~picture:native)
   | _ ->
       print
-        (Battle_screen.probes ~names ~picture:native
-        @ Ship_menu.probes ~names ~picture:native
-        @ Field_place.probes ~names ~picture:native)
+        (Battle_screen.probes ~cast ~names ~picture:native
+        @ Ship_menu.probes ~cast ~names ~picture:native
+        @ Field_place.probes ~names ~picture:native
+        @ Party_cards.name_probes ~cast ~names ~picture:native)

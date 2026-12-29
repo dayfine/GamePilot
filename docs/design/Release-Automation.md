@@ -67,8 +67,8 @@ pre-1.0 iteration.
 
 ### `.github/release.yml` categories
 
-Aligns with existing labels (`game:frlg`, `game:bdsp`, `game:plza`, `game:sv`, `game:swsh`, `bug`,
-`documentation`, `rule-audit`) plus three lightweight area labels (`area:ui`, `area:daemon`,
+Aligns with existing labels (`game:frlg`, `game:bdsp`, `game:plza`, `game:sv`, `game:swsh`,
+`game:octopath0`, `bug`, `documentation`, `rule-audit`) plus three lightweight area labels (`area:ui`, `area:daemon`,
 `area:engine`):
 
 ```yaml
@@ -84,6 +84,7 @@ changelog:
         - "game:plza"
         - "game:sv"
         - "game:swsh"
+        - "game:octopath0"
     - title: Hub UI
       labels:
         - "area:ui"
