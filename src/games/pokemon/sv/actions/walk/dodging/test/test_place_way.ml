@@ -529,14 +529,14 @@ let test_places_at_the_end_change_nothing _ =
   is_at_the_end (at_the_end t 10_400.)
 
 (* It runs on 0.4 to the left of the last place. Then a place is read before that
-   one and 1.05 to its left, as at a wall beside a door. *)
+   one and 0.6 to its left, as at a wall beside a door. *)
 let test_beside_the_end_it_goes_to_it _ =
   let last = place 4.2 4.9 in
   let t = lead (through [ place 0. 0.; place 0. 4.9; last ] route) in
   assert_that (at_the_end t 5_000.) nothing_new;
   assert_that (at_the_end t 7_500.) (path (points (not_ (equal_to [ last ]))));
   assert_that (at_the_end t 8_250.) nothing_new;
-  read t ~at_ms:8_300. ~heading:89. 3.5 5.95;
+  read t ~at_ms:8_300. ~heading:89. 3.5 5.5;
   assert_that (at_the_end t 8_300.) (path (points (equal_to [ last ])))
 
 (* Its sticks lead back from the end, but no place believed says so: by the count

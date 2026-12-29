@@ -89,10 +89,10 @@ let test_what_is_still_to_go _ =
   assert_that (to_go 11.9 20.6) (is false);
   assert_that (to_go 12.1 20.6) (is true);
   assert_that (to_go 7.9 20.6) (is true);
-  assert_that (to_go 10.9 19.5) (is false);
-  assert_that (to_go 11.1 19.5) (is true);
-  assert_that (to_go 11.1 20.4) (is true);
-  assert_that (to_go 8.9 19.5) (is true);
+  assert_that (to_go 10.4 19.5) (is false);
+  assert_that (to_go 10.6 19.5) (is true);
+  assert_that (to_go 10.6 20.4) (is true);
+  assert_that (to_go 9.4 19.5) (is true);
   assert_that (Progress.to_go (after []) (at 10. 20.)) (is true);
   assert_that (Progress.to_go (start []) (at 10. 20.)) (is false)
 

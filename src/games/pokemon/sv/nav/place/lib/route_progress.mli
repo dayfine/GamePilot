@@ -35,9 +35,9 @@ val at_end : t -> Sv_motion.Goal_walk.pose -> bool
 
 val to_go : t -> Sv_motion.Goal_walk.pose -> bool
 (** Whether there is still way to go to the last place: another one is left, or
-    more than a little is left along the way there, or the player is well to its
-    side; well past it, further to its side. This and {!at_end} may both be
-    false, never both true. *)
+    more than a little is left along the way there, or the player is not in line
+    with it; well past it, only when far to its side. This and {!at_end} may
+    both be false, never both true. *)
 
 val end_heading : t -> float option
 (** Of the way to the last place; [None] for an empty route. *)

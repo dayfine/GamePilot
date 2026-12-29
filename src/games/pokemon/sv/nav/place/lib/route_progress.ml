@@ -60,10 +60,8 @@ type near_end = { apart : float; along : float }
 let near_end = { apart = 2.; along = 1. }
 
 (* From further than this to the side of the last place, straight on may be the
-   wall beside a door. A walk that already runs on is turned back from [beside]
-   only. *)
+   wall beside a door. *)
 let in_line = 0.5
-let beside = 1.
 
 (* Less far past it may be a player held up by a wall. *)
 let well_past ~ahead = ahead <= -.nearly
@@ -91,7 +89,7 @@ let to_go t pose =
   | [ last ] ->
       let ahead, aside = ahead_and_aside t pose last in
       ahead >= near_end.along || aside >= near_end.apart
-      || ((not (well_past ~ahead)) && aside >= beside)
+      || ((not (well_past ~ahead)) && aside >= in_line)
   | left -> left <> []
 
 let rec last_way = function
