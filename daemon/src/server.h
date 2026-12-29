@@ -6,7 +6,7 @@
 // server thread of two: it takes each captured frame from the backend's ring,
 // probes it the same way, and hands timed key segments to the controller when
 // they are due. core.camera_place@1 alone is read on a thread of its own
-// (camera_place_worker.h).
+// (read_thread.h).
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
 // templates, point maps and frames; reads are served to all of them. Input
@@ -45,6 +45,7 @@
 #include "net.h"
 #include "point_map_store.h"
 #include "probe_evaluation.h"
+#include "read_thread.h"
 #include "rpc.h"
 #include "run_journal.h"
 #include "schedule.h"
@@ -237,7 +238,7 @@ class Server {
   const Clock& clock_;
   Socket listener_;
   std::vector<std::unique_ptr<ClientConnection>> clients_;
-  CameraPlaceWorker camera_place_worker_;
+  ReadThread read_thread_;
   int connections_ = 0;  // connections accepted so far
   pa::FileIO wire_log_;
 

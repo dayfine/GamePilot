@@ -285,9 +285,9 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
 std::optional<ProbeResult> exchange_camera_place(FrameProbe& probe,
                                                  const cv::Mat& frame,
                                                  std::int64_t seq, double t_ms,
-                                                 CameraPlaceWorker& worker) {
+                                                 ReadThread& thread) {
   std::optional<CameraPlace> place = probe.camera_place->exchange(
-      frame(probe.picture), seq, t_ms, worker);
+      frame(probe.picture), seq, t_ms, thread);
   return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
 }
 

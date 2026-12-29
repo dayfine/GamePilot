@@ -341,8 +341,7 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
       }
       if (std::optional<ProbeResult> result =
               probe.camera_place
-                  ? exchange_camera_place(probe, frame, seq, t_ms,
-                                          camera_place_worker_)
+                  ? exchange_camera_place(probe, frame, seq, t_ms, read_thread_)
                   : evaluate_probe(probe, frame, t_ms)) {
         results.emplace_back(probe.spec.id, std::move(*result));
       }
