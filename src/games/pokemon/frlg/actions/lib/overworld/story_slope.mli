@@ -1,7 +1,10 @@
 (** AutoStory's Route 17 Cycling Road slope, item counting, flee-battle
     (Snorlax), and overworld full-HP healing actions. Ported from the fork's
     Programs/AutoStory/PokemonFRLG_AutoStorySlope*, SlopeRun*, and
-    HealingSteps*. *)
+    HealingSteps*.
+
+    One deliberate difference: a slope step taps for 66 ms, where the C++ taps
+    for 40 ms, which sometimes only turned the player. *)
 
 val actions :
   Checkpoint_state.t -> (string * Pokemon_engine.Game.game_action) list
