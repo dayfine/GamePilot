@@ -11,12 +11,14 @@ val on_the_run :
   Sv_place.Walk_estimate.t ->
   at_ms:float ->
   starts_ms:float ->
+  turned:float ->
   camera:Sv_ways.Path_sticks.camera_wish ->
   Way_source.run ->
   Walk_stands.t * Sv_ways.Path_sticks.laid
-(** Taken at the picture of [at_ms] while the old sticks run on until
-    [starts_ms]. Moves a source gave as they are keep the line from where they
-    were worked out to begin, a place the estimate has corrected by [at_ms]. *)
+(** Taken at [at_ms]'s picture, the old sticks running on until [starts_ms]. A
+    path's line begins as if those had not been [turned] so far right: the new
+    ones get their turn on top. Moves given as they are keep the line from where
+    they were worked out to begin, corrected by the estimate since. *)
 
 val from_a_stand :
   Sv_place.Walk_estimate.t ->

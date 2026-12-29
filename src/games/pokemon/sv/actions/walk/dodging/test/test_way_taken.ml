@@ -20,11 +20,11 @@ let path ?(x = 0.) ?(y = 0.) points : Path.t =
   { from = { x; y; heading = 0. }; points; camera = Turns; ending = Last_point }
 
 let on_the_run ?(camera = Sv_ways.Path_sticks.As_it_is) ?(estimate = estimate)
-    stretch =
+    ?(turned = 0.) stretch =
   let worked_out : Source.worked_out =
     { asked_ms = 3_000.; start_ms = 3_500. }
   in
-  Taken.on_the_run estimate ~at_ms:4_000. ~starts_ms:4_160. ~camera
+  Taken.on_the_run estimate ~at_ms:4_000. ~starts_ms:4_160. ~turned ~camera
     { stretch; worked_out }
 
 let taken stretch = snd (on_the_run stretch)
@@ -230,6 +230,28 @@ let test_given_moves_from_those_of_their_picture _ =
        (Sv_ways.Path_sticks.of_sticks motion ~before:(0., 1.) ~camera:As_it_is
           ~from two_seconds))
 
+(* The old sticks ran 30 degrees to the right, and so will the new ones: the
+   line is that of the sticks before they are turned. *)
+let test_a_turn_that_goes_on_is_not_in_the_line _ =
+  let sin_30 = 0.5 and cos_30 = sqrt 0.75 in
+  let aside = { (move ~x:sin_30 9_000) with y = cos_30 } in
+  let estimate = sent ~from_ms:0. [ aside ] standing in
+  let starts_along ~turned path =
+    let line = (snd (on_the_run ~estimate ~turned (Path path))).line in
+    (Line.place line (Line.point_at line 0.)).heading
+  in
+  let there = Estimate.at estimate ~t_ms:4_160. in
+  let ahead = path ~x:there.x ~y:there.y [ place there.x (there.y +. 9.) ] in
+  assert_that (starts_along ~turned:30. ahead) (float_equal ~epsilon:1. 0.);
+  assert_that (starts_along ~turned:0. ahead) (gt (module Float_ord) 10.)
+
+(* Whatever the turn held by then. *)
+let test_given_moves_are_laid_as_they_were _ =
+  let laid ~turned =
+    snd (on_the_run ~estimate:turned_aside ~turned (Moves two_seconds))
+  in
+  assert_that (laid ~turned:30.) (equal_to (laid ~turned:0.))
+
 let test_a_player_who_stands _ =
   let from = Estimate.at estimate ~t_ms:4_000. in
   let stood = Sv_ways.Path_sticks.of_sticks motion ~before:(0., 0.) in
@@ -267,5 +289,9 @@ let () =
            >:: test_a_path_from_the_stick_of_its_start;
            "given moves from those of their picture"
            >:: test_given_moves_from_those_of_their_picture;
+           "a turn that goes on is not in the line"
+           >:: test_a_turn_that_goes_on_is_not_in_the_line;
+           "given moves are laid as they were"
+           >:: test_given_moves_are_laid_as_they_were;
            "a player who stands" >:: test_a_player_who_stands;
          ])
