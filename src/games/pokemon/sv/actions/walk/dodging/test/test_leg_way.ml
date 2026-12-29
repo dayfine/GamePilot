@@ -185,6 +185,18 @@ let is_not_said_to_be_level_once_over _ =
   ignore (answers t times (grass_and_huts_at 0.));
   assert_that (before, level ()) (equal_to (true, false))
 
+let what_lies_beside_is_the_legs _ =
+  let named : Legs.beside = { left = Some River; right = Some Wall } in
+  let slope = { over_there with toward = None; beside = named } in
+  let walled : Legs.beside = { left = Some Wall; right = None } in
+  let last = { to_the_huts with beside = walled } in
+  let t = lead (route ~landmarks:[ "huts" ] [ slope; last ]) in
+  let before = t.source.beside in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that before (equal_to named);
+  assert_that t.source.beside (equal_to walled)
+
 (* {1 Which leg} *)
 
 let the_next_leg_leads_on _ =
@@ -352,6 +364,7 @@ let () =
            >:: is_level_again_after_the_slope;
            "it is not said to be level once over"
            >:: is_not_said_to_be_level_once_over;
+           "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"

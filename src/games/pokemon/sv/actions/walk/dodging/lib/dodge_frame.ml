@@ -69,6 +69,7 @@ let on_frame ~room estimate batch walk ~t_ms (seen : Sv_avoid.Seen_on_run.t) =
       ~deg:walk.turn.deg
   in
   let walk = with_ground seen { walk with known } in
+  let room = Sv_avoid.Free_way.within room (Asked_way.beside walk) in
   let walk = look batch walk ~room ~t_ms ~stick seen in
   let walk = on_the_ground batch walk ~t_ms in
   let walk =

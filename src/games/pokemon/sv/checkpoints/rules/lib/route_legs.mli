@@ -39,7 +39,7 @@ val nothing_beside : beside
 
 val can_fall : neighbour option -> bool
 (** Whether a step too far to that side may leave the way for good: over a drop,
-    or into a river that the leg only runs along. *)
+    or off a river's bank, also where the leg runs down to that river. *)
 
 (** How the game takes over from the walk. *)
 type scene = Dialog  (** Someone talks. *) | Fade  (** The screen fades. *)

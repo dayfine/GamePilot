@@ -333,12 +333,16 @@ let what_it_passes_on _ =
   let camera : Source.camera =
     { Source.camera_left_alone with probes = [ probe "camera" ]; wish }
   in
+  let beside : Sv_rules.Route_legs.beside =
+    { left = Some Drop; right = Some Wall }
+  in
   let made : Source.t =
     {
       (source ~camera (fun _ -> Source.Nothing_new)) with
       probes = [ probe "way" ];
       course = (fun _ ~t_ms -> Some (t_ms +. 1.));
       on_level_ground = (fun _ ~t_ms -> t_ms = 7.);
+      beside;
       ground = [ (3., 0.5) ];
     }
   in
@@ -347,6 +351,7 @@ let what_it_passes_on _ =
   let wished, after = asked next in
   assert_that (Source.probes made) (equal_to [ probe "way"; probe "camera" ]);
   assert_that (Next.ground next) (equal_to [ (3., 0.5) ]);
+  assert_that (Next.beside next) (equal_to beside);
   assert_that
     (Next.course next standing ~t_ms:4.)
     (is_some_and (float_equal 5.));

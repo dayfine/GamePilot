@@ -31,6 +31,16 @@ let room_of_each_side _ =
     (Way.seen_room { measured with right_room = Some 0.05 } open_ground)
     (room 0.7 0.)
 
+let none_toward_an_edge _ =
+  let measured : Way.measured = { left_room = None; right_room = Some 1. } in
+  let beside left right =
+    Way.seen_room (Way.within measured { left; right }) open_ground
+  in
+  assert_that (beside None None) (room 0.7 0.9);
+  assert_that (beside (Some Drop) None) (room 0. 0.9);
+  assert_that (beside None (Some River)) (room 0.7 0.);
+  assert_that (beside (Some Wall) (Some Fence)) (room 0.7 0.9)
+
 let way pose : Way.t = { pose; room = { left = 0.5; right = 0.5 } }
 
 (* At 30 degrees 0.5 to the side takes a second; then on beside the line. *)
@@ -123,6 +133,7 @@ let () =
     ("Sv_avoid.Free_way"
     >::: [
            "the room of each side" >:: room_of_each_side;
+           "none toward an edge" >:: none_toward_an_edge;
            "a turn ends at the edge" >:: a_turn_ends_at_the_edge;
            "from a place beside the line" >:: on_from_a_place_beside_the_line;
            "on a line across" >:: on_a_line_across;
