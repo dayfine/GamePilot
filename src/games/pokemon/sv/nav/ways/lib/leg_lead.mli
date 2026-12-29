@@ -24,8 +24,7 @@ val in_vain : t -> bool
     the leg sets off to, or else to the right, and then to the other. *)
 
 val heading : t -> float
-(** Where to run, in degrees: past a landmark, the end of it on the open side.
-    With nothing read yet, on as before, or square to the side the leg sets off
-    to: half round first if it runs to or past a landmark, and square after 3
-    seconds of looking to that side. With nothing read any more, on by the last.
-*)
+(** Where to run, in degrees. Nothing read: on by the last, if any led, or as
+    before, or square to the side the leg sets off to (half round for the first
+    3 seconds of looking there, if it runs to or past a landmark). In a search:
+    where it looks. Past a landmark: by its end on the open side. *)
