@@ -906,6 +906,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_lone_tree)
+ (modules test_lone_tree)
+ (deps
+  (glob_files fixtures/lone-tree*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_floor_underfoot)
  (modules test_floor_underfoot)
  (deps
