@@ -92,16 +92,11 @@ let landmark (leg : Legs.leg) look =
 
 (* Where the way beside this neighbour leads. *)
 let beside (leg : Legs.leg) (look : Way_shown.t) (side : Legs.side) =
-  let neighbour, wall =
-    match side with
-    | Left -> (leg.beside.left, look.walls.on_left)
-    | Right -> (leg.beside.right, look.walls.on_right)
-  in
-  match (neighbour, leg.until) with
-  | Some Wall, _ -> wall
-  (* Only a leg that ends on bare ground runs down to the river. *)
-  | Some River, On_ground { ground = Bare; _ } -> look.riverbed
-  | (Some (River | Drop | Fence) | None), _ -> None
+  match (Legs.led_from leg side, side) with
+  | Some Wall, Left -> look.walls.on_left
+  | Some Wall, Right -> look.walls.on_right
+  | Some River, _ -> look.riverbed
+  | (Some (Drop | Fence) | None), _ -> None
 
 let leads t (look : Way_shown.t) =
   let of_side side = (Beside side, beside t.leg look side) in

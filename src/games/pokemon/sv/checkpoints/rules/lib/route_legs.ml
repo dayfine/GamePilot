@@ -43,6 +43,14 @@ let landmarks_of leg =
   | In_sight name | Passed name -> toward @ [ name ]
   | On_ground _ | Scene _ -> toward
 
+let led_from leg side =
+  let neighbour =
+    match side with Left -> leg.beside.left | Right -> leg.beside.right
+  in
+  match (neighbour, leg.until) with
+  | Some Wall, _ | Some River, On_ground { ground = Bare; _ } -> neighbour
+  | (Some (River | Drop | Fence) | None), _ -> None
+
 let passes name leg =
   match leg.toward with
   | Some (Pass { landmark; _ }) -> landmark = name

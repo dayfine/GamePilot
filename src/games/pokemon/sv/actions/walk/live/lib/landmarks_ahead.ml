@@ -11,13 +11,13 @@ type landmark =
 
 type t = landmark list
 
-let start readers cues =
-  let landmark (cue : Sv_rules.Described_route.cue) =
-    let finds (module Reader : Reader) = cue.read_by = Some Reader.read_by in
+let start readers landmarks =
+  let landmark ({ name; read_by; _ } : Sv_rules.Route_legs.landmark) =
+    let finds (module Reader : Reader) = read_by = Reader.read_by in
     let begun (module Reader : Reader) =
       Landmark
         {
-          name = cue.name;
+          name;
           reader = (module Reader);
           seen = Reader.none;
           told_ms = Float.neg_infinity;
@@ -25,7 +25,7 @@ let start readers cues =
     in
     Option.map begun (List.find_opt finds readers)
   in
-  List.filter_map landmark cues
+  List.filter_map landmark landmarks
 
 let begins t =
   let begins (Landmark ({ reader = (module Reader); seen; _ } as l)) =
