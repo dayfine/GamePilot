@@ -104,8 +104,8 @@ cv::Mat ground_picture(const cv::Mat& pattern, double ahead) {
 }
 
 // With a plane named too, a shift that leads out of the picture has no way
-// back. The camera steps aside, so the ground leaves at one side.
-void check_ground_that_leaves() {
+// back. The camera steps aside, so the wall ahead leaves at one side.
+void check_a_wall_that_leaves() {
   const cv::Mat scene = texture(cv::Size(400, 180), 3);
   const cv::Mat earlier = scene(cv::Rect(cv::Point(0, 0), kSize));
   const cv::Mat newest = scene(cv::Rect(cv::Point(40, 0), kSize));
@@ -170,6 +170,8 @@ void check_the_ground() {
   std::fprintf(stderr, "ground points right: %d alone, %d with its plane\n",
                alone, named);
   CHECK(named > 1750);
+  // The way back is read where the way there ends, or few would agree.
+  CHECK(alone > 200);
   CHECK(alone < named / 2);
   // A plane named a little too slow still leads to the ground's own shifts.
   PassingPlane slower = ground();
@@ -189,6 +191,6 @@ int main() {
   check_grid();
   check_a_moved_picture();
   check_the_ground();
-  check_ground_that_leaves();
+  check_a_wall_that_leaves();
   return TEST_RESULT();
 }
