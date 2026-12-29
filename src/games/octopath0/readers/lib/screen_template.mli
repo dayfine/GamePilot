@@ -53,7 +53,7 @@ val probe :
     wholly in the game's picture. *)
 
 val shows : Effects.measurements -> string -> bool
-(** Whether probe [id] found its picture: it correlates 0.8 or better. *)
+(** Whether probe [id] found its picture: it correlates 0.75 or better. *)
 
 val top : Effects.measurements -> string -> float option
 (** The top edge of the picture found by probe [id], in 1080p pixels; [None]
