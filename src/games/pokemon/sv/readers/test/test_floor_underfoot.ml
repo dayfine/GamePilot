@@ -39,8 +39,8 @@ let shaded_gravel =
     "none-station-door-near";
   ]
 
-(* Grass and gravel at once, grass in deep shade, near black, a station's
-   floor. *)
+(* Grass and gravel at once, sunlit gravel, grass in deep shade, near black, a
+   station's floor. *)
 let mixed =
   [
     "none-grass-before-cave-mouth";
@@ -141,6 +141,8 @@ let () =
            "pictures" >::: List.map test_picture pictures;
            "shifted grass is no cave"
            >::: List.map (test_never_the_other grass Cave_stone) shifted;
+           "shifted shaded gravel is no cave"
+           >::: List.map (test_never_the_other shaded_gravel Cave_stone) shifted;
            "shifted cave is no grass"
            >::: List.map (test_never_the_other cave Grass) shifted;
          ])

@@ -8,6 +8,9 @@
 type t
 (** One picture's shares. *)
 
+val least_area : float
+(** The pixels of the smallest patch of a colour that is no noise. *)
+
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** One [core.find@1] probe in each box. *)
 

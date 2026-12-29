@@ -5,8 +5,6 @@ let boxes = 20
 let box_width = Switch.Native_box.frame_width / boxes
 let top_row = 529
 let rows = 153
-
-(* A smaller patch of the colour is noise. *)
 let least_area = 27.
 
 let probes ~picture =

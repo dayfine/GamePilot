@@ -3,8 +3,8 @@ type floor = Grass | Cave_stone
 (* Grass in sun or shade. The cave's green light is darker, or bluer. *)
 let grass = Switch.Find_probe.filter { min = 0xff22373c; max = 0xff55ffff }
 
-(* The feet stand in the first, wherever the camera's tilt has them; the second
-   is all above it. *)
+(* The ground round the feet, at the camera's usual tilts; the second is all
+   above it. *)
 let feet : Switch.Native_box.t = { x = 480; y = 670; w = 960; h = 334 }
 
 let view : Switch.Native_box.t =
@@ -13,12 +13,10 @@ let view : Switch.Native_box.t =
 let feet_id = "sv.floor_underfoot.feet"
 let view_id = "sv.floor_underfoot.view"
 
-(* A smaller patch of a colour is noise. *)
-let least_area = 27.
-
 let probe ~picture id box filters =
   Switch.Find_probe.probe ~picture ~id box
-    (Wire.Blob_find.params ~hsv:true ~filters ~min_area:least_area ())
+    (Wire.Blob_find.params ~hsv:true ~filters ~min_area:Grass_ahead.least_area
+       ())
 
 let probes ~picture =
   probe ~picture feet_id feet [ grass; Standout_cave.stone ]
