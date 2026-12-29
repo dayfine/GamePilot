@@ -2,7 +2,7 @@ type boost = Unboosted | Partly | Full
 type message = Money_received | Escape_failed | Escaped
 
 type t = {
-  actor : Party_member.t option;
+  actor : Character.t option;
   boost : boost option;
   message : message option;
 }
@@ -18,20 +18,19 @@ let messages =
     (Message_escaped, Escaped);
   ]
 
-let boxes : (Screen_template.t * Switch.Native_box.t) list =
-  List.map
-    (fun m -> (Screen_template.Turn_name m, name_box))
-    Screen_template.turn_names
+let boxes (cast : Party_cast.t) : (Screen_template.t * Switch.Native_box.t) list
+    =
+  List.map (fun c -> (Screen_template.Turn_name c, name_box)) cast.actors
   @ List.map (fun (t, _) -> (t, message_box)) messages
   @ [
       (Boost_lower, { x = 1395; y = 585; w = 90; h = 60 });
       (Boost_raise, { x = 1530; y = 585; w = 90; h = 60 });
     ]
 
-let probes ~names ~picture =
+let probes ~cast ~names ~picture =
   List.concat_map
     (fun (t, box) -> Screen_template.probe ~names ~picture ~id:(id t) t box)
-    boxes
+    (boxes cast)
 
 let shows m t = Screen_template.shows m (id t)
 
@@ -42,12 +41,9 @@ let boost m =
   | true, false -> Some Full
   | false, false -> None
 
-let read m =
+let read ~(cast : Party_cast.t) m =
   {
-    actor =
-      List.find_opt
-        (fun who -> shows m (Turn_name who))
-        Screen_template.turn_names;
+    actor = List.find_opt (fun who -> shows m (Turn_name who)) cast.actors;
     boost = boost m;
     message =
       List.find_map

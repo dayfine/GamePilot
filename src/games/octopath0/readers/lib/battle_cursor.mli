@@ -1,6 +1,4 @@
-(** Where the hand is in a battle's command list or in a skill list. The camera
-    sways the list right and up together, so a row is read from the hand's top
-    plus a tenth of its left edge. *)
+(** Where the hand is in a battle's command list or in a skill list. *)
 
 (** The list that is open and the hand's row in it, 0 at the top. *)
 type t =

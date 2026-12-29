@@ -5,15 +5,18 @@ open OUnit2
 open Matchers
 open Octopath0_readers
 
+let cast = Captured_party.cast
+
 type member =
-  (Party_member.t
-  [@printer fun out who -> Format.pp_print_string out (Party_member.name who)])
+  (Character.t
+  [@printer
+    fun out who ->
+      Format.pp_print_string out ((fun (c : Character.t) -> c.name) who)])
 [@@deriving show]
 
 type place =
-  (Party_member.place
-  [@printer
-    fun out at -> Format.pp_print_string out (Party_member.place_text at)])
+  (Party_place.t
+  [@printer fun out at -> Format.pp_print_string out (Party_place.text at)])
 [@@deriving show]
 
 type points = Party_cards.points = { now : int; most : int } [@@deriving show]
@@ -21,7 +24,8 @@ type points = Party_cards.points = { now : int; most : int } [@@deriving show]
 type card = Party_cards.card = { member : member; hp : points; sp : points }
 [@@deriving show]
 
-let images = Wire.read_image_probes "fixtures/cards.probes.jsonl"
+(* The captures, and a colour-shifted copy of each: both read the same. *)
+let fixtures = [ "cards"; "cards_shifted" ]
 
 let on image read matcher _ =
   let measured images =
@@ -29,104 +33,102 @@ let on image read matcher _ =
     |> Option.map (fun probes : Effects.measurements ->
            { seq = 0; t_ms = 0.; probes })
   in
-  assert_that images
-    (is_ok_and_holds
-       (matching
-          ~msg:(image ^ " is not in the fixture")
-          measured (field read matcher)))
+  let reads_in fixture =
+    assert_that
+      (Wire.read_image_probes ("fixtures/" ^ fixture ^ ".probes.jsonl"))
+      (is_ok_and_holds
+         (matching
+            ~msg:(image ^ " is not in the fixture " ^ fixture)
+            measured (field read matcher)))
+  in
+  List.iter reads_in fixtures
 
-let most : Party_member.t -> int * int = function
-  | Healer -> (2191, 119)
-  | Reviver -> (1905, 160)
-  | Netter -> (1961, 112)
-  | Netter_reserve -> (1822, 112)
-  | Decoy -> (2350, 80)
-  | Thief -> (1634, 98)
-  | Collector -> (1812, 156)
-  | Collector_reserve -> (1910, 127)
-
-(* Everyone at home with these HP and SP. *)
+(* The cards when everyone stands in the captured party's order, with these HP
+   and SP: each (now, most). *)
 let cards numbers =
-  let card (member, hp, sp) =
-    let most_hp, most_sp = most member in
-    ( Party_member.home member,
+  let card place member ((hp, most_hp), (sp, most_sp)) =
+    ( place,
       {
         member;
         hp = { now = hp; most = most_hp };
         sp = { now = sp; most = most_sp };
       } )
   in
+  let placed =
+    List.combine Party_place.all (List.combine cast.members numbers)
+  in
   is_some_and
-    (equal_to ~printer:[%show: (place * card) list] (List.map card numbers))
+    (equal_to ~printer:[%show: (place * card) list]
+       (List.map (fun (place, (member, n)) -> card place member n) placed))
 
 let tests : test list =
   [
     "four hurt"
-    >:: on "menu/main-four-hurt.jpg" Party_cards.cards
+    >:: on "menu/main-four-hurt.jpg" (Party_cards.cards ~cast)
           (cards
              [
-               (Healer, 634, 109);
-               (Reviver, 1905, 160);
-               (Netter, 1961, 111);
-               (Netter_reserve, 1822, 112);
-               (Decoy, 724, 77);
-               (Thief, 1634, 98);
-               (Collector, 0, 150);
-               (Collector_reserve, 691, 127);
+               ((634, 2191), (109, 119));
+               ((1905, 1905), (160, 160));
+               ((1961, 1961), (111, 112));
+               ((1822, 1822), (112, 112));
+               ((724, 2350), (77, 80));
+               ((1634, 1634), (98, 98));
+               ((0, 1812), (150, 156));
+               ((691, 1910), (127, 127));
              ]);
     "one down, one revived"
-    >:: on "menu/two-down.jpg" Party_cards.cards
+    >:: on "menu/two-down.jpg" (Party_cards.cards ~cast)
           (cards
              [
-               (Healer, 711, 80);
-               (Reviver, 1905, 136);
-               (Netter, 0, 101);
-               (Netter_reserve, 1822, 112);
-               (Decoy, 1617, 80);
-               (Thief, 1634, 98);
-               (Collector, 1812, 147);
-               (Collector_reserve, 1910, 127);
+               ((711, 2191), (80, 119));
+               ((1905, 1905), (136, 160));
+               ((0, 1961), (101, 112));
+               ((1822, 1822), (112, 112));
+               ((1617, 2350), (80, 80));
+               ((1634, 1634), (98, 98));
+               ((1812, 1812), (147, 156));
+               ((1910, 1910), (127, 127));
              ]);
     "the front healed"
-    >:: on "menu/front-healed.jpg" Party_cards.cards
+    >:: on "menu/front-healed.jpg" (Party_cards.cards ~cast)
           (cards
              [
-               (Healer, 2175, 56);
-               (Reviver, 1905, 112);
-               (Netter, 1961, 101);
-               (Netter_reserve, 1822, 112);
-               (Decoy, 2350, 80);
-               (Thief, 1634, 98);
-               (Collector, 1812, 147);
-               (Collector_reserve, 1910, 127);
+               ((2175, 2191), (56, 119));
+               ((1905, 1905), (112, 160));
+               ((1961, 1961), (101, 112));
+               ((1822, 1822), (112, 112));
+               ((2350, 2350), (80, 80));
+               ((1634, 1634), (98, 98));
+               ((1812, 1812), (147, 156));
+               ((1910, 1910), (127, 127));
              ]);
     "a plum used from the bag"
-    >:: on "menu/plum-used.jpg" Party_cards.cards
+    >:: on "menu/plum-used.jpg" (Party_cards.cards ~cast)
           (cards
              [
-               (Healer, 2175, 96);
-               (Reviver, 1905, 112);
-               (Netter, 1961, 101);
-               (Netter_reserve, 1822, 112);
-               (Decoy, 2350, 80);
-               (Thief, 1634, 98);
-               (Collector, 1812, 147);
-               (Collector_reserve, 1910, 127);
+               ((2175, 2191), (96, 119));
+               ((1905, 1905), (112, 160));
+               ((1961, 1961), (101, 112));
+               ((1822, 1822), (112, 112));
+               ((2350, 2350), (80, 80));
+               ((1634, 1634), (98, 98));
+               ((1812, 1812), (147, 156));
+               ((1910, 1910), (127, 127));
              ]);
     "two members swapped"
     >:: on "menu/formation-swapped.jpg"
-          (fun m -> Option.map (List.map snd) (Party_cards.members m))
+          (fun m -> Option.map (List.map snd) (Party_cards.members ~cast m))
           (is_some_and
              (equal_to ~printer:[%show: member list]
                 [
-                  Party_member.Healer;
-                  Reviver;
-                  Collector_reserve;
-                  Netter_reserve;
-                  Decoy;
-                  Thief;
-                  Collector;
-                  Netter;
+                  Captured_party.bi_wu_si;
+                  Captured_party.xi_ya_sha;
+                  Captured_party.dai_li_ti_ya;
+                  Captured_party.hai_de_ni;
+                  Captured_party.ou_er_bei_ke;
+                  Captured_party.ke_er_sa_si;
+                  Captured_party.fen_en;
+                  Captured_party.kosmos;
                 ]));
     "the money in the main menu"
     >:: on "menu/main-four-hurt.jpg" Party_cards.money
@@ -137,7 +139,7 @@ let tests : test list =
     "no money on the formation page"
     >:: on "menu/formation-swapped.jpg" Party_cards.money is_none;
     "no money at sea" >:: on "field/sea.jpg" Party_cards.money is_none;
-    "no cards at sea" >:: on "field/sea.jpg" Party_cards.cards is_none;
+    "no cards at sea" >:: on "field/sea.jpg" (Party_cards.cards ~cast) is_none;
   ]
 
 let () = run_test_tt_main ("party_cards" >::: tests)

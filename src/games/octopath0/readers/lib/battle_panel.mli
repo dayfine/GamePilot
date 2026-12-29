@@ -7,7 +7,7 @@ type t = {
   acting_row : int option;
       (** The row whose turn it is, 0 at the top; [None] while an action plays.
       *)
-  fallen : Party_member.place list;  (** The places whose member is down. *)
+  fallen : Party_place.t list;  (** The places whose member is down. *)
 }
 (** The panel on one frame. *)
 

@@ -1,3 +1,6 @@
+(* The light glyphs are cut apart. A '1' and a '/' are told by how narrow they
+   are; any other glyph is compared with the nine other digits' shapes. *)
+
 type picture = { width : int; height : int; pixels : string }
 
 (* The grid a glyph is compared on. *)
