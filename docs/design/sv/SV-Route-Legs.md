@@ -101,17 +101,21 @@ neither does, the leg needs a better landmark.
 
 ## When it goes wrong
 
-Recovery is by looking, on the same leg:
+Recovery is by looking, on the same leg if its landmark was ever seen:
 
 - **Held:** the player pushes and the picture does not move. Back off, turn to the open side, then
   go on to the landmark.
 - **Landmark lost:** it was in view and is gone, not on its `pass` side. Turn the camera to the side
   where it was last seen, then run to it again.
+- **Landmark never seen:** look for it to both sides. If it is not there, the leg before may have
+  ended too early: run on by that leg again, the next time from two legs back, then three. After
+  that the walk fails.
 - **Missed at the end:** the player stands at the huts and no scene comes. Back off until the door
   is in view and run at it again, a set number of times.
 - **Close to a door,** going in is the escape from a wild Pokémon, so the walk keeps to the door.
 
-A leg that has not ended after far longer than such a leg can take fails the walk, by the leg's name.
+A leg that has not ended after far longer than such a leg can take fails the walk too. The failure
+gives the leg's name.
 
 ## Readers
 
