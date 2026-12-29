@@ -1,4 +1,4 @@
-(* One band locked by itself: since when, and when last. *)
+(* One band locked by itself, or both at once: since when, and when last. *)
 type locked = { since_ms : float; last_ms : float }
 
 type t = {
@@ -7,6 +7,7 @@ type t = {
   told_ms : float;  (** the last reading that told of the ground *)
   left : locked option;
   right : locked option;
+  both : locked option;  (** both on one frame *)
 }
 
 type verdict = Moving | Stalled of int
@@ -35,6 +36,7 @@ let create () =
     told_ms = Float.neg_infinity;
     left = None;
     right = None;
+    both = None;
   }
 
 type band = { speed_per_s : float; response : float }
@@ -83,40 +85,60 @@ let is_locked b =
    moment. *)
 let unsure_ms = 1000.
 
-let look_at_band (locked : locked option) ~t_ms band =
-  let kept =
-    Option.bind locked (fun (l : locked) ->
-        if t_ms -. l.last_ms > unsure_ms then None else locked)
+let lately ~t_ms = function
+  | Some (l : locked) when t_ms -. l.last_ms <= unsure_ms -> Some l
+  | Some _ | None -> None
+
+let locked_again (kept : locked option) ~t_ms =
+  let since_ms =
+    Option.fold ~none:t_ms ~some:(fun (l : locked) -> l.since_ms) kept
   in
+  Some { since_ms; last_ms = t_ms }
+
+let look_at_band locked ~t_ms band =
+  let kept = lately locked ~t_ms in
   match band with
-  | Some b when is_locked b ->
-      let since_ms =
-        Option.fold ~none:t_ms ~some:(fun (l : locked) -> l.since_ms) kept
-      in
-      Some { since_ms; last_ms = t_ms }
+  | Some b when is_locked b -> locked_again kept ~t_ms
   | Some b when b.speed_per_s >= max_still_speed_per_s -> None
   | Some _ | None -> kept
 
-(* For how long a band locked on this very frame has been so. *)
+(* For how long what is locked on this very frame has been so. *)
 let locked_for ~t_ms = function
   | Some (l : locked) when l.last_ms = t_ms -> int_of_float (t_ms -. l.since_ms)
   | Some _ | None -> 0
 
+let both_locked = function
+  | { left = Some l; right = Some r } -> is_locked l && is_locked r
+  | { left = None; _ } | { right = None; _ } -> false
+
+(* A camera that swings to and fro shows a pinned player's ground locked only
+   now and then, and moving in between: that does not end it. *)
+let look_at_both locked ~t_ms bands =
+  let kept = lately locked ~t_ms in
+  if both_locked bands then locked_again kept ~t_ms else kept
+
+let count_anew (t : t) = { t with both = None }
+let only_locked (t : t) = { t with since_ms = None; left = None; right = None }
+
 let judge_ground (t : t) ~t_ms (bands : bands) =
+  let both = look_at_both t.both ~t_ms bands in
   let left = look_at_band t.left ~t_ms bands.left in
   let right = look_at_band t.right ~t_ms bands.right in
-  let t, verdict = judge_both ({ t with left; right } : t) ~t_ms bands in
+  let t, verdict = judge_both ({ t with left; right; both } : t) ~t_ms bands in
   let held = max (locked_for ~t_ms left) (locked_for ~t_ms right) in
+  let now_and_then = locked_for ~t_ms both in
   match verdict with
   | Moving when held >= one_band_ms -> (t, Stalled held)
+  | Moving when now_and_then >= stall_ms -> (t, Stalled now_and_then)
   | Moving -> (t, Moving)
-  | Stalled both -> (t, Stalled (max both held))
+  | Stalled still_for -> (t, Stalled (max still_for held))
 
 (* The camera's own turn moves the whole picture, over a player who stands as
-   over one who runs. *)
+   over one who runs; ground locked on both sides is seen by a still one. *)
 let judge t ~t_ms ~camera_turns bands =
   let t = if t_ms -. t.told_ms > unsure_ms then create () else t in
-  if camera_turns then ({ t with read_ms = t_ms }, Moving)
+  if camera_turns && not (both_locked bands) then
+    ({ t with read_ms = t_ms }, Moving)
   else
     let told_ms = if bands = unread then t.told_ms else t_ms in
     judge_ground { t with told_ms } ~t_ms bands
