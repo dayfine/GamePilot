@@ -73,8 +73,8 @@ type t = {
       (** Whether the walk is known to be on level ground then. *)
   beside : Sv_rules.Route_legs.beside;
       (** What is known to lie beside the way: a dodge gets no room beyond the
-          walk's line on a side to fall from, and a push off a rock goes away
-          from a wall first. *)
+          walk's line on a side to fall from, and a push off a rock never goes
+          toward a wall on one side alone. *)
   ground : Sv_avoid.Rock_room.points;
       (** Known not to be run on, on the estimate's plane: no dodge turns there.
       *)
