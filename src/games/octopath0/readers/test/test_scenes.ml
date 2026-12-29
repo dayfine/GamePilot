@@ -103,6 +103,8 @@ let expected =
       ] );
     ( "menu",
       [
+        ("formation-picked", "formation, hand row 4 front");
+        ("formation-second", "formation, hand row 4 back");
         ("formation-swapped", "formation, hand row 4 back");
         ("formation", "formation, hand row 1 front");
         ("front-healed", "recovery, 畢烏斯, hand row 1 front");

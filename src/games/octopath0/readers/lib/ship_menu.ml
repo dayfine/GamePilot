@@ -73,11 +73,12 @@ let probes ~names ~picture =
           card_hand_size (card_hand_box side))
       sides
 
-(* A hand's top in the first row, the rows' pitch, and how far off it may be. *)
+(* A hand's top in the first row, the rows' pitch, and how far off it may be:
+   the hand on a card just picked in the formation rests 18 lower. *)
 type rows = { first : float; pitch : float; reach : float; count : int }
 
 let main_rows = { first = 179.; pitch = 69.; reach = 12.; count = 10 }
-let card_rows = { first = 159.; pitch = 204.; reach = 12.; count = 4 }
+let card_rows = { first = 159.; pitch = 204.; reach = 26.; count = 4 }
 let recovery_row = 4
 
 let row_at rows top =

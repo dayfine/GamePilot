@@ -147,7 +147,11 @@ let shown game : Menu.t =
   | Skill healer -> page ~healer ~on_first_skill:true (Some Recovery)
   | Targets healer ->
       page ~healer ~card_hands:(marked game healer) (Some Recovery)
-  | Formation { hand; _ } -> page ~card_hands:[ hand ] (Some Formation)
+  | Formation { hand; picked } ->
+      let left_behind =
+        List.filter (fun at -> at <> hand) (Option.to_list picked)
+      in
+      page ~card_hands:(left_behind @ [ hand ]) (Some Formation)
 
 let numbers game value =
   match game.screen with

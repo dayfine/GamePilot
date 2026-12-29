@@ -76,10 +76,18 @@ let toward (target : Member.place) (here : Member.place) =
   | Back, Front -> Left
   | Front, Front | Back, Back -> if here.row < target.row then Down else Up
 
-let pick steps place =
-  let hand (s : Menu.t) =
-    match s.card_hands with [ at ] -> Some at | _ -> None
-  in
+(* A picked member keeps a hand of its own, so the moving hand is the other one
+   once it has left. *)
+let moving_hand ~picked (s : Menu.t) =
+  match s.card_hands with
+  | [ at ] -> Some at
+  | hands -> (
+      match List.filter (fun at -> Some at <> picked) hands with
+      | [ at ] -> Some at
+      | _ -> None)
+
+let pick ?picked steps place =
+  let hand = moving_hand ~picked in
   let* () =
     Walk.move steps.menu ~what:"the formation's hand" ~read:hand
       ~toward:(toward place) place
@@ -92,7 +100,7 @@ let swap steps a b =
   steps.menu.press Wire.Y;
   let* _ = Walk.expect steps.menu ~what:"編組隊伍" (Walk.on Formation) in
   let* () = pick steps a in
-  let* () = pick steps b in
+  let* () = pick ~picked:a steps b in
   steps.menu.wait swap_ms;
   let* after = steps.read_members () in
   let at place members = List.assoc_opt place members in
