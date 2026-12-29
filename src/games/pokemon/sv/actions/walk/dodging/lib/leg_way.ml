@@ -123,6 +123,12 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
       then run t estimate ~t_ms heading
       else (Nothing_new, t)
 
+(* A leg warns of the slopes on it. *)
+let on_level_ground t =
+  match t.on_leg with
+  | Some { leg; _ } -> Option.is_none leg.slope
+  | None -> false
+
 let hears t estimate (event : Way_source.event) : Way_source.answer * t =
   let t_ms = Way_source.at_ms event in
   match event with
@@ -151,7 +157,7 @@ let rec source t ~camera : Way_source.t =
         let answer, t = hears t estimate event in
         { answer; estimate; next = source t ~camera });
     course = (fun _ ~t_ms:_ -> heading t);
-    on_level_ground = (fun _ ~t_ms:_ -> false);
+    on_level_ground = (fun _ ~t_ms:_ -> on_level_ground t);
     ground = [];
     camera;
   }

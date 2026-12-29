@@ -104,7 +104,7 @@ let to_the_huts =
 let routes =
   [ ("to-the-huts", route [ "tree"; "huts" ] [ past_the_tree; to_the_huts ]) ]
 
-let walks ?(readers = readers) ?(name = "to-the-huts") m =
+let walks ?(readers = readers) ?(routes = routes) ?(name = "to-the-huts") m =
   meadow := Some m;
   walks_by_legs (by_legs ~readers ~routes m) m name
 
@@ -120,10 +120,10 @@ let furthest_right_by_the_tree track =
        (fun (p : World.vec) -> Float.abs (p.y -. tree_at.y) < 1.)
        track)
 
-let tracked each_frame =
+let tracked ?tilt each_frame =
   let track = ref [] in
   let m =
-    make (fun m ->
+    make ?tilt (fun m ->
         track := m.world.player :: !track;
         each_frame m)
   in
@@ -183,6 +183,32 @@ let test_a_talk_before_the_last_leg _ =
             contains_substring "leg 1 of 2, past the tree";
           ]))
 
+let lowered = Sv_place.Walk_estimate.lowered_tilt
+
+(* The camera begins so low that grass fills the picture: only level ground says
+   that the horizon is above it. *)
+let tilts_on_the_first_leg slope =
+  let tilts = ref [] in
+  let m, _ =
+    tracked ~tilt:lowered (fun m ->
+        if m.world.t_ms > 9_000. && m.world.t_ms < 11_000. then
+          tilts := m.world.camera.tilt :: !tilts;
+        talks_at_the_huts m)
+  in
+  let legs = [ { past_the_tree with slope }; to_the_huts ] in
+  let routes = [ ("to-the-huts", route [ "tree"; "huts" ] legs) ] in
+  assert_that (walks ~routes m) is_ok;
+  !tilts
+
+let test_a_slope_leaves_the_camera_down _ =
+  let stays = float_equal ~epsilon:0.1 lowered in
+  assert_that
+    (tilts_on_the_first_leg (Some Down))
+    (all_of [ not_ is_empty; each stays ]);
+  assert_that
+    (tilts_on_the_first_leg None)
+    (all_of [ not_ is_empty; each (lt (module Float_ord) (lowered -. 10.)) ])
+
 (* The checkpoint's other walks are read for nothing of its. *)
 let test_nothing_once_over _ =
   let m, _ = tracked talks_at_the_huts in
@@ -212,6 +238,8 @@ let () =
            "past the tree and left to the huts" >:: test_to_the_huts;
            "told in the log" >:: test_told_in_the_log;
            "on by the leg after a battle" >:: test_after_a_battle;
+           "a slope leaves the camera down"
+           >:: test_a_slope_leaves_the_camera_down;
            "a talk before the last leg" >:: test_a_talk_before_the_last_leg;
            "no probes once over" >:: test_nothing_once_over;
            "routes refused before any stick" >:: test_refused;
