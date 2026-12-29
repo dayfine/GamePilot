@@ -1,9 +1,12 @@
 (* What every reader but the cards' says about each captured scene: a scene of
    one kind is also the others' negative, since the whole reading is compared. *)
 
+open OUnit2
+open Matchers
 open Octopath0_readers
 module Scenes = Reader_test_scenes
 
+(* The text of a reading, for a failure's message. *)
 let words parts = String.concat ", " (List.filter (fun s -> s <> "") parts)
 let shown name = function true -> name | false -> ""
 let opt text = Option.fold ~none:"" ~some:text
@@ -67,89 +70,197 @@ let field_text (f : Field_place.t) =
       shown "octopus lookout" f.octopus_lookout;
     ]
 
+type reading = {
+  battle : Battle_screen.t;
+  menu : Ship_menu.t;
+  field : Field_place.t;
+}
+
+let text r =
+  words [ battle_text r.battle; menu_text r.menu; field_text r.field ]
+
 let reading (frame : Scenes.scene_frame) =
   let m : Effects.measurements =
     { seq = 0; t_ms = 0.; probes = frame.probes }
   in
-  words
-    [
-      battle_text (Battle_screen.read m);
-      menu_text (Ship_menu.read m);
-      field_text (Field_place.read m);
-    ]
+  {
+    battle = Battle_screen.read m;
+    menu = Ship_menu.read m;
+    field = Field_place.read m;
+  }
 
-let expected =
+(* What the scenes show, each from a reading of nothing. *)
+let nothing =
+  {
+    battle =
+      {
+        cursor = None;
+        panel = None;
+        ally = None;
+        words = { actor = None; boost = None; message = None };
+      };
+    menu =
+      {
+        page = None;
+        main_row = None;
+        healer = None;
+        on_first_skill = false;
+        card_hands = [];
+        healing_tab = false;
+        item_row = None;
+        item_rows = [];
+      };
+    field =
+      {
+        at_sea = false;
+        can_land = false;
+        boat = false;
+        octopus_lookout = false;
+      };
+  }
+
+let front row : Party_member.place = { row; side = Front }
+let back row : Party_member.place = { row; side = Back }
+
+let battle ?acting ?(fallen = []) ?actor ?cursor ?boost ?ally ?message () =
+  {
+    nothing with
+    battle =
+      {
+        cursor;
+        ally;
+        panel = Some { acting_row = acting; fallen };
+        words = { actor; boost; message };
+      };
+  }
+
+let message m =
+  {
+    nothing with
+    battle =
+      {
+        nothing.battle with
+        words = { actor = None; boost = None; message = Some m };
+      };
+  }
+
+let menu page change =
+  { nothing with menu = change { nothing.menu with page = Some page } }
+
+let recovery ?(on_first_skill = false) ?(hands = []) healer =
+  menu Recovery (fun m ->
+      { m with healer = Some healer; on_first_skill; card_hands = hands })
+
+let formation hand = menu Formation (fun m -> { m with card_hands = [ hand ] })
+
+(* The bag's healing tab, with the farm's items on their rows. *)
+let bag ?item_row ?(hands = []) () =
+  menu Items (fun m ->
+      {
+        m with
+        healing_tab = true;
+        item_row;
+        card_hands = hands;
+        item_rows = [ (Sp_plum, 6); (Revive_olive, 11) ];
+      })
+
+let at_sea = { nothing.field with at_sea = true }
+
+let battle_scenes =
   [
-    ( "battle",
-      [
-        ("collector-boost-max", "panel acting 4, 芬恩, skill row 1, boost full");
-        ("collector-skills", "panel acting 4, 芬恩, skill row 1, unboosted");
-        ("decoy-commands", "panel acting 3, 歐爾貝克, command row 1, unboosted");
-        ("escaped", "escaped");
-        ("healer-boosted", "panel acting 1, 畢烏斯, skill row 0, partly boosted");
-        ("healer-picks-ally", "panel acting 1, ally row 2 front");
-        ("healer-picks-collector", "panel acting 1, ally row 4 front");
-        ("money-received", "panel acting 4, money received");
-        ( "netter-after-failed-escape",
-          "panel acting 2, Kosmos, skill row 0, unboosted" );
-        ("netter-skills", "panel acting 2, Kosmos, skill row 3, unboosted");
-        ("no-escape", "escape failed");
-        ( "reserve-commands",
-          "panel acting 4 down row 4 back, command row 5, unboosted" );
-        ( "thief-in-front",
-          "panel acting 3 down row 4 back, 克爾薩斯, command row 6, unboosted" );
-        ("turn-opens-in-skills", "panel acting 4, 芬恩, skill row 1, unboosted");
-      ] );
-    ( "field",
-      [
-        ("landing", "boat");
-        ("octopus-again", "octopus lookout");
-        ("octopus", "octopus lookout");
-        ("sea-can-land", "at sea, can land");
-        ("sea-can-land-near", "at sea, can land");
-        ("sea", "at sea");
-      ] );
-    ( "menu",
-      [
-        ("formation-picked", "formation, hand row 4 front");
-        ("formation-second", "formation, hand row 4 back");
-        ("formation-swapped", "formation, hand row 4 back");
-        ("formation", "formation, hand row 1 front");
-        ("front-healed", "recovery, 畢烏斯, hand row 1 front");
-        ("heal-targets", "recovery, 畢烏斯, hand row 1 front, hand row 3 front");
-        ("healer-row", "recovery, 畢烏斯");
-        ("items-first-tab", "items");
-        ("items-tab", "items, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11");
-        ( "items-on-plum",
-          "items, healing tab, item row 6, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
-        ( "items-on-large-plum",
-          "items, healing tab, item row 7, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
-        ( "plum-target",
-          "items, hand row 1 front, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
-        ( "plum-used",
-          "items, hand row 1 front, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
-        ("main-four-hurt", "main menu, row 3");
-        ("revive-row", "recovery, 席亞莎, first skill");
-        ("revive-target", "recovery, 席亞莎, hand row 4 front");
-        ("reviver-row", "recovery, 席亞莎");
-        ("two-down", "recovery, 席亞莎, hand row 2 front");
-      ] );
-    ("other", [ ("battle-opens", ""); ("cave-path", ""); ("title", "") ]);
+    ( "collector-boost-max",
+      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Full () );
+    ( "collector-skills",
+      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Unboosted ()
+    );
+    ( "decoy-commands",
+      battle ~acting:2 ~actor:Decoy ~cursor:(Commands 1) ~boost:Unboosted () );
+    ("escaped", message Escaped);
+    ( "healer-boosted",
+      battle ~acting:0 ~actor:Healer ~cursor:(Skills 0) ~boost:Partly () );
+    ("healer-picks-ally", battle ~acting:0 ~ally:(front 1) ());
+    ("healer-picks-collector", battle ~acting:0 ~ally:(front 3) ());
+    ("money-received", battle ~acting:3 ~message:Money_received ());
+    ( "netter-after-failed-escape",
+      battle ~acting:1 ~actor:Netter ~cursor:(Skills 0) ~boost:Unboosted () );
+    ( "netter-skills",
+      battle ~acting:1 ~actor:Netter ~cursor:(Skills 3) ~boost:Unboosted () );
+    ("no-escape", message Escape_failed);
+    ( "reserve-commands",
+      battle ~acting:3
+        ~fallen:[ back 3 ]
+        ~cursor:(Commands 5) ~boost:Unboosted () );
+    ( "thief-in-front",
+      battle ~acting:2
+        ~fallen:[ back 3 ]
+        ~actor:Thief ~cursor:(Commands 6) ~boost:Unboosted () );
+    ( "turn-opens-in-skills",
+      battle ~acting:3 ~actor:Collector ~cursor:(Skills 1) ~boost:Unboosted ()
+    );
   ]
 
-let check frames (theme, expected) =
-  let check frame expectation =
+let field_scenes =
+  let at field = { nothing with field } in
+  let lookout = at { nothing.field with octopus_lookout = true } in
+  [
+    ("landing", at { nothing.field with boat = true });
+    ("octopus-again", lookout);
+    ("octopus", lookout);
+    ("sea-can-land", at { at_sea with can_land = true });
+    ("sea-can-land-near", at { at_sea with can_land = true });
+    ("sea", at at_sea);
+  ]
+
+let menu_scenes =
+  [
+    ("formation-picked", formation (front 3));
+    ("formation-second", formation (back 3));
+    ("formation-swapped", formation (back 3));
+    ("formation", formation (front 0));
+    ("front-healed", recovery Healer ~hands:[ front 0 ]);
+    ("heal-targets", recovery Healer ~hands:[ front 0; front 2 ]);
+    ("healer-row", recovery Healer);
+    ("items-first-tab", menu Items Fun.id);
+    ("items-tab", bag ());
+    ("items-on-plum", bag ~item_row:6 ());
+    ("items-on-large-plum", bag ~item_row:7 ());
+    ("plum-target", bag ~hands:[ front 0 ] ());
+    ("plum-used", bag ~hands:[ front 0 ] ());
+    ("main-four-hurt", menu Main (fun m -> { m with main_row = Some 3 }));
+    ("revive-row", recovery Reviver ~on_first_skill:true);
+    ("revive-target", recovery Reviver ~hands:[ front 3 ]);
+    ("reviver-row", recovery Reviver);
+    ("two-down", recovery Reviver ~hands:[ front 1 ]);
+  ]
+
+let other_scenes =
+  List.map
+    (fun name -> (name, nothing))
+    [ "battle-opens"; "cave-path"; "title" ]
+
+let fixture = Scenes.load_scenes "fixtures/scenes.probes.jsonl"
+
+(* Every scene of the theme reads as expected, and none lacks an expectation. *)
+let reads theme expected =
+  let check frame want =
     let got = reading frame in
-    if got = expectation then Ok () else Error ("read: " ^ got)
+    if got = want then Ok () else Error ("read: " ^ text got)
   in
-  Table_test.report theme
-    (Result.map_error
-       (fun errors ->
-         String.concat "\n" (List.map Scenes.format_theme_error errors))
-       (Scenes.check_theme ~theme ~frames ~expected ~check))
+  let errors frames =
+    match Scenes.check_theme ~theme ~frames ~expected ~check with
+    | Ok () -> []
+    | Error errors -> errors
+  in
+  let printer es = String.concat "\n" (List.map Scenes.format_theme_error es) in
+  theme >:: fun _ ->
+  assert_that fixture (is_ok_and_holds (field errors (equal_to ~printer [])))
 
 let () =
-  (match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
-  | Error e -> Table_test.report "fixture" (Error e)
-  | Ok frames -> List.iter (check frames) expected);
-  Table_test.finish ()
+  run_test_tt_main
+    ("scenes"
+    >::: [
+           reads "battle" battle_scenes;
+           reads "field" field_scenes;
+           reads "menu" menu_scenes;
+           reads "other" other_scenes;
+         ])

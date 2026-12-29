@@ -1,12 +1,25 @@
 (* Octopus_battle and its tactics, against scripted battles whose menus answer
    the presses. *)
 
+open OUnit2
+open Matchers
 module Battle = Octopath0_money_farm.Octopus_battle
 module Reset_rule = Octopath0_money_farm.Reset_rule
 module Member = Octopath0_readers.Party_member
 open Scripted_battle
 
-let case name input expectation = { Table_test.name; input; expectation }
+type reason = Reset_rule.reason =
+  | Collector_down
+  | No_money
+  | Too_many_down of int
+  | Lost of string
+[@@deriving show { with_path = false }]
+
+type ending = Battle.ending = Paid | Given_up of reason
+[@@deriving show { with_path = false }]
+
+type battle = Battle.t = { ending : ending; fallen : int } [@@deriving show]
+
 let front row : Member.place = { row; side = Front }
 let back row : Member.place = { row; side = Back }
 
@@ -15,100 +28,115 @@ let turn ?(opens_on = Octopath0_readers.Battle_cursor.Commands 0) ?(fallen = [])
   let row = Option.value ~default:(Member.home actor).row row in
   Turn { actor; row; opens_on; fallen; max_boost }
 
-let ending_text (b : Battle.t) =
-  let ending =
-    match b.ending with
-    | Paid -> "paid"
-    | Given_up reason -> "reset, " ^ Reset_rule.text reason
-  in
-  Printf.sprintf "%s, %d down" ending b.fallen
-
-let fight beats () =
-  let steps, moves = steps beats in
-  let ending =
-    match Battle.fight steps with Ok b -> ending_text b | Error e -> e
-  in
-  moves () ^ ending
-
 let first_turn =
   [ turn Decoy; turn Netter; turn Healer; turn Collector; Playing [] ]
 
+let skill ?on who list row ~boost = Uses { who; list; row; boost; on }
+let netted = skill Netter Own 3 ~boost:0
+let taunted = skill Decoy Own 3 ~boost:0
+
 let first_moves =
-  "歐爾貝克 own 3 boost 0; Kosmos own 3 boost 0; 畢烏斯 learned 0 boost 3 on row 4 \
-   front; 芬恩 learned 1 boost 3; "
+  [
+    taunted;
+    netted;
+    skill Healer Learned 0 ~boost:3 ~on:(front 3);
+    skill Collector Learned 1 ~boost:3;
+  ]
 
 let paid = first_turn @ [ Message Money_received; Playing [] ]
 let thief_out = [ Message Escaped; Nothing ]
 
 let full_round =
-  fight (paid @ [ turn Netter; turn Healer; turn Decoy; Playing [] ] @ thief_out)
+  paid @ [ turn Netter; turn Healer; turn Decoy; Playing [] ] @ thief_out
 
 let spark_before_payout =
-  fight
-    (first_turn
-    @ [ Spark; Playing []; Message Money_received; Playing []; turn Decoy ]
-    @ thief_out)
+  first_turn
+  @ [ Spark; Playing []; Message Money_received; Playing []; turn Decoy ]
+  @ thief_out
 
 let failed_escape =
-  fight
-    (paid
-    @ [ turn Decoy; Message Escape_failed; Playing [ front 0 ] ]
-    @ [
-        turn Netter ~opens_on:(Skills 3);
-        turn Reviver ~row:0 ~fallen:[ back 0 ];
-        turn Thief ~opens_on:(Commands 6) ~fallen:[ back 0 ];
-        Playing [ back 0 ];
-      ]
-    @ thief_out)
+  paid
+  @ [ turn Decoy; Message Escape_failed; Playing [ front 0 ] ]
+  @ [
+      turn Netter ~opens_on:(Skills 3);
+      turn Reviver ~row:0 ~fallen:[ back 0 ];
+      turn Thief ~opens_on:(Commands 6) ~fallen:[ back 0 ];
+      Playing [ back 0 ];
+    ]
+  @ thief_out
 
 let thief_down =
-  fight
-    (paid
-    @ [ turn Decoy ~opens_on:(Commands 6) ~fallen:[ back 2 ]; Playing [] ]
-    @ thief_out)
+  paid
+  @ [ turn Decoy ~opens_on:(Commands 6) ~fallen:[ back 2 ]; Playing [] ]
+  @ thief_out
 
 let row_3_down =
-  fight
-    (paid @ [ turn Healer ~fallen:[ front 2; back 2 ]; Playing [] ] @ thief_out)
+  paid @ [ turn Healer ~fallen:[ front 2; back 2 ]; Playing [] ] @ thief_out
+
+let short_of_bp =
+  [
+    turn Collector ~max_boost:false;
+    turn Collector;
+    Message Money_received;
+    turn Thief;
+    Message Escaped;
+  ]
 
 let four = [ front 0; back 0; front 1; back 2 ]
 
-let () =
-  Table_test.run "octopus_battle"
-    [
-      case "a spark before the payout is no turn" spark_before_payout
-        (first_moves ^ "克爾薩斯 escapes; paid, 0 down");
-      case "takes the money and brings the thief in to escape" full_round
-        (first_moves
-       ^ "Kosmos own 3 boost 0; 畢烏斯 defends; 克爾薩斯 escapes; paid, 0 down");
-      case "tries again after a failed escape, the thief already in front"
-        failed_escape
-        (first_moves
-       ^ "克爾薩斯 escapes; Kosmos own 3 boost 0; 席亞莎 defends; 克爾薩斯 escapes; paid, \
-          1 down");
-      case "the front member of row 3 escapes when the thief is down" thief_down
-        (first_moves ^ "歐爾貝克 escapes; paid, 1 down");
-      case "anyone escapes when row 3 is down" row_3_down
-        (first_moves ^ "畢烏斯 escapes; paid, 2 down");
-      case "resets when the money taker is down before moving"
-        (fight [ turn Decoy; turn Netter ~fallen:[ back 3 ] ])
-        "歐爾貝克 own 3 boost 0; reset, the money taker fell before moving, 1 down";
-      case "resets when the money skill pays nothing"
-        (fight (first_turn @ [ turn Decoy ]))
-        (first_moves ^ "reset, taking the money failed, 0 down");
-      case "resets once four are down, without waiting for a turn"
-        (fight (paid @ [ Playing four; Playing four ]))
-        (first_moves ^ "reset, 4 members have fallen, 4 down");
-      case "keeps the money skill for a turn with BP for MAX"
-        (fight
-           [
-             turn Collector ~max_boost:false;
-             turn Collector;
-             Message Money_received;
-             turn Thief;
-             Message Escaped;
-           ])
-        "芬恩 defends; 芬恩 learned 1 boost 3; 克爾薩斯 escapes; paid, 0 down";
-      case "stops when no turn ever opens" (fight [ Nothing ])
-        "no turn opens in the battle";
-    ]
+(* The battle makes these moves, in order, and ends so. *)
+let plays beats moves ending ~fallen _ =
+  let steps, made = steps beats in
+  let result = Battle.fight steps in
+  assert_that (made ())
+    (equal_to ~printer:[%show: Scripted_battle.move list] moves);
+  assert_that result
+    (is_ok_and_holds (equal_to ~printer:show_battle { ending; fallen }))
+
+let test_no_turn _ =
+  let steps, _ = steps [ Nothing ] in
+  assert_that (Battle.fight steps)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id "no turn opens in the battle"))
+
+let tests =
+  [
+    "a spark before the payout is no turn"
+    >:: plays spark_before_payout
+          (first_moves @ [ Escapes Thief ])
+          Paid ~fallen:0;
+    "takes the money and brings the thief in to escape"
+    >:: plays full_round
+          (first_moves @ [ netted; Defends Healer; Escapes Thief ])
+          Paid ~fallen:0;
+    "tries again after a failed escape, the thief already in front"
+    >:: plays failed_escape
+          (first_moves
+          @ [ Escapes Thief; netted; Defends Reviver; Escapes Thief ])
+          Paid ~fallen:1;
+    "the front member of row 3 escapes when the thief is down"
+    >:: plays thief_down (first_moves @ [ Escapes Decoy ]) Paid ~fallen:1;
+    "anyone escapes when row 3 is down"
+    >:: plays row_3_down (first_moves @ [ Escapes Healer ]) Paid ~fallen:2;
+    "resets when the money taker is down before moving"
+    >:: plays
+          [ turn Decoy; turn Netter ~fallen:[ back 3 ] ]
+          [ taunted ] (Given_up Collector_down) ~fallen:1;
+    "resets when the money skill pays nothing"
+    >:: plays
+          (first_turn @ [ turn Decoy ])
+          first_moves (Given_up No_money) ~fallen:0;
+    "resets once four are down, without waiting for a turn"
+    >:: plays
+          (paid @ [ Playing four; Playing four ])
+          first_moves (Given_up (Too_many_down 4)) ~fallen:4;
+    "keeps the money skill for a turn with BP for MAX"
+    >:: plays short_of_bp
+          [
+            Defends Collector; skill Collector Learned 1 ~boost:3; Escapes Thief;
+          ]
+          Paid ~fallen:0;
+    "stops when no turn ever opens" >:: test_no_turn;
+  ]
+
+let () = run_test_tt_main ("octopus_battle" >::: tests)

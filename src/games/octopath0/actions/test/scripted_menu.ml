@@ -3,6 +3,27 @@ module Cards = Octopath0_readers.Party_cards
 module Menu = Octopath0_readers.Ship_menu
 module Item = Octopath0_readers.Healing_item
 
+type member =
+  (Member.t
+  [@printer fun out who -> Format.pp_print_string out (Member.name who)])
+[@@deriving show]
+
+type place =
+  (Member.place
+  [@printer fun out at -> Format.pp_print_string out (Member.place_text at)])
+[@@deriving show]
+
+type item =
+  (Item.t[@printer fun out it -> Format.pp_print_string out (Item.name it)])
+[@@deriving show]
+
+type action =
+  | Casts of member
+  | Uses of item * place
+  | Swaps of place * place
+  | Presses_plus
+[@@deriving show { with_path = false }]
+
 type screen =
   | Ship
   | Main of int
@@ -20,7 +41,7 @@ type game = {
   mutable party : Octopath0_actions.Healing_plan.party;
   bag : (Item.t * int) list;  (** the items' rows *)
   swaps_work : bool;
-  did : Buffer.t;
+  mutable did : action list;  (** the last first *)
 }
 
 let most_hp = 2000
@@ -47,10 +68,10 @@ let start ?(hp = []) ?(sp = []) ?(at = []) ?(swaps_work = true)
     party = List.map card Member.all;
     bag;
     swaps_work;
-    did = Buffer.create 64;
+    did = [];
   }
 
-let note game s = Buffer.add_string game.did (s ^ "; ")
+let note game action = game.did <- action :: game.did
 let down (_, (c : Cards.card)) = c.hp.now = 0
 
 let marked game who =
@@ -80,12 +101,11 @@ let cast game who =
   in
   game.party <- List.map (fun (p, c) -> (p, pay c)) game.party;
   List.iter (fun p -> change game p heal) targets;
-  note game (Member.name who ^ " casts");
+  note game (Casts who);
   if marked game who = [] then game.screen <- Skill who
 
 let exchange game a b =
-  note game
-    (Printf.sprintf "swap %s, %s" (Member.place_text a) (Member.place_text b));
+  note game (Swaps (a, b));
   let place p = if p = a then b else if p = b then a else p in
   if game.swaps_work then
     game.party <- List.map (fun (p, c) -> (place p, c)) game.party
@@ -93,7 +113,7 @@ let exchange game a b =
 let plum_sp = 40
 
 let use game (item : Item.t) at =
-  note game (Item.name item ^ " on " ^ Member.place_text at);
+  note game (Uses (item, at));
   change game at (fun c ->
       match item with
       | Sp_plum ->
@@ -166,7 +186,7 @@ let press game (button : Wire.button) =
       game.screen <-
         Formation { hand = { row = 0; side = Front }; picked = None }
   | (Up | Down | Left | Right), _ -> press_arrow game button
-  | Plus, _ -> note game "PLUS"
+  | Plus, _ -> note game Presses_plus
   | _ -> ()
 
 let shown game : Menu.t =
@@ -220,5 +240,5 @@ let steps game : Octopath0_actions.Ship_healing.game_steps =
     read_money = (fun () -> numbers game (fun () -> 298991));
   }
 
-let actions game = Buffer.contents game.did
+let actions game = List.rev game.did
 let closed game = game.screen = Ship

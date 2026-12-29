@@ -1,72 +1,141 @@
-(* Ship_healing and Healing_plan, against a menu that answers the presses. *)
+(* Ship_healing and Healing_plan, against a menu that answers the presses
+   (Scripted_menu). *)
 
+open OUnit2
+open Matchers
+open Scripted_menu
 module Healing = Octopath0_actions.Ship_healing
 module Member = Octopath0_readers.Party_member
 
-let case name input expectation = { Table_test.name; input; expectation }
-
-let heal ?hp ?sp ?at ?swaps_work ?bag () () =
-  let game = Scripted_menu.start ?hp ?sp ?at ?swaps_work ?bag () in
-  let ending =
-    match Healing.heal (Scripted_menu.steps game) with
-    | Error why -> why
-    | Ok r ->
-        Printf.sprintf "%d down, %d SP, %s%s" r.fallen r.sp_spent
-          (match r.fit with Ok () -> "fit" | Error why -> why)
-          (if Scripted_menu.closed game then "" else ", menu open")
-  in
-  Scripted_menu.actions game ^ ending
+type healing = Healing.result = {
+  money : int;
+  fallen : int;
+  sp_spent : int;
+  items_used : int;
+  sp_found : int;
+  sp_left : int;
+  fit : (unit, string) result;
+}
+[@@deriving show, test_matcher]
 
 let front row : Member.place = { row; side = Front }
 let back row : Member.place = { row; side = Back }
+let number = equal_to ~printer:string_of_int
+let did actions = equal_to ~printer:[%show: Scripted_menu.action list] actions
 
-let () =
-  Table_test.run "ship_healing"
-    [
-      case "does nothing for a whole party" (heal ()) "0 down, 0 SP, fit";
-      case "heals the front until it is nearly full"
-        (heal ~hp:[ (Healer, 700); (Decoy, 1500) ] ())
-        "畢烏斯 casts; 畢烏斯 casts; 0 down, 24 SP, fit";
-      case "revives everyone first"
-        (heal ~hp:[ (Healer, 0); (Netter, 0) ] ())
-        "席亞莎 casts; 席亞莎 casts; 畢烏斯 casts; 畢烏斯 casts; 2 down, 72 SP, fit";
-      case "brings a hurt back member forward and home again"
-        (heal ~hp:[ (Collector_reserve, 1000); (Healer, 1000) ] ())
-        "swap row 2 front, row 4 back; 畢烏斯 casts; 畢烏斯 casts; swap row 2 front, \
-         row 4 back; 0 down, 24 SP, fit";
-      case "brings several hurt back members forward"
-        (heal ~hp:[ (Reviver, 1500); (Thief, 1500) ] ())
-        "swap row 2 front, row 1 back; swap row 3 front, row 3 back; 畢烏斯 \
-         casts; swap row 2 front, row 1 back; swap row 3 front, row 3 back; 0 \
-         down, 12 SP, fit";
-      case "heals a hurt front before bringing the back forward"
-        (heal
-           ~hp:
-             [ (Netter, 1500); (Decoy, 1500); (Collector, 1500); (Thief, 1500) ]
-           ())
-        "畢烏斯 casts; swap row 2 front, row 3 back; 畢烏斯 casts; swap row 2 front, \
-         row 3 back; 0 down, 24 SP, fit";
-      case "puts members found away from home back"
-        (heal ~at:[ (Thief, front 2); (Decoy, back 2) ] ())
-        "swap row 3 front, row 3 back; 0 down, 0 SP, fit";
-      case "gives the fallen second healer an olive"
-        (heal ~hp:[ (Reviver, 0) ] ())
-        "復活的橄欖 on row 1 back; swap row 2 front, row 1 back; 畢烏斯 casts; 畢烏斯 \
-         casts; swap row 2 front, row 1 back; 1 down, 24 SP, fit";
-      case "gives the second healer a plum when she cannot pay"
-        (heal ~hp:[ (Netter, 0) ] ~sp:[ (Reviver, 23) ] ())
-        "恢復SP的李子 on row 1 back; 席亞莎 casts; 畢烏斯 casts; 畢烏斯 casts; 1 down, 48 \
-         SP, fit";
-      case "gives the healer plums until he can pay for a round"
-        (heal ~sp:[ (Healer, 16) ] ())
-        "恢復SP的李子 on row 1 front; 0 down, 0 SP, fit";
-      case "gives the healer a plum to heal the front"
-        (heal ~hp:[ (Decoy, 1500) ] ~sp:[ (Healer, 11) ] ())
-        "恢復SP的李子 on row 1 front; 畢烏斯 casts; 0 down, 12 SP, fit";
-      case "stops when the plums are used up"
-        (heal ~sp:[ (Healer, 16) ] ~bag:[] ())
-        "the bag shows no 恢復SP的李子";
-      case "stops when two members did not change places"
-        (heal ~hp:[ (Collector_reserve, 1000) ] ~swaps_work:false ())
-        "swap row 2 front, row 4 back; the two members did not change places";
-    ]
+(* Healing [game] does [actions], in order, and leaves a fit party. *)
+let heals game actions ~fallen ~sp_spent _ =
+  let result = Healing.heal (steps game) in
+  assert_that (Scripted_menu.actions game) (did actions);
+  assert_that result
+    (is_ok_and_holds
+       (match_healing ~money:(number 298991) ~fallen:(number fallen)
+          ~sp_spent:(number sp_spent) ~items_used:__ ~sp_found:__ ~sp_left:__
+          ~fit:is_ok));
+  assert_that (closed game) (equal_to ~printer:string_of_bool true)
+
+let stops game actions ~why _ =
+  let result = Healing.heal (steps game) in
+  assert_that (Scripted_menu.actions game) (did actions);
+  assert_that result (is_error_and_holds (equal_to ~printer:Fun.id why))
+
+let test_counts_items _ =
+  let game = start ~sp:[ (Healer, 16) ] () in
+  assert_that
+    (Healing.heal (steps game))
+    (is_ok_and_holds (field (fun r -> r.Healing.items_used) (number 1)))
+
+let tests =
+  [
+    "does nothing for a whole party"
+    >:: heals (start ()) [] ~fallen:0 ~sp_spent:0;
+    "heals the front until it is nearly full"
+    >:: heals
+          (start ~hp:[ (Healer, 700); (Decoy, 1500) ] ())
+          [ Casts Healer; Casts Healer ]
+          ~fallen:0 ~sp_spent:24;
+    "revives everyone first"
+    >:: heals
+          (start ~hp:[ (Healer, 0); (Netter, 0) ] ())
+          [ Casts Reviver; Casts Reviver; Casts Healer; Casts Healer ]
+          ~fallen:2 ~sp_spent:72;
+    "brings a hurt back member forward and home again"
+    >:: heals
+          (start ~hp:[ (Collector_reserve, 1000); (Healer, 1000) ] ())
+          [
+            Swaps (front 1, back 3);
+            Casts Healer;
+            Casts Healer;
+            Swaps (front 1, back 3);
+          ]
+          ~fallen:0 ~sp_spent:24;
+    "brings several hurt back members forward"
+    >:: heals
+          (start ~hp:[ (Reviver, 1500); (Thief, 1500) ] ())
+          [
+            Swaps (front 1, back 0);
+            Swaps (front 2, back 2);
+            Casts Healer;
+            Swaps (front 1, back 0);
+            Swaps (front 2, back 2);
+          ]
+          ~fallen:0 ~sp_spent:12;
+    "heals a hurt front before bringing the back forward"
+    >:: heals
+          (start
+             ~hp:
+               [
+                 (Netter, 1500); (Decoy, 1500); (Collector, 1500); (Thief, 1500);
+               ]
+             ())
+          [
+            Casts Healer;
+            Swaps (front 1, back 2);
+            Casts Healer;
+            Swaps (front 1, back 2);
+          ]
+          ~fallen:0 ~sp_spent:24;
+    "puts members found away from home back"
+    >:: heals
+          (start ~at:[ (Thief, front 2); (Decoy, back 2) ] ())
+          [ Swaps (front 2, back 2) ]
+          ~fallen:0 ~sp_spent:0;
+    "gives the fallen second healer an olive"
+    >:: heals
+          (start ~hp:[ (Reviver, 0) ] ())
+          [
+            Uses (Revive_olive, back 0);
+            Swaps (front 1, back 0);
+            Casts Healer;
+            Casts Healer;
+            Swaps (front 1, back 0);
+          ]
+          ~fallen:1 ~sp_spent:24;
+    "gives the second healer a plum when she cannot pay"
+    >:: heals
+          (start ~hp:[ (Netter, 0) ] ~sp:[ (Reviver, 23) ] ())
+          [ Uses (Sp_plum, back 0); Casts Reviver; Casts Healer; Casts Healer ]
+          ~fallen:1 ~sp_spent:48;
+    "gives the healer plums until he can pay for a round"
+    >:: heals
+          (start ~sp:[ (Healer, 16) ] ())
+          [ Uses (Sp_plum, front 0) ]
+          ~fallen:0 ~sp_spent:0;
+    "gives the healer a plum to heal the front"
+    >:: heals
+          (start ~hp:[ (Decoy, 1500) ] ~sp:[ (Healer, 11) ] ())
+          [ Uses (Sp_plum, front 0); Casts Healer ]
+          ~fallen:0 ~sp_spent:12;
+    "counts the items it used" >:: test_counts_items;
+    "stops when the plums are used up"
+    >:: stops
+          (start ~sp:[ (Healer, 16) ] ~bag:[] ())
+          [] ~why:"the bag shows no 恢復SP的李子";
+    "stops when two members did not change places"
+    >:: stops
+          (start ~hp:[ (Collector_reserve, 1000) ] ~swaps_work:false ())
+          [ Swaps (front 1, back 3) ]
+          ~why:"the two members did not change places";
+  ]
+
+let () = run_test_tt_main ("ship_healing" >::: tests)

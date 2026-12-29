@@ -5,5 +5,8 @@
   gamepilot.octopath0_actions
   gamepilot.octopath0_money_farm
   gamepilot.octopath0_readers
-  gamepilot.table_test
-  gamepilot.wire))
+  matchers
+  ounit2
+  gamepilot.wire)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))

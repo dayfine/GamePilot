@@ -1,6 +1,19 @@
 (** The ship's menu, played: its pages and hands answer the presses, the
     healers' skills change HP and SP, and members change places. *)
 
+(** What was done in the menu. *)
+type action =
+  | Casts of Octopath0_readers.Party_member.t  (** This healer's skill. *)
+  | Uses of
+      Octopath0_readers.Healing_item.t * Octopath0_readers.Party_member.place
+      (** An item from the bag, on the member there. *)
+  | Swaps of
+      Octopath0_readers.Party_member.place
+      * Octopath0_readers.Party_member.place
+      (** The members of the two places. *)
+  | Presses_plus  (** +, which would remove a member. *)
+[@@deriving show]
+
 type game
 (** The ship with its party. *)
 
@@ -20,8 +33,8 @@ val start :
 val steps : game -> Octopath0_actions.Ship_healing.game_steps
 (** The steps over it. *)
 
-val actions : game -> string
-(** The skills cast, the items used, the swaps and any + pressed, in order. *)
+val actions : game -> action list
+(** What was done so far, in order. *)
 
 val closed : game -> bool
 (** The menu is closed. *)

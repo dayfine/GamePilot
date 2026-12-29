@@ -3,6 +3,30 @@ module Member = Octopath0_readers.Party_member
 module Screen = Octopath0_readers.Battle_screen
 module Words = Octopath0_readers.Battle_words
 
+type member =
+  (Member.t
+  [@printer fun out who -> Format.pp_print_string out (Member.name who)])
+[@@deriving show]
+
+type place =
+  (Member.place
+  [@printer fun out at -> Format.pp_print_string out (Member.place_text at)])
+[@@deriving show]
+
+type skill_list = Own | Learned [@@deriving show { with_path = false }]
+
+type move =
+  | Uses of {
+      who : member;
+      list : skill_list;
+      row : int;
+      boost : int;
+      on : place option;
+    }
+  | Defends of member
+  | Escapes of member
+[@@deriving show { with_path = false }]
+
 type beat =
   | Turn of {
       actor : Member.t;
@@ -19,15 +43,16 @@ type beat =
 (* Where an open turn's menus are. *)
 type menu =
   | At of Cursor.t
-  | Target of string * Member.place option  (** a skill's target *)
+  | Target of (Member.place option -> move) * Member.place option
+      (** a skill's target; the move once it is known *)
 
 type game = {
   mutable beats : beat list;
   mutable menu : menu option;  (** [None]: as the turn opened *)
   mutable partner : bool;  (** ZR brought the back partner in *)
   mutable boosts : int;
-  mutable own_list : bool;  (** the open skill list is 自己的技能 *)
-  moves : Buffer.t;
+  mutable list : skill_list;  (** the open skill list *)
+  mutable moves : move list;  (** the last first *)
 }
 
 let front row : Member.place = { row; side = Front }
@@ -35,7 +60,7 @@ let commands = 7
 let skills = 5
 
 let confirm game move =
-  Buffer.add_string game.moves (move ^ "; ");
+  game.moves <- move :: game.moves;
   game.beats <- List.tl game.beats;
   game.menu <- None;
   game.partner <- false;
@@ -44,24 +69,20 @@ let confirm game move =
 let actor_of game actor = if game.partner then Member.Thief else actor
 
 let press_a game actor = function
-  | At (Commands 5) -> confirm game (Member.name actor ^ " defends")
-  | At (Commands 6) -> confirm game (Member.name actor ^ " escapes")
+  | At (Commands 5) -> confirm game (Defends actor)
+  | At (Commands 6) -> confirm game (Escapes actor)
   | At (Commands r) ->
-      game.own_list <- r = 1;
+      game.list <- (if r = 1 then Own else Learned);
       game.menu <- Some (At (Skills 0))
   | At (Skills r) ->
-      let list = if game.own_list then "own" else "learned" in
-      let skill =
-        Printf.sprintf "%s %s %d boost %d" (Member.name actor) list r
-          game.boosts
+      let skill on =
+        Uses { who = actor; list = game.list; row = r; boost = game.boosts; on }
       in
       let ally =
-        if (not game.own_list) && r = 0 then Some (front 0) else None
+        if game.list = Learned && r = 0 then Some (front 0) else None
       in
       game.menu <- Some (Target (skill, ally))
-  | Target (skill, None) -> confirm game skill
-  | Target (skill, Some at) ->
-      confirm game (skill ^ " on " ^ Member.place_text at)
+  | Target (skill, on) -> confirm game (skill on)
 
 let shift by count r = (r + by + count) mod count
 
@@ -85,7 +106,7 @@ let press game button =
       | Up, _ -> press_arrow game (-1) menu
       | Down, _ -> press_arrow game 1 menu
       | B, At (Skills _) ->
-          game.menu <- Some (At (Commands (if game.own_list then 1 else 2)))
+          game.menu <- Some (At (Commands (if game.list = Own then 1 else 2)))
       | R, At (Skills _) -> game.boosts <- Int.min 3 (game.boosts + 1)
       | L, At (Skills _) -> game.boosts <- Int.max 0 (game.boosts - 1)
       | ZR, At (Commands _) -> game.partner <- true
@@ -147,14 +168,7 @@ let rec await game ~timeout_ms holds =
 
 let steps beats =
   let game =
-    {
-      beats;
-      menu = None;
-      partner = false;
-      boosts = 0;
-      own_list = true;
-      moves = Buffer.create 256;
-    }
+    { beats; menu = None; partner = false; boosts = 0; list = Own; moves = [] }
   in
   let steps : Octopath0_actions.Battle_turn.game_steps =
     {
@@ -164,4 +178,4 @@ let steps beats =
       log = ignore;
     }
   in
-  (steps, fun () -> Buffer.contents game.moves)
+  (steps, fun () -> List.rev game.moves)

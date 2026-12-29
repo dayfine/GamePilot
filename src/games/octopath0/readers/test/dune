@@ -9,7 +9,8 @@
  (deps fixtures/scenes.probes.jsonl)
  (libraries
   gamepilot.effects
-  gamepilot.table_test
+  matchers
+  ounit2
   gamepilot.reader_test_scenes
   gamepilot.octopath0_readers))
 
@@ -20,5 +21,8 @@
  (libraries
   gamepilot.effects
   gamepilot.wire
-  gamepilot.table_test
-  gamepilot.octopath0_readers))
+  matchers
+  ounit2
+  gamepilot.octopath0_readers)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
