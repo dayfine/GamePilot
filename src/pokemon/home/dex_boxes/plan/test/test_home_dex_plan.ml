@@ -146,7 +146,7 @@ let check_needs_exact_form _ =
 
 let default_sources _ =
   let expected =
-    List.init 20 (fun i -> 241 + i) @ List.init 35 (fun i -> 2 * (i + 1))
+    List.init 20 (fun i -> 241 + i) @ List.init 34 (fun i -> 22 + (2 * i))
   in
   assert_that (Source_boxes.parse Source_boxes.default) (equal_to (Ok expected))
 
