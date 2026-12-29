@@ -13,6 +13,11 @@ type t =
   | Page_main_menu  (** The main menu's title. *)
   | Page_recovery  (** 恢復技能's title. *)
   | Page_formation  (** 編組隊伍's title. *)
+  | Page_items  (** 道具's title. *)
+  | Items_tab  (** The heading 道具 over the list of its healing tab. *)
+  | Item_name of Healing_item.t
+      (** The item's name in the list, with the blank after it: a larger item's
+          name goes on with （大） and scores less. *)
   | Menu_hand  (** The hand beside a menu's row. *)
   | Boost_lower  (** The boost pill's L. *)
   | Boost_raise  (** The boost pill's R. *)

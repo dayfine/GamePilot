@@ -13,7 +13,7 @@
 #   sh games/octopath0/readers/test/regen_fixture.sh   (from src/)
 set -eu
 here=games/octopath0/readers/test
-card_scenes="menu/main-four-hurt.jpg menu/two-down.jpg menu/front-healed.jpg menu/formation-swapped.jpg field/sea.jpg"
+card_scenes="menu/main-four-hurt.jpg menu/two-down.jpg menu/front-healed.jpg menu/formation-swapped.jpg menu/plum-used.jpg field/sea.jpg"
 tool=${PROBE_IMAGES:-../daemon/build/probe_images}
 case "$tool" in
   /*) ;;

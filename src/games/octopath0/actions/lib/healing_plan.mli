@@ -10,6 +10,10 @@ type party =
 type step =
   | Revive  (** [Reviver] revives one fallen member. *)
   | Heal_front  (** [Healer] heals the whole front once. *)
+  | Use_item of
+      Octopath0_readers.Healing_item.t * Octopath0_readers.Party_member.place
+      (** An item from the bag: a plum for a healer short of SP, or an olive for
+          the fallen [Reviver], whom nobody else can revive. *)
   | Swap of
       Octopath0_readers.Party_member.place
       * Octopath0_readers.Party_member.place
@@ -20,7 +24,8 @@ type step =
 val next : party -> (step, string) result
 (** Revives first, then brings hurt back members forward in exchange for front
     members who are not hurt (never the [Healer]), heals the front, and last
-    puts everyone back. An error says which healer is down or lacks the SP. *)
+    puts everyone back, with the [Healer] fit for the next battle. A healer
+    short of SP is given a plum first. An error says who is not in the party. *)
 
 val check_ready : party -> (unit, string) result
 (** Whether a battle may start: everyone at home and the [Healer] with the SP

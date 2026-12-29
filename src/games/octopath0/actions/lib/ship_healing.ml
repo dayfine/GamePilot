@@ -1,6 +1,7 @@
 module Member = Octopath0_readers.Party_member
 module Cards = Octopath0_readers.Party_cards
 module Menu = Octopath0_readers.Ship_menu
+module Item = Octopath0_readers.Healing_item
 module Walk = Ship_menu_walk
 
 type game_steps = {
@@ -14,6 +15,7 @@ type result = {
   money : int;
   fallen : int;
   sp_spent : int;
+  items_used : int;
   sp_found : int;
   sp_left : int;
   fit : (unit, string) Stdlib.result;
@@ -24,15 +26,20 @@ let ( let* ) = Result.bind
 (* A cast's numbers and two cards changing places settle in this time. *)
 let cast_ms = 1800
 let swap_ms = 1000
+let down_to target row = if row < target then Wire.Down else Up
 
-let open_healer steps who =
+(* A on this row of the main list. *)
+let open_row steps row =
   let* () =
     Walk.move steps.menu ~what:"the main menu's hand"
       ~read:(fun s -> s.main_row)
-      ~toward:(fun row -> if row < Menu.recovery_row then Down else Up)
-      Menu.recovery_row
+      ~toward:(down_to row) row
   in
   steps.menu.press Wire.A;
+  Ok ()
+
+let open_healer steps who =
+  let* () = open_row steps Menu.recovery_row in
   let* _ = Walk.expect steps.menu ~what:"恢復技能" (Walk.on Recovery) in
   let* () =
     Walk.move steps.menu ~what:"the healers' list"
@@ -108,6 +115,51 @@ let swap steps a b =
     Walk.back_to_main steps.menu
   else Error "the two members did not change places"
 
+(* The bag's list of healing items, with the hand in it. *)
+let open_bag steps =
+  let* () = open_row steps Menu.items_row in
+  let* _ = Walk.expect steps.menu ~what:"道具" (Walk.on Items) in
+  let tab (s : Menu.t) = if Walk.on Items s then Some s.healing_tab else None in
+  let* () =
+    Walk.move steps.menu ~what:"the bag's tab of healing items" ~read:tab
+      ~toward:(fun _ -> Down)
+      true
+  in
+  steps.menu.press Wire.A;
+  Walk.expect steps.menu ~what:"the hand in the bag" (fun s ->
+      s.item_row <> None)
+
+(* What the item is for: a plum gives SP, an olive HP. *)
+let worked (item : Item.t) place ~before ~after =
+  let points party =
+    Option.map
+      (fun (c : Cards.card) ->
+        match item with Sp_plum -> c.sp.now | Revive_olive -> c.hp.now)
+      (List.assoc_opt place party)
+  in
+  points after > points before
+
+let use_item steps ~before item place =
+  let* bag = open_bag steps in
+  match List.assoc_opt item bag.item_rows with
+  | None -> Error ("the bag shows no " ^ Item.name item)
+  | Some row ->
+      let* () =
+        Walk.move steps.menu ~what:"the hand in the bag"
+          ~read:(fun s -> s.item_row)
+          ~toward:(down_to row) row
+      in
+      steps.menu.press Wire.A;
+      let* () =
+        Walk.move steps.menu ~what:"the item's target"
+          ~read:(moving_hand ~picked:None) ~toward:(toward place) place
+      in
+      steps.menu.press Wire.A;
+      steps.menu.wait cast_ms;
+      let* after = steps.read_party () in
+      if worked item place ~before ~after then Walk.back_to_main steps.menu
+      else Error (Item.name item ^ " did not work")
+
 let do_step steps party = function
   | Healing_plan.Revive ->
       steps.menu.log "Healing: reviving a fallen member.";
@@ -121,6 +173,11 @@ let do_step steps party = function
       steps.menu.log "Healing: healing the front.";
       let in_front (p : Member.place) = p.side = Front in
       cast steps ~before:party ~allowed:in_front Healer
+  | Use_item (item, place) ->
+      steps.menu.log
+        (Printf.sprintf "Healing: %s for %s." (Item.name item)
+           (Member.place_text place));
+      use_item steps ~before:party item place
   | Swap (a, b) ->
       steps.menu.log
         (Printf.sprintf "Healing: swapping %s and %s." (Member.place_text a)
@@ -131,7 +188,15 @@ let do_step steps party = function
 (* Eight revivals, and a few heals and swaps for each member. *)
 let most_steps = 40
 
-(* The healed party, and the SP spent on it beyond [spent]. *)
+type spent = { sp : int; items : int }
+
+let spend spent step ~before ~after =
+  match step with
+  | Healing_plan.Use_item _ -> { spent with items = spent.items + 1 }
+  | Revive | Heal_front | Swap _ | Ready ->
+      { spent with sp = (spent.sp + Healing_plan.(sp before - sp after)) }
+
+(* The healed party, and what healing it took beyond [spent]. *)
 let rec heal_party steps ~left ~spent party =
   let* step = Healing_plan.next party in
   match step with
@@ -140,20 +205,23 @@ let rec heal_party steps ~left ~spent party =
   | step ->
       let* () = do_step steps party step in
       let* after = steps.read_party () in
-      let spent = spent + Healing_plan.sp party - Healing_plan.sp after in
+      let spent = spend spent step ~before:party ~after in
       heal_party steps ~left:(left - 1) ~spent after
 
 let heal steps =
   let* () = Walk.open_menu steps.menu in
   let* money = steps.read_money () in
   let* found = steps.read_party () in
-  let* healed, sp_spent = heal_party steps ~left:most_steps ~spent:0 found in
+  let* healed, spent =
+    heal_party steps ~left:most_steps ~spent:{ sp = 0; items = 0 } found
+  in
   let* () = Walk.close_menu steps.menu in
   Ok
     {
       money;
       fallen = Healing_plan.fallen found;
-      sp_spent;
+      sp_spent = spent.sp;
+      items_used = spent.items;
       sp_found = Healing_plan.sp found;
       sp_left = Healing_plan.sp healed;
       fit = Healing_plan.check_ready healed;

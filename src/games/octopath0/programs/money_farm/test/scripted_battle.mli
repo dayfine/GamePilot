@@ -14,6 +14,8 @@ type beat =
       (** A message, shown on one frame. *)
   | Playing of Octopath0_readers.Party_member.place list
       (** An action plays, with these members down. *)
+  | Spark
+      (** For one frame a skill's sparks look like an open list with no name. *)
   | Nothing  (** No battle on the screen. *)
 
 val steps :

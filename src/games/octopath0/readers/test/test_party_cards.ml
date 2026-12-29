@@ -52,6 +52,11 @@ let cases images =
        2 front Kosmos 1961/1961 101/112; row 2 back 海德妮 1822/1822 112/112; row \
        3 front 歐爾貝克 2350/2350 80/80; row 3 back 克爾薩斯 1634/1634 98/98; row 4 \
        front 芬恩 1812/1812 147/156; row 4 back 黛麗緹雅 1910/1910 127/127";
+    cards "a plum used from the bag" "menu/plum-used.jpg"
+      "row 1 front 畢烏斯 2175/2191 96/119; row 1 back 席亞莎 1905/1905 112/160; row \
+       2 front Kosmos 1961/1961 101/112; row 2 back 海德妮 1822/1822 112/112; row \
+       3 front 歐爾貝克 2350/2350 80/80; row 3 back 克爾薩斯 1634/1634 98/98; row 4 \
+       front 芬恩 1812/1812 147/156; row 4 back 黛麗緹雅 1910/1910 127/127";
     members "two members swapped" "menu/formation-swapped.jpg"
       "畢烏斯 席亞莎 黛麗緹雅 海德妮 歐爾貝克 克爾薩斯 芬恩 Kosmos";
     money "the money in the main menu" "menu/main-four-hurt.jpg" "248991";

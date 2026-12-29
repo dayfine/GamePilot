@@ -49,11 +49,11 @@ let log_round steps goal progress (battle : Octopus_battle.t)
   let sp = Int.max 0 (before.sp_left - after.sp_found) + after.sp_spent in
   steps.log
     (Printf.sprintf
-       "Round %d: %s; %d down, %d SP spent; %d of %d rounds paid, %d resets, \
-        %d money earned."
+       "Round %d: %s; %d down, %d SP spent, %d items used; %d of %d rounds \
+        paid, %d resets, %d money earned."
        (progress.paid + progress.resets)
-       ending battle.fallen sp progress.paid goal.paid_rounds progress.resets
-       progress.earned)
+       ending battle.fallen sp after.items_used progress.paid goal.paid_rounds
+       progress.resets progress.earned)
 
 type state = {
   progress : progress;

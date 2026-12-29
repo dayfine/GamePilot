@@ -11,15 +11,17 @@ val start :
     (Octopath0_readers.Party_member.t * Octopath0_readers.Party_member.place)
     list ->
   ?swaps_work:bool ->
+  ?bag:(Octopath0_readers.Healing_item.t * int) list ->
   unit ->
   game
-(** A party at home with full HP and SP, but for the given ones. *)
+(** A party at home with full HP and SP, but for the given ones, and a bag with
+    the farm's items on their rows. *)
 
 val steps : game -> Octopath0_actions.Ship_healing.game_steps
 (** The steps over it. *)
 
 val actions : game -> string
-(** The skills cast, the swaps and any + pressed, in order. *)
+(** The skills cast, the items used, the swaps and any + pressed, in order. *)
 
 val closed : game -> bool
 (** The menu is closed. *)

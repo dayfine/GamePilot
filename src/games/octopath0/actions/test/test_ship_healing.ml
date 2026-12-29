@@ -5,8 +5,8 @@ module Member = Octopath0_readers.Party_member
 
 let case name input expectation = { Table_test.name; input; expectation }
 
-let heal ?hp ?sp ?at ?swaps_work () () =
-  let game = Scripted_menu.start ?hp ?sp ?at ?swaps_work () in
+let heal ?hp ?sp ?at ?swaps_work ?bag () () =
+  let game = Scripted_menu.start ?hp ?sp ?at ?swaps_work ?bag () in
   let ending =
     match Healing.heal (Scripted_menu.steps game) with
     | Error why -> why
@@ -49,16 +49,23 @@ let () =
       case "puts members found away from home back"
         (heal ~at:[ (Thief, front 2); (Decoy, back 2) ] ())
         "swap row 3 front, row 3 back; 0 down, 0 SP, fit";
-      case "stops when the second healer is down"
+      case "gives the fallen second healer an olive"
         (heal ~hp:[ (Reviver, 0) ] ())
-        "席亞莎 is down and cannot revive the fallen";
-      case "stops when the second healer lacks SP"
+        "復活的橄欖 on row 1 back; swap row 2 front, row 1 back; 畢烏斯 casts; 畢烏斯 \
+         casts; swap row 2 front, row 1 back; 1 down, 24 SP, fit";
+      case "gives the second healer a plum when she cannot pay"
         (heal ~hp:[ (Netter, 0) ] ~sp:[ (Reviver, 23) ] ())
-        "席亞莎 has 23 SP and needs 24 to revive the fallen";
-      case "says when the healer cannot pay for another round"
+        "恢復SP的李子 on row 1 back; 席亞莎 casts; 畢烏斯 casts; 畢烏斯 casts; 1 down, 48 \
+         SP, fit";
+      case "gives the healer plums until he can pay for a round"
         (heal ~sp:[ (Healer, 16) ] ())
-        "0 down, 0 SP, 畢烏斯 has 16 SP and needs 17 to pass BP in a battle and \
-         heal after it";
+        "恢復SP的李子 on row 1 front; 0 down, 0 SP, fit";
+      case "gives the healer a plum to heal the front"
+        (heal ~hp:[ (Decoy, 1500) ] ~sp:[ (Healer, 11) ] ())
+        "恢復SP的李子 on row 1 front; 畢烏斯 casts; 0 down, 12 SP, fit";
+      case "stops when the plums are used up"
+        (heal ~sp:[ (Healer, 16) ] ~bag:[] ())
+        "the bag shows no 恢復SP的李子";
       case "stops when two members did not change places"
         (heal ~hp:[ (Collector_reserve, 1000) ] ~swaps_work:false ())
         "swap row 2 front, row 4 back; the two members did not change places";

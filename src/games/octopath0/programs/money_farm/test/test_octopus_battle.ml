@@ -43,6 +43,12 @@ let thief_out = [ Message Escaped; Nothing ]
 let full_round =
   fight (paid @ [ turn Netter; turn Healer; turn Decoy; Playing [] ] @ thief_out)
 
+let spark_before_payout =
+  fight
+    (first_turn
+    @ [ Spark; Playing []; Message Money_received; Playing []; turn Decoy ]
+    @ thief_out)
+
 let failed_escape =
   fight
     (paid
@@ -70,6 +76,8 @@ let four = [ front 0; back 0; front 1; back 2 ]
 let () =
   Table_test.run "octopus_battle"
     [
+      case "a spark before the payout is no turn" spark_before_payout
+        (first_moves ^ "克爾薩斯 escapes; paid, 0 down");
       case "takes the money and brings the thief in to escape" full_round
         (first_moves
        ^ "Kosmos own 3 boost 0; 畢烏斯 defends; 克爾薩斯 escapes; paid, 0 down");

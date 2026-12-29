@@ -1,6 +1,7 @@
 module Member = Octopath0_readers.Party_member
 module Cards = Octopath0_readers.Party_cards
 module Menu = Octopath0_readers.Ship_menu
+module Item = Octopath0_readers.Healing_item
 
 type screen =
   | Ship
@@ -8,12 +9,16 @@ type screen =
   | Healers of Member.t
   | Skill of Member.t
   | Targets of Member.t
+  | Tabs of bool  (** the healing tab is chosen *)
+  | Bag of int
+  | Item_target of { item : Item.t; hand : Member.place }
   | Formation of { hand : Member.place; picked : Member.place option }
 
 type game = {
   mutable screen : screen;
   mutable main_row : int;
   mutable party : Octopath0_actions.Healing_plan.party;
+  bag : (Item.t * int) list;  (** the items' rows *)
   swaps_work : bool;
   did : Buffer.t;
 }
@@ -25,7 +30,8 @@ let main_rows = 10
 let healed = 730
 let revived = 600
 
-let start ?(hp = []) ?(sp = []) ?(at = []) ?(swaps_work = true) () =
+let start ?(hp = []) ?(sp = []) ?(at = []) ?(swaps_work = true)
+    ?(bag = [ (Item.Sp_plum, 6); (Revive_olive, 11) ]) () =
   let card member =
     let of_ given most : Cards.points =
       { now = Option.value ~default:most (List.assoc_opt member given); most }
@@ -39,6 +45,7 @@ let start ?(hp = []) ?(sp = []) ?(at = []) ?(swaps_work = true) () =
     screen = Ship;
     main_row = items_row;
     party = List.map card Member.all;
+    bag;
     swaps_work;
     did = Buffer.create 64;
   }
@@ -83,6 +90,16 @@ let exchange game a b =
   if game.swaps_work then
     game.party <- List.map (fun (p, c) -> (place p, c)) game.party
 
+let plum_sp = 40
+
+let use game (item : Item.t) at =
+  note game (Item.name item ^ " on " ^ Member.place_text at);
+  change game at (fun c ->
+      match item with
+      | Sp_plum ->
+          { c with sp = { c.sp with now = min c.sp.most (c.sp.now + plum_sp) } }
+      | Revive_olive -> { c with hp = { c.hp with now = revived } })
+
 let press_a game =
   match game.screen with
   | Main r when r = Menu.recovery_row -> game.screen <- Healers Healer
@@ -94,17 +111,35 @@ let press_a game =
   | Formation { hand; picked = Some first } ->
       exchange game first hand;
       game.screen <- Formation { hand; picked = None }
-  | Main _ | Ship -> ()
+  | Main r when r = Menu.items_row -> game.screen <- Tabs false
+  | Tabs true -> game.screen <- Bag 0
+  | Bag row ->
+      List.iter
+        (fun (item, at) ->
+          if at = row then
+            game.screen <-
+              Item_target { item; hand = { row = 0; side = Front } })
+        game.bag
+  | Item_target { item; hand } -> use game item hand
+  | Tabs false | Main _ | Ship -> ()
 
 let press_b game =
   match game.screen with
   | Main _ -> game.screen <- Ship
-  | Healers _ | Formation _ -> game.screen <- Main game.main_row
+  | Healers _ | Formation _ | Tabs _ -> game.screen <- Main game.main_row
   | Skill who -> game.screen <- Healers who
   | Targets who -> game.screen <- Skill who
+  | Bag _ -> game.screen <- Tabs true
+  | Item_target _ -> game.screen <- Bag 0
   | Ship -> ()
 
 let turn_row by count row = (row + by + count) mod count
+let bag_rows = 19
+
+let press_card (hand : Member.place) by = function
+  | Wire.Left -> { hand with side = Member.Front }
+  | Right -> { hand with side = Back }
+  | _ -> { hand with row = turn_row by 4 hand.row }
 
 let press_arrow game (button : Wire.button) =
   let by = if button = Up then -1 else 1 in
@@ -115,13 +150,11 @@ let press_arrow game (button : Wire.button) =
   | Healers who ->
       game.screen <- Healers (if who = Healer then Reviver else Healer)
   | Formation { hand; picked } ->
-      let hand : Member.place =
-        match button with
-        | Left -> { hand with side = Front }
-        | Right -> { hand with side = Back }
-        | _ -> { hand with row = turn_row by 4 hand.row }
-      in
-      game.screen <- Formation { hand; picked }
+      game.screen <- Formation { hand = press_card hand by button; picked }
+  | Item_target { item; hand } ->
+      game.screen <- Item_target { item; hand = press_card hand by button }
+  | Tabs _ -> game.screen <- Tabs (button = Down)
+  | Bag row -> game.screen <- Bag (turn_row by bag_rows row)
   | Skill _ | Targets _ | Ship -> ()
 
 let press game (button : Wire.button) =
@@ -137,8 +170,18 @@ let press game (button : Wire.button) =
   | _ -> ()
 
 let shown game : Menu.t =
-  let page ?main_row ?healer ?(on_first_skill = false) ?(card_hands = []) page =
-    { Menu.page; main_row; healer; on_first_skill; card_hands }
+  let page ?main_row ?healer ?(on_first_skill = false) ?(card_hands = [])
+      ?(healing_tab = false) ?item_row page =
+    {
+      Menu.page;
+      main_row;
+      healer;
+      on_first_skill;
+      card_hands;
+      healing_tab;
+      item_row;
+      item_rows = (if healing_tab then game.bag else []);
+    }
   in
   match game.screen with
   | Ship -> page None
@@ -147,6 +190,10 @@ let shown game : Menu.t =
   | Skill healer -> page ~healer ~on_first_skill:true (Some Recovery)
   | Targets healer ->
       page ~healer ~card_hands:(marked game healer) (Some Recovery)
+  | Tabs healing_tab -> page ~healing_tab (Some Items)
+  | Bag item_row -> page ~healing_tab:true ~item_row (Some Items)
+  | Item_target { hand; _ } ->
+      page ~healing_tab:true ~card_hands:[ hand ] (Some Items)
   | Formation { hand; picked } ->
       let left_behind =
         List.filter (fun at -> at <> hand) (Option.to_list picked)
@@ -155,7 +202,8 @@ let shown game : Menu.t =
 
 let numbers game value =
   match game.screen with
-  | Main _ | Healers _ | Skill _ | Targets _ -> Ok (value ())
+  | Main _ | Healers _ | Skill _ | Targets _ | Tabs _ | Bag _ | Item_target _ ->
+      Ok (value ())
   | Ship | Formation _ -> Error "no numbers on this page"
 
 let steps game : Octopath0_actions.Ship_healing.game_steps =

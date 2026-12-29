@@ -41,10 +41,23 @@ let event ~heard (s : Screen.t) =
   | None when Turn.list_open s -> Some Turn_open
   | None -> None
 
-(* A turn's screen, once the acting member's name shows on it. *)
-let turn_screen (steps : Turn.game_steps) s =
+(* The turn's screen, once the acting member's name shows on it. A skill's
+   sparks can look like the hand for a frame, so a list with no name counts only
+   while it stays open; a message ends the wait, for {!play} to hear. *)
+let turn_screen (steps : Turn.game_steps) =
   let named (s : Screen.t) = Turn.list_open s && s.words.actor <> None in
-  Option.value ~default:s (steps.await ~timeout_ms:timing.actor_ms named)
+  let settled (s : Screen.t) = named s || s.words.message <> None in
+  let rec still_open looks =
+    steps.wait timing.settle_ms;
+    match Octopath0_actions.Game_screen.now steps with
+    | Some s when Turn.list_open s ->
+        if looks = 0 then Some s else still_open (looks - 1)
+    | Some _ | None -> None
+  in
+  match steps.await ~timeout_ms:timing.actor_ms settled with
+  | Some s when named s -> Some s
+  | Some _ -> None
+  | None -> still_open 1
 
 let reset_reason phase s =
   let down = fallen s in
@@ -147,7 +160,10 @@ let rec play (steps : Turn.game_steps) now =
   | _ when now.moves = 0 -> Error "the battle does not end"
   | Some _, Some (Said Escaped) -> Ok { ending = Paid; fallen = now.down }
   | Some _, Some (Said m) -> play steps (on_message now m)
-  | Some s, Some Turn_open -> on_turn steps now (turn_screen steps s)
+  | Some _, Some Turn_open -> (
+      match turn_screen steps with
+      | Some s -> on_turn steps now s
+      | None -> play steps { now with moves = now.moves - 1 })
   | Some _, Some Many_down -> on_many_down steps now
   | _ -> (
       let* still = on_silence steps now in

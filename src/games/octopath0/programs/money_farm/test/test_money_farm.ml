@@ -38,6 +38,7 @@ let rest script game () =
         money = game.money;
         fallen = 0;
         sp_spent = healing_sp * tired;
+        items_used = tired;
         sp_found = full_sp - (sp_a_round * tired);
         sp_left = full_sp;
         fit;
@@ -156,8 +157,8 @@ let () =
       case "a party it cannot read stops it before a battle" unread_party
         "no cards shown after 0 paid, 0 resets, 0 earned";
       case "logs a line for each round" (logged one_reset 1)
-        "Round 1: reset, taking the money failed; 2 down, 90 SP spent; 0 of 1 \
-         rounds paid, 1 resets, 0 money earned.\n\
-         Round 2: paid; 2 down, 90 SP spent; 1 of 1 rounds paid, 1 resets, 100 \
-         money earned.";
+        "Round 1: reset, taking the money failed; 2 down, 90 SP spent, 1 items \
+         used; 0 of 1 rounds paid, 1 resets, 0 money earned.\n\
+         Round 2: paid; 2 down, 90 SP spent, 1 items used; 1 of 1 rounds paid, \
+         1 resets, 100 money earned.";
     ]

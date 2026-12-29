@@ -29,7 +29,8 @@ val live_game_steps :
 type result = {
   money : int;  (** The money held. *)
   fallen : int;  (** The members down when the menu opened. *)
-  sp_spent : int;  (** SP the healing used. *)
+  sp_spent : int;  (** SP the healing used, what items gave back aside. *)
+  items_used : int;  (** Items used from the bag. *)
   sp_found : int;  (** The party's SP together when the menu opened. *)
   sp_left : int;  (** The party's SP together when it closed. *)
   fit : (unit, string) Stdlib.result;

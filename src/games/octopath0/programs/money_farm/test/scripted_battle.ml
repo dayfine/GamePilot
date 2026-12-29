@@ -13,6 +13,7 @@ type beat =
     }
   | Message of Words.message
   | Playing of Member.place list
+  | Spark
   | Nothing
 
 (* Where an open turn's menus are. *)
@@ -122,15 +123,24 @@ let screen game =
   | Message m :: _ -> { blank with words = { no_words with message = Some m } }
   | Playing fallen :: _ ->
       { blank with panel = Some { acting_row = None; fallen } }
+  | Spark :: _ ->
+      {
+        blank with
+        cursor = Some (Commands 0);
+        panel = Some { acting_row = Some 3; fallen = [] };
+      }
   | Nothing :: _ | [] -> blank
 
 (* Time passes only while nothing waits for a press. *)
 let rec await game ~timeout_ms holds =
   let s = screen game in
-  if holds s then Some s
+  if holds s then (
+    if List.nth_opt game.beats 0 = Some Spark then
+      game.beats <- List.tl game.beats;
+    Some s)
   else
     match game.beats with
-    | (Message _ | Playing _ | Nothing) :: (_ :: _ as later) ->
+    | (Message _ | Playing _ | Spark | Nothing) :: (_ :: _ as later) ->
         game.beats <- later;
         await game ~timeout_ms holds
     | _ -> None

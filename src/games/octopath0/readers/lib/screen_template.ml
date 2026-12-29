@@ -5,6 +5,9 @@ type t =
   | Page_main_menu
   | Page_recovery
   | Page_formation
+  | Page_items
+  | Items_tab
+  | Item_name of Healing_item.t
   | Menu_hand
   | Boost_lower
   | Boost_raise
@@ -28,6 +31,10 @@ let all =
       Page_main_menu;
       Page_recovery;
       Page_formation;
+      Page_items;
+      Items_tab;
+      Item_name Sp_plum;
+      Item_name Revive_olive;
       Menu_hand;
       Boost_lower;
       Boost_raise;
@@ -59,6 +66,10 @@ let stem = function
   | Page_main_menu -> "page_main_menu"
   | Page_recovery -> "page_recovery"
   | Page_formation -> "page_formation"
+  | Page_items -> "page_items"
+  | Items_tab -> "items_tab"
+  | Item_name Sp_plum -> "item_sp_plum"
+  | Item_name Revive_olive -> "item_revive_olive"
   | Menu_hand -> "menu_hand"
   | Boost_lower -> "boost_lower"
   | Boost_raise -> "boost_raise"

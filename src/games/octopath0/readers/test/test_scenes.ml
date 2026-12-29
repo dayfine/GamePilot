@@ -39,6 +39,7 @@ let page_text = function
   | Ship_menu.Main -> "main menu"
   | Recovery -> "recovery"
   | Formation -> "formation"
+  | Items -> "items"
 
 let menu_text (m : Ship_menu.t) =
   words
@@ -48,7 +49,14 @@ let menu_text (m : Ship_menu.t) =
        opt Party_member.name m.healer;
        shown "first skill" m.on_first_skill;
      ]
-    @ List.map (fun p -> "hand " ^ Party_member.place_text p) m.card_hands)
+    @ List.map (fun p -> "hand " ^ Party_member.place_text p) m.card_hands
+    @ [
+        shown "healing tab" m.healing_tab;
+        opt (Printf.sprintf "item row %d") m.item_row;
+      ]
+    @ List.map
+        (fun (i, row) -> Printf.sprintf "%s at %d" (Healing_item.name i) row)
+        m.item_rows)
 
 let field_text (f : Field_place.t) =
   words
@@ -110,6 +118,16 @@ let expected =
         ("front-healed", "recovery, 畢烏斯, hand row 1 front");
         ("heal-targets", "recovery, 畢烏斯, hand row 1 front, hand row 3 front");
         ("healer-row", "recovery, 畢烏斯");
+        ("items-first-tab", "items");
+        ("items-tab", "items, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11");
+        ( "items-on-plum",
+          "items, healing tab, item row 6, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
+        ( "items-on-large-plum",
+          "items, healing tab, item row 7, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
+        ( "plum-target",
+          "items, hand row 1 front, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
+        ( "plum-used",
+          "items, hand row 1 front, healing tab, 恢復SP的李子 at 6, 復活的橄欖 at 11" );
         ("main-four-hurt", "main menu, row 3");
         ("revive-row", "recovery, 席亞莎, first skill");
         ("revive-target", "recovery, 席亞莎, hand row 4 front");
