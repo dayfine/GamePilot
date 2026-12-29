@@ -1,8 +1,10 @@
 (** What a walk on timed sticks does when the pictures show it pressed against a
     rock or a wall ({!Visual_stall}), with no place needed: it runs back and
-    aside for a moment, then on as before. Held up again soon, it tries the
-    other side for longer, up to three times the first turn. It always runs, it
-    only turns the left stick, and it has no say while something else steers.
+    aside for a moment, then on as before: away from a wall beside the way
+    first, else to the side of its last turn, or right. Held up again soon, it
+    tries the other side for longer, up to three times the first turn; a turn
+    toward a side to fall from is always as short as the first. It always runs,
+    it only turns the left stick, and it has no say while something else steers.
     GamePilot's own. *)
 
 type t
@@ -19,11 +21,18 @@ val start : t
 (** No turn under way and none tried. *)
 
 val look :
-  t -> restarted:float -> t_ms:float -> steering -> Visual_stall.verdict -> t
-(** One frame's verdict ([restarted]: {!Sv_motion.Walk_pose.restarted}). A stall
-    counts only from when the walk got its own sticks back, from something else
-    or from a turn, or from when the turn began: each has
-    {!Visual_stall.stall_ms} to get the player loose. *)
+  t ->
+  Sv_rules.Route_legs.beside ->
+  restarted:float ->
+  t_ms:float ->
+  steering ->
+  Visual_stall.verdict ->
+  t
+(** One frame's verdict, and what lies beside the way then ([restarted]:
+    {!Sv_motion.Walk_pose.restarted}). A stall counts only from when the walk
+    got its own sticks back, from something else or from a turn, or from when
+    the turn began: each has {!Visual_stall.stall_ms} to get the player loose.
+*)
 
 val turned_deg : t -> restarted:float -> float option
 (** How far the left stick is turned now from the unturned one, in degrees

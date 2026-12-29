@@ -15,7 +15,8 @@ let running = both 0.2
 
 let look ?(restarted = 0.) ?(steering = Turn.Own) ?(bands = still)
     ?(camera_turns = false) wall t_ms =
-  Wall.look wall ~restarted ~t_ms ~camera_turns steering bands
+  Wall.look wall Sv_rules.Route_legs.nothing_beside ~restarted ~t_ms
+    ~camera_turns steering bands
 
 let looks ?restarted ?steering ?bands wall times =
   List.fold_left (look ?restarted ?steering ?bands) wall times
