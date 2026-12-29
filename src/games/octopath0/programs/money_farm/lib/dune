@@ -1,0 +1,3 @@
+(library
+ (name octopath0_money_farm)
+ (public_name gamepilot.octopath0_money_farm))

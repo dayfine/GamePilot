@@ -70,6 +70,12 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 |---|---|---|---|
 | [AutoStory](swsh/autostory.md) | `swsh.autostory` | the Switch | Plays the Sword and Shield story checkpoint by checkpoint to unlock the Crown Tundra DLC. |
 
+### [Octopath Traveler 0](octopath0/README.md)
+
+| Program | Id | Runs on | What it does |
+|---|---|---|---|
+| [Money Farm](octopath0/money_farm.md) | `octopath0.money_farm` | the Switch | Fights battles in one spot for money, resting when needed (skeleton: cannot run yet). |
+
 ### [Nintendo Switch](switch/README.md)
 
 | Program | Id | Runs on | What it does |

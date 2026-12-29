@@ -80,6 +80,8 @@ let bad_plans () =
                   | Ok _ -> None
                   | Error e -> Some (file ^ ": " ^ e))
             | Pokemon_grid -> frlg_plan_error
+            | Octopath0 ->
+                fun file -> Some (file ^ ": octopath0 has no plan format")
             | Bdsp_story -> (
                 fun file ->
                   match Pokemon_engine.Plan_decode.load file with

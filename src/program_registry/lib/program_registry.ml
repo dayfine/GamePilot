@@ -9,6 +9,7 @@ let games =
     Frlg_programs.game;
     Pokemon_home_programs.game;
     Bdsp_programs.game;
+    Octopath0_programs.game;
     Switch_programs.game;
   ]
 
@@ -47,7 +48,7 @@ let lab_game_of_env () = lab_game (lab_game_named ())
 let all =
   Frlg_programs.all @ Plza_programs.all @ Pokemon_home_programs.all
   @ Bdsp_programs.all @ Sv_programs.all @ Swsh_programs.all
-  @ Switch_programs.all ~games
+  @ Octopath0_programs.all @ Switch_programs.all ~games
 
 let short_id p =
   let prefix = p.game.game_id ^ "." in

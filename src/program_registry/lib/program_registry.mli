@@ -39,6 +39,7 @@ type rules =
   | Bdsp_battle_catch
   | Bdsp_story
       (** BDSP AutoStory: Pokémon grid plans, no console runner yet. *)
+  | Octopath0  (** Octopath Traveler 0's programs: no plans or runner yet. *)
 
 (** Shared program grouping across games, shown by [gamepilot programs] and
     recorded in [run.json]. *)
