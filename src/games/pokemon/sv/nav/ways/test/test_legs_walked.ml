@@ -8,12 +8,11 @@ module Walked = Sv_ways.Legs_walked
 
 let bare = { nothing with ground = Some Bare }
 let grass = { nothing with ground = Some Grass }
+let name t = Walked.leg t |> Option.map (fun (leg : leg) -> leg.name)
 
 (* The name of the leg after these pictures. *)
 let after ?(step_ms = 200.) legs pictures =
-  watch Walked.look ~step_ms (Walked.start legs) pictures
-  |> Walked.leg
-  |> Option.map (fun (leg : leg) -> leg.name)
+  watch Walked.look ~step_ms (Walked.start legs) pictures |> name
 
 let is name = is_some_and (equal_to ~printer:Fun.id name)
 let last = leg ~name:"last" (Scene Dialog)
@@ -215,6 +214,35 @@ let test_none_after_the_last_end _ =
   assert_that (after [ leg (In_sight "huts") ] [ (5, huts) ]) is_none;
   assert_that (after [ leg (In_sight "huts") ] [ (9, huts) ]) is_none
 
+let test_back _ =
+  let back pictures by =
+    Walked.back
+      (watch Walked.look (Walked.start river) ~step_ms:200. pictures)
+      ~by
+  in
+  let on_last = [ (1, grass); (6, bare); (5, grass) ] in
+  assert_that (name (back on_last 0)) (is "last");
+  assert_that (name (back on_last 1)) (is "river");
+  assert_that (name (back on_last 2)) (is "slope");
+  assert_that (name (back on_last 9)) (is "slope");
+  assert_that (name (back [] 1)) (is "slope")
+
+let test_on_again_after_going_back _ =
+  let t =
+    watch Walked.look ~step_ms:200. (Walked.start river)
+      [ (1, grass); (6, bare); (5, grass) ]
+  in
+  let again pictures =
+    watch Walked.look ~step_ms:200. (Walked.back t ~by:1) pictures |> name
+  in
+  let first = watch Walked.look ~step_ms:200. in
+  let slope =
+    Walked.back (first (Walked.start river) [ (1, grass); (4, bare) ]) ~by:1
+  in
+  assert_that (name (first slope [ (9, bare) ])) (is "slope");
+  assert_that (again [ (9, grass) ]) (is "river");
+  assert_that (again [ (1, bare); (5, grass) ]) (is "last")
+
 let () =
   run_test_tt_main
     ("legs walked"
@@ -251,4 +279,6 @@ let () =
            "a scene is not ended by pictures"
            >:: test_a_scene_is_not_ended_by_pictures;
            "none after the last end" >:: test_none_after_the_last_end;
+           "back by so many legs" >:: test_back;
+           "on again after going back" >:: test_on_again_after_going_back;
          ])

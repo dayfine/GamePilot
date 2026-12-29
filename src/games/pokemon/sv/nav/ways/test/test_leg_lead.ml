@@ -254,7 +254,6 @@ let test_a_lost_landmark_is_looked_for _ =
   assert_that (after to_huts (unseen 9)) (is 10.);
   assert_that (after to_huts (unseen 11)) (is 60.);
   assert_that (after to_huts [ on_the_left; seconds 11 nothing ]) (is (-60.));
-  assert_that (after to_huts [ seconds 25 nothing ]) (is 0.);
   let from_the_right = { (facing 40.) with sights = [ sight "huts" 5. 15. ] } in
   assert_that
     (after to_huts [ (3, from_the_right); seconds 11 (facing 40.) ])
@@ -359,6 +358,40 @@ let test_a_battle_is_no_time_unseen _ =
   let t = List.fold_left Lead.look (Lead.start to_huts ~came:0.) pictures in
   assert_that (Lead.heading t) (is 10.)
 
+(* Where it runs, and whether it looked in vain. *)
+let looked leg pictures =
+  let t = watch Lead.look ~step_ms:200. (Lead.start leg ~came:0.) pictures in
+  (Lead.heading t, Lead.in_vain t)
+
+let not_yet heading = pair (is heading) (equal_to ~printer:string_of_bool false)
+let in_vain heading = pair (is heading) (equal_to ~printer:string_of_bool true)
+
+let test_never_seen _ =
+  let unseen = [ seconds 11 nothing ] in
+  let right = unseen @ [ seconds 4 (facing 50.) ] in
+  let both = right @ [ seconds 4 (facing (-50.)) ] in
+  assert_that (looked to_huts [ seconds 9 nothing ]) (not_yet 0.);
+  assert_that (looked to_huts unseen) (not_yet 50.);
+  assert_that (looked to_huts right) (not_yet (-50.));
+  assert_that (looked to_huts both) (in_vain 0.);
+  assert_that
+    (looked to_huts_on_the_left
+       [ seconds 4 (facing (-50.)); seconds 11 (facing (-90.)) ])
+    (not_yet (-140.))
+
+let test_not_in_vain_once_it_leads _ =
+  let both =
+    [ seconds 11 nothing; seconds 4 (facing 50.); seconds 4 (facing (-50.)) ]
+  in
+  assert_that (looked to_huts (both @ [ on_the_right ])) (not_yet 10.)
+
+let test_in_vain_only_if_never_seen _ =
+  let searched =
+    [ seconds 11 nothing; seconds 4 (facing 60.); seconds 4 (facing (-40.)) ]
+  in
+  assert_that (looked to_huts (on_the_right :: searched)) (not_yet 10.);
+  assert_that (looked (leg huts) [ seconds 60 nothing ]) (not_yet 0.)
+
 let () =
   run_test_tt_main
     ("leg lead"
@@ -411,4 +444,7 @@ let () =
            >:: test_one_gone_by_is_not_looked_for;
            "not looked for along a wall" >:: test_not_looked_for_along_a_wall;
            "a battle is no time unseen" >:: test_a_battle_is_no_time_unseen;
+           "never seen, it is looked for on both sides" >:: test_never_seen;
+           "not in vain once it leads" >:: test_not_in_vain_once_it_leads;
+           "in vain only if never seen" >:: test_in_vain_only_if_never_seen;
          ])

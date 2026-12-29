@@ -13,5 +13,8 @@ val look : t -> Way_shown.t -> t
     for 0.7 s in every picture that tells, no two of them more than 0.6 s apart.
     A leg that a scene ends stays the last: the scene ends the walk. *)
 
+val back : t -> by:int -> t
+(** On the leg this many before, or else on the first, as if it began here. *)
+
 val leg : t -> Sv_rules.Route_legs.leg option
 (** The leg the player is on; [None] after the last one's end. *)
