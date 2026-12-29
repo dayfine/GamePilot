@@ -74,3 +74,10 @@ val make : legs:leg list -> landmarks:landmark list -> (t, string) result
     leg names a landmark that is not among them, or none names one that is; when
     a leg ends past a landmark it does not pass, or on the ground it must come
     from. *)
+
+val landmarks_of : leg -> string list
+(** The landmarks a leg names: what it runs to or past, and what ends it. *)
+
+val led_from : leg -> side -> neighbour option
+(** What leads the leg from this side of it: a wall it runs along, or the river
+    it runs down to. Only a leg that ends on bare ground runs down to one. *)

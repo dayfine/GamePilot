@@ -5,7 +5,7 @@ type t
 (** What a run has shown of them. *)
 
 val start :
-  (module Landmark_reader.S) list -> Sv_rules.Described_route.cue list -> t
+  (module Landmark_reader.S) list -> Sv_rules.Route_legs.landmark list -> t
 (** Of these landmarks, those that one of the readers finds. *)
 
 val begins : t -> t
@@ -18,5 +18,5 @@ val look : t -> named:string list -> camera:float -> Effects.measurements -> t
 (** A picture of the race, for the landmarks of these names, taken with the
     camera in this direction. *)
 
-val news : t -> (string * Landmark_reader.sight) list * t
+val news : t -> (string * Landmark_sight.t) list * t
 (** Each landmark seen since the last [news], by name, with its newest sight. *)

@@ -1,0 +1,29 @@
+(** Where a walk led by its legs ({!Sv_rules.Route_legs}) runs next: always
+    ahead, the camera turned to where the leg it is on leads. No place is read
+    or counted on. GamePilot's own. *)
+
+type t
+(** A walk's legs, and how far it has come. *)
+
+type read =
+  leg:Sv_rules.Route_legs.leg ->
+  Sv_place.Walk_estimate.t ->
+  Effects.measurements ->
+  Sv_ways.Way_shown.t option
+(** What the newest picture that was read shows, its headings the estimate's;
+    [None] before the first. It may give the same one again. The walk is on this
+    leg: only what the leg names need be looked for. *)
+
+val make : Sv_rules.Route_legs.t -> read:read -> heading:float -> t
+(** Before the first step of the first leg, the camera at this heading. *)
+
+val leg : t -> Sv_rules.Route_legs.leg option
+(** The leg the walk is on; [None] after the last one's end. *)
+
+val opening : t -> Sv_motion.Goal_walk.pose -> Sv_ways.Planned_path.t
+(** The walk's first seconds from here, before anything is read. *)
+
+val source : t -> camera:Way_source.camera -> Way_source.t
+(** The walk's way. A new stretch comes when the leg leads elsewhere than the
+    sticks sent, when they run out and after a flee. It gives up on a leg that
+    took two minutes, battles left out, by its name. *)

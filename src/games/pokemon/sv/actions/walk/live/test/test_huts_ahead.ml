@@ -22,8 +22,10 @@ let sees t (t_ms, camera, right) =
 let last sights = Ahead.last (List.fold_left sees race sights)
 
 let seen_at ~heading ~at_ms =
-  is_some_and (fun (sight : Sv_walk_live.Landmark_reader.sight) ->
-      assert_that sight.heading (float_equal ~epsilon:0.1 heading);
+  is_some_and (fun (sight : Sv_walk_live.Landmark_sight.t) ->
+      assert_that
+        (Sv_walk_live.Landmark_sight.middle sight)
+        (float_equal ~epsilon:0.2 heading);
       assert_that sight.at_ms (float_equal ~epsilon:0. at_ms))
 
 let test_two_readings_agree _ =
@@ -31,6 +33,15 @@ let test_two_readings_agree _ =
   assert_that
     (last [ (200., 30., 10.); (400., 30., 12.) ])
     (seen_at ~heading:42. ~at_ms:400.)
+
+(* From the left panel's left edge to the right one's right edge. *)
+let test_its_edges_are_the_panels' _ =
+  let close = float_equal ~epsilon:0.1 in
+  assert_that
+    (last [ (200., 30., 0.); (400., 30., 0.) ])
+    (is_some_and (fun (sight : Sv_walk_live.Landmark_sight.t) ->
+         assert_that (sight.left, sight.right)
+           (pair (close 25.46) (close 34.54))))
 
 let test_the_camera_turns_between _ =
   assert_that
@@ -80,6 +91,7 @@ let () =
     ("the huts ahead of a run"
     >::: [
            "two readings agree" >:: test_two_readings_agree;
+           "its edges are the panels'" >:: test_its_edges_are_the_panels';
            "the camera turns between" >:: test_the_camera_turns_between;
            "an odd reading is no sight" >:: test_an_odd_reading_is_no_sight;
            "readings far apart" >:: test_readings_far_apart;

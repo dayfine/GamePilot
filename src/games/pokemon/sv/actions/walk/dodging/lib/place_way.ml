@@ -59,12 +59,9 @@ let on_level_ground t estimate ~t_ms =
       Progress.behind (Progress.moved known.progress at) >= places
   | Nowhere, _ | After _, None -> false
 
-let limits_of estimate = Limits.of_delays (Estimate.delays estimate)
-let camera_turned = Way_source.Unknown "the camera is still being turned"
-
 (* By what a picture taken then tells. *)
 let start_after estimate ~t_ms ~taken_ms =
-  let { Limits.ahead_ms; oldest_ms; _ } = limits_of estimate in
+  let { Limits.ahead_ms; oldest_ms; _ } = Start.limits estimate in
   Start.find estimate ~from_ms:(t_ms +. ahead_ms)
     ~until_ms:(taken_ms +. oldest_ms)
 
@@ -108,7 +105,7 @@ let on_by_count t motion (known : So_far.t) (start : Start.t) =
 
 let by_count t known estimate ~t_ms =
   match start_after estimate ~t_ms ~taken_ms:t_ms with
-  | None -> (camera_turned, t)
+  | None -> (Way_source.camera_still_turns, t)
   | Some start ->
       run t known ~asked_ms:t_ms ~by_count:true start
         (on_by_count t (Estimate.motion estimate) known start)
@@ -120,14 +117,14 @@ let without_place t (known : So_far.t) estimate ~why ~t_ms =
     (Way_source.Give_up (Printf.sprintf "no place believed for %.0f s" s), t)
   else if
     Sent_sticks.stands_within (Estimate.sticks estimate) ~from_ms:t_ms
-      ~ms:(limits_of estimate).runs_out_ms
+      ~ms:(Start.limits estimate).runs_out_ms
   then by_count t known estimate ~t_ms
   else (why, t)
 
 (* The way through the places left, as far as one picture is good for. *)
 let on_one_picture t (known : So_far.t) estimate ~taken_ms (start : Start.t) =
   let progress = Progress.moved known.progress start.pose in
-  let { Limits.on_one_picture_ms; _ } = limits_of estimate in
+  let { Limits.on_one_picture_ms; _ } = Start.limits estimate in
   let run_ms = on_one_picture_ms -. (start.at_ms -. taken_ms) in
   legs t (Estimate.motion estimate) start (Progress.left progress)
   |> Option.map (Path.first (Float.to_int run_ms))
@@ -198,7 +195,7 @@ let get_ready t known estimate ~t_ms =
 let after_flee t landing known estimate ~t_ms =
   let ready = t.ready and t = { t with ready = None; in_battle = None } in
   match start_after estimate ~t_ms ~taken_ms:t_ms with
-  | None -> (camera_turned, t)
+  | None -> (Way_source.camera_still_turns, t)
   | Some start ->
       let path =
         match ready with

@@ -453,6 +453,16 @@ let walk ?until m ~wild moves =
       plays (game_steps m)
         { Walk.default with wild; path = Timed_sticks moves; until })
 
+let plays_route ?until ~listeners ~with_way m route =
+  plays
+    (game_steps ~listeners ~with_way m)
+    {
+      Walk.default with
+      wild = Flee_and_go;
+      path = Named_route { route };
+      until;
+    }
+
 let walks_route ?until ~maps ~routes m route =
   let log line = m.lines <- line :: m.lines in
   Session.run (transport m) @@ fun () ->
@@ -464,14 +474,17 @@ let walks_route ?until ~maps ~routes m route =
     Sv_walk_live.Live_place_route.with_way ~delays ~picture ~reader ~legs
       ~routes ~log
   in
-  plays
-    (game_steps ~listeners ~with_way m)
-    {
-      Walk.default with
-      wild = Flee_and_go;
-      path = Named_route { route };
-      until;
-    }
+  plays_route ?until ~listeners ~with_way m route
+
+let by_legs ~readers ~routes m =
+  let log line = m.lines <- line :: m.lines in
+  Sv_walk_live.Live_leg_route.make ~picture ~readers ~routes ~log
+
+let walks_by_legs by_legs m route =
+  let listeners = [ Sv_walk_live.Live_leg_route.listener by_legs ] in
+  let with_way = Sv_walk_live.Live_leg_route.with_way by_legs ~delays in
+  Session.run (transport m) @@ fun () ->
+  plays_route ~listeners ~with_way m route
 
 let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
     ask moves =
