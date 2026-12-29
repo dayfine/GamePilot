@@ -140,7 +140,11 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 06.04-vermilion-gym-surge | Vermilion Gym: Lt. Surge, the THUNDERBADGE, then the Center |
 | 07.01-bike-voucher-and-bicycle | The BIKE VOUCHER from the Fan Club, back north to Cerulean, the BICYCLE, Repels and Escape Ropes |
 | 07.02-route9-to-route10 | East over Route 9 to Route 10's Pokemon Center: the two trees, Alicia, Jeremy and Conner |
-| 08.01-rock-tunnel | Through Rock Tunnel: Ashton, Winston, Martha, Allen, Lenny, Sofia, Dudley, Cooper and Dana |
+| 08.01a-route10-to-rock-tunnel-b1f | Into Rock Tunnel: Ashton, and down the first ladder |
+| 08.01b-rock-tunnel-b1f-south | Rock Tunnel B1F, south side: Winston, Martha and Allen |
+| 08.01c-rock-tunnel-1f-west | Rock Tunnel 1F, west side: Lenny |
+| 08.01d-rock-tunnel-b1f-west | Rock Tunnel B1F, west side: Sofia and Dudley, past Cooper |
+| 08.01e-rock-tunnel-to-route10-south | Rock Tunnel 1F, east side: Dana, and out to Route 10 |
 | 08.02-route10-to-lavender | Route 10 south to Lavender Town's Pokemon Center |
 | 08.03-lavender-to-celadon | Lavender Mart, then west over Route 8 on the Bicycle, the Underground Path, a Pidgey on Route 7, Celadon's Pokemon Center |
 | 09.01-celadon-hideout-lift-key | Celadon Game Corner and the Rocket Hideout down to B4F: the poster guard, the Lift Key Grunt, the LIFT KEY and B3F's Rare Candy |
@@ -206,7 +210,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 6232029086ab -->
+<!-- plans: d1add7196487 -->
 <!-- /generated -->
 
 ## When it stops
@@ -254,7 +258,11 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 06.04-vermilion-gym-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_Gym |
 | 07.01-bike-voucher-and-bicycle | a member knows cut (cut_tree); the cascade badge (cut_tree); money at least ¥2850 (mart); at the start, VermilionCity_PokemonCenter_1F |
 | 07.02-route9-to-route10 | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, CeruleanCity_PokemonCenter_1F |
-| 08.01-rock-tunnel | a member knows cut (cut_tree); the cascade badge (cut_tree); repel at least x4 (use_item); at the start, Route10_PokemonCenter_1F |
+| 08.01a-route10-to-rock-tunnel-b1f | a member knows cut (cut_tree); the cascade badge (cut_tree); repel at least x1 (use_item); at the start, Route10_PokemonCenter_1F |
+| 08.01b-rock-tunnel-b1f-south | repel at least x1 (use_item); at the start, RockTunnel_B1F |
+| 08.01c-rock-tunnel-1f-west | at the start, RockTunnel_1F |
+| 08.01d-rock-tunnel-b1f-west | repel at least x1 (use_item); at the start, RockTunnel_B1F |
+| 08.01e-rock-tunnel-to-route10-south | repel at least x1 (use_item); at the start, RockTunnel_1F |
 | 08.02-route10-to-lavender | at the start, Route10 |
 | 08.03-lavender-to-celadon | money at least ¥6000 (mart); poke-ball at least x5 (capture); at the start, LavenderTown_PokemonCenter_1F |
 | 09.01-celadon-hideout-lift-key | at the start, CeladonCity_PokemonCenter_1F |
