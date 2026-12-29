@@ -8,6 +8,6 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** One [core.find@1] from the picture's top down to the player's knees. *)
 
 val read : Effects.measurements -> Switch.Native_box.t option
-(** The box around the patch. A Pokémon or a stone before it can cut it, and the
-    box is then around the larger piece. [None] without one or without the
-    probe. *)
+(** The box around the patch. A Pokémon or a stone before it can cut it: the box
+    is then around the largest piece that is still that flat. [None] when none
+    is, as with ground seen up a slope, or without the probe. *)

@@ -7,10 +7,12 @@ let bare_ground =
 
 let least_area = 1200.
 
-(* Smaller than the patch is high from afar, larger than flowers and stones. *)
+(* Smaller than the patch is high from afar, larger than far flowers and
+   stones. *)
 let least_side = 6.
 
-(* Ground seen along the lawn lies flat; a rock or a Girafarig stands. *)
+(* Ground seen along the lawn lies flat; an earth bank, a tree's trunk and hair,
+   which can have its colour, stand. *)
 let least_width_by_height = 2.7
 
 let down_to_the_knees : Switch.Native_box.t =

@@ -244,7 +244,7 @@ let known_defects =
       [
         ("main_menu", 2); ("new-game", 4); ("remember-moves", 1); ("starter", 1);
       ];
-    defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
+    defect "Lock_plate" "a dark pill-sized patch reads as the level pill"
       [
         ("alert-mark-shade", 1);
         ("bare-patch", 1);

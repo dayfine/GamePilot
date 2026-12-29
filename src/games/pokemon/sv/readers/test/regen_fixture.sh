@@ -798,13 +798,19 @@ mkdir -p "$bp_dir/shifted"
 "_build/default/$here/write_probe_spec.exe" bare-patch > "$bp_dir/spec.json"
 bp_images="
   $(cd "$here" && ls images/bare-patch/*.jpg)
+  images/floor-underfoot/boulder-face.jpg
+  images/floor-underfoot/river-bed-sunlit-bank.jpg
   images/grass-ahead/lawn-below-ramp.jpg
   images/grass-ahead/river-ahead.jpg
   images/grass-ahead/rocky-ramp.jpg
+  images/lone-tree/whole-tree-ahead.jpg
   images/overworld-pokemon/girafarig-at-edge.jpg
   images/overworld-pokemon/girafarig-straight-ahead.jpg
   images/overworld-pokemon/none-boulder-shoulder.jpg
-  images/standout-pokemon/girafarig-beside-player.jpg
+  images/overworld-pokemon/none-stream-subtitle.jpg
+  images/standout-pokemon/girafarig-by-arven.jpg
+  images/standout-pokemon/girafarig-low-in-sun.jpg
+  images/standout-pokemon/raichu-before-rock.jpg
   images/standout-pokemon/talonflame-by-nemona.jpg
   images/standout-pokemon/venomoth-and-arven-leaping.jpg
   images/walkable-ground/open-meadow.jpg
