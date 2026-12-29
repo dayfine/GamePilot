@@ -158,7 +158,7 @@ let recovery ?(on_first_skill = false) ?(hands = []) healer =
 
 let formation hand = menu Formation (fun m -> { m with card_hands = [ hand ] })
 
-(* The bag's healing tab, with the farm's items on their rows. *)
+(* The bag's healing tab, with the items this reader knows on their rows. *)
 let bag ?item_row ?(hands = []) () =
   menu Items (fun m ->
       {
@@ -313,6 +313,25 @@ let cards_only_on_the_menu fixture =
     (is_ok_and_holds
        (field misread (equal_to ~printer:(String.concat ", ") [])))
 
+(* The money reads on menu scenes only: in battle a member's HP is in its box. *)
+let money_only_on_the_menu fixture =
+  let misread frames =
+    List.filter_map
+      (fun (frame : Scenes.scene_frame) ->
+        let m : Effects.measurements =
+          { seq = 0; t_ms = 0.; probes = frame.probes }
+        in
+        match Party_cards.money ~cast m with
+        | Some money when frame.theme <> "menu" ->
+            Some (Printf.sprintf "%s: %d" frame.path money)
+        | _ -> None)
+      frames
+  in
+  "money, " ^ fixture >:: fun _ ->
+  assert_that (load fixture)
+    (is_ok_and_holds
+       (field misread (equal_to ~printer:(String.concat ", ") [])))
+
 (* A picture scoring in this band would make the 0.75 threshold a guess. The
    hands do on battle frames, but are read only on their own page, so they are
    split by the page instead of by the score; a high "no" is another page's
@@ -379,5 +398,7 @@ let () =
            every_theme ~same:same_but_unread_panel "shifted";
            cards_only_on_the_menu "scenes";
            cards_only_on_the_menu "shifted";
+           money_only_on_the_menu "scenes";
+           money_only_on_the_menu "shifted";
            "headroom" >:: headroom;
          ])

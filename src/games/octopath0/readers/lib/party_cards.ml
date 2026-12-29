@@ -47,8 +47,10 @@ let pixels ~picture id box =
   | Some box -> [ Wire.gray_pixels_probe ~id ~box ~delivery:Latest ]
   | None -> []
 
+let money_probe ~picture = pixels ~picture money_id money_box
+
 let number_probes ~picture =
-  pixels ~picture money_id money_box
+  money_probe ~picture
   @ List.concat_map
       (fun p ->
         pixels ~picture (id "hp" p) (on_card p layout.hp)
@@ -103,4 +105,7 @@ let cards ~cast m =
   Option.bind (members ~cast m) (fun members ->
       all_of (card members) Party_place.all)
 
-let money m = Option.bind (picture m money_id) Card_digits.number
+(* In battle a member's HP stands in the money's box, so the cards must show. *)
+let money ~cast m =
+  Option.bind (members ~cast m) (fun _ ->
+      Option.bind (picture m money_id) Card_digits.number)

@@ -21,7 +21,7 @@ type t = {
   healing_tab : bool;  (** The bag shows its tab of healing items. *)
   item_row : int option;  (** The hand's row in the bag's list, 0 at the top. *)
   item_rows : (Healing_item.t * int) list;
-      (** The rows of the {!Healing_item} items; a plum's is the larger plum's
+      (** The rows of the {!Healing_item} items; an item's is its larger kind's
           when the small ones are used up. *)
 }
 (** The menu on one frame. *)
