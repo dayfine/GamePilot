@@ -63,14 +63,23 @@ let hazard ~where obj =
       let+ points = points ~where obj in
       { id; kind; points }
 
-type ground = { set : string; hazards : hazard list }
+let floor ~where obj =
+  let* name = F.string_opt ~where "floor" obj in
+  match name with
+  | None -> Ok Lawn
+  | Some name ->
+      Option.to_result (floor_of_name name)
+        ~none:(where ^ "floor is \"lawn\" or \"cave\".")
+
+type ground = { set : string; floor : floor; hazards : hazard list }
 
 let ground ~where json =
   let* obj = the_file ~where json in
-  let* () = known_fields_only ~where [ "maps"; "hazards" ] obj in
+  let* () = known_fields_only ~where [ "maps"; "floor"; "hazards" ] obj in
   let* set = F.string ~where "maps" obj in
+  let* floor = floor ~where obj in
   let+ hazards = F.required_records ~where "hazards" obj hazard in
-  { set; hazards }
+  { set; floor; hazards }
 
 let is_file_name name =
   name <> ""
@@ -95,7 +104,7 @@ let route_fields =
 let route ~where ~ground json =
   let* obj = the_file ~where json in
   let* () = known_fields_only ~where route_fields obj in
-  let* { set; hazards } = ground_named ~where ~ground obj in
+  let* { set; floor; hazards } = ground_named ~where ~ground obj in
   let* read_by = read_by ~where obj ~set in
   let* from = from ~where obj in
   let* via = F.required_records ~where "via" obj place in
@@ -106,4 +115,14 @@ let route ~where ~ground json =
   let+ described = Described_route_decode.described ~where obj in
   let via = List.map (fun place -> place.at) via and goal = goal.at in
   let unplaced_ms = unplaced_s *. ms_per_s in
-  { read_by; from; via; goal; hazards; level_ground; unplaced_ms; described }
+  {
+    read_by;
+    from;
+    via;
+    goal;
+    floor;
+    hazards;
+    level_ground;
+    unplaced_ms;
+    described;
+  }

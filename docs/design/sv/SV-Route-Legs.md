@@ -18,8 +18,9 @@ Under `src/games/pokemon/sv/programs/autostory/`:
   points found in the picture. `ground` names the ground it runs over. Then come the places from the
   start (`from`, `via`, `goal`), how long it may run with no place believed (`unplaced_s`), and the
   same walk as a person would describe it (`described`).
-- `grounds/<name>.json`: what stands on an area's plane (rocks, drops, walls), and the id of the
-  set of `maps` that has this plane. Every route over the area names this one file.
+- `grounds/<name>.json`: what stands on an area's plane (rocks, drops, walls), what its `floor` is
+  (`"lawn"`, also when left out, or `"cave"`), and the id of the set of `maps` that has this plane.
+  Every route over the area names this one file.
 
 ```json
 {

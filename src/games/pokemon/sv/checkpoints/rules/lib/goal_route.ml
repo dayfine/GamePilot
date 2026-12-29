@@ -9,6 +9,13 @@ let hazard_kind_of_name = function
   | "wall" -> Some Wall
   | _ -> None
 
+type floor = Lawn | Cave
+
+let floor_of_name = function
+  | "lawn" -> Some Lawn
+  | "cave" -> Some Cave
+  | _ -> None
+
 type level_ground = Nowhere | After of int
 type read_by = Maps of { set : string }
 
@@ -17,6 +24,7 @@ type t = {
   from : pose;
   via : point list;
   goal : point;
+  floor : floor;
   hazards : hazard list;
   level_ground : level_ground;
   unplaced_ms : float;
