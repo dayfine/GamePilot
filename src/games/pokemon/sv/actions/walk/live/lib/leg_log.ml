@@ -105,8 +105,9 @@ let saw t (m : Effects.measurements) =
       look_for_landmarks walk m
   | Some _ | None -> ()
 
-let landmark_line walk (name, (sight : Landmark_reader.sight)) =
-  Printf.sprintf "%s at heading %.0f at %.0f ms, %s" name sight.heading
+let landmark_line walk (name, (sight : Landmark_sight.t)) =
+  Printf.sprintf "%s at heading %.0f at %.0f ms, %s" name
+    (Landmark_sight.middle sight)
     sight.at_ms
     (place walk ~t_ms:sight.at_ms)
 

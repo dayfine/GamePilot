@@ -3,7 +3,7 @@
 open OUnit2
 open Matchers
 module Ahead = Sv_walk_live.Landmarks_ahead
-module Reader = Sv_walk_live.Landmark_reader
+module Sight = Sv_walk_live.Landmark_sight
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -14,8 +14,8 @@ let probe id =
    holds. It is sure of what a picture with its own shows, straight ahead. *)
 module Made_up (Kind : sig
   val name : string
-end) : Reader.S = struct
-  type t = { begun : bool; seen : Reader.sight option }
+end) : Sv_walk_live.Landmark_reader.S = struct
+  type t = { begun : bool; seen : Sight.t option }
 
   let read_by = Kind.name
   let none = { begun = false; seen = None }
@@ -26,7 +26,7 @@ end) : Reader.S = struct
 
   let look t ~camera (m : Effects.measurements) =
     if List.mem_assoc Kind.name m.probes then
-      { t with seen = Some { heading = camera; at_ms = m.t_ms } }
+      { t with seen = Some { left = camera; right = camera; at_ms = m.t_ms } }
     else t
 
   let last t = t.seen
@@ -82,9 +82,9 @@ let test_only_the_readers_of_those_named _ =
 let test_a_reader_asks_nothing_of_its_own_before_a_race _ =
   asks [ "of every kind"; "of every kind" ] ~named:everything (start ())
 
-let sight name heading at_ms (seen, (sight : Reader.sight)) =
+let sight name heading at_ms (seen, (sight : Sight.t)) =
   assert_that seen (text name);
-  assert_that sight.heading (float_equal ~epsilon:0. heading);
+  assert_that sight.left (float_equal ~epsilon:0. heading);
   assert_that sight.at_ms (float_equal ~epsilon:0. at_ms)
 
 let both = [ "tree_reader"; "beam_reader" ]

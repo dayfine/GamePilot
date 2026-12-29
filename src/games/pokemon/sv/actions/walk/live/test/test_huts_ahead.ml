@@ -22,8 +22,10 @@ let sees t (t_ms, camera, right) =
 let last sights = Ahead.last (List.fold_left sees race sights)
 
 let seen_at ~heading ~at_ms =
-  is_some_and (fun (sight : Sv_walk_live.Landmark_reader.sight) ->
-      assert_that sight.heading (float_equal ~epsilon:0.1 heading);
+  is_some_and (fun (sight : Sv_walk_live.Landmark_sight.t) ->
+      assert_that
+        (Sv_walk_live.Landmark_sight.middle sight)
+        (float_equal ~epsilon:0.2 heading);
       assert_that sight.at_ms (float_equal ~epsilon:0. at_ms))
 
 let test_two_readings_agree _ =

@@ -2,12 +2,6 @@
     new kind is a module of this shape, given to {!Landmarks_ahead.start}.
     GamePilot's own. *)
 
-type sight = {
-  heading : float;  (** degrees on the ground, right of its ahead *)
-  at_ms : float;  (** of the picture it was seen in *)
-}
-(** Which way the landmark lies. *)
-
 (** One kind's reader. *)
 module type S = sig
   type t
@@ -28,6 +22,6 @@ module type S = sig
   val look : t -> camera:float -> Effects.measurements -> t
   (** A picture of the race, taken with the camera in this direction. *)
 
-  val last : t -> sight option
+  val last : t -> Landmark_sight.t option
   (** The newest it is sure of. *)
 end
