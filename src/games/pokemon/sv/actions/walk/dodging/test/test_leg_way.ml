@@ -204,17 +204,21 @@ let left_is_from_where_the_camera_is _ =
     (List.rev (runs (answers t over look)) |> List.hd)
     (leads_to (-50.))
 
-let asks_for_the_leg_it_is_on _ =
+(* What to give as [asked], and the legs it was given, one after the other. *)
+let asked_for () =
   let legs = ref [] in
   let asked (leg : Legs.leg) =
     if List.nth_opt !legs 0 <> Some leg.name then legs := leg.name :: !legs
   in
+  (asked, fun () -> List.rev !legs)
+
+let asks_for_the_leg_it_is_on _ =
+  let asked, legs = asked_for () in
   let t = lead ~asked two_legs in
   let over = every_100_ms ~from_ms:1_000. ~to_ms:2_500. in
   ignore (answers t over (grass_and_huts_at 0.));
   let name = equal_to ~printer:Fun.id in
-  assert_that (List.rev !legs)
-    (elements_are [ name "over there"; name "to the huts" ])
+  assert_that (legs ()) (elements_are [ name "over there"; name "to the huts" ])
 
 (* One picture alone may be wrong, however often it is given. *)
 let the_same_picture_counts_once _ =
@@ -282,35 +286,24 @@ let each_leg_has_its_own_two_minutes _ =
 
 let on_bare : Legs.until = On_ground { ground = Bare; after = None }
 
-(* On bare ground from the start, so the first two legs end at once; the camera
-   is at 5 degrees as the second begins. *)
+(* On bare ground from the start, so the first three legs end at once. *)
 let ends_too_early ~asked =
   let first = leg "on" ~go:(To_the Right) on_bare in
   let second = leg "down" ~go:(To_the Right) on_bare in
-  lead ~asked (route ~landmarks:[ "huts" ] [ first; second; to_the_huts ])
+  let third = leg "over" ~go:(To_the Right) on_bare in
+  lead ~asked
+    (route ~landmarks:[ "huts" ] [ first; second; third; to_the_huts ])
 
-let goes_back_a_leg_then_two _ =
-  let legs = ref [] in
-  let asked (leg : Legs.leg) =
-    if List.nth_opt !legs 0 <> Some leg.name then legs := leg.name :: !legs
-  in
+let goes_back_a_leg_then_two_then_three _ =
+  let asked, legs = asked_for () in
   let t = ends_too_early ~asked in
-  let times = every_100_ms ~from_ms:1_000. ~to_ms:50_000. in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:65_000. in
   ignore (answers_ahead t times nothing);
-  let name = equal_to ~printer:Fun.id in
-  let huts = name "to the huts" in
-  assert_that (List.rev !legs)
-    (elements_are
-       [
-         name "on";
-         name "down";
-         huts;
-         name "down";
-         huts;
-         name "on";
-         name "down";
-         huts;
-       ])
+  let huts = "to the huts" in
+  let all = [ "on"; "down"; "over"; huts ] in
+  let back = [ "over"; huts; "down"; "over"; huts ] @ all in
+  assert_that (legs ())
+    (elements_are (List.map (equal_to ~printer:Fun.id) (all @ back)))
 
 (* On grass by then, the leg goes on, and to the side it went to before. *)
 let runs_the_leg_again_from_its_heading _ =
@@ -321,15 +314,11 @@ let runs_the_leg_again_from_its_heading _ =
   let runs =
     runs (answers_ahead t on_grass { nothing with ground = Some Grass })
   in
-  assert_that (List.hd (List.rev runs)) (leads_to 180.)
+  assert_that (List.hd (List.rev runs)) (leads_to (-90.))
 
 let gives_up_after_three_times_back _ =
   let t = ends_too_early ~asked:ignore in
   let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
-  let long = [ batch [ ahead 400_000 ] ] in
-  let given_up =
-    List.filter (function Source.Give_up _ -> true | _ -> false)
-  in
   let early = answers_ahead t ~batches:long (until 1_000. 65_000.) nothing in
   assert_that (given_up early) is_empty;
   let late = answers_ahead t ~batches:long (until 65_100. 85_000.) nothing in
@@ -383,7 +372,8 @@ let () =
            >:: gives_up_with_pictures_far_apart;
            "a battle is not counted" >:: a_battle_is_not_counted;
            "it runs at once after a flee" >:: runs_at_once_after_a_flee;
-           "it goes back a leg, then two" >:: goes_back_a_leg_then_two;
+           "it goes back a leg, then two, then three"
+           >:: goes_back_a_leg_then_two_then_three;
            "it runs the leg again from its heading"
            >:: runs_the_leg_again_from_its_heading;
            "it gives up after three times back"

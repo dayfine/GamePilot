@@ -8,12 +8,11 @@ module Walked = Sv_ways.Legs_walked
 
 let bare = { nothing with ground = Some Bare }
 let grass = { nothing with ground = Some Grass }
+let name t = Walked.leg t |> Option.map (fun (leg : leg) -> leg.name)
 
 (* The name of the leg after these pictures. *)
 let after ?(step_ms = 200.) legs pictures =
-  watch Walked.look ~step_ms (Walked.start legs) pictures
-  |> Walked.leg
-  |> Option.map (fun (leg : leg) -> leg.name)
+  watch Walked.look ~step_ms (Walked.start legs) pictures |> name
 
 let is name = is_some_and (equal_to ~printer:Fun.id name)
 let last = leg ~name:"last" (Scene Dialog)
@@ -221,7 +220,6 @@ let test_back _ =
       (watch Walked.look (Walked.start river) ~step_ms:200. pictures)
       ~by
   in
-  let name t = Option.map (fun (leg : leg) -> leg.name) (Walked.leg t) in
   let on_last = [ (1, grass); (6, bare); (5, grass) ] in
   assert_that (name (back on_last 0)) (is "last");
   assert_that (name (back on_last 1)) (is "river");
@@ -235,19 +233,13 @@ let test_on_again_after_going_back _ =
       [ (1, grass); (6, bare); (5, grass) ]
   in
   let again pictures =
-    watch Walked.look ~step_ms:200. (Walked.back t ~by:1) pictures
-    |> Walked.leg
-    |> Option.map (fun (leg : leg) -> leg.name)
+    watch Walked.look ~step_ms:200. (Walked.back t ~by:1) pictures |> name
   in
   let first = watch Walked.look ~step_ms:200. in
   let slope =
     Walked.back (first (Walked.start river) [ (1, grass); (4, bare) ]) ~by:1
   in
-  assert_that
-    (Option.map
-       (fun (leg : leg) -> leg.name)
-       (Walked.leg (first slope [ (9, bare) ])))
-    (is "slope");
+  assert_that (name (first slope [ (9, bare) ])) (is "slope");
   assert_that (again [ (9, grass) ]) (is "river");
   assert_that (again [ (1, bare); (5, grass) ]) (is "last")
 

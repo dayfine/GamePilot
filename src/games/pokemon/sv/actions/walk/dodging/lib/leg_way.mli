@@ -2,9 +2,10 @@
     ahead, the camera turned to where the leg it is on leads. No place is read
     or counted on.
 
-    A leg whose landmark never shows sends the walk back to the start of the leg
-    before, the next time two legs back and then three. After that the walk
-    gives up, by the leg's name. GamePilot's own. *)
+    When a search for a leg's landmark was in vain
+    ({!Sv_ways.Leg_lead.in_vain}), the player runs on from there by the leg
+    before, the next time by the one two before and then three, or else by the
+    first. After that the walk gives up, by the leg's name. GamePilot's own. *)
 
 type t
 (** A walk's legs, and how far it has come. *)

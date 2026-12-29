@@ -16,14 +16,16 @@ val start : Sv_rules.Route_legs.leg -> came:float -> t
 val look : t -> Way_shown.t -> t
 (** After this picture, the next in time. A heading is the middle one of at
     least three readings within a second. What is beside the way counts once the
-    camera is half round to the side the leg sets off to; within 10 degrees of
-    the camera it leaves the heading the camera's. *)
+    camera is half round to the side the leg sets off to; where it leads within
+    10 degrees of the camera, the heading is the camera's. *)
 
 val in_vain : t -> bool
-(** Its landmark never led, and the search for it on both sides has ended. *)
+(** Its landmark never led, and the search for it has ended: first to the side
+    the leg sets off to, or else to the right, and then to the other. *)
 
 val heading : t -> float
-(** Where to run, in degrees. Past a landmark: the end of it on the open side.
-    Nothing read yet: on as before, or square to the side the leg sets off to
-    (for a landmark, first 3 seconds half round). Nothing read any more: on by
-    the last. *)
+(** Where to run, in degrees: past a landmark, the end of it on the open side.
+    With nothing read yet, on as before, or square to the side the leg sets off
+    to: half round first if it runs to or past a landmark, and square after 3
+    seconds of looking to that side. With nothing read any more, on by the last.
+*)

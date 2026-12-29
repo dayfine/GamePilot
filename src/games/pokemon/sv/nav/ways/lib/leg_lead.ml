@@ -13,7 +13,7 @@ type search = {
   looks : float list;  (** the one the player runs at first *)
   looked_ms : float;  (** with the camera there *)
   then_to : float;
-  in_vain : bool;  (** if it ends with nothing found *)
+  then_in_vain : bool;  (** whether it was, once it ends *)
 }
 
 (* Where the landmark led last. *)
@@ -31,7 +31,7 @@ type t = {
   recent : lead list;  (** newest first *)
   last_lead : last_lead option;  (** [None] until its landmark leads *)
   unled_ms : float;  (** of pictures since the count last began *)
-  in_vain : bool;
+  in_vain : bool;  (** once the search for one that never led ends *)
   heading : float;
 }
 
@@ -81,7 +81,8 @@ let start (leg : Legs.leg) ~came =
         let half_round = turned side search_deg in
         let then_to = turned side side_deg in
         let looks = [ half_round ] in
-        (half_round, Some { looks; looked_ms = 0.; then_to; in_vain = false })
+        ( half_round,
+          Some { looks; looked_ms = 0.; then_to; then_in_vain = false } )
   in
   {
     leg;
@@ -190,7 +191,7 @@ let begun t { toward; on; _ } =
       looks = [ look on; look (other on) ];
       looked_ms = 0.;
       then_to = toward;
-      in_vain = Option.is_none t.last_lead;
+      then_in_vain = Option.is_none t.last_lead;
     }
   in
   { t with search = Some search; heading = look on }
@@ -210,7 +211,7 @@ let searched t (look : Way_shown.t) search =
         t with
         search = None;
         unled_ms = 0.;
-        in_vain = search.in_vain;
+        in_vain = search.then_in_vain;
         heading = search.then_to;
       }
 
