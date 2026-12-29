@@ -257,5 +257,8 @@ let live_game_steps ~log ~cast ~names ~picture =
         ~what:"the party's cards" (Cards.cards ~cast);
     read_members =
       reading name_probes ~what:"the party's names" (Cards.members ~cast);
-    read_money = reading number_probes ~what:"the money" Cards.money;
+    read_money =
+      reading
+        (name_probes @ Cards.money_probe ~picture)
+        ~what:"the money" (Cards.money ~cast);
   }
