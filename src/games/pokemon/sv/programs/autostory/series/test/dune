@@ -1,6 +1,6 @@
 (test
- (name test_place_routes)
- (modules test_place_routes)
+ (name test_named_routes)
+ (modules test_named_routes)
  (deps
   (glob_files ../../routes/*.json)
   (glob_files ../../grounds/*.json))
@@ -12,7 +12,26 @@
   gamepilot.sv_motion
   gamepilot.sv_ways
   gamepilot.sv_dodging
+  gamepilot.sv_plan_format
   gamepilot.sv_engine
+  gamepilot.sv_autostory_series))
+
+(test
+ (name test_route_walks)
+ (modules test_route_walks)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.session
+  gamepilot.engine_run
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_place
+  gamepilot.sv_dodging
+  gamepilot.sv_walk_live
+  gamepilot.sv_plan_format
   gamepilot.sv_autostory_series))
 
 (test

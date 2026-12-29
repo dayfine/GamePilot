@@ -21,10 +21,10 @@ type t = {
       (** Both games' HOME tile art PNG bytes, to tell which one runs. *)
   place_maps : string -> Sv_walk_live.Point_map_files.t option;
       (** The maps to read a checkpoint's places in, by the checkpoint's id
-          ({!Place_map_dir}): its routes' set, or with no such route the only
-          set held. *)
-  place_routes : (string * Sv_rules.Goal_route.t) list;
-      (** The routes walked by those places ({!Place_routes}). *)
+          ({!Place_map_dir}): the set of its routes by places, or with none the
+          only set held. *)
+  routes : (string * Named_routes.route) list;
+      (** The routes the plans' walks name, by their names. *)
 }
 (** Templates and choices read before claiming the console. *)
 
