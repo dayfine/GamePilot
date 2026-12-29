@@ -38,7 +38,8 @@ let by_size ~tilt x (mark : Sv_readers.Curious_mark.mark) =
    distance. In seconds of running ahead. *)
 let told_by_feet = 2.
 
-let under_curious ~tilt pokemon (mark : Sv_readers.Curious_mark.mark) =
+let under_curious ?downhill ~tilt pokemon (mark : Sv_readers.Curious_mark.mark)
+    =
   let x, _ = Sv_readers.Curious_mark.centre mark in
   let read (s : Sv_readers.Overworld_pokemon.sighting) =
     let middle, bottom = Sv_readers.Overworld_pokemon.feet s in
@@ -47,6 +48,8 @@ let under_curious ~tilt pokemon (mark : Sv_readers.Curious_mark.mark) =
   if List.exists read pokemon then None
   else
     let by_size = by_size ~tilt x mark in
-    match Tilted_camera.on_ground ~tilt (x, mark.y +. (2. *. mark.h)) with
+    match
+      Tilted_camera.on_ground ?downhill ~tilt (x, mark.y +. (2. *. mark.h))
+    with
     | Some by_feet when by_feet.ahead <= told_by_feet -> Some by_feet
     | Some _ | None -> Some by_size

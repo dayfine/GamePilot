@@ -182,7 +182,7 @@ let played ?judges ?(stops = false) ?second_walk
          ~screen_of:(fun _ -> screen)
          ~floor:(ref Sv_walk_live.Settled_floor.start)
          [ ahead ]
-         ~walk:{ estimate; course = (fun ~t_ms:_ -> None) }
+         ~walk:{ estimate; course = (fun ~t_ms:_ -> None); downhill = false }
          ~probes:[] ~started:(started estimate) ~stop:(stop reader estimate)
          ~keep:None
         : bool);

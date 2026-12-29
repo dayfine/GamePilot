@@ -69,3 +69,7 @@ val with_walk : t -> state -> t
 val last_seen_ms : t -> float
 (** When it was last seen to run: at its last picture of the overworld, or as it
     began when none came. *)
+
+val left_overworld : t -> now:float -> bool
+(** Whether the overworld has gone from the pictures by [now]: a door took the
+    player, or a loading screen, or a battle is opening. *)

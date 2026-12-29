@@ -64,7 +64,7 @@ let at_the_start =
 
 let race_over ?(floor = ref Settled.start) ?(frame = frame)
     ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep ?(listeners = [])
-    ?(probes = []) ?(sent = []) ~stop () =
+    ?(probes = []) ?(sent = []) ?(downhill = false) ~stop () =
   let own = probes in
   let clock = ref 0. and probes = ref [] in
   let started_at = ref [] and held = ref [] in
@@ -110,6 +110,7 @@ let race_over ?(floor = ref Settled.start) ?(frame = frame)
         {
           estimate = ref (List.fold_left Estimate.sent at_the_start sent);
           course = (fun ~t_ms:_ -> None);
+          downhill;
         }
       ~probes:own
       ~started:(fun t -> started_at := t :: !started_at)
@@ -153,14 +154,24 @@ let test_stop_sees_the_frame's_pokemon_and_marks _ =
                  (Sv_readers.Walkable_ground.read frame))));
       assert_that s.things (is_some_and (equal_to shown))
 
-let things_seen ?sent frame =
+let things_seen ?sent ?downhill frame =
   let seen = ref None in
   let stop _ (s : Sv_avoid.Seen_on_run.t) =
     seen := s.things;
     true
   in
-  ignore (race_over ~frame ?sent ~stop () : raced);
+  ignore (race_over ~frame ?sent ?downhill ~stop () : raced);
   Option.get !seen
+
+let test_stop_sees_them_farther_off_downhill _ =
+  let ahead downhill =
+    List.map
+      (fun (p : Sv_avoid.Overworld_camera.pokemon) -> p.ahead)
+      (things_seen ~downhill frame).pokemon
+  in
+  let level = ahead false in
+  assert_that level (size_is 1);
+  assert_that (ahead true) (each (gt (module Float_ord) (List.hd level)))
 
 (* One near the player that may be a Pokémon, and a "?" with none under it. *)
 let test_stop_sees_what_is_doubtful_and_certain _ =
@@ -411,6 +422,8 @@ let () =
     >::: [
            "stop sees the frame's Pokémon, marks and ground"
            >:: test_stop_sees_the_frame's_pokemon_and_marks;
+           "stop sees them farther off downhill"
+           >:: test_stop_sees_them_farther_off_downhill;
            "stop sees what is doubtful and what is certain"
            >:: test_stop_sees_what_is_doubtful_and_certain;
            "wild Pokémon are looked for by the floor"

@@ -109,3 +109,7 @@ let runs_on t =
 
 let with_walk t walk = { t with walk }
 let last_seen_ms t = Float.max t.batch.began_ms t.last_frame_ms
+
+(* Out of the pictures for this long, it has gone. *)
+let left_overworld_ms = 300.
+let left_overworld batch ~now = now -. last_seen_ms batch > left_overworld_ms

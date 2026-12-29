@@ -21,15 +21,19 @@ val view : tilt:float -> view
     it looks down. *)
 
 val ground_position :
-  tilt:float -> Sv_readers.Overworld_pokemon.sighting -> pokemon
-(** Where a sighting stands, the camera tilted down by [tilt] degrees: by its
-    feet's row on level ground, kept within the depths its height on screen
-    allows (one on lower or higher ground, or in the air, is drawn too low or
-    too high). For feet above the horizon its height alone. *)
+  ?downhill:bool ->
+  tilt:float ->
+  Sv_readers.Overworld_pokemon.sighting ->
+  pokemon
+(** Where a sighting stands, the camera looking down by [tilt] degrees: by its
+    feet on level ground, or on ground that falls ahead of the player when
+    [downhill] (false if not given), kept within the depths its height on screen
+    allows. For feet {!on_ground} places nowhere, by its height alone. *)
 
-val on_ground : tilt:float -> float * float -> pokemon option
-(** Where the ray through a pixel of the 1920x1080 frame meets level ground;
-    none when it does not come down, or too gently to tell where. *)
+val on_ground : ?downhill:bool -> tilt:float -> float * float -> pokemon option
+(** Where the ray through a pixel of the 1920x1080 frame meets that ground; none
+    when it does not come down to it, or too gently to tell where, or when the
+    camera would stand under that ground. *)
 
 val at_depth : tilt:float -> float -> float -> pokemon
 (** [at_depth ~tilt u depth] is what shows in the frame's column [u], halfway

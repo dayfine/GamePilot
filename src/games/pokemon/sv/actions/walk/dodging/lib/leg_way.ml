@@ -165,6 +165,11 @@ let on_level_ground t =
   | Some { leg; _ } -> Option.is_none leg.slope
   | None -> false
 
+let downhill t =
+  Option.fold ~none:false
+    ~some:(fun { leg; _ } -> leg.Legs.slope = Some Down)
+    t.on_leg
+
 let beside t =
   Option.fold ~none:Legs.nothing_beside
     ~some:(fun { leg; _ } -> leg.Legs.beside)
@@ -199,6 +204,7 @@ let rec source t ~camera : Way_source.t =
         { answer; estimate; next = source t ~camera });
     course = (fun _ ~t_ms:_ -> heading t);
     on_level_ground = (fun _ ~t_ms:_ -> on_level_ground t);
+    downhill = downhill t;
     beside = beside t;
     ground = [];
     camera;

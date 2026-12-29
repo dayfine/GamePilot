@@ -11,10 +11,12 @@ let is want = equal_to ~printer:string_of_bool want
 let near = float_equal ~epsilon:0.06
 
 (* It sets off on 3 s ahead, and asks this source. *)
-let asks ?course ?(camera = Source.camera_left_alone) ?(opening = 3_000) script
-    answer =
+let asks ?course ?downhill ?(camera = Source.camera_left_alone)
+    ?(opening = 3_000) script answer =
   walk script
-    (asking (Made_up_source.source ?course ~camera answer) [ ahead opening ])
+    (asking
+       (Made_up_source.source ?course ?downhill ~camera answer)
+       [ ahead opening ])
 
 let silent _ = Source.Nothing_new
 
@@ -136,6 +138,13 @@ let its_course_is_told _ =
   let walk = asks ~course:30. script silent in
   assert_that walk.courses
     (elements_are [ is_some_and (near 30.); is_some_and (near 30.) ])
+
+(* In the races it runs in and in the one that waits for what opened. *)
+let is_told_that_it_is_downhill _ =
+  let script = { quiet with gone = (fun t_ms -> t_ms > 1_000.) } in
+  let told downhill = (asks ?downhill script silent).downhill in
+  assert_that (told (Some true)) (elements_are [ equal_to true; equal_to true ]);
+  assert_that (told None) (elements_are [ equal_to false; equal_to false ])
 
 (* {1 Its camera} *)
 
@@ -363,6 +372,7 @@ let () =
            >:: its_source_corrects_the_estimate;
            "it takes a path told" >:: takes_a_path_told;
            "its course is told" >:: its_course_is_told;
+           "it is told that it is downhill" >:: is_told_that_it_is_downhill;
            "the camera moves as it runs" >:: the_camera_moves_as_it_runs;
            "the camera moves with a new way" >:: the_camera_moves_with_a_new_way;
            "the camera hears when a way starts"

@@ -5,18 +5,20 @@ let area_of : Floor_underfoot.floor -> Standout_pokemon.area = function
   | Grass -> Standout_lawn.area
   | Cave_stone -> Standout_cave.area
 
-let things area estimate (m : Effects.measurements) =
-  Picture_on_ground.things
+let things area (walk : Sv_dodging.Frame_listener.walk)
+    (m : Effects.measurements) =
+  let estimate = !(walk.estimate) in
+  Picture_on_ground.things ~downhill:walk.downhill
     ~tilt:Estimate.(tilt estimate ~t_ms:(shown_ms estimate m.t_ms))
     ~pokemon:(Standout_pokemon.sightings area m)
     ~marks:(Alert_mark.marks m)
     ~doubtful:(Standout_pokemon.doubtful area m)
     ~curious:(Curious_mark.marks m) ~walkable_ground:(Walkable_ground.read m) ()
 
-let seen area estimate m : Sv_avoid.Seen_on_run.t =
+let seen area walk m : Sv_avoid.Seen_on_run.t =
   let looked = Standout_pokemon.looked area m in
   {
-    things = (if looked then Some (things area estimate m) else None);
+    things = (if looked then Some (things area walk m) else None);
     ground =
       (if looked then Some (Picture_on_ground.ground (Walkable_ground.read m))
        else None);
@@ -77,11 +79,7 @@ let race ~listeners ~picture ~screen_of ~floor cs ~walk ~probes ~started ~stop
     let frame : Sv_walk.Walk_and_talk_steps.raced_frame =
       { screen; measured = m; battle_slot = Battle_menu.read m }
     in
-    stop frame
-      (seen
-         (area_seen floor ~screen m)
-         !(walk.Sv_dodging.Frame_listener.estimate)
-         m)
+    stop frame (seen (area_seen floor ~screen m) walk m)
   in
   each (fun l -> l.begins walk);
   let theirs =
