@@ -1,4 +1,4 @@
-(** The items the farm uses on the ship, by what they do. *)
+(** Items that heal one member outside battle, by what they do. *)
 
 (** An item. *)
 type t =

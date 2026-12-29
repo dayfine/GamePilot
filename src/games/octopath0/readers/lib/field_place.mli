@@ -1,5 +1,5 @@
-(** Where the party is outside battles and menus, for the places the farm goes
-    through. *)
+(** Where the party is outside battles and menus: at sea, or at one of the
+    octopus cave's landmarks. *)
 
 type t = {
   at_sea : bool;
