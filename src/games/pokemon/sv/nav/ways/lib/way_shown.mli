@@ -1,0 +1,36 @@
+(** What one picture tells a walk led by its legs ({!Sv_rules.Route_legs}).
+    Headings are degrees, right positive, all from the same zero. GamePilot's
+    own. *)
+
+type sight = {
+  landmark : string;  (** its name in the route *)
+  left : float;  (** the heading to its left end *)
+  right : float;  (** and to its right end *)
+}
+(** A landmark in view. *)
+
+type walls = {
+  on_left : float option;  (** to the right end of the wall on the left *)
+  on_right : float option;  (** to the left end of the wall on the right *)
+}
+(** Where the way passes the walls beside it; [None]: no wall read there. *)
+
+type t = {
+  at_ms : float;  (** when it was taken, by the daemon's clock *)
+  camera : float;  (** where the camera looked: the way the player runs *)
+  ground : Sv_rules.Route_legs.ground option;
+      (** what the player ran on; [None] when it cannot be told *)
+  sights : sight list;
+  walls : walls;
+  riverbed : float option;  (** the heading to its middle *)
+}
+(** One picture, taken while the player runs. *)
+
+val sight_of : t -> string -> sight option
+(** The landmark of this name, if it is in view. *)
+
+val middle : sight -> float
+(** The heading to its middle. *)
+
+val halfway : float -> float -> float
+(** The heading halfway between two, on the shorter way round. *)
