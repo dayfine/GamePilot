@@ -5,7 +5,7 @@ open OUnit2
 open Matchers
 open Octopath0_readers
 
-let cast = Captured_party.cast
+let party = Captured_party.party
 
 type member =
   (Character.t
@@ -54,9 +54,7 @@ let cards numbers =
         sp = { now = sp; most = most_sp };
       } )
   in
-  let placed =
-    List.combine Party_place.all (List.combine cast.members numbers)
-  in
+  let placed = List.combine Party_place.all (List.combine party numbers) in
   is_some_and
     (equal_to ~printer:[%show: (place * card) list]
        (List.map (fun (place, (member, n)) -> card place member n) placed))
@@ -64,7 +62,7 @@ let cards numbers =
 let tests : test list =
   [
     "four hurt"
-    >:: on "menu/main-four-hurt.jpg" (Party_cards.cards ~cast)
+    >:: on "menu/main-four-hurt.jpg" (Party_cards.cards ~party)
           (cards
              [
                ((634, 2191), (109, 119));
@@ -77,7 +75,7 @@ let tests : test list =
                ((691, 1910), (127, 127));
              ]);
     "one down, one revived"
-    >:: on "menu/two-down.jpg" (Party_cards.cards ~cast)
+    >:: on "menu/two-down.jpg" (Party_cards.cards ~party)
           (cards
              [
                ((711, 2191), (80, 119));
@@ -90,7 +88,7 @@ let tests : test list =
                ((1910, 1910), (127, 127));
              ]);
     "the front healed"
-    >:: on "menu/front-healed.jpg" (Party_cards.cards ~cast)
+    >:: on "menu/front-healed.jpg" (Party_cards.cards ~party)
           (cards
              [
                ((2175, 2191), (56, 119));
@@ -103,7 +101,7 @@ let tests : test list =
                ((1910, 1910), (127, 127));
              ]);
     "a plum used from the bag"
-    >:: on "menu/plum-used.jpg" (Party_cards.cards ~cast)
+    >:: on "menu/plum-used.jpg" (Party_cards.cards ~party)
           (cards
              [
                ((2175, 2191), (96, 119));
@@ -117,7 +115,7 @@ let tests : test list =
              ]);
     "two members swapped"
     >:: on "menu/formation-swapped.jpg"
-          (fun m -> Option.map (List.map snd) (Party_cards.members ~cast m))
+          (fun m -> Option.map (List.map snd) (Party_cards.members ~party m))
           (is_some_and
              (equal_to ~printer:[%show: member list]
                 [
@@ -131,15 +129,15 @@ let tests : test list =
                   Captured_party.kosmos;
                 ]));
     "the money in the main menu"
-    >:: on "menu/main-four-hurt.jpg" (Party_cards.money ~cast)
+    >:: on "menu/main-four-hurt.jpg" (Party_cards.money ~party)
           (is_some_and (equal_to ~printer:string_of_int 248991));
     "the money on the recovery page"
-    >:: on "menu/front-healed.jpg" (Party_cards.money ~cast)
+    >:: on "menu/front-healed.jpg" (Party_cards.money ~party)
           (is_some_and (equal_to ~printer:string_of_int 298991));
     "no money on the formation page"
-    >:: on "menu/formation-swapped.jpg" (Party_cards.money ~cast) is_none;
-    "no money at sea" >:: on "field/sea.jpg" (Party_cards.money ~cast) is_none;
-    "no cards at sea" >:: on "field/sea.jpg" (Party_cards.cards ~cast) is_none;
+    >:: on "menu/formation-swapped.jpg" (Party_cards.money ~party) is_none;
+    "no money at sea" >:: on "field/sea.jpg" (Party_cards.money ~party) is_none;
+    "no cards at sea" >:: on "field/sea.jpg" (Party_cards.cards ~party) is_none;
   ]
 
 let () = run_test_tt_main ("party_cards" >::: tests)

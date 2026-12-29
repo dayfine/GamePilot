@@ -8,36 +8,22 @@ type t = {
   card_hands : Party_place.t list;
   healing_tab : bool;
   item_row : int option;
-  item_rows : (Healing_item.t * int) list;
 }
 
-let title_box : Switch.Native_box.t = { x = 30; y = 10; w = 150; h = 60 }
-let healer_box : Switch.Native_box.t = { x = 280; y = 105; w = 150; h = 55 }
+let title_id = "octopath0.menu.title"
+let title_box : Switch.Native_box.t = { x = 40; y = 15; w = 190; h = 52 }
+
+(* Over a page's list: the healer's name, or the bag's tab. *)
+let heading_id = "octopath0.menu.heading"
+let heading_box : Switch.Native_box.t = { x = 280; y = 108; w = 200; h = 50 }
 
 let pages =
   [
-    (Screen_template.Page_main_menu, Main);
-    (Page_recovery, Recovery);
-    (Page_formation, Formation);
-    (Page_items, Items);
+    (Game_words.main_menu, Main);
+    (Game_words.recovery, Recovery);
+    (Game_words.formation, Formation);
+    (Game_words.items, Items);
   ]
-
-let tab_box : Switch.Native_box.t = { x = 280; y = 105; w = 150; h = 60 }
-
-let item_names_box : Switch.Native_box.t =
-  { x = 325; y = 185; w = 270; h = 820 }
-
-let words (cast : Party_cast.t) =
-  List.map (fun (t, _) -> (t, title_box)) pages
-  @ List.map
-      (fun c -> (Screen_template.Healing_name c, healer_box))
-      cast.healers
-  @ [ (Screen_template.Items_tab, tab_box) ]
-  @ List.map
-      (fun i -> (Screen_template.Item_name i, item_names_box))
-      Healing_item.all
-
-let id t = "octopath0.menu." ^ Screen_template.file t
 
 type hand_at = { id : string; box : Switch.Native_box.t }
 
@@ -80,9 +66,10 @@ let card_hand_size : White_hand.size =
 
 let whiter_than = 200
 
-let probes ~cast ~names ~picture =
+let probes ~names ~picture =
   let find = Screen_template.probe ~names ~picture in
-  List.concat_map (fun (t, box) -> find ~id:(id t) t box) (words cast)
+  Screen_text.probe ~picture ~id:title_id title_box
+  @ Screen_text.probe ~picture ~id:heading_id heading_box
   @ List.concat_map
       (fun h -> find ~id:h.id Menu_hand h.box)
       [ main_hand; skill_hand; item_hand ]
@@ -100,10 +87,20 @@ let main_rows = { first = 179.; pitch = 69.; reach = 12.; count = 10 }
 let card_rows = { first = 159.; pitch = 204.; reach = 26.; count = 4 }
 let items_row = 3
 let recovery_row = 4
-
-(* The hand rests 6 lower than the names. *)
 let item_hand_rows = { first = 200.; pitch = 42.; reach = 10.; count = 19 }
-let item_name_rows = { item_hand_rows with first = 194. }
+
+(* The first row's name in the bag's list. *)
+let item_name_box : Switch.Native_box.t = { x = 330; y = 183; w = 300; h = 46 }
+let item_name_id = Printf.sprintf "octopath0.menu.item_name.%d"
+let item_name_rows = List.init item_hand_rows.count Fun.id
+
+let item_probes ~picture =
+  let dy = int_of_float item_hand_rows.pitch in
+  List.concat_map
+    (fun row ->
+      Screen_text.probe ~picture ~id:(item_name_id row)
+        (Switch.Native_box.shifted ~dx:0 ~dy:(row * dy) item_name_box))
+    item_name_rows
 
 let row_at rows top =
   let r = Float.round ((top -. rows.first) /. rows.pitch) in
@@ -117,12 +114,6 @@ let hands_on m side =
       Option.map (fun row -> { Party_place.row; side }) (row_at card_rows top))
     (White_hand.read m (card_hand_id side))
 
-let item_row_of m item =
-  Option.bind
-    (Screen_template.top m (id (Item_name item)))
-    (row_at item_name_rows)
-  |> Option.map (fun row -> (item, row))
-
 (* What is read on each page; a page shows nothing of the others'. *)
 let nothing_on page =
   {
@@ -133,7 +124,6 @@ let nothing_on page =
     card_hands = [];
     healing_tab = false;
     item_row = None;
-    item_rows = [];
   }
 
 let hand_row m hand rows =
@@ -142,35 +132,39 @@ let hand_row m hand rows =
 let card_hands_of m = List.concat_map (hands_on m) sides
 
 let on_items m page =
-  let healing_tab = Screen_template.shows m (id Items_tab) in
   {
     page with
     card_hands = card_hands_of m;
-    healing_tab;
+    healing_tab =
+      Screen_text.find [ (Game_words.healing_items, true) ] m heading_id
+      = Some true;
     item_row = hand_row m item_hand item_hand_rows;
-    item_rows =
-      (if healing_tab then List.filter_map (item_row_of m) Healing_item.all
-       else []);
   }
 
-let on_recovery ~(cast : Party_cast.t) m page =
-  let named h = Screen_template.shows m (id (Healing_name h)) in
+let on_recovery ~party m page =
   {
     page with
-    healer = List.find_opt named cast.healers;
+    healer = Screen_text.find (Game_words.names party) m heading_id;
     on_first_skill = Screen_template.shows m skill_hand.id;
     card_hands = card_hands_of m;
   }
 
-let read ~cast m =
-  let shown (t, page) =
-    if Screen_template.shows m (id t) then Some page else None
-  in
-  let page = List.find_map shown pages in
+let read ~party m =
+  let page = Screen_text.find pages m title_id in
   let nothing = nothing_on page in
   match page with
   | None -> nothing
   | Some Main -> { nothing with main_row = hand_row m main_hand main_rows }
-  | Some Recovery -> on_recovery ~cast m nothing
+  | Some Recovery -> on_recovery ~party m nothing
   | Some Formation -> { nothing with card_hands = card_hands_of m }
   | Some Items -> on_items m nothing
+
+let item_rows m =
+  if (read ~party:[] m).healing_tab then
+    List.filter_map
+      (fun row ->
+        Screen_text.find Game_words.healing_item_names m (item_name_id row)
+        |> Option.join
+        |> Option.map (fun item -> (item, row)))
+      item_name_rows
+  else []

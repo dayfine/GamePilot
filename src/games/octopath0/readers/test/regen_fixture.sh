@@ -11,6 +11,8 @@
 #   same with each scene's colours shifted one way, picked by its path
 #   (dev/reader_fixtures/shift_frame.py --one, which needs Pillow in
 #   $SHIFT_PYTHON, default python3).
+# The text is read with the model in $GAMEPILOT_OCR_MODEL, by default the one in
+# third_party/Packages.
 # The probes name their pictures by file, so assets/templates is copied beside
 # the spec.
 #
@@ -24,6 +26,7 @@ case "$tool" in
   *) tool=$(cd "$(dirname "$tool")" && pwd)/$(basename "$tool") ;;
 esac
 repo=$(cd .. && pwd)
+model=${GAMEPILOT_OCR_MODEL:-$repo/third_party/Packages/Resources/PaddleOCR/chinese}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 dune build "./$here/write_probe_spec.exe"
@@ -43,7 +46,7 @@ for shift in "$work"/by_shift/*; do cp -R "$shift"/. "$work/shifted/"; done
 
 probe() { # FOLDER SPEC IMAGES > fixture
   # shellcheck disable=SC2086
-  (cd "$1" && "$tool" --spec "$work/$2.json" --viewport native $3)
+  (cd "$1" && "$tool" --spec "$work/$2.json" --viewport native --ocr-model "$model" $3)
 }
 probe "$here/scenes" scenes "$scene_images" > "$here/fixtures/scenes.probes.jsonl"
 probe "$here/scenes" cards "$card_scenes" > "$here/fixtures/cards.probes.jsonl"

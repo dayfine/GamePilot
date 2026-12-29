@@ -13,16 +13,13 @@ type t = {
   main_row : int option;
       (** The hand's row in the main list, 0 at the top; only on [Main]. *)
   healer : Character.t option;
-      (** Which of the cast's [healers] has their skills listed. *)
+      (** Which of the party has their skills listed. *)
   on_first_skill : bool;
       (** The recovery page's hand is on the healer's first skill. *)
   card_hands : Party_place.t list;
       (** The cards a hand is on: the targets, or the formation's cursor. *)
   healing_tab : bool;  (** The bag shows its tab of healing items. *)
   item_row : int option;  (** The hand's row in the bag's list, 0 at the top. *)
-  item_rows : (Healing_item.t * int) list;
-      (** The rows of the {!Healing_item} items; an item's is its larger kind's
-          when the small ones are used up. *)
 }
 (** The menu on one frame. *)
 
@@ -33,11 +30,17 @@ val recovery_row : int
 (** 恢復技能's row in the main list. *)
 
 val probes :
-  cast:Party_cast.t ->
-  names:Screen_template.names ->
-  picture:Wire.box ->
-  Wire.probe_spec list
-(** The titles, the hands and the healer's name. *)
+  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
+(** The title, the heading and the hands. *)
 
-val read : cast:Party_cast.t -> Effects.measurements -> t
+val read : party:Character.t list -> Effects.measurements -> t
 (** The menu on this frame. *)
+
+val item_probes : picture:Wire.box -> Wire.probe_spec list
+(** The names in the bag's list, 19 lines of text (about a second): subscribe
+    them only for a read, with {!probes}. *)
+
+val item_rows : Effects.measurements -> (Healing_item.t * int) list
+(** The rows of the {!Healing_item} items on the bag's healing tab, 0 at the
+    top; an item the party has none of is not in it, nor is its larger kind.
+    Empty on any other page or tab. *)

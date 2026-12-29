@@ -1,36 +1,20 @@
-(** The pictures the readers look for on the screen, cut from 1080p captures.
-    Words and names are the Traditional Chinese game's, in the folder
-    [zh-Hant/]; the hand, button badges and landmarks hold for any language.
-    Each is found by grayscale correlation inside a search box. *)
+(** The pictures the readers look for on the screen, cut from 1080p captures:
+    icons and landmarks, the same in any language of the game. Its words are
+    read as text ({!Screen_text}). Each picture is found by grayscale
+    correlation inside a search box. *)
 
 (** One picture. *)
 type t =
-  | Turn_name of Character.t
-      (** The acting member's name over the battle's command list. *)
-  | Card_name of Character.t  (** The name on a card of the ship's menu. *)
-  | Healing_name of Character.t  (** The healer named on the recovery page. *)
-  | Page_main_menu  (** The main menu's title. *)
-  | Page_recovery  (** 恢復技能's title. *)
-  | Page_formation  (** 編組隊伍's title. *)
-  | Page_items  (** 道具's title. *)
-  | Items_tab  (** The heading 道具 over the list of its healing tab. *)
-  | Item_name of Healing_item.t
-      (** The item's name in the list, with the blank after it: a larger item's
-          name goes on with （大） and scores less. *)
   | Menu_hand  (** The hand beside a menu's row. *)
   | Boost_lower  (** The boost pill's L. *)
   | Boost_raise  (** The boost pill's R. *)
-  | Message_received  (** 收到, of "收到 50000". *)
-  | Message_no_escape  (** 無法, of "無法脫逃". *)
-  | Message_escaped  (** 順利, of "順利脫逃". *)
-  | Prompt_land  (** 登陸, beside the ship at an island. *)
-  | Prompt_land_near
-      (** The same prompt, drawn larger when the ship is right at the shore. *)
+  | Lock
+      (** The padlock on the player's own card: they cannot leave the party. *)
   | Boat  (** The boat at the cave's landing. *)
   | Octopus_lookout  (** The pillar over the path where the octopus sits. *)
 
-val all : Party_cast.t -> t list
-(** Every picture the readers use for this cast. *)
+val all : t list
+(** Every picture the readers use. *)
 
 val folder : string
 (** The pictures' folder, from the repo's root. *)
