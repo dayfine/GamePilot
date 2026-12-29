@@ -16,7 +16,9 @@ val live_game_steps :
   log:(string -> unit) ->
   (Effects.measurements -> 'screen) ->
   'screen game_steps
-(** The steps on the console, over a reader whose probes are subscribed. *)
+(** The steps on the console, over a reader whose probes are subscribed. [await]
+    passes over a frame taken before the last input ended, so a press's effect
+    shows. *)
 
 val now : 'screen game_steps -> 'screen option
 (** The current frame's reading; [None] when no frame comes. *)

@@ -8,13 +8,18 @@ type 'screen game_steps = {
 let hold_ms = 80
 let cooldown_ms = 220
 
+(* The first frame on which the check holds, of those taken since the last input
+   ended: on a slow computer an older one still arrives seconds after it. *)
+let await_since_input read ~timeout_ms holds =
+  let asked = Effects.now () in
+  let answers (m : Effects.measurements) = m.t_ms >= asked && holds (read m) in
+  match Effects.await ~timeout_ms answers with
+  | Holds m -> Some (read m)
+  | Timeout -> None
+
 let live_game_steps ~log read =
   {
-    await =
-      (fun ~timeout_ms holds ->
-        match Effects.await ~timeout_ms (fun m -> holds (read m)) with
-        | Holds m -> Some (read m)
-        | Timeout -> None);
+    await = await_since_input read;
     press = Switch.Switch_presses.press ~hold_ms ~cooldown_ms;
     wait = Switch.Switch_presses.wait;
     log;
