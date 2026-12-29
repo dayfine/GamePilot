@@ -429,10 +429,11 @@ let game_steps ?(listeners = []) ?(with_way = fun ~route:_ _ -> unread "way" ())
         | Finished _ -> false);
     race_battle = (fun _ ~stop:_ -> unread "race that does not dodge" ());
     race_dodging =
-      (fun cs ->
-        Sv_walk_live.Live_dodge_race.race ~listeners ~picture
-          ~screen_of:(fun _ -> screen m)
-          cs);
+      (let floor = ref Sv_walk_live.Settled_floor.start in
+       fun cs ->
+         Sv_walk_live.Live_dodge_race.race ~listeners ~picture
+           ~screen_of:(fun _ -> screen m)
+           ~floor cs);
     on_land = (fun ~map:_ _ -> None);
     with_way;
     race_corridor = (fun _ ~stop:_ -> unread "race_corridor" ());

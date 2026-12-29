@@ -20,15 +20,6 @@ type hazard = { id : string; kind : hazard_kind; points : point list }
 val hazard_kind_of_name : string -> hazard_kind option
 (** ["rock"], ["drop"] or ["wall"], as the ground's file writes it. *)
 
-(** What the ground is made of: a wild Pokémon is looked for as what stands out
-    from it. *)
-type floor =
-  | Lawn  (** grass, with earth, sand and rock between *)
-  | Cave  (** the blue stone of Area Zero's cave *)
-
-val floor_of_name : string -> floor option
-(** ["lawn"] or ["cave"], as the ground's file writes it. *)
-
 (** From where on the ground is level to the walk's end. *)
 type level_ground =
   | Nowhere  (** from no place the route names *)
@@ -45,7 +36,6 @@ type t = {
   from : pose;  (** where the player stands at the start *)
   via : point list;  (** run through first, in order *)
   goal : point;
-  floor : floor;
   hazards : hazard list;  (** the known rocks, drops and walls *)
   level_ground : level_ground;
   unplaced_ms : float;

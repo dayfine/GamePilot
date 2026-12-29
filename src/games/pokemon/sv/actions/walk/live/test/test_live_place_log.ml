@@ -180,6 +180,7 @@ let played ?judges ?(stops = false) ?second_walk
     ignore
       (Sv_walk_live.Live_dodge_race.race ~listeners ~picture
          ~screen_of:(fun _ -> screen)
+         ~floor:(ref Sv_walk_live.Settled_floor.start)
          [ ahead ]
          ~walk:{ estimate; course = (fun ~t_ms:_ -> None) }
          ~probes:[] ~started:(started estimate) ~stop:(stop reader estimate)

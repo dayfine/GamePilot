@@ -101,7 +101,6 @@ let to_a_scene : Route.t =
     from = pose 0. 0.;
     via = [ { x = 0.; y = 10. } ];
     goal = { x = 5.; y = 25. };
-    floor = Lawn;
     hazards = [];
     level_ground = Nowhere;
     unplaced_ms = 6_000.;

@@ -7,6 +7,8 @@
 open OUnit2
 open Matchers
 module Estimate = Sv_place.Walk_estimate
+module Floor = Sv_readers.Floor_underfoot
+module Settled = Sv_walk_live.Settled_floor
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let subscribed_ms = 400.
@@ -60,8 +62,9 @@ let at_the_start =
   Estimate.start Sv_motion.Loop_delays.on_console Sv_motion.Motion.on_foot ~tilt
     { x = 0.; y = 0.; heading = 0. }
 
-let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep
-    ?(listeners = []) ?(probes = []) ?(sent = []) ~stop () =
+let race_over ?(floor = ref Settled.start) ?(frame = frame)
+    ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep ?(listeners = [])
+    ?(probes = []) ?(sent = []) ~stop () =
   let own = probes in
   let clock = ref 0. and probes = ref [] in
   let started_at = ref [] and held = ref [] in
@@ -101,6 +104,7 @@ let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep
   let race () =
     Sv_walk_live.Live_dodge_race.race ~listeners ~picture
       ~screen_of:(fun _ -> screen)
+      ~floor
       [ Wire.Wait { wait_ms = 1000 } ]
       ~walk:
         {
@@ -206,6 +210,8 @@ let test_started_once_the_probes_are_set_up _ =
   assert_that (race_over ~stop:(fun _ _ -> false) ()).started_at
     (elements_are [ float_equal subscribed_ms ])
 
+let overworld = { Sv_walk.Walk_and_talk.nothing with overworld = true }
+let size = equal_to ~printer:string_of_int
 let id_list = equal_to ~printer:(String.concat " ")
 
 let test_every_picture_is_looked_at _ =
@@ -217,14 +223,72 @@ let test_every_picture_is_looked_at _ =
           @ Sv_walk.Ground_flow.probes ~picture
           @ Sv_readers.Standout_pokemon.probes Sv_readers.Standout_lawn.area
               ~picture
+          @ Sv_readers.Standout_pokemon.probes Sv_readers.Standout_cave.area
+              ~picture
+          @ Floor.probes ~picture
           @ Sv_readers.Alert_mark.probes ~picture
           @ Sv_readers.Curious_mark.probes ~picture
           @ Sv_readers.Walkable_ground.probes ~picture)))
 
+(* A walk that has read cave stone from the first picture to the last before the
+   race's own. *)
+let nearly_in_the_cave () =
+  let t_ms = frame.t_ms in
+  let saw t ago = Settled.saw t ~t_ms:(t_ms -. ago) (Some Floor.Cave_stone) in
+  ref (List.fold_left saw Settled.start [ Settled.settle_ms; 600.; 100. ])
+
+let settled_in_the_cave () =
+  let floor = nearly_in_the_cave () in
+  floor := Settled.saw !floor ~t_ms:frame.t_ms (Some Floor.Cave_stone);
+  floor
+
+(* Blue stone all round the feet and no grass above them. *)
+let on_stone =
+  let stone = { (blob (480., 670.) (960., 334.)) with filter = 1; fill = 1. } in
+  [
+    ("sv.floor_underfoot.feet", Wire.Find { blobs = [ stone ] });
+    ("sv.floor_underfoot.view", Wire.Find { blobs = [] });
+  ]
+
+(* How many wild Pokémon a race sees with one body found by the lawn's search and
+   two by the cave's. *)
+let pokemon_on ?screen ?(probes = []) floor =
+  let body x = blob (x, 440.) (40., 60.) in
+  let probes =
+    [
+      ("sv.standout_pokemon", Wire.Find { blobs = [ body 400. ] });
+      ("sv.cave_pokemon", Wire.Find { blobs = [ body 400.; body 1400. ] });
+    ]
+    @ probes
+  in
+  let seen = ref None in
+  let stop _ (s : Sv_avoid.Seen_on_run.t) =
+    seen := s.things;
+    true
+  in
+  ignore
+    (race_over ~floor ~frame:{ frame with probes } ?screen ~stop () : raced);
+  Option.map (fun t -> List.length t.Sv_avoid.Things_seen.pokemon) !seen
+
+let test_wild_pokemon_are_looked_for_by_the_floor _ =
+  assert_that (pokemon_on (ref Settled.start)) (is_some_and (size 1));
+  assert_that (pokemon_on (settled_in_the_cave ())) (is_some_and (size 2))
+
+(* The picture that settles the floor is read by it, and the walk keeps it. *)
+let test_an_overworld_picture_tells_the_floor _ =
+  let floor = nearly_in_the_cave () in
+  assert_that
+    (pokemon_on ~screen:overworld ~probes:on_stone floor)
+    (is_some_and (size 2));
+  assert_that (pokemon_on floor) (is_some_and (size 2))
+
+let test_no_other_picture_tells_the_floor _ =
+  assert_that
+    (pokemon_on ~probes:on_stone (nearly_in_the_cave ()))
+    (is_some_and (size 1))
+
 let test_nothing_is_held_after_the_batch _ =
   assert_that (race_over ~stop:(fun _ _ -> true) ()).left (id_list [])
-
-let overworld = { Sv_walk.Walk_and_talk.nothing with overworld = true }
 
 (* To the dodge it would else say that no Pokémon and no "!" is there. *)
 let test_a_picture_not_looked_at_says_so _ =
@@ -349,6 +413,12 @@ let () =
            >:: test_stop_sees_the_frame's_pokemon_and_marks;
            "stop sees what is doubtful and what is certain"
            >:: test_stop_sees_what_is_doubtful_and_certain;
+           "wild Pokémon are looked for by the floor"
+           >:: test_wild_pokemon_are_looked_for_by_the_floor;
+           "an overworld picture tells the floor"
+           >:: test_an_overworld_picture_tells_the_floor;
+           "no other picture tells the floor"
+           >:: test_no_other_picture_tells_the_floor;
            "a picture is placed by the tilt it shows"
            >:: test_a_picture_is_placed_by_the_tilt_it_shows;
            "the walk's own probes are held"
