@@ -123,36 +123,54 @@ let item_row_of m item =
     (row_at item_name_rows)
   |> Option.map (fun row -> (item, row))
 
-let read m =
-  let shows t = Screen_template.shows m (id t) in
-  let page =
-    List.find_map (fun (t, p) -> if shows t then Some p else None) pages
-  in
-  let on p = page = Some p in
+(* What is read on each page; a page shows nothing of the others'. *)
+let nothing_on page =
   {
     page;
-    main_row =
-      (if on Main then
-         Option.bind (Screen_template.top m main_hand.id) (row_at main_rows)
-       else None);
-    healer =
-      (if on Recovery then
-         List.find_opt (fun h -> shows (Healing_name h)) healers
-       else None);
-    on_first_skill = on Recovery && Screen_template.shows m skill_hand.id;
-    card_hands =
-      (if on Recovery || on Formation || on Items then
-         List.concat_map (hands_on m) sides
-       else []);
-    healing_tab = on Items && shows Items_tab;
-    item_row =
-      (if on Items then
-         Option.bind
-           (Screen_template.top m item_hand.id)
-           (row_at item_hand_rows)
-       else None);
+    main_row = None;
+    healer = None;
+    on_first_skill = false;
+    card_hands = [];
+    healing_tab = false;
+    item_row = None;
+    item_rows = [];
+  }
+
+let hand_row m hand rows =
+  Option.bind (Screen_template.top m hand.id) (row_at rows)
+
+let card_hands_of m = List.concat_map (hands_on m) sides
+
+let on_items m page =
+  let healing_tab = Screen_template.shows m (id Items_tab) in
+  {
+    page with
+    card_hands = card_hands_of m;
+    healing_tab;
+    item_row = hand_row m item_hand item_hand_rows;
     item_rows =
-      (if on Items && shows Items_tab then
-         List.filter_map (item_row_of m) Healing_item.all
+      (if healing_tab then List.filter_map (item_row_of m) Healing_item.all
        else []);
   }
+
+let on_recovery m page =
+  let named h = Screen_template.shows m (id (Healing_name h)) in
+  {
+    page with
+    healer = List.find_opt named healers;
+    on_first_skill = Screen_template.shows m skill_hand.id;
+    card_hands = card_hands_of m;
+  }
+
+let read m =
+  let shown (t, page) =
+    if Screen_template.shows m (id t) then Some page else None
+  in
+  let page = List.find_map shown pages in
+  let nothing = nothing_on page in
+  match page with
+  | None -> nothing
+  | Some Main -> { nothing with main_row = hand_row m main_hand main_rows }
+  | Some Recovery -> on_recovery m nothing
+  | Some Formation -> { nothing with card_hands = card_hands_of m }
+  | Some Items -> on_items m nothing

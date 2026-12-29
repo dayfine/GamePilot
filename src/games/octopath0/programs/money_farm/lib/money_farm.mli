@@ -42,5 +42,6 @@ val most_resets_in_a_row : int
 
 val run : game_steps -> goal -> (progress, failure) result
 (** Rests, then plays rounds until the goal is met, resting after each and
-    logging one line for it. The first step that fails stops the run, and so
-    does a party that is not fit for another round. *)
+    logging one line for it. A walk or a battle that fails costs its round and a
+    reset. A rest or a reset that fails stops the run, and so does a party that
+    is not fit for another round. *)

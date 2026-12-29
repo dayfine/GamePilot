@@ -21,16 +21,25 @@ let met goal progress =
   progress.paid >= goal.paid_rounds
   || Option.fold ~none:false ~some:(fun m -> progress.earned >= m) goal.money
 
-(* One round, from the ship to the ship. *)
-let round steps =
+(* From the ship through the battle, and back when it paid. *)
+let try_round steps =
   let* () = steps.find_battle () in
   let* battle = steps.fight () in
-  let* () =
-    match battle.ending with
-    | Paid -> steps.return_to_ship ()
-    | Given_up _ -> steps.reset ()
+  match battle.ending with
+  | Given_up _ -> Ok battle
+  | Paid -> Result.map (fun () -> battle) (steps.return_to_ship ())
+
+(* One round, from the ship to the ship. Where a round that went another way
+   stands is unknown, so it is reset like a battle given up. *)
+let round steps =
+  let battle : Octopus_battle.t =
+    match try_round steps with
+    | Ok battle -> battle
+    | Error what -> { ending = Given_up (Lost what); fallen = 0 }
   in
-  Ok battle
+  match battle.ending with
+  | Paid -> Ok battle
+  | Given_up _ -> Result.map (fun () -> battle) (steps.reset ())
 
 let count progress (battle : Octopus_battle.t) =
   match battle.ending with

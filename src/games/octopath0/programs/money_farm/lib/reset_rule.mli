@@ -6,6 +6,9 @@ type reason =
   | Collector_down  (** the member who takes the money fell before moving *)
   | No_money  (** the skill that takes the money failed *)
   | Too_many_down of int  (** this many members have fallen *)
+  | Lost of string
+      (** a walk or the battle went another way, such as a wild battle on the
+          walk: what did not show *)
 
 (** What the member who takes the money has done so far. *)
 type collecting =

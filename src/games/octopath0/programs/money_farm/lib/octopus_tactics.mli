@@ -14,11 +14,9 @@ val move :
   acting_row:int ->
   Octopath0_readers.Party_member.t option ->
   move
-(** The move of the member read as acting; one who is not known, or has no part
-    in the plan (a partner who stepped in for a fallen member), defends. Once
-    [paid], row 3 escapes with [Thief], who comes in by ZR unless already in
-    front; with the thief down [Decoy] tries, and with all of row 3 down whoever
-    acts. *)
+(** The acting member's move; one not known, or with no part in the plan,
+    defends. Once [paid], row 3 escapes with [Thief], brought in by ZR; with the
+    thief down [Decoy] tries, and with all of row 3 down whoever acts. *)
 
 val takes_money : move -> bool
 (** The move is [Collector]'s 收錢. *)

@@ -49,7 +49,8 @@ cd src && opam exec -- dune exec -- gamepilot run octopath0.money_farm --from 01
 <!-- /generated -->
 
 1. Opens the ship's menu, reads the money and everyone's HP and SP, and heals: revives the fallen,
-   heals the front, and brings a hurt back member to the front for it and home again.
+   heals the front, and brings a hurt back member to the front for it and home again. A healer short
+   of SP is given a 恢復SP的李子 from the bag, and a fallen 席亞莎 a 復活的橄欖.
 2. Lands on the island and walks to the octopus.
 3. In the battle 歐爾貝克 taunts it, Kosmos nets it, 畢烏斯 passes BP to 芬恩, and 芬恩 takes the money
    with the skill boosted to MAX.
@@ -59,18 +60,20 @@ cd src && opam exec -- dune exec -- gamepilot run octopath0.money_farm --from 01
 6. Stops after `rounds` paid rounds, or once `money` is earned.
 
 The battle is given up and the game restarted from its last save when 芬恩 falls before moving, when
-taking the money fails, or when more than three members have fallen. Such a round does not count.
+taking the money fails, when more than three members have fallen, or when the landing, the walk, the
+battle or the way back does not go as planned (a wild battle on the walk, for one). Such a round does
+not count.
+
 Each round leaves one line in the log: whether it paid or why it was reset, the members down, the SP
-spent, and the totals so far.
+spent, the items used, and the totals so far.
 
 ## When it stops
 
-- A healer is down or lacks the SP to go on: before the next landing, with the menu closed when the
-  party is otherwise healed. SP does not come back by itself.
+- The bag shows none of the item a healer needs. Bring 恢復SP的李子 (the small ones, 40 SP each): a
+  round costs about 90 SP, so two or three.
 - Five resets in a row.
-- The ship, the landing, the cave, the octopus or a menu does not show where it should, or no turn
-  opens in a battle: it stops there and says which. A wild battle on the walk to or from the octopus
-  ends the same way; none has been met there yet.
+- A page of the ship's menu does not show where it should, or a restart does not end on the ship: it
+  stops there and says which.
 
 ## How it works
 

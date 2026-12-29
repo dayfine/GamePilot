@@ -45,16 +45,17 @@ let log_total ~log (p : Farm.progress) =
        p.paid p.resets p.earned)
 
 let farm goal ~log ~picture =
-  match Live_farm.game_steps ~log ~picture ~tile:any_tile with
-  | Error why -> Error ("the farm cannot start", why)
-  | Ok steps -> (
-      match Farm.run steps goal with
-      | Ok progress ->
-          log_total ~log progress;
-          Ok ()
-      | Error { why; so_far } ->
-          log_total ~log so_far;
-          Error (Farm_plan.action, why))
+  let* steps =
+    Live_farm.game_steps ~log ~picture ~tile:any_tile
+    |> Result.map_error (fun why -> ("the farm cannot start", why))
+  in
+  match Farm.run steps goal with
+  | Ok progress ->
+      log_total ~log progress;
+      Ok ()
+  | Error { why; so_far } ->
+      log_total ~log so_far;
+      Error (Farm_plan.action, why)
 
 let attempt_body goal ~log ~(backend : Wire.backend) report =
   let r = farm goal ~log ~picture:backend.viewport in

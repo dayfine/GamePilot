@@ -99,6 +99,17 @@ let unread_party () =
   let steps = { steps with rest = (fun () -> Error "no cards shown") } in
   result_text (Farm.run steps { paid_rounds = 3; money = None })
 
+let failed_return () =
+  let steps, trace = game_steps script in
+  let returns = ref 0 in
+  let return_to_ship () =
+    incr returns;
+    if !returns = 1 then Error "no ship" else steps.return_to_ship ()
+  in
+  ignore
+    (Farm.run { steps with return_to_ship } { paid_rounds = 1; money = None });
+  trace ()
+
 let reset_text collecting down () =
   Option.fold ~none:"go on" ~some:Reset_rule.text
     (Reset_rule.reason collecting ~down)
@@ -151,9 +162,11 @@ let () =
       case "a party that is not fit after the last round still made it"
         (farm { script with tired_after = 2 } 2)
         "2 paid, 0 resets, 200 earned";
-      case "a step that fails stops it"
+      case "a walk that fails resets, and stops it when it goes on failing"
         (farm { script with lost_after = 1 } 5)
-        "no battle found after 1 paid, 0 resets, 100 earned";
+        "5 resets in a row after 1 paid, 5 resets, 100 earned";
+      case "a failed walk back resets, rests and goes on" failed_return
+        "rest find fight reset rest find fight return rest";
       case "a party it cannot read stops it before a battle" unread_party
         "no cards shown after 0 paid, 0 resets, 0 earned";
       case "logs a line for each round" (logged one_reset 1)
