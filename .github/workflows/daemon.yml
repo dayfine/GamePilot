@@ -45,21 +45,23 @@ jobs:
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
         # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
-        # The runner image's Homebrew does not auto-update, so its formula data can
-        # name an opencv@4 bottle built against an older ffmpeg than the one it
-        # pours (dyld: Symbol not found at test time); brew update first, then
-        # check the ffmpeg is the one opencv@4's bottle names in its receipt.
+        # Its bottle runs only with the libraries it was built against (dyld:
+        # Library not loaded, or Symbol not found, at test time). The runner
+        # image's Homebrew does not auto-update, so brew update first. Homebrew may
+        # have moved a library on without rebuilding the bottle, and the installed
+        # receipt does not show it, so load every part of OpenCV: if one fails,
+        # build opencv@4 here, against the versions installed.
         run: |
           brew update --quiet
           brew install opencv@4 ninja
           prefix=$(brew --prefix opencv@4)
-          built=$(jq -r '.runtime_dependencies[] | select(.full_name == "ffmpeg") | .pkg_version' "$prefix/INSTALL_RECEIPT.json")
-          have=$(brew list --versions ffmpeg | awk '{print $2}')
-          if [ "$built" != "$have" ]; then
-            echo "::error::opencv@4 was built against ffmpeg $built but Homebrew installed $have"
-            exit 1
+          loads() {
+            python3 -c 'import ctypes, sys; [ctypes.CDLL(part) for part in sys.argv[1:]]' "$prefix"/lib/libopencv_*.dylib
+          }
+          if ! loads; then
+            brew reinstall --build-from-source opencv@4
+            loads
           fi
-          echo "opencv@4 $(brew list --versions opencv@4 | awk '{print $2}') with ffmpeg $have"
           echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'
