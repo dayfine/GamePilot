@@ -182,6 +182,18 @@ let a_turn_under_way_keeps_its_way _ =
       assert_that (turn after).off_its_way (is true))
     [ dodging; escaping; from_the_rock ]
 
+(* A new line is laid as if its old sticks had not been turned by this. *)
+let the_turn_it_keeps _ =
+  let kept ?(batch = batch) ?(at_ms = t_ms) = Next.kept_turn batch ~at_ms in
+  assert_that
+    (List.map kept [ dodging; escaping; from_the_rock ])
+    (each (near 40.));
+  assert_that (kept (asking 45. dodging)) (near 40.);
+  assert_that (kept (held 40. (walking seen_nothing))) (near 0.);
+  assert_that (kept ~at_ms:4_000. escaping) (near 0.);
+  let rests = { batch with sent = [ ahead 2_300; Moves.still 500 ] } in
+  assert_that (kept ~batch:rests dodging) (near 0.)
+
 (* The second line is the first again. *)
 let as_well_onto_a_second_line _ =
   assert_that (turn (onto (onto dodging))).deg (near 10.)
@@ -346,6 +358,7 @@ let suite =
          "known from the frame that asked" >:: known_from_the_frame_that_asked;
          "these are what they say" >:: these_are_what_they_say;
          "a turn under way keeps its way" >:: a_turn_under_way_keeps_its_way;
+         "the turn it keeps" >:: the_turn_it_keeps;
          "as well onto a second line" >:: as_well_onto_a_second_line;
          "turned the shorter way round" >:: turned_the_shorter_way_round;
          "the turn the frame asks for" >:: the_turn_the_frame_asks_for;

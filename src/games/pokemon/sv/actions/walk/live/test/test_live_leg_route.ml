@@ -120,14 +120,16 @@ let furthest_right_by_the_tree track =
        (fun (p : World.vec) -> Float.abs (p.y -. tree_at.y) < 1.)
        track)
 
-let tracked ?tilt each_frame =
+let tracked ?tilt ?others each_frame =
   let track = ref [] in
   let m =
-    make ?tilt (fun m ->
+    make ?tilt ?others (fun m ->
         track := m.world.player :: !track;
         each_frame m)
   in
   (m, fun () -> !track)
+
+let lowered = Sv_place.Walk_estimate.lowered_tilt
 
 let legs_told m =
   List.rev m.lines
@@ -173,6 +175,22 @@ let test_after_a_battle _ =
   assert_that (walks m) is_ok;
   assert_that !second (below infinity)
 
+let dodges m =
+  List.filter_map
+    (fun line ->
+      Scanf.sscanf_opt line "%_s@: Pokémon dodging: turning %d deg" Fun.id)
+    m.lines
+
+(* It stands a little right of the way straight ahead, and the way is laid again
+   before the player is past it. *)
+let test_a_small_dodge_stays_small _ =
+  let from : World.vec = { x = 0.15; y = 5. } in
+  let others = [ attacker ~from ~speed:0. () ] in
+  let m, _ = tracked ~tilt:lowered ~others talks_at_the_huts in
+  assert_that (walks m) is_ok;
+  assert_that (dodges m) (elements_are [ equal_to (-15) ]);
+  assert_that m.nearest (above 0.5)
+
 let test_a_talk_before_the_last_leg _ =
   let m, _ = tracked (fun m -> if m.world.t_ms >= 6_000. then m.talk <- true) in
   assert_that (walks m)
@@ -182,8 +200,6 @@ let test_a_talk_before_the_last_leg _ =
             contains_substring "talk_off_route";
             contains_substring "leg 1 of 2, past the tree";
           ]))
-
-let lowered = Sv_place.Walk_estimate.lowered_tilt
 
 (* The camera begins so low that grass fills the picture: only level ground says
    that the horizon is above it. *)
@@ -238,6 +254,7 @@ let () =
            "past the tree and left to the huts" >:: test_to_the_huts;
            "told in the log" >:: test_told_in_the_log;
            "on by the leg after a battle" >:: test_after_a_battle;
+           "a small dodge stays small" >:: test_a_small_dodge_stays_small;
            "a slope leaves the camera down"
            >:: test_a_slope_leaves_the_camera_down;
            "a talk before the last leg" >:: test_a_talk_before_the_last_leg;
