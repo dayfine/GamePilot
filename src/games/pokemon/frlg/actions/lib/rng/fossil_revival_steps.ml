@@ -56,17 +56,19 @@ let talks_ahead ~log () =
           M.settle_back ~label:"not the doctor" ~log;
           false)
 
-(* The walk ends at (11, 3) facing his desk (12, 3); he wanders from it, also
-   to the west side of the player (seen on the Switch), so A is tried facing
-   each side he can stand on. *)
-let doctor_sides = [ D.East; D.North; D.South; D.West ]
+(* The walk ends facing east, to his desk (12, 3), which he wanders a tile
+   around: he can also stand north or south of the player. No tap turns the
+   player east first: already facing it, he would step onto the empty desk
+   tile, away from those two. *)
+let turned_sides = [ D.North; D.South ]
 
 let doctor_talks ~log facing () =
-  List.exists
-    (fun side ->
-      L.walk_leg ~log facing (L.leg side 0);
-      talks_ahead ~log ())
-    doctor_sides
+  talks_ahead ~log ()
+  || List.exists
+       (fun side ->
+         L.walk_leg ~log facing (L.leg side 0);
+         talks_ahead ~log ())
+       turned_sides
 
 (* pret: the doctor's YES leads to more of his pages, which the settle B's. *)
 let never_past_question (_ : Effects.measurements) = false

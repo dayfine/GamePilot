@@ -207,12 +207,12 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 
 - The fossil's walk, and `00b`'s from the lab's door to the mat, are counted steps on pret's
   room layouts (the Cinnabar Lab is in no map of the map set yet), so a step lost on the console
-  leaves the player off the path. None of it has run on a console yet.
-- The walk ends facing the doctor's desk from the west. He wanders a tile round his desk and is
-  back at it each time the room loads, but if he has stepped away before the save, the gift's A
-  finds no one and every attempt misses (`gift_rng_not_shiny`). Then face him by hand, save, and
-  run again: the hand-over is skipped once the fossil is out of the bag. On mGBA the hand-over
-  has needed its third try, the doctor a tile south of his desk on the first two.
+  leaves the player off the path. The hand-over has run on a console (LeafGreen's Dome Fossil);
+  `00b` has not.
+- The walk ends facing the doctor's desk from the west. If he has stepped away before the save,
+  the gift's A finds no one and every attempt misses (`gift_rng_not_shiny`). Save again with him
+  held on the north tile (see "A fossil" above) and run again: the hand-over is skipped once the
+  fossil is out of the bag.
 - For Aerodactyl, the doctor's list shows the Mt. Moon fossil above the Old Amber when you hold
   both; the bag is read to pick the right row.
 - The pre-flight does not count the Coin Case, but a prize claim reads it from the bag before the
