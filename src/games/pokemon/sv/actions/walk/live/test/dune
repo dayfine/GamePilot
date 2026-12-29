@@ -53,6 +53,21 @@
   gamepilot.sv_walk_live))
 
 (test
+ (name test_landmark_sight)
+ (modules test_landmark_sight)
+ (libraries ounit2 matchers gamepilot.switch gamepilot.sv_walk_live))
+
+(test
+ (name test_tree_ahead)
+ (modules test_tree_ahead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_walk_live))
+
+(test
  (name test_landmarks_ahead)
  (modules test_landmarks_ahead)
  (libraries

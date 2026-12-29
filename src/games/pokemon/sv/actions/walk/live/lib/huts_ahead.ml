@@ -1,13 +1,13 @@
 open Sv_readers
-open Landmark_reader
+module Sight = Landmark_sight
 
 type edge = { line : Grass_edge.line; seen_ms : float }
 
 type t = {
   newest : edge option;
   asked : edge option;  (** the one the race's panels are looked for near *)
-  once : sight option;  (** the last reading, agreed with or not *)
-  last : sight option;
+  once : Sight.t option;  (** the last reading, agreed with or not *)
+  last : Sight.t option;
 }
 
 let read_by = "station_huts"
@@ -32,9 +32,10 @@ let read_huts t (m : Effects.measurements) =
       Station_huts.read edge.line m
   | Some _ | None -> None
 
-let agree a b =
+let agree (a : Sight.t) (b : Sight.t) =
+  let apart = Sight.middle b -. Sight.middle a in
   b.at_ms -. a.at_ms <= in_a_row_ms
-  && Float.abs (Sv_rules.Goal_route.wrap (b.heading -. a.heading)) <= agree_deg
+  && Float.abs (Sv_rules.Goal_route.wrap apart) <= agree_deg
 
 let saw t sight =
   match t.once with
@@ -43,12 +44,8 @@ let saw t sight =
   | Some _ | None -> { t with once = Some sight }
 
 let look t ~camera (m : Effects.measurements) =
-  let sight row =
-    {
-      heading =
-        Sv_rules.Goal_route.wrap (camera +. Station_huts.degrees_right row);
-      at_ms = m.t_ms;
-    }
+  let sight (row : Station_huts.row) =
+    Sight.of_box ~camera ~at_ms:m.t_ms row.box
   in
   let t =
     Option.fold ~none:t ~some:(fun row -> saw t (sight row)) (read_huts t m)
