@@ -24,8 +24,9 @@ let start =
 let away_deg = 120.
 
 (* The first turn, about 1.3 s of running aside. The second and the third are
-   each longer by the same, as they first undo the one before, unless they go
-   toward a side to fall from. Chosen, not measured. *)
+   each longer by the same, unless they go toward a side to fall from: what one
+   turn did not get past needs more, and one to the other side first undoes the
+   one before. Chosen, not measured. *)
 let away_ms = 1500.
 
 (* The longest turn, in first turns: longer would leave the way for good. *)
@@ -36,15 +37,15 @@ let longest = 3
    to be seen, or 2 s by one side of the ground alone. *)
 let same_wall_ms = 6000.
 
-(* At a new wall: away from a wall on one side, else to the side of the last
+(* With no wall on one side alone, a new wall is left to the side of the last
    turn, which most likely got the player loose. *)
 let to_the_right t ~tried (beside : Legs.beside) =
-  match (tried, beside.left, beside.right) with
-  | 0, Some Wall, Some Wall -> t.right
-  | 0, _, Some Wall -> false
-  | 0, Some Wall, _ -> true
-  | 0, _, _ -> t.right
-  | _ -> not t.right
+  let in_turns = if tried = 0 then t.right else not t.right in
+  match (beside.left, beside.right) with
+  | Some Wall, Some Wall -> in_turns
+  | _, Some Wall -> false
+  | Some Wall, _ -> true
+  | _ -> in_turns
 
 (* Never longer than the first turn toward a side to fall from. *)
 let next t (beside : Legs.beside) ~restarted ~t_ms =
