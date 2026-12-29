@@ -40,7 +40,7 @@ let apply_options options (plan : plan) =
 
 type slots = {
   knock_off : int;
-  sand_attack : int;
+  lead : int;
   sweep : int;
   knock_out : int;
   depleted : int;
@@ -60,6 +60,8 @@ let sweep_moves =
    battle before the glitch. *)
 let knock_out_moves =
   [ "wing-attack"; "slash"; "mega-kick"; "bite"; "metal-claw"; "ember" ]
+
+let lead_moves = [ "sand-attack"; "peck" ]
 
 let fallback_holder_move known ~depleted_move ~preferred =
   match first_known known ~depleted_move preferred with
@@ -88,9 +90,13 @@ let find_slots ~lead ~holder ~recycler ~depleted_move =
   let* sweep =
     fallback_holder_move holder ~depleted_move ~preferred:sweep_moves
   in
-  let* sand_attack = slot lead "sand-attack" in
+  let* lead_move =
+    Option.to_result
+      ~none:("no member knows " ^ String.concat " or " lead_moves)
+      (first_known lead ~depleted_move lead_moves)
+  in
   let+ knock_off = slot lead "knock-off" in
-  { knock_off; sand_attack; sweep; knock_out; depleted; recycle }
+  { knock_off; lead = lead_move; sweep; knock_out; depleted; recycle }
 
 let sweep_menus = 20
 let move ?name slot target = B.Battle_script.Move { slot; target; name }
@@ -105,11 +111,7 @@ let sweep s =
 (* One command per action menu, as the fork. Turn 0: the Leppa Berry restores
    the depleted move at the turn's end. *)
 let script s =
-  let berry_turn =
-    [
-      move s.sand_attack Foe_left ~name:"sand-attack"; move s.knock_out Foe_left;
-    ]
-  in
+  let berry_turn = [ move s.lead Foe_left; move s.knock_out Foe_left ] in
   (* Turn 1: Knock Off on the ally while the sweeper switches out for MIMIEN,
      so it takes MIMIEN's Retro Mail; Knock Off's target is RIGHT where the
      fork presses DOWN (pokefirered's cursor takes both). Turn 2: the sweeper
@@ -159,7 +161,7 @@ let knock_out_first ~log ~foe_left_stands (s : slots)
   and turn_start ~timeout_ms turns =
     if turns > 0 && foe_left_stands () then (
       log "Mail Glitch: Rapidash stands; knocking it out before the switches.";
-      use_or_fail game_steps ~slot:s.sand_attack ~target:Foe_right;
+      use_or_fail game_steps ~slot:s.lead ~target:Foe_right;
       opening := Attack turns;
       next_event ~timeout_ms)
     else (

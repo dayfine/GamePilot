@@ -26,7 +26,9 @@ val apply_options : Run_options.t -> plan -> plan
 
 type slots = {
   knock_off : int;
-  sand_attack : int;
+  lead : int;
+      (** the lead's one-foe move before Knock Off: Sand-Attack in the fork,
+          else Peck *)
   sweep : int;  (** the attack that ends the battle, Surf in the fork *)
   knock_out : int;  (** the one-foe attack on Rapidash, Bite in the fork *)
   depleted : int;
@@ -62,9 +64,9 @@ val knock_out_first :
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps
 (** The battle's game steps with turns put in between the script's Berry turn
-    and its Knock Off: while the left foe stands, Sand-Attack on the right one
-    and the sweeper's [knock_out] on the left. A fainted foe's trap ends with
-    it. *)
+    and its Knock Off: while the left foe stands, the lead's move on the right
+    one and the sweeper's [knock_out] on the left. A fainted foe's trap ends
+    with it. *)
 
 val check_before_first_switch :
   (unit -> bool) ->
