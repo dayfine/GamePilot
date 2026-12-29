@@ -6,7 +6,9 @@
    with no menu; and Kitakami's Crystal Pool (kitakami-anchor), white enough to
    read as a fly menu, as the fork's detector warns (the fly reads the menu only
    once the map's frame has gone; shifted, it may read as no menu, never as the
-   menu with no Fly here). *)
+   menu with no Fly here). And on a river's light grey bed (images/map-place-menu,
+   probed into fixtures/cross.probes.jsonl, and its 9 colour shifts into
+   fixtures/map-place-menu.shifted.probes.jsonl), which is no menu. *)
 
 open OUnit2
 open Matchers
@@ -98,11 +100,73 @@ let shifted_case (path, probes) =
     assert_that (read probes)
       (not_ (equal_to ~printer:show_menu Destination_menu))
 
+let river_beds =
+  List.filter
+    (fun (path, _) ->
+      Filename.basename (Filename.dirname path) = "map-place-menu")
+    (fixture "cross")
+
+let shifted_river_beds = fixture "map-place-menu.shifted"
+
+let both_river_beds _ =
+  assert_that river_beds (size_is 2);
+  assert_that shifted_river_beds (size_is (9 * 2))
+
+let no_menu_on_river_bed (path, probes) =
+  path >:: fun _ ->
+  assert_that (read probes) (equal_to ~printer:show_menu No_menu)
+
+(* A strip's mean, red, green and blue added up. *)
+let brightness probes strip =
+  match
+    Switch.Box_color.read
+      { seq = 1; t_ms = 0.; probes }
+      ("sv.map_place_menu_" ^ strip)
+  with
+  | Some { mean = { r; g; b }; _ } -> r +. g +. b
+  | None -> 0.
+
+(* The darkest strip a menu must have white, by the menu. *)
+let as_fly_menu probes =
+  Float.min (brightness probes "middle") (brightness probes "bottom")
+
+let as_menu probes = function
+  | Fly_menu -> Some (as_fly_menu probes)
+  | Destination_menu -> Some (brightness probes "top")
+  | No_menu -> None
+
+let print_headroom () =
+  let menus =
+    List.filter_map
+      (fun (path, probes) ->
+        let name = frame_name path in
+        if name = white_map then None
+        else Option.bind (List.assoc_opt name expected) (as_menu probes))
+      shifted
+  in
+  let beds =
+    List.map
+      (fun (_, probes) ->
+        Float.max (as_fly_menu probes) (brightness probes "top"))
+      (river_beds @ shifted_river_beds)
+  in
+  Printf.printf
+    "map-place-menu: colours shifted, the strips a menu needs white are at \
+     %.0f at least on the menus and at %.0f at most on a river's bed (580 \
+     needed)\n\
+     %!"
+    (List.fold_left Float.min 765. menus)
+    (List.fold_left Float.max 0. beds)
+
 let () =
+  print_headroom ();
   run_test_tt_main
     ("SV map place menu"
     >::: [
            "map_app theme expectations" >:: map_app_theme;
            "every frame shifted 9 ways" >:: every_frame_shifted;
+           "both river beds are there" >:: both_river_beds;
+           "no menu on a river's bed"
+           >::: List.map no_menu_on_river_bed (river_beds @ shifted_river_beds);
          ]
          @ List.map shifted_case shifted)

@@ -55,13 +55,12 @@
 # shifted one way (shift_frame.py --one, into the work folder only). The counts'
 # grey pixels in fixtures/dex-counts are not remade here: they are the
 # daemon's core.gray_pixels@1 of the unredacted captures (write_probe_spec.exe
-# dex-counts), each written as a PGM. And fixtures/map-place-menu.probes.jsonl
-# and its .shifted.probes.jsonl: images/map-place-menu (console A's Scarlet in
-# Traditional Chinese, 2026-12-05: the two-row "Clear destination" menu a wrong
-# aim opened, full size, and the three-row fly menu, a 640-wide run frame) with
-# map-tutorial's place menu, fixed map and overworld and map-region's Crystal
-# Pool and fly prompt, probed with Map_place_menu's strips
-# (write_probe_spec.exe map-place-menu), shifted as the radar's. And
+# dex-counts), each written as a PGM. And
+# images/map-place-menu (Violet's Area Zero run frames of 2026-12-29, 1280x720:
+# a river's light grey bed, and no menu) is probed into
+# fixtures/cross.probes.jsonl and, shifted 9 ways, into
+# fixtures/map-place-menu.shifted.probes.jsonl
+# (write_probe_spec.exe map-place-menu). And
 # fixtures/summary.shifted.probes.jsonl: every frame in scenes/summary (the
 # summary's info and moves pages, the moves page's menu, the remember list at
 # its top and scrolled, its Yes/No and message, the forget prompt, the forget
@@ -817,6 +816,15 @@ lt_images="
 (cd "$lt_dir/shifted" && "$tool" --spec "$lt_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/lone-tree.shifted.probes.jsonl"
+
+mp_dir="$work/map-place-menu"
+mkdir -p "$mp_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" map-place-menu > "$mp_dir/spec.json"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mp_dir/shifted" images/map-place-menu/*.jpg)
+(cd "$mp_dir/shifted" && "$tool" --spec "$mp_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
 
 fu_dir="$work/floor-underfoot"
 mkdir -p "$fu_dir/shifted"

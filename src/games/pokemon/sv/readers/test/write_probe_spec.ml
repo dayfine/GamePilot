@@ -344,6 +344,8 @@ let () =
       print (Sv_readers.Grass_ahead.probes ~picture:native)
   | [| _; "beyond-grass" |] ->
       print (Sv_readers.Beyond_grass.probes ~picture:native)
+  | [| _; "map-place-menu" |] ->
+      print (Sv_readers.Map_place_menu.probes ~picture:native)
   | [| _; "lone-tree" |] -> print (Sv_readers.Lone_tree.probes ~picture:native)
   | [| _; "floor-underfoot" |] ->
       print (Sv_readers.Floor_underfoot.probes ~picture:native)
@@ -430,4 +432,4 @@ let () =
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
          | curious-mark | item-beam | home-tile | grass-edge | grass-ahead | \
-         floor-underfoot | station-huts [RESULTS IMAGE]"
+         floor-underfoot | map-place-menu | station-huts [RESULTS IMAGE]"
