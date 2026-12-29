@@ -1,6 +1,7 @@
 (** A walk's ["route"] given as a name, ["station-2-to-3"]: the route in the
-    program's file of that name ({!Goal_route_decode}), which says itself what
-    the player's place is read by. GamePilot's own. *)
+    program's file of that name, which says itself what leads the walk, its legs
+    ({!Route_legs_decode}) or its places ({!Goal_route_decode}). GamePilot's
+    own. *)
 
 val path :
   where:string ->

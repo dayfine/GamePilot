@@ -110,10 +110,10 @@ type path =
           when the minimap goes); [(0, 0)] waits. With a [wild_move], a wild
           battle's menu cuts it and the rest plays after the battle. *)
   | Named_route of { route : string }
-      (** A plan's ["route": "station-2-to-3"]: the route in the program's file
-          of this name ({!Goal_route}), by what the file says the place is read
-          by, until a talk or, with [Dialog_if_any], the route's end. On foot,
-          with [Flee_and_go], and a [Dialog_race] or [Dialog_if_any]. *)
+      (** A plan's ["route": "station-2-to-3"]: the program's route file of this
+          name, led by its legs ({!Route_legs}) or places ({!Goal_route}), until
+          a talk or, with [Dialog_if_any], the route's end. On foot, with
+          [Flee_and_go], and a [Dialog_race] or [Dialog_if_any]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =

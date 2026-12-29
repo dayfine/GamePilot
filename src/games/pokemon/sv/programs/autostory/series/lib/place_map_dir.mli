@@ -2,7 +2,7 @@
     read in ({!Sv_walk_live.Place_reader}): the folder in
     [GAMEPILOT_SV_PLACE_MAPS], one set of maps or a folder of such folders.
     Unset or empty, nothing is read and nothing logged, and a walk by a route's
-    places is refused, as it is without the route's set ({!Place_routes}).
+    places is refused, as it is without the route's set ({!Named_routes}).
     GamePilot's own. *)
 
 val variable : string
@@ -23,5 +23,5 @@ val of_checkpoint :
   string ->
   Sv_walk_live.Point_map_files.t option
 (** The maps to read a checkpoint's places in, by its id: the set that [sets]
-    ({!Place_routes.sets}) gives it. Without one its places are only logged, in
+    ({!Named_routes.sets}) gives it. Without one its places are only logged, in
     the only set held; with several held, not at all. *)
