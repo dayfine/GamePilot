@@ -85,6 +85,14 @@ val miss_catch :
     worked out for 0 IVs and a neutral nature, so one whose nature lowers a
     defence takes a little more than reckoned. *)
 
+val misses_ok :
+  where:string ->
+  catch_misses:bool ->
+  visual_shiny_check:bool ->
+  (unit, string) result
+(** An error when the plan leaves its misses uncaught but has no
+    [visual_shiny_check], which finds them. *)
+
 val read_shiny_ball_row :
   where:string ->
   cal_ball_row:int option ->

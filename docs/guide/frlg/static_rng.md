@@ -108,6 +108,10 @@ misses land within a frame or two of their targets, `"catch_misses": false` in t
 action resets on a miss at once and times another target. It needs `visual_shiny_check`, which is
 what tells a miss from a shiny; the plan is refused without it.
 
+With a Master Ball in the bag, `cal_ball_row` can throw it at every miss: the reset after the catch
+gives it back. A plan with a `chipper` then sets `"chip_misses": false`, so only the shiny is
+weakened first.
+
 ## Manual capture
 
 The default plan uses automated battle catch. For a rare encounter you want

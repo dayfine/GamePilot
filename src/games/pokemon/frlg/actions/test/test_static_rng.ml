@@ -475,6 +475,32 @@ let switch_zapdos extra =
           (Printf.sprintf {|{"species": "zapdos", "frame_model": "switch"%s}|}
              extra)))
 
+(* Whether a miss's catch is worked out with chips; the catch itself needs a
+   console and stops at its first read. *)
+let miss_is_chipped extra =
+  let chipper =
+    {|, "chipper": {"species": "charizard", "level": 85, "moves": ["dragon-rage"]}, "wall_slot": 1, "catch_mode": "throw_only"|}
+  in
+  let plan = switch_zapdos (chipper ^ extra) in
+  let lines = ref [] in
+  let steps =
+    Static_rng.live_calibrated_game_steps
+      ~log:(fun l -> lines := l :: !lines)
+      plan
+      (Result.get_ok (Static_rng.target plan))
+  in
+  let catch = Option.get steps.policy_catch in
+  (try ignore (catch.on_miss ~party:1 : Wild_rng.miss_catch option)
+   with Effect.Unhandled _ -> ());
+  List.exists (fun l -> Strings.Contains.substring l "chip plan") !lines
+
+let test_chip_misses () =
+  check_eq ~show:string_of_bool "a miss is chipped by default" true
+    (miss_is_chipped "");
+  check_eq ~show:string_of_bool "chip_misses false: thrown at from the start"
+    false
+    (miss_is_chipped {|, "chip_misses": false|})
+
 (* With ["catch_misses": false] a miss ends at once: no catch is started (its
    reads and presses would need a console here) and the aim is another target. *)
 let test_misses_left_uncaught () =
@@ -735,6 +761,7 @@ let () =
   test_legacy_retry_loop ();
   test_cal_ball_row_and_exclude_targets ();
   test_misses_left_uncaught ();
+  test_chip_misses ();
   test_status_move ();
   test_method1_rolling_miss_calibration ();
   test_watch_counters_and_attempt_logging ();

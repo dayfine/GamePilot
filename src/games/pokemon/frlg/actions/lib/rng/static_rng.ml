@@ -32,6 +32,7 @@ type plan = {
   shiny_ball_row : int option;
   trigger : trigger;
   chipper : Catch_chip_plan.chipper option;
+  chip_misses : bool;
   max_rare_candies : int;
 }
 
@@ -57,10 +58,6 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
-let finds_misses ~where ~catch_misses ~visual_shiny_check =
-  if catch_misses || visual_shiny_check then Ok ()
-  else J.error "%scatch_misses false needs visual_shiny_check" where
-
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
@@ -69,6 +66,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
   let* max_rare_candies = Calibration_candies.read ~where ~options args in
   let* chipper = Catch_slots.chipper ~where args in
+  let* chip_misses = J.bool_or ~where ~default:true "chip_misses" args in
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = Capture_plan.cal_ball_row ~where ~options args in
@@ -77,7 +75,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     Static_targets.read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
   in
   let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
-  let* () = finds_misses ~where ~catch_misses ~visual_shiny_check in
+  let* () = Static_targets.misses_ok ~where ~catch_misses ~visual_shiny_check in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
   let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in
@@ -108,6 +106,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     shiny_ball_row;
     trigger = Option.value ~default:trigger listed;
     chipper;
+    chip_misses;
     max_rare_candies;
   }
 
@@ -213,7 +212,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   let calibration_catch ~species:_ =
     if plan.catch_misses then
       Some
-        (Static_targets.miss_catch ~log ~species ~chipper
+        (Static_targets.miss_catch ~log ~species
+           ~chipper:(if plan.chip_misses then chipper else None)
            ~catch_mode:plan.catch_mode
            (W.throw_only_policy plan.capture))
     else None
