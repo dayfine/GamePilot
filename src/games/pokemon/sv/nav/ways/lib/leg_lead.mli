@@ -1,0 +1,21 @@
+(** Where one leg of a route ({!Sv_rules.Route_legs}) leads the player, by what
+    the pictures show: its landmark, or else between what is on its two sides (a
+    wall, or the river it runs down to), or by the one of them that shows.
+    GamePilot's own. *)
+
+type t
+(** A leg being run. *)
+
+val start : Sv_rules.Route_legs.leg -> came:float -> t
+(** From where the player ran with this heading before. *)
+
+val look : t -> Way_shown.t -> t
+(** After this picture, the next in time. A heading is the middle one of at
+    least three readings within a second. What is beside the way counts once the
+    camera is half round to the side the leg sets off to; where it leads within
+    10 degrees of the camera, the heading is the camera's. *)
+
+val heading : t -> float
+(** Where to run, in degrees: past a landmark, the end of it on the open side.
+    With nothing read yet, on as before, or square to the side the leg sets off
+    to; with nothing read any more, on by the last. *)

@@ -1,0 +1,167 @@
+(* The leg a walk is on (Sv_ways.Legs_walked), rule by rule: made-up pictures,
+   five a second. So an end holds from the fifth picture that shows it. *)
+open OUnit2
+open Matchers
+open Sv_rules.Route_legs
+open Made_up_legs
+module Walked = Sv_ways.Legs_walked
+
+let bare = { nothing with ground = Some Bare }
+let grass = { nothing with ground = Some Grass }
+
+(* The name of the leg after these pictures. *)
+let after ?(step_ms = 200.) legs pictures =
+  watch Walked.look ~step_ms (Walked.start legs) pictures
+  |> Walked.leg
+  |> Option.map (fun (leg : leg) -> leg.name)
+
+let is name = is_some_and (equal_to ~printer:Fun.id name)
+let last = leg ~name:"last" (Scene Dialog)
+
+let river =
+  [
+    leg ~name:"slope" (On_ground { ground = Bare; after = Some Grass });
+    leg ~name:"river" (On_ground { ground = Grass; after = Some Bare });
+    last;
+  ]
+
+let test_ground_has_to_hold _ =
+  assert_that (after river []) (is "slope");
+  assert_that (after river [ (1, grass); (4, bare) ]) (is "slope");
+  assert_that (after river [ (1, grass); (5, bare) ]) (is "river");
+  assert_that
+    (after river [ (1, grass); (4, bare); (1, grass); (4, bare) ])
+    (is "slope")
+
+let test_an_unclear_picture_does_not_start_it_over _ =
+  assert_that
+    (after river [ (1, grass); (2, bare); (1, nothing); (2, bare) ])
+    (is "river");
+  assert_that
+    (after river [ (1, grass); (2, bare); (3, nothing); (4, bare) ])
+    (is "slope")
+
+let test_pictures_far_apart_do_not_hold _ =
+  assert_that (after ~step_ms:600. river [ (1, grass); (3, bare) ]) (is "river");
+  assert_that (after ~step_ms:650. river [ (1, grass); (9, bare) ]) (is "slope")
+
+let test_the_ground_it_comes_after_is_run_on_first _ =
+  assert_that (after river [ (20, bare) ]) (is "slope");
+  assert_that (after river [ (20, nothing); (20, bare) ]) (is "slope");
+  assert_that
+    (after
+       [ leg (On_ground { ground = Bare; after = None }); last ]
+       [ (5, bare) ])
+    (is "last")
+
+let test_each_leg_waits_for_its_own_end _ =
+  assert_that (after river [ (1, grass); (9, bare) ]) (is "river");
+  assert_that (after river [ (1, grass); (6, bare); (4, grass) ]) (is "river");
+  assert_that (after river [ (1, grass); (6, bare); (5, grass) ]) (is "last")
+
+let huts = shows [ sight "huts" (-5.) 5. ]
+let to_huts = [ leg ~name:"tree" (In_sight "huts"); last ]
+
+let test_a_landmark_in_sight _ =
+  assert_that (after to_huts [ (4, huts) ]) (is "tree");
+  assert_that (after to_huts [ (5, huts) ]) (is "last");
+  assert_that (after to_huts [ (20, shows [ sight "tree" 0. 5. ]) ]) (is "tree")
+
+let test_a_landmark_missed_in_some_pictures _ =
+  let now_and_then =
+    List.concat (List.init 3 (fun _ -> [ (1, huts); (1, nothing) ]))
+  in
+  assert_that (after to_huts now_and_then) (is "last");
+  assert_that (after to_huts [ (2, huts); (3, nothing); (4, huts) ]) (is "tree")
+
+let past_tree on =
+  [
+    leg ~name:"tree" ~toward:(Pass { landmark = "tree"; on }) (Passed "tree");
+    last;
+  ]
+
+let tree left right = shows [ sight "tree" left right ]
+
+let test_a_landmark_passed_on_its_side _ =
+  let right = tree 10. 30. and left = tree (-30.) (-10.) in
+  assert_that (after (past_tree Right) [ (1, right); (4, nothing) ]) (is "tree");
+  assert_that (after (past_tree Right) [ (1, right); (5, nothing) ]) (is "last");
+  assert_that (after (past_tree Left) [ (1, left); (5, nothing) ]) (is "last");
+  assert_that (after (past_tree Right) [ (1, left); (9, nothing) ]) (is "tree");
+  assert_that (after (past_tree Left) [ (1, right); (9, nothing) ]) (is "tree")
+
+let test_a_landmark_passed_with_another_in_view _ =
+  assert_that
+    (after (past_tree Right) [ (1, tree 10. 30.); (5, huts) ])
+    (is "last")
+
+let test_a_leg_starts_afresh _ =
+  let past name =
+    leg ~name ~toward:(Pass { landmark = "tree"; on = Right }) (Passed "tree")
+  in
+  assert_that
+    (after
+       [ past "first"; past "second"; last ]
+       [ (1, tree 10. 30.); (20, nothing) ])
+    (is "second");
+  let to_grass name =
+    leg ~name (On_ground { ground = Grass; after = Some Bare })
+  in
+  assert_that
+    (after
+       [ to_grass "first"; to_grass "second"; last ]
+       [ (1, bare); (20, grass) ])
+    (is "second")
+
+let test_a_landmark_lost_ahead_is_not_passed _ =
+  assert_that (after (past_tree Right) [ (20, nothing) ]) (is "tree");
+  assert_that
+    (after (past_tree Right)
+       [ (1, tree 10. 30.); (1, tree 0. 20.); (9, nothing) ])
+    (is "tree")
+
+(* The side is told from where the camera looks, across the circle's cut. *)
+let test_a_side_from_where_the_camera_looks _ =
+  let turned = { (tree (-175.) (-165.)) with camera = 170. } in
+  assert_that
+    (after (past_tree Right) [ (1, turned); (5, nothing) ])
+    (is "last")
+
+let test_a_scene_is_not_ended_by_pictures _ =
+  assert_that
+    (after [ last ] [ (20, grass); (20, bare); (20, huts) ])
+    (is "last")
+
+let test_none_after_the_last_end _ =
+  assert_that (after [ leg (In_sight "huts") ] [ (5, huts) ]) is_none;
+  assert_that (after [ leg (In_sight "huts") ] [ (9, huts) ]) is_none
+
+let () =
+  run_test_tt_main
+    ("legs walked"
+    >::: [
+           "ground has to hold" >:: test_ground_has_to_hold;
+           "an unclear picture does not start it over"
+           >:: test_an_unclear_picture_does_not_start_it_over;
+           "pictures far apart do not hold"
+           >:: test_pictures_far_apart_do_not_hold;
+           "the ground it comes after is run on first"
+           >:: test_the_ground_it_comes_after_is_run_on_first;
+           "each leg waits for its own end"
+           >:: test_each_leg_waits_for_its_own_end;
+           "a landmark in sight" >:: test_a_landmark_in_sight;
+           "a landmark missed in some pictures"
+           >:: test_a_landmark_missed_in_some_pictures;
+           "a landmark passed on its side"
+           >:: test_a_landmark_passed_on_its_side;
+           "a landmark passed with another in view"
+           >:: test_a_landmark_passed_with_another_in_view;
+           "a leg starts afresh" >:: test_a_leg_starts_afresh;
+           "a landmark lost ahead is not passed"
+           >:: test_a_landmark_lost_ahead_is_not_passed;
+           "a side from where the camera looks"
+           >:: test_a_side_from_where_the_camera_looks;
+           "a scene is not ended by pictures"
+           >:: test_a_scene_is_not_ended_by_pictures;
+           "none after the last end" >:: test_none_after_the_last_end;
+         ])

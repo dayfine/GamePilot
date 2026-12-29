@@ -83,3 +83,8 @@
  (name test_leg_progress)
  (modules test_leg_progress)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
+
+(tests
+ (names test_legs_walked test_leg_lead)
+ (modules test_legs_walked test_leg_lead made_up_legs)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
