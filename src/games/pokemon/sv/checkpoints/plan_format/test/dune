@@ -120,3 +120,13 @@
   yojson
   gamepilot.sv_rules
   gamepilot.sv_plan_format))
+
+(test
+ (name test_route_legs)
+ (modules test_route_legs)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format))

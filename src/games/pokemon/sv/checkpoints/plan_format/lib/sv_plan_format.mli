@@ -14,3 +14,6 @@ module Described_route_decode = Described_route_decode
 
 module Goal_route_decode = Goal_route_decode
 (** {!Goal_route_decode}: a route and its ground, from their files. *)
+
+module Route_legs_decode = Route_legs_decode
+(** {!Route_legs_decode}: the file of a walk its legs steer. *)

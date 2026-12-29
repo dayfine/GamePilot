@@ -1,0 +1,76 @@
+(** A long walk as the few lines a person would tell someone who already keeps
+    to the corridor and keeps going ([docs/design/sv/SV-Route-Legs.md]). They
+    are the whole plan of the walk: no places, headings, times or sticks. *)
+
+(** A side of the way, as the player runs. *)
+type side = Described_route.side = Left | Right
+
+(** Where the way on lies, from the player. *)
+type slope = Described_route.slope = Down | Up
+
+(** What the player runs on. *)
+type ground = Described_route.ground =
+  | Grass
+  | Bare  (** Anything but grass. *)
+
+(** Where a leg sets off to, seen from the way the player came. *)
+type go =
+  | Ahead  (** On as before. *)
+  | To_the of side  (** Around to that side first. *)
+
+(** What a leg does with a landmark, named as in {!t}. *)
+type toward =
+  | To of string  (** Run to it. *)
+  | Pass of { landmark : string; on : side }
+      (** Run past it, with it on this side. *)
+
+(** What can lie close beside the way. *)
+type neighbour =
+  | Wall  (** Followed where it turns. *)
+  | Drop  (** An edge to fall over. *)
+  | Fence  (** A railing. *)
+  | River  (** Water, deep or shallow. *)
+
+type beside = { left : neighbour option; right : neighbour option }
+(** [None]: nothing to know about that side. *)
+
+(** How the game takes over from the walk. *)
+type scene = Dialog  (** Someone talks. *) | Fade  (** The screen fades. *)
+
+(** What ends a leg. *)
+type until =
+  | In_sight of string  (** This landmark is in view. *)
+  | Passed of string
+      (** The landmark it passes went out of view on its side. *)
+  | On_ground of { ground : ground; after : ground option }
+      (** The player is on this ground, once they were on [after]. *)
+  | Scene of scene  (** The game takes over. *)
+
+type leg = {
+  name : string;  (** as a person would say it: "across the river" *)
+  note : string option;  (** only for the reader of the file *)
+  go : go;
+  toward : toward option;  (** [None]: the corridor alone leads *)
+  keep : side option;  (** the side to take where the way divides or is open *)
+  slope : slope option;
+      (** [Some Down]: the way on is hidden until the camera looks down *)
+  beside : beside;
+  until : until;
+}
+(** One stretch of the walk. *)
+
+type landmark = {
+  name : string;
+  looks : string;  (** what a person sees *)
+  read_by : string;  (** the reader that finds it *)
+}
+(** Something in the scenery to run by. *)
+
+type t = private { legs : leg list; landmarks : landmark list }
+(** A walk's legs, in order, and all the landmarks they name. *)
+
+val make : legs:leg list -> landmarks:landmark list -> (t, string) result
+(** [Error] without legs; when two legs or two landmarks share a name; when a
+    leg names a landmark that is not among them, or none names one that is; when
+    a leg ends past a landmark it does not pass, or on the ground it must come
+    from. *)
