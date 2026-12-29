@@ -95,6 +95,80 @@ let test_a_landmark_passed_with_another_in_view _ =
     (after (past_tree Right) [ (1, tree 10. 30.); (5, huts) ])
     (is "last")
 
+(* The first tree is passed, though it was last seen in the middle. *)
+let test_another_of_its_kind_is_not_it _ =
+  let seen on first other = after (past_tree on) [ (1, first); (5, other) ] in
+  let ahead = tree (-10.) 10. in
+  assert_that (seen Right ahead (tree (-30.) (-16.))) (is "last");
+  assert_that (seen Right ahead (tree (-30.) (-14.))) (is "tree");
+  assert_that (seen Left ahead (tree 16. 30.)) (is "last");
+  assert_that (seen Left ahead (tree 14. 30.)) (is "tree");
+  (* Clear of it on the side it is passed on: the same one, further on. *)
+  assert_that (seen Right ahead (tree 16. 30.)) (is "tree");
+  assert_that (seen Left ahead (tree (-30.) (-16.))) (is "tree")
+
+(* A camera that has turned away does not show whether it is still there. *)
+let test_another_seen_with_the_camera_turned _ =
+  let ahead = tree (-10.) 10. and other = tree (-100.) (-80.) in
+  let seen_from camera =
+    after (past_tree Right) [ (1, ahead); (9, { other with camera }) ]
+  in
+  assert_that (seen_from (-90.)) (is "tree");
+  assert_that (seen_from (-39.)) (is "tree");
+  assert_that (seen_from (-36.)) (is "last")
+
+let test_another_seen_for_a_moment _ =
+  let ahead = tree (-10.) 10. and other = tree (-40.) (-30.) in
+  assert_that
+    (after (past_tree Right) [ (1, ahead); (4, other); (1, ahead); (4, other) ])
+    (is "tree");
+  (* One that is lost straight ahead is not passed, whatever was seen since. *)
+  assert_that
+    (after (past_tree Right) [ (1, ahead); (2, other); (9, nothing) ])
+    (is "tree")
+
+(* With no picture for 10 s between the two lists. *)
+let after_a_battle legs before since =
+  let look_later t (look : Shown.t) =
+    Walked.look t { look with at_ms = look.at_ms +. 10_000. }
+  in
+  let set_off = watch Walked.look ~step_ms:200. (Walked.start legs) before in
+  watch look_later ~step_ms:200. set_off since
+  |> Walked.leg
+  |> Option.map (fun (leg : leg) -> leg.name)
+
+(* The player may be set down on the landmark's other side. *)
+let test_a_battle_beside_it _ =
+  let ahead = tree (-10.) 10. and across = tree (-40.) (-30.) in
+  let fought = after_a_battle (past_tree Right) in
+  assert_that (fought [ (2, ahead) ] [ (9, across) ]) (is "tree");
+  assert_that
+    (fought [ (2, ahead) ] [ (1, across); (1, tree 10. 30.); (5, nothing) ])
+    (is "last");
+  assert_that
+    (fought [ (2, ahead) ] [ (1, across); (5, tree (-60.) (-50.)) ])
+    (is "last");
+  (* Passed before the battle, it need not be seen again. *)
+  assert_that (fought [ (2, tree 10. 30.) ] [ (5, nothing) ]) (is "last")
+
+(* Its own way across the picture, a few degrees at a time, does not make it
+   another. *)
+let test_followed_as_it_moves _ =
+  let moving =
+    List.init 12 (fun i ->
+        let left = 10. -. (4. *. float i) in
+        (1, tree left (left +. 3.)))
+  in
+  assert_that (after (past_tree Right) moving) (is "tree")
+
+let test_another_across_the_cut _ =
+  let seen left right =
+    let look left right = { (tree left right) with camera = -170. } in
+    after (past_tree Right) [ (1, look (-175.) (-165.)); (5, look left right) ]
+  in
+  assert_that (seen 160. 170.) (is "last");
+  assert_that (seen 165. (-179.)) (is "tree")
+
 let test_a_leg_starts_afresh _ =
   let past name =
     leg ~name ~toward:(Pass { landmark = "tree"; on = Right }) (Passed "tree")
@@ -157,6 +231,14 @@ let () =
            "a landmark passed with another in view"
            >:: test_a_landmark_passed_with_another_in_view;
            "a leg starts afresh" >:: test_a_leg_starts_afresh;
+           "another of its kind is not it"
+           >:: test_another_of_its_kind_is_not_it;
+           "another seen for a moment" >:: test_another_seen_for_a_moment;
+           "another seen with the camera turned"
+           >:: test_another_seen_with_the_camera_turned;
+           "a battle beside it" >:: test_a_battle_beside_it;
+           "followed as it moves" >:: test_followed_as_it_moves;
+           "another across the cut" >:: test_another_across_the_cut;
            "a landmark lost ahead is not passed"
            >:: test_a_landmark_lost_ahead_is_not_passed;
            "a side from where the camera looks"
