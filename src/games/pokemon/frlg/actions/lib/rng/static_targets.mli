@@ -85,7 +85,7 @@ val miss_catch :
     worked out for 0 IVs and a neutral nature, so one whose nature lowers a
     defence takes a little more than reckoned. *)
 
-val misses_ok :
+val check_misses_found :
   where:string ->
   catch_misses:bool ->
   visual_shiny_check:bool ->
