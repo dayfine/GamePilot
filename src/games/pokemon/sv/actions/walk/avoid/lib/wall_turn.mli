@@ -28,8 +28,8 @@ val turning : t -> bool
 
 val stands_since : t -> float option
 (** Since when the ground has stood still, while a turn from a wall is under way
-    and the last picture shows it so for {!Visual_stall.stall_ms}; else [None],
-    also for a picture without a reading. The time can lie before the walk's own
+    and the last picture is judged {!Visual_stall.Stalled}; else [None], also
+    for a picture without a reading. The time can lie before the walk's own
     sticks were pushed. *)
 
 val text : t -> deg:float -> string
