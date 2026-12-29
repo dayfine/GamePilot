@@ -34,6 +34,9 @@ let to_the_huts =
   by_legs ~toward:"tree" ~until:(In_sight "huts")
     [ ("tree", "lone_tree"); ("huts", "station_huts") ]
 
+let to_the_dip =
+  by_legs ~toward:"dip" ~until:(In_sight "dip") [ ("dip", "bare_patch") ]
+
 let by_places =
   Yojson.Safe.from_string
     {|{"read_by": "maps", "ground": "lawn", "from": {"right": 0, "ahead": 0,
@@ -69,8 +72,8 @@ let asks walks =
     (Walks.listeners walks)
 
 (* With no maps, only the walk by legs has something to hear. *)
-let test_by_legs_reads_the_way _ =
-  let walks = walks_of [ ("legs", to_the_huts) ] in
+let test_by_legs_reads_the_way legs _ =
+  let walks = walks_of [ ("legs", legs) ] in
   let on_the_walk = ref [] in
   let result =
     Walks.with_way walks ~delays ~route:"legs" (fun _ ~estimate:_ _ ->
@@ -149,7 +152,8 @@ let () =
   run_test_tt_main
     ("route walks"
     >::: [
-           "by legs reads the way" >:: test_by_legs_reads_the_way;
+           "by legs reads the way" >:: test_by_legs_reads_the_way to_the_huts;
+           "by legs reads the dip" >:: test_by_legs_reads_the_way to_the_dip;
            "by places with maps" >:: test_by_places_with_maps;
            ("by its legs" >:: fun _ -> refused "legs" () "moon");
            ("by its places" >:: fun _ -> refused "places" () "maps");

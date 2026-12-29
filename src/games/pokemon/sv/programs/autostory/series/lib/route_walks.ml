@@ -13,6 +13,9 @@ type t = {
 let huts : (module Live.Landmark_reader.S) = (module Live.Huts_ahead)
 let tree : (module Live.Landmark_reader.S) = (module Live.Tree_ahead)
 
+let bare_patch : (module Live.Landmark_reader.S) =
+  (module Live.Bare_patch_ahead)
+
 let make ~picture ~reader ~routes ~log =
   {
     picture;
@@ -21,7 +24,7 @@ let make ~picture ~reader ~routes ~log =
     log;
     leg_log = Live.Leg_log.make ~picture ~readers:[ huts ] ~log;
     by_legs =
-      Leg_route.make ~picture ~readers:[ huts; tree ]
+      Leg_route.make ~picture ~readers:[ huts; tree; bare_patch ]
         ~routes:(Named_routes.by_legs routes)
         ~log;
   }
