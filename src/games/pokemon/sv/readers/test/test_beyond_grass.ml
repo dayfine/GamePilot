@@ -13,29 +13,36 @@ type sight = {
 let expected =
   [
     ("wall-across", { rock = Some (-31.4); bed = None });
-    ("wall-corner-by-river", { rock = Some 8.7; bed = Some (-21.8) });
-    ("wall-far-right", { rock = Some 18.9; bed = Some (-19.9) });
+    (* The river's far strip on the left is too narrow to count. *)
+    ("wall-corner-by-river", { rock = Some 8.7; bed = None });
+    ("wall-far-right", { rock = Some 18.9; bed = Some (-15.9) });
     (* Wrong: the waterfall's foot counts with the river, which is further left.
     *)
-    ("wall-over-slope", { rock = Some (-2.2); bed = Some (-9.7) });
-    ("wall-behind-braviaries", { rock = Some (-8.7); bed = Some (-17.9) });
-    ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-7.6) });
-    (* Wrong: the pale gravel on the left counts with the river, which is nearly
-       ahead. *)
-    ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-25.5) });
+    ("wall-over-slope", { rock = Some (-2.2); bed = Some (-11.8) });
+    ("wall-behind-braviaries", { rock = Some (-8.7); bed = None });
+    ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-1.1) });
+    ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-1.1) });
     (* The river is left of the player; the waterfall reads as its bed. *)
-    ("girafarig-downhill", { rock = Some 14.9; bed = Some 7.6 });
-    (* A Venomoth stands before the wall, and its end is read there. *)
-    ("slope-in-shade", { rock = Some 20.9; bed = None });
+    ("girafarig-downhill", { rock = Some 14.9; bed = Some 9.7 });
+    (* Wrong: a Venomoth stands before the wall. The wall's end is read there, and
+       its pale violet wing as a river. *)
+    ("slope-in-shade", { rock = Some 20.9; bed = Some 15.9 });
     ("river-below-lawn", { rock = None; bed = Some (-7.6) });
-    ("river-close", { rock = None; bed = Some (-5.4) });
-    ("none-white-flowers", { rock = None; bed = Some (-9.7) });
+    ("river-close", { rock = None; bed = Some (-9.7) });
+    ("none-white-flowers", { rock = None; bed = Some (-13.9) });
+    (* A sunlit boulder is left or ahead, the river right of it. *)
+    ("river-right-of-boulder-far", { rock = None; bed = Some 25.5 });
+    ("river-right-of-boulder", { rock = None; bed = Some 19.9 });
+    ("river-right-of-boulder-ahead", { rock = None; bed = Some 15.9 });
+    ("river-right-of-boulder-near", { rock = None; bed = Some 19.9 });
+    ("river-right-of-boulder-close", { rock = None; bed = Some 15.9 });
+    ("river-right-of-boulder-at-hand", { rock = None; bed = Some 21.8 });
     (* The wall is on the left. *)
     ("rock-wall-ahead", { rock = None; bed = None });
     ("sunlit-meadow-open", { rock = None; bed = None });
     (* Pale cliffs, and no river: read as one. *)
-    ("far-from-riverbank", { rock = Some 2.2; bed = Some (-19.9) });
-    ("open-meadow", { rock = None; bed = Some (-7.6) });
+    ("far-from-riverbank", { rock = Some 2.2; bed = Some (-21.8) });
+    ("open-meadow", { rock = None; bed = None });
     (* Wrong: the river fills the view, and what grass there is lies below the
        strips, so it reads as rock all across. *)
     ("river-ahead", { rock = Some (-37.3); bed = None });
@@ -87,7 +94,7 @@ let kept wanted seen =
 let rock_kept = kept (fun s -> s.rock) rock
 let bed_kept = kept (fun s -> s.bed) bed
 let least_rock_kept = 80
-let least_bed_kept = 80
+let least_bed_kept = 125
 
 let test_steady _ =
   assert_that (fst rock_kept) (ge (module Int_ord) least_rock_kept);
