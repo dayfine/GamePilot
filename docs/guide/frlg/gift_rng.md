@@ -52,6 +52,10 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
   A save already facing the doctor with the fossil revived (no fossil left in the bag) works too:
   nothing is pressed before the RNG.
 
+  The doctor wanders, and the game saves where he stands. If the first attempt ends with no fossil
+  Pokemon in the party, save again with him on the tile north of the one where the walk ends (the
+  tile left of the desk): walls and you hold him there, so every attempt finds him.
+
   No Old Amber yet, or not at the lab? `00a-old-amber` and `00b-to-cinnabar-lab-mat` fetch it
   and walk you onto the mat (see "The Old Amber" below).
 - **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
