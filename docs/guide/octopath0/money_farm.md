@@ -11,8 +11,15 @@ Runs on: the Switch.
 
 - The game in Traditional Chinese, standing on the ship just south of the island whose cave holds
   the crowned octopus (獰猛的國王章魚人), saved there by the game itself.
-- The party in this position (front / back): 畢烏斯 / 席亞莎, Kosmos / 海德妮, 歐爾貝克 / 克爾薩斯,
-  芬恩 / 黛麗緹雅. The program puts it back this way after healing.
+- The party in this position; the program puts it back this way after healing.
+
+  | Row | Front | Back |
+  |---|---|---|
+  | 1 | 畢烏斯, the healer | 席亞莎, who revives |
+  | 2 | Kosmos, who nets the octopus | 海德妮, in reserve |
+  | 3 | 歐爾貝克, who taunts it | 克爾薩斯, the thief, who escapes |
+  | 4 | 芬恩, who takes the money | 黛麗緹雅, in reserve |
+
 - Skills in these rows: 歐爾貝克 挑釁 and Kosmos 黏著捕網 fourth in 自己的技能; 畢烏斯 BP傳遞 first and
   芬恩 收錢 second in 學會的技能; 畢烏斯 恢復魔法 and 席亞莎 復活處理 first in 恢復技能.
 - The Switch's capture must be the whole 1920x1080 picture.
@@ -70,7 +77,7 @@ spent, the items used, and the totals so far.
 ## When it stops
 
 - The bag shows none of the item a healer needs. Bring 恢復SP的李子 (the small ones, 40 SP each): a
-  round costs about 90 SP, so two or three.
+  round costs between 24 SP, with nobody down, and about 110 SP, with three down.
 - Five resets in a row.
 - A page of the ship's menu does not show where it should, or a restart does not end on the ship: it
   stops there and says which.
