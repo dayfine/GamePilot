@@ -74,8 +74,8 @@
  (libraries ounit2 matchers gamepilot.switch gamepilot.sv_walk_live))
 
 (test
- (name test_tree_ahead)
- (modules test_tree_ahead)
+ (name test_boxed_landmark)
+ (modules test_boxed_landmark)
  (libraries
   ounit2
   matchers
