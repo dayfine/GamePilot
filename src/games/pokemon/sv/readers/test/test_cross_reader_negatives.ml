@@ -320,7 +320,8 @@ let one_scene_readers : one_scene list =
     {
       reader = "Standout_cave";
       read_in =
-        "nothing yet; its follow-up is the walk through Area Zero's cave";
+        "the walks that dodge (Live_dodge_race subscribes its probe for each \
+         batch of sticks alone, and goes by it on the cave's floor)";
       reason =
         "finds whatever is warm, pink or pale over blue stone, so a blue menu \
          or map is full of it";

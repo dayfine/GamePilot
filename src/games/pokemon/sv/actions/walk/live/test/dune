@@ -15,6 +15,11 @@
   gamepilot.sv_walk_live))
 
 (test
+ (name test_settled_floor)
+ (modules test_settled_floor)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk_live))
+
+(test
  (name test_live_place_log)
  (modules test_live_place_log)
  (libraries

@@ -168,6 +168,7 @@ let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
     ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
+  let floor = ref Settled_floor.start in
   let steps : Sv_walk.Walk_and_talk.game_steps =
     {
       read_screen;
@@ -202,7 +203,7 @@ let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
       wait_until;
       race = race_live;
       race_battle = race_battle_live ~picture;
-      race_dodging = Live_dodge_race.race ~listeners ~picture ~screen_of;
+      race_dodging = Live_dodge_race.race ~listeners ~picture ~screen_of ~floor;
       with_way;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
