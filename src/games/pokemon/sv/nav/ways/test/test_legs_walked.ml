@@ -109,13 +109,18 @@ let test_another_of_its_kind_is_not_it _ =
 
 (* A camera that has turned away does not show whether it is still there. *)
 let test_another_seen_with_the_camera_turned _ =
-  let ahead = tree (-10.) 10. and other = tree (-100.) (-80.) in
-  let seen_from camera =
-    after (past_tree Right) [ (1, ahead); (9, { other with camera }) ]
+  let ahead = tree (-10.) 10. in
+  let seen_from on other camera =
+    after (past_tree on) [ (1, ahead); (9, { other with camera }) ]
   in
-  assert_that (seen_from (-90.)) (is "tree");
-  assert_that (seen_from (-39.)) (is "tree");
-  assert_that (seen_from (-36.)) (is "last")
+  let to_the_left = seen_from Right (tree (-100.) (-80.)) in
+  assert_that (to_the_left (-90.)) (is "tree");
+  assert_that (to_the_left (-39.)) (is "tree");
+  assert_that (to_the_left (-36.)) (is "last");
+  let to_the_right = seen_from Left (tree 80. 100.) in
+  assert_that (to_the_right 90.) (is "tree");
+  assert_that (to_the_right 39.) (is "tree");
+  assert_that (to_the_right 36.) (is "last")
 
 let test_another_seen_for_a_moment _ =
   let ahead = tree (-10.) 10. and other = tree (-40.) (-30.) in

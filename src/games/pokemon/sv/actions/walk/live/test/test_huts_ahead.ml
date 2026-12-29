@@ -34,6 +34,15 @@ let test_two_readings_agree _ =
     (last [ (200., 30., 10.); (400., 30., 12.) ])
     (seen_at ~heading:42. ~at_ms:400.)
 
+(* From the left panel's left edge to the right one's right edge. *)
+let test_its_edges_are_the_panels' _ =
+  let close = float_equal ~epsilon:0.1 in
+  assert_that
+    (last [ (200., 30., 0.); (400., 30., 0.) ])
+    (is_some_and (fun (sight : Sv_walk_live.Landmark_sight.t) ->
+         assert_that (sight.left, sight.right)
+           (pair (close 25.46) (close 34.54))))
+
 let test_the_camera_turns_between _ =
   assert_that
     (last [ (200., 175., 3.); (400., -170., -8.) ])
@@ -82,6 +91,7 @@ let () =
     ("the huts ahead of a run"
     >::: [
            "two readings agree" >:: test_two_readings_agree;
+           "its edges are the panels'" >:: test_its_edges_are_the_panels';
            "the camera turns between" >:: test_the_camera_turns_between;
            "an odd reading is no sight" >:: test_an_odd_reading_is_no_sight;
            "readings far apart" >:: test_readings_far_apart;
