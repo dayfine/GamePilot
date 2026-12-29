@@ -115,10 +115,10 @@ let wait_reread () =
     (Effects.submit [ Wire.Wait { wait_ms = list_reread_ms } ]
       : Wire.batch_done)
 
-let find candidates name =
-  let read_row = read_row candidates in
-  Search.find { read_row; tap_down = M.taps Wire.Down; wait_reread } name
+let search_steps candidates : Search.game_steps =
+  { read_row = read_row candidates; tap_down = M.taps Wire.Down; wait_reread }
 
+let find candidates name = Search.find (search_steps candidates) name
 let max_count_digits = 3
 
 let count_on_row row =
@@ -193,6 +193,17 @@ let count ~log slug =
   M.await_fade_in ~code:"not_closed" "the overworld after the bag";
   M.settle_closed ~label:"bag count" ~log;
   counted
+
+let held_in_items slugs =
+  let in_pocket = Text.Item_names.in_pocket (Text_data.item_names ()) Items in
+  let held names slug =
+    match display_name in_pocket slug with
+    | Some name -> List.mem name names
+    | None -> false
+  in
+  Option.map
+    (fun names -> List.filter (held names) slugs)
+    (Search.names (search_steps (Search.cancel :: in_pocket)))
 
 let list_row slug =
   let _, candidates, name = pocket_names slug in

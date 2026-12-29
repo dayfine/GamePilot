@@ -1000,3 +1000,8 @@
   gamepilot.frlg_rng
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
+
+(test
+ (name test_heal_item_search)
+ (modules test_heal_item_search)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

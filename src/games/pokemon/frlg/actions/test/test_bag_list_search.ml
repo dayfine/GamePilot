@@ -29,28 +29,30 @@ let top_after taps = max 0 (min (taps - 3) (List.length key_items - 6))
 (* The first [stale] reads after a tap show [stale_text] of the row before it,
    after the [late]-th batch of taps only when that is given; the [lost]-th
    batch of taps is not taken. *)
-let find ?(stale = 0) ?(stale_text = Option.some) ?late ?lost name =
+let list_steps ?(stale = 0) ?(stale_text = Option.some) ?late ?lost () :
+    S.game_steps =
   let taps = ref 0 and shown = ref 0 and old_reads = ref 0 and batch = ref 0 in
-  S.find
-    {
-      read_row =
-        (fun row ->
-          let text = List.nth key_items (!shown + row) in
-          if !old_reads > 0 then (
-            decr old_reads;
-            if !old_reads = 0 then shown := top_after !taps;
-            stale_text text)
-          else Some text);
-      tap_down =
-        (fun n ->
-          incr batch;
-          if Some !batch <> lost then taps := !taps + n;
-          let lags = Option.fold late ~none:true ~some:(Int.equal !batch) in
-          old_reads := if lags then stale else 0;
-          if !old_reads = 0 then shown := top_after !taps);
-      wait_reread = ignore;
-    }
-    name
+  {
+    read_row =
+      (fun row ->
+        let text = List.nth key_items (!shown + row) in
+        if !old_reads > 0 then (
+          decr old_reads;
+          if !old_reads = 0 then shown := top_after !taps;
+          stale_text text)
+        else Some text);
+    tap_down =
+      (fun n ->
+        incr batch;
+        if Some !batch <> lost then taps := !taps + n;
+        let lags = Option.fold late ~none:true ~some:(Int.equal !batch) in
+        old_reads := if lags then stale else 0;
+        if !old_reads = 0 then shown := top_after !taps);
+    wait_reread = ignore;
+  }
+
+let find ?stale ?stale_text ?late ?lost name =
+  S.find (list_steps ?stale ?stale_text ?late ?lost ()) name
 
 let printer : S.found -> string = function
   | Found { index; row } -> Printf.sprintf "Found %d on row %d" index row
@@ -83,6 +85,18 @@ let test_a_lost_tap_passes_no_item _ =
   | S.Found { row; _ } -> assert_that row (equal_to ~printer:string_of_int 5)
   | (S.Absent | S.Unread) as other -> assert_that other (found coin_case)
 
+let names_printer = function
+  | Some names -> String.concat ", " names
+  | None -> "None"
+
+let test_names_down_to_cancel _ =
+  let names = equal_to ~printer:names_printer in
+  let all = List.filter (( <> ) S.cancel) key_items in
+  assert_that (S.names (list_steps ())) (names (Some all));
+  assert_that (S.names (list_steps ~stale:3 ())) (names (Some all));
+  let stale_text _ = None in
+  assert_that (S.names (list_steps ~stale:99 ~stale_text ())) (names None)
+
 let () =
   run_test_tt_main
     ("bag_list_search"
@@ -94,5 +108,7 @@ let () =
            >:: test_one_late_picture_passes_no_item;
            "a row unread during the scroll is read again"
            >:: test_a_row_unread_during_the_scroll_is_read_again;
+           "every name down to CANCEL, or none when a row does not read"
+           >:: test_names_down_to_cancel;
            "a lost tap passes no item" >:: test_a_lost_tap_passes_no_item;
          ])
