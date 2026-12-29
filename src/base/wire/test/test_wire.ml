@@ -747,6 +747,39 @@ let test_upright_quads dir _ =
                     ]));
           ]))
 
+(* v1.38: core.ocr@1. *)
+let test_ocr dir _ =
+  assert_that
+    (golden_message dir "89-subscribe.ocr.request.json")
+    (matching ~msg:"ocr subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"ocr probe differs"
+              (Wire.ocr_probe ~id:"skill"
+                 ~box:{ Wire.x = 0.25; y = 0.5; w = 0.125; h = 0.04 }
+                 ~delivery:Latest
+                 (decoded (Wire.Ocr.params ~invert:true ~min_dt_ms:250. ())));
+          ]));
+  assert_that
+    (golden_message dir "90-frame.ocr.notification.json")
+    (matching ~msg:"ocr frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "skill"
+              (matching ~msg:"not ocr"
+                 (function Wire.Ocr t -> Some t | _ -> None)
+                 (equal_to
+                    {
+                      Wire.Ocr.seq = 2401;
+                      t_ms = 40016.7;
+                      text = "\u{706b}\u{7130}\u{9b54}\u{6cd5} Lv.3";
+                      confidence = 0.9877;
+                    }));
+          ]));
+  assert_that
+    (Wire.Ocr.params ~min_dt_ms:(-1.) ())
+    (equal_to (Error "core.ocr@1: min_dt_ms must be finite and >= 0"))
+
 let test_upright_quads_limits _ =
   let ok = List.map Result.is_ok in
   let all =
@@ -970,6 +1003,7 @@ let () =
            "v1.31 keyframe_match" >:: test_v1_32 dir;
            "v1.34 camera_place" >:: test_camera_place dir;
            "v1.37 upright_quads" >:: test_upright_quads dir;
+           "v1.38 ocr" >:: test_ocr dir;
            "upright_quads limits" >:: test_upright_quads_limits;
            "upright_quads over" >:: test_upright_quads_over;
            "template_ncc scale" >:: test_template_ncc_scale dir;

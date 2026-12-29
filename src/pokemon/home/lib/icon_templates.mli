@@ -1,9 +1,8 @@
 (** The icon templates {!Icon_match} reads species by: each filled slot's icon
     ({!Box_icon.icon}) cut from a HOME box whose species are known, the user's
-    own living dex (odd box [b], slot [s] holds National Dex [15 * (b - 1) + s])
-    and the dex-sync layout's boxes. Harvested on the console at run time and
-    kept in the run folder as JSON lines, one template per line; never images
-    from outside the console. *)
+    own living dex ({!living_dex_species}) and the dex-sync layout's boxes.
+    Harvested on the console at run time and kept in the run folder as JSON
+    lines, one template per line; never images from outside the console. *)
 
 type t = {
   national_dex : int;
@@ -16,9 +15,13 @@ type t = {
 val last_national_dex : int
 (** 1025, the last species the living dex holds. *)
 
+val first_living_box : int
+(** {!Home_dex_plan.Dex_layout.first_living_box}. *)
+
 val living_dex_species : box:int -> slot:int -> int option
-(** The species the living dex keeps in that box and slot: [None] for an even
-    box, or past {!last_national_dex}. *)
+(** The species the living dex keeps in that box and slot: every other box from
+    {!first_living_box} holds the next 30. [None] for the boxes between them, a
+    box before the first, or past {!last_national_dex}. *)
 
 val slot_number : Box_view.slot -> int
 (** The slot's number, 1 to 30 row by row. *)

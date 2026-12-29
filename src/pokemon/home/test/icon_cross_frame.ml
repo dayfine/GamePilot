@@ -6,7 +6,8 @@
 
      icon_cross_frame.exe PROBES.jsonl LAYOUT.json TEMPLATES_OUT [SHIFTED.jsonl]
 
-   The living dex's odd boxes (1-69) give the templates. The layout (placed from box 261;
+   Captures from before December 29, 2026, when the living dex began at box 1:
+   its odd boxes (1-69) give the templates. The layout (placed from box 261;
    the one the captures were filled by) names each filled slot's species in its boxes: each such slot prints a
    line when it does not read as that species, then the totals, the lowest
    scores and margins of the right reads and the highest of the wrong ones.
@@ -50,12 +51,18 @@ let layout_species path =
       ((t.place.box, t.place.slot), t.national))
     selection.all_targets
 
+(* The captured runs are from when the living dex began at box 1. *)
+let living_dex_species ~box ~slot =
+  Icon_templates.living_dex_species
+    ~box:(box + Icon_templates.first_living_box - 1)
+    ~slot
+
 let living_templates frames =
   List.concat_map
     (fun (box, (_, m)) ->
       if box <= last_living_box then
         Icon_templates.harvest ~box
-          ~species:(fun slot -> Icon_templates.living_dex_species ~box ~slot)
+          ~species:(fun slot -> living_dex_species ~box ~slot)
           m
       else [])
     frames

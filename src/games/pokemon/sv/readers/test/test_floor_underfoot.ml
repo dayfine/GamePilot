@@ -1,6 +1,6 @@
-(* Sv_readers.Floor_underfoot on real pictures: Area Zero's grass and gravel in
-   sun and shade, its cave and its stations; then on each with its colours
-   shifted nine ways. *)
+(* Sv_readers.Floor_underfoot on real pictures: Area Zero's grass, gravel,
+   river bed and boulders in sun and shade, its cave and its stations; then on
+   each with its colours shifted nine ways. *)
 open OUnit2
 open Matchers
 open Sv_readers
@@ -55,11 +55,36 @@ let mixed =
 let misread_as_cave =
   [ "none-river"; "station-doorstep-in-shade"; "station-counter-prompt" ]
 
+(* A pale boulder's face, with dark cracks, fills the ground round the feet. *)
+let rock_face =
+  [
+    "boulder-face";
+    "boulder-face-arven-beside";
+    "boulder-face-friends-beside";
+    "boulder-face-shaded-top";
+  ]
+
+(* Pale and dark, as a boulder is: a prompt's box over a station's floor, that
+   floor, and the station's metal door from outside. *)
+let misread_as_rock =
+  [ "station-counter-prompt"; "none-station-hall"; "none-station-door-near" ]
+
+(* As pale as the boulder, but smooth. *)
+let river_bed =
+  [
+    "river-bed-sunlit-bank";
+    "river-bed-from-bank";
+    "river-bed-open";
+    "river-bed-shadow-beside";
+    "river-bed-crossing";
+    "river-bed-low-bank";
+  ]
+
 let expected =
   let all floor = List.map (fun name -> (name, floor)) in
   all (Some Grass) grass
   @ all (Some Cave_stone) (cave @ misread_as_cave)
-  @ all None (shaded_gravel @ mixed)
+  @ all None (shaded_gravel @ mixed @ rock_face @ river_bed)
 
 (* On grass, but in deep shade or with other ground beside it. *)
 let partly_grass = [ "none-grass-before-cave-mouth"; "girafarig-shade-alert" ]
@@ -71,11 +96,15 @@ let misread_as_bare = [ "station-doorstep-in-shade" ]
 let bare =
   List.map fst expected
   |> List.filter (fun name ->
-         not (List.mem name (grass @ partly_grass @ misread_as_bare)))
+         not
+           (List.mem name
+              (grass @ partly_grass @ misread_as_bare @ rock_face
+             @ misread_as_rock)))
 
 let on_grass_expected =
   let all answer = List.map (fun name -> (name, answer)) in
-  all (Some true) grass @ all None partly_grass
+  all (Some true) grass
+  @ all None (partly_grass @ rock_face @ misread_as_rock)
   @ all (Some false) (bare @ misread_as_bare)
 
 let shifts = 9
@@ -114,6 +143,11 @@ let test_never_answers wrong names (path, probes) =
   path >:: fun _ ->
   if List.mem (name_of path) names then
     assert_that (on_grass (measured probes)) (not_ (answer (Some wrong)))
+
+let test_stays_bare names (path, probes) =
+  path >:: fun _ ->
+  if List.mem (name_of path) names then
+    assert_that (on_grass (measured probes)) (answer (Some false))
 
 (* A shift may leave a floor unread, never take it for the other. *)
 let test_never_the_other names other (path, probes) =
@@ -173,9 +207,35 @@ let print_headroom label pictures =
     (most (values cave grass_in_view))
     (least (values shaded_gravel grass_in_view))
 
+let print_rock_headroom label pictures =
+  let shares names =
+    List.filter_map
+      (fun (path, probes) ->
+        if List.mem (name_of path) names then pale_and_dark (measured probes)
+        else None)
+      pictures
+  in
+  let faces = shares rock_face in
+  let least part = List.fold_left (fun a s -> Float.min a (part s)) 1. faces in
+  let darkest_if_pale names =
+    shares names
+    |> List.filter (fun (pale, _) -> pale >= 0.3)
+    |> List.fold_left (fun a (_, dark) -> Float.max a dark) 0.
+  in
+  Printf.printf
+    "floor-underfoot, %s: a boulder's face is %.3f pale at least (0.300 \
+     needed) and %.3f dark at least (0.060 needed); where as pale, a river's \
+     bed is %.3f dark at most and any bare ground %.3f\n\
+     %!"
+    label (least fst) (least snd)
+    (darkest_if_pale river_bed)
+    (darkest_if_pale bare)
+
 let () =
   print_headroom "as captured" pictures;
   print_headroom "colours shifted" shifted;
+  print_rock_headroom "as captured" pictures;
+  print_rock_headroom "colours shifted" shifted;
   run_test_tt_main
     ("sv floor_underfoot"
     >::: [
@@ -188,6 +248,12 @@ let () =
            >::: List.map (test_never_answers false grass) shifted;
            "shifted bare ground is no grass"
            >::: List.map (test_never_answers true bare) shifted;
+           "shifted river bed stays bare"
+           >::: List.map (test_stays_bare river_bed) shifted;
+           "shifted rock face is no ground"
+           >::: List.map (test_never_answers false rock_face) shifted;
+           "shifted rock face is no grass"
+           >::: List.map (test_never_answers true rock_face) shifted;
            "shifted grass is no cave"
            >::: List.map (test_never_the_other grass Cave_stone) shifted;
            "shifted shaded gravel is no cave"

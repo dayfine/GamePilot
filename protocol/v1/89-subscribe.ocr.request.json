@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "id": 89,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "skill",
+        "kind": "core.ocr@1",
+        "box": {
+          "x": 0.25,
+          "y": 0.5,
+          "w": 0.125,
+          "h": 0.04
+        },
+        "delivery": "latest",
+        "invert": true,
+        "min_dt_ms": 250.0
+      }
+    ]
+  }
+}

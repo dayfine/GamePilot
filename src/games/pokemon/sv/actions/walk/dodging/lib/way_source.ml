@@ -42,6 +42,7 @@ type t = {
   on : Estimate.t -> event -> told;
   course : Estimate.t -> t_ms:float -> float option;
   on_level_ground : Estimate.t -> t_ms:float -> bool;
+  beside : Sv_rules.Route_legs.beside;
   ground : Sv_avoid.Rock_room.points;
   camera : camera;
 }

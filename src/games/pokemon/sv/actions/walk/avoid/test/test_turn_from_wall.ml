@@ -43,10 +43,15 @@ let bands (left, right) : Stall.bands =
   { left = band left; right = band right }
 
 (* Each frame's time and the turn after it. *)
-let turns ?(steering = fun _ -> Turn.Own) readings =
+let turns ?(steering = fun _ -> Turn.Own)
+    ?(beside = Sv_rules.Route_legs.nothing_beside) readings =
   let frame (stall, turn, seen) (t_ms, left, right) =
-    let stall, verdict = Stall.judge stall ~t_ms (bands (left, right)) in
-    let turn = Turn.look turn ~restarted:0. ~t_ms (steering t_ms) verdict in
+    let stall, verdict =
+      Stall.judge stall ~t_ms ~camera_turns:false (bands (left, right))
+    in
+    let turn =
+      Turn.look turn beside ~restarted:0. ~t_ms (steering t_ms) verdict
+    in
     let deg = Option.value (Turn.turned_deg turn ~restarted:0.) ~default:0. in
     (stall, turn, (t_ms, deg) :: seen)
   in
@@ -167,6 +172,34 @@ let test_still_held_it_tries_the_other_side_for_longer _ =
   in
   assert_that (List.nth (changes third_turn_then_loose) 3) (turn_at (7600., 0.))
 
+(* Two walls one after the other: held for 2 s at the first, loose after the
+   second turn, to the left. *)
+let at_another_wall ?beside () =
+  changes
+    (turns ?beside
+       (frames ~from_ms:0 ~to_ms:2000 still
+       @ frames ~from_ms:2200 ~to_ms:13_000 running
+       @ frames ~from_ms:13_200 ~to_ms:15_400 still))
+
+let first_wall = [ (1000., 120.); (2000., -120.); (5000., 0.) ]
+
+let test_another_wall_on_the_side_that_was_open _ =
+  assert_that (at_another_wall ())
+    (elements_are
+       (List.map turn_at (first_wall @ [ (14_200., -120.); (15_200., 120.) ])))
+
+(* A wall on one side of the way decides before the last turn's side does; walls
+   on both do not. *)
+let test_another_wall_with_one_beside_the_way _ =
+  assert_that
+    (at_another_wall ~beside:{ left = Some Wall; right = None } ())
+    (elements_are
+       (List.map turn_at (first_wall @ [ (14_200., 120.); (15_200., -120.) ])));
+  assert_that
+    (at_another_wall ~beside:{ left = Some Wall; right = Some Wall } ())
+    (elements_are
+       (List.map turn_at (first_wall @ [ (14_200., -120.); (15_200., 120.) ])))
+
 let test_another_wall_starts_over _ =
   let seen =
     turns
@@ -205,6 +238,45 @@ let test_no_turn_longer_than_three_first_ones _ =
   in
   assert_that (List.nth (changes seen) 4) (turn_at (8600., 0.))
 
+(* The turns with each side of the way so named: held for 3 s, then loose. *)
+let held_between left right =
+  let beside : Sv_rules.Route_legs.beside = { left; right } in
+  changes
+    (turns ~beside
+       (frames ~from_ms:0 ~to_ms:3000 still
+       @ frames ~from_ms:3200 ~to_ms:9000 running))
+
+let right_left_right =
+  [ (1000., 120.); (2000., -120.); (3000., 120.); (7600., 0.) ]
+
+let left_right_left =
+  List.map (fun (t_ms, deg) -> (t_ms, -.deg)) right_left_right
+
+let turns_are expected = elements_are (List.map turn_at expected)
+
+let test_away_from_a_wall_first _ =
+  assert_that (held_between None (Some Wall)) (turns_are left_right_left);
+  assert_that (held_between (Some Wall) None) (turns_are right_left_right);
+  assert_that
+    (held_between (Some Wall) (Some Wall))
+    (turns_are right_left_right);
+  assert_that (held_between None (Some Fence)) (turns_are right_left_right)
+
+(* The third turn, too, ends after 1.5 s where it goes toward the edge. *)
+let test_no_long_turn_toward_an_edge _ =
+  let shortened turns =
+    List.map (fun (t, deg) -> ((if t = 7600. then 4600. else t), deg)) turns
+  in
+  List.iter
+    (fun edge ->
+      assert_that
+        (held_between edge (Some Wall))
+        (turns_are (shortened left_right_left));
+      assert_that (held_between None edge)
+        (turns_are (shortened right_left_right)))
+    [ Some Sv_rules.Route_legs.Drop; Some River ];
+  assert_that (held_between (Some Drop) None) (turns_are right_left_right)
+
 let () =
   run_test_tt_main
     ("Sv_avoid.Turn_from_wall"
@@ -225,7 +297,13 @@ let () =
            "still_held_it_tries_the_other_side_for_longer"
            >:: test_still_held_it_tries_the_other_side_for_longer;
            "another_wall_starts_over" >:: test_another_wall_starts_over;
+           "another_wall_on_the_side_that_was_open"
+           >:: test_another_wall_on_the_side_that_was_open;
+           "another_wall_with_one_beside_the_way"
+           >:: test_another_wall_with_one_beside_the_way;
            "how_long_a_wall_is_the_same" >:: test_how_long_a_wall_is_the_same;
            "no_turn_longer_than_three_first_ones"
            >:: test_no_turn_longer_than_three_first_ones;
+           "away_from_a_wall_first" >:: test_away_from_a_wall_first;
+           "no_long_turn_toward_an_edge" >:: test_no_long_turn_toward_an_edge;
          ])

@@ -17,18 +17,15 @@ type message =
 type t = {
   actor : Character.t option;
       (** Whose turn it is; [None] when no list is open or it is none of the
-          cast's [actors]. *)
+          party. *)
   boost : boost option;  (** [None] when the pill does not show. *)
   message : message option;
 }
 (** The words and badges on one frame. *)
 
 val probes :
-  cast:Party_cast.t ->
-  names:Screen_template.names ->
-  picture:Wire.box ->
-  Wire.probe_spec list
+  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
 (** The names, badges and messages. *)
 
-val read : cast:Party_cast.t -> Effects.measurements -> t
-(** What shows on this frame. *)
+val read : party:Character.t list -> Effects.measurements -> t
+(** What shows on this frame; [party] are the characters who can act. *)

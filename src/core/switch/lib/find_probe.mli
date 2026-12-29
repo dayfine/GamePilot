@@ -16,6 +16,9 @@ val probe :
 val read : Effects.measurements -> string -> Wire.Blob_find.blob list
 (** The probe's blobs; none when it is missing or of another kind. *)
 
+val box_of : Wire.Blob_find.blob -> Native_box.t
+(** The box around a blob, its fractions of a pixel dropped. *)
+
 type argb_range = { min : int; max : int }
 (** A colour range written as the fork writes it, [0xAARRGGBB] at each end; the
     alpha is not tested (a frame is opaque). *)

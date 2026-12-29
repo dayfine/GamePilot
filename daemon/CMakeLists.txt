@@ -35,16 +35,16 @@ find_package(Threads REQUIRED)
 # opencv@4. Keep this floor and the versions in .github/workflows/daemon.yml and
 # release.yml in line with the Arduino-Source we pin: check it again whenever
 # either side bumps (docs/getting-started.md, "OpenCV version").
-find_package(OpenCV 4.10 REQUIRED COMPONENTS core imgproc imgcodecs videoio)
+find_package(OpenCV 4.10 REQUIRED COMPONENTS core imgproc imgcodecs videoio dnn)
 # core.keyframe_match@1 uses SIFT and estimateAffinePartial2D: features2d and
 # calib3d in OpenCV 4, renamed features and geometry in OpenCV 5 (whose
 # features2d.hpp and calib3d.hpp headers still include them).
 if(OpenCV_VERSION_MAJOR GREATER_EQUAL 5)
   find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
-                                          features geometry)
+                                          features geometry dnn)
 else()
   find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
-                                          features2d calib3d)
+                                          features2d calib3d dnn)
 endif()
 
 # CoreLib, through Arduino-Source's own cmake files. SourceFiles.cmake globs paths
@@ -117,7 +117,6 @@ add_library(gamepilot_core STATIC
   src/blob_find.cpp
   src/board_session.cpp
   src/camera_place.cpp
-  src/camera_place_worker.cpp
   src/capture_device.cpp
   src/cli_flags.cpp
   src/fake_switch.cpp
@@ -134,10 +133,13 @@ add_library(gamepilot_core STATIC
   src/mask_patches.cpp
   src/mgba_backend.cpp
   src/net.cpp
+  src/ocr.cpp
+  src/onnx_input_shape.cpp
   src/point_map_store.cpp
   src/press_latency.cpp
   src/probe_evaluation.cpp
   src/probes.cpp
+  src/read_thread.cpp
   src/rpc.cpp
   src/run_history.cpp
   src/run_journal.cpp
@@ -230,7 +232,8 @@ foreach(test blob_find_test board_session_test camera_place_test
              input_lease_test input_record_test keep_awake_test
              keyframe_match_test
              mask_patches_test
-             lockstep_speed_test probes_test
+             lockstep_speed_test ocr_test probes_test
+             read_thread_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
              switch_geometry_test upright_quads_test video_capture_test view_source_test watch_test

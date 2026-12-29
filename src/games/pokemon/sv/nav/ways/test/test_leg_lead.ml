@@ -238,6 +238,166 @@ let test_the_middle_reading_across_the_cut _ =
 let test_on_by_the_last _ =
   assert_that (after along_wall [ (3, wall 40.); (20, nothing) ]) (is 40.)
 
+let to_huts = leg ~toward:(To "huts") huts
+
+(* Five pictures a second. *)
+let seconds n picture = (5 * n, picture)
+let huts_at left right = (3, shows [ sight "huts" left right ])
+
+(* 10 degrees to one side of where the camera looked. *)
+let on_the_right = huts_at 5. 15.
+let on_the_left = huts_at (-15.) (-5.)
+let facing camera = { nothing with camera }
+
+let test_a_lost_landmark_is_looked_for _ =
+  let unseen n = [ on_the_right; seconds n nothing ] in
+  assert_that (after to_huts (unseen 9)) (is 10.);
+  assert_that (after to_huts (unseen 11)) (is 60.);
+  assert_that (after to_huts [ on_the_left; seconds 11 nothing ]) (is (-60.));
+  let from_the_right = { (facing 40.) with sights = [ sight "huts" 5. 15. ] } in
+  assert_that
+    (after to_huts [ (3, from_the_right); seconds 11 (facing 40.) ])
+    (is (-40.))
+
+(* Once the camera looks there, as long on one side as on the other. *)
+let test_then_to_the_other_side _ =
+  let lost = [ on_the_right; seconds 11 nothing ] in
+  let there n = lost @ [ seconds n (facing 60.) ] in
+  assert_that (after to_huts (lost @ [ seconds 30 nothing ])) (is 60.);
+  assert_that (after to_huts (there 2)) (is 60.);
+  assert_that (after to_huts (there 4)) (is (-40.));
+  let both n = there 4 @ [ seconds n (facing (-40.)) ] in
+  assert_that (after to_huts (both 2)) (is (-40.));
+  assert_that (after to_huts (both 4)) (is 10.);
+  assert_that (after to_huts (both 11)) (is 10.);
+  assert_that (after to_huts (both 14)) (is 60.)
+
+let test_found_again_it_leads _ =
+  assert_that
+    (after to_huts [ on_the_right; seconds 11 nothing; huts_at 50. 60. ])
+    (is 55.);
+  let there = facing 60. in
+  assert_that
+    (after to_huts
+       [ on_the_right; seconds 11 nothing; huts_at 50. 60.; seconds 8 there ])
+    (is 55.);
+  assert_that
+    (after to_huts
+       [ on_the_right; seconds 8 nothing; huts_at 25. 35.; seconds 8 nothing ])
+    (is 30.)
+
+let test_read_now_and_then_it_is_not_lost _ =
+  let after_one sight =
+    after to_huts
+      [ on_the_right; seconds 8 nothing; (1, sight); seconds 8 nothing ]
+  in
+  assert_that (after_one (shows [ sight "huts" 10. 20. ])) (is 10.);
+  assert_that (after_one (shows [ sight "huts" 20. 30. ])) (is 60.)
+
+(* Two readings lead nowhere, and the search goes on as it would have. *)
+let test_a_brief_sight_changes_no_search _ =
+  let seen = { (facing 60.) with sights = [ sight "huts" 50. 60. ] } in
+  let lost = [ on_the_right; seconds 11 nothing; (2, seen) ] in
+  assert_that (after to_huts (lost @ [ seconds 4 (facing 60.) ])) (is (-40.));
+  let where_it_was = { seen with sights = [ sight "huts" 5. 15. ] } in
+  assert_that
+    (after to_huts
+       [
+         on_the_right;
+         seconds 11 nothing;
+         (1, where_it_was);
+         seconds 4 (facing 60.);
+       ])
+    (is (-40.));
+  assert_that
+    (after to_huts
+       (lost @ [ seconds 4 (facing 60.); seconds 4 (facing (-40.)) ]))
+    (is 10.);
+  let seen_left =
+    { (facing (-40.)) with sights = [ sight "huts" (-50.) (-40.) ] }
+  in
+  assert_that
+    (after to_huts
+       [
+         on_the_right;
+         seconds 11 nothing;
+         seconds 4 (facing 60.);
+         seconds 1 (facing (-40.));
+         (1, seen_left);
+         seconds 1 (facing (-40.));
+       ])
+    (is (-40.));
+  let wrong = (1, shows [ sight "huts" (-35.) (-25.) ]) in
+  assert_that
+    (after to_huts [ on_the_right; wrong; seconds 11 nothing ])
+    (is 60.)
+
+(* A tree to be passed on its left leads by its left end. *)
+let test_one_gone_by_is_not_looked_for _ =
+  let past on = leg ~toward:(Pass { landmark = "tree"; on }) huts in
+  let tree left right = (3, shows [ sight "tree" left right ]) in
+  let gone tree = [ tree; seconds 40 nothing ] in
+  assert_that (after (past Right) (gone (tree 20. 30.))) (is 20.);
+  assert_that (after (past Right) (gone (tree (-5.) 10.))) (is (-5.));
+  assert_that (after (past Left) (gone (tree (-30.) (-20.)))) (is (-20.));
+  assert_that (after (past Right) (gone (tree (-20.) (-10.)))) (is (-70.));
+  assert_that (after (past Left) (gone (tree 15. 25.))) (is 75.)
+
+(* A wall that leads is way enough. *)
+let test_not_looked_for_along_a_wall _ =
+  let along = leg ~toward:(To "huts") ~right:Wall huts in
+  assert_that (after along [ on_the_right; seconds 30 (wall 40.) ]) (is 40.)
+
+(* The huts lead at 10 degrees, then 1.1 s pass before every picture. *)
+let test_a_battle_is_no_time_unseen _ =
+  let pictures =
+    List.init 3 (fun i -> { (snd on_the_right) with at_ms = 200. *. float i })
+    @ List.init 20 (fun i ->
+          { nothing with at_ms = 400. +. (1_100. *. float (i + 1)) })
+  in
+  let t = List.fold_left Lead.look (Lead.start to_huts ~came:0.) pictures in
+  assert_that (Lead.heading t) (is 10.)
+
+(* Where it runs, and whether it looked in vain. *)
+let looked leg pictures =
+  let t = watch Lead.look ~step_ms:200. (Lead.start leg ~came:0.) pictures in
+  (Lead.heading t, Lead.in_vain t)
+
+let not_yet heading = pair (is heading) (equal_to ~printer:string_of_bool false)
+let in_vain heading = pair (is heading) (equal_to ~printer:string_of_bool true)
+
+let test_never_seen _ =
+  let unseen = [ seconds 11 nothing ] in
+  let right = unseen @ [ seconds 4 (facing 50.) ] in
+  let both = right @ [ seconds 4 (facing (-50.)) ] in
+  assert_that (looked to_huts [ seconds 9 nothing ]) (not_yet 0.);
+  assert_that (looked to_huts unseen) (not_yet 50.);
+  assert_that (looked to_huts right) (not_yet (-50.));
+  assert_that (looked to_huts both) (in_vain 0.);
+  assert_that
+    (looked to_huts_on_the_left
+       [ seconds 4 (facing (-50.)); seconds 11 (facing (-90.)) ])
+    (not_yet (-140.))
+
+let test_not_in_vain_once_it_leads _ =
+  let both =
+    [ seconds 11 nothing; seconds 4 (facing 50.); seconds 4 (facing (-50.)) ]
+  in
+  assert_that (looked to_huts (both @ [ on_the_right ])) (not_yet 10.)
+
+let test_not_in_vain_along_a_wall _ =
+  let along = leg ~toward:(To "huts") ~right:Wall huts in
+  assert_that
+    (looked along [ seconds 30 { (wall 40.) with camera = 40. } ])
+    (not_yet 40.)
+
+let test_in_vain_only_if_never_seen _ =
+  let searched =
+    [ seconds 11 nothing; seconds 4 (facing 60.); seconds 4 (facing (-40.)) ]
+  in
+  assert_that (looked to_huts (on_the_right :: searched)) (not_yet 10.);
+  assert_that (looked (leg huts) [ seconds 60 nothing ]) (not_yet 0.)
+
 let () =
   run_test_tt_main
     ("leg lead"
@@ -278,4 +438,20 @@ let () =
            "the middle reading across the cut"
            >:: test_the_middle_reading_across_the_cut;
            "on by the last" >:: test_on_by_the_last;
+           "a lost landmark is looked for where it was"
+           >:: test_a_lost_landmark_is_looked_for;
+           "then to the other side" >:: test_then_to_the_other_side;
+           "found again it leads" >:: test_found_again_it_leads;
+           "read now and then it is not lost"
+           >:: test_read_now_and_then_it_is_not_lost;
+           "a brief sight changes no search"
+           >:: test_a_brief_sight_changes_no_search;
+           "one gone by is not looked for"
+           >:: test_one_gone_by_is_not_looked_for;
+           "not looked for along a wall" >:: test_not_looked_for_along_a_wall;
+           "a battle is no time unseen" >:: test_a_battle_is_no_time_unseen;
+           "never seen, it is looked for on both sides" >:: test_never_seen;
+           "not in vain once it leads" >:: test_not_in_vain_once_it_leads;
+           "not in vain along a wall" >:: test_not_in_vain_along_a_wall;
+           "in vain only if never seen" >:: test_in_vain_only_if_never_seen;
          ])

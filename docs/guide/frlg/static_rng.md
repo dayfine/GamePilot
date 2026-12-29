@@ -108,6 +108,10 @@ misses land within a frame or two of their targets, `"catch_misses": false` in t
 action resets on a miss at once and times another target. It needs `visual_shiny_check`, which is
 what tells a miss from a shiny; the plan is refused without it.
 
+With a Master Ball in the bag, `cal_ball_row` can throw it at every miss: the reset after the catch
+gives it back. A plan with a `chipper` then sets `"chip_misses": false`, so only the shiny is
+weakened first.
+
 ## Manual capture
 
 The default plan uses automated battle catch. For a rare encounter you want
@@ -186,14 +190,16 @@ catch it, check the Summary star, and save manually.
   or Mewtwo's cry line lands the advances far from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
 - Plan-level parameters (`trigger`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
-  `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`, `catch_misses`) are configured in the plans; `--options`
+  `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`, `catch_misses`,
+  `chip_misses`) are configured in the plans; `--options`
   sets `target`, `ball`, `balls`, `attempts`, `tid`, and `sid`. The plan's `species` is the target when
   `--options target` is not given.
 - `status_move` (1-4, default 1: Spore) is the sleeper's move in `phase1` and `phase2`: Stun Spore
   against a foe that would knock the sleeper out on a second switch-in, as paralysis lasts.
 - `wall_slot` (1-6, `phase1`, or with `chipper`) names a tank the False Swiper retreats to before
   balls; it is also the first sent in after a faint.
-- `chipper` (with `wall_slot`; `phase1`, or `throw_only`, where it chips the misses too) chips with
+- `chipper` (with `wall_slot`; `phase1`, or `throw_only`, where it chips the misses too unless
+  `chip_misses` is `false`) chips with
   the wall's own moves, worked out from Gen 3 damage: a move whose critical hit cannot knock the
   foe out while one has PP, else a risky one whose knock-out chance is at most `ko_risk` (default
   0.05) a hit, until the battle's chances add up to `ko_budget` (default 0.03).

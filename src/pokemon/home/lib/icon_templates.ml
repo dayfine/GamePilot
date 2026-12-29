@@ -3,14 +3,18 @@ open Json_field
 type t = { national_dex : int; box : int; slot : int; icon : string }
 
 let last_national_dex = 1025
+let first_living_box = Home_dex_plan.Dex_layout.first_living_box
 
-(* An odd living-dex box holds two boxes' worth of species numbers in turn:
-   box 1 holds 1-30, box 3 holds 31-60. *)
-let per_living_box = 15
+(* The living dex fills every other box, 30 species each: box 21 holds 1-30,
+   box 23 holds 31-60. *)
+let per_box = Box_view.columns * Box_view.slot_rows
 
 let living_dex_species ~box ~slot =
-  let n = (per_living_box * (box - 1)) + slot in
-  if box mod 2 = 1 && n <= last_national_dex then Some n else None
+  let past_first = box - first_living_box in
+  let n = (per_box * (past_first / 2)) + slot in
+  if past_first >= 0 && past_first mod 2 = 0 && n <= last_national_dex then
+    Some n
+  else None
 
 let slot_number (s : Box_view.slot) = (s.row * Box_view.columns) + s.col + 1
 

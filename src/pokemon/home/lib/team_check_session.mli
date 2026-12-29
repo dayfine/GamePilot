@@ -17,7 +17,7 @@ val row_slots : int -> int list
 (** The six slots of a row (1 to 5): row 1 is slots 1 to 6. *)
 
 val living_dex_boxes : int list
-(** Every odd box from 1 to 69: the living dex, National Dex 1 to 1025. *)
+(** Every odd box from 21 to 89: the living dex, National Dex 1 to 1025. *)
 
 val living_dex_place : int -> int * int
 (** The living dex's box and slot for a National Dex number:

@@ -8,19 +8,30 @@ type lead = { source : source; heading : float; at_ms : float }
 (* How the player ran before, and the side to turn to. *)
 type turn = { came : float; side : Legs.side }
 
-(* Half round, for a landmark that may be anywhere on the side turned to. *)
+(* Looking for a landmark: one heading after the other, then on another way. *)
 type search = {
-  to_side : turn;
-  square : float;  (** where to turn if nothing leads from there *)
-  looked_ms : float;  (** with the camera on that side *)
+  looks : float list;  (** the one the player runs at first *)
+  looked_ms : float;  (** with the camera there *)
+  then_to : float;
+  then_in_vain : bool;  (** whether it was, once it ends *)
+}
+
+(* Where the landmark led last. *)
+type last_lead = {
+  toward : float;
+  on : Legs.side;  (** of the picture's middle *)
+  gone_by : bool;  (** to be passed, and led straight on or on its own side *)
 }
 
 type t = {
   leg : Legs.leg;
   turning : turn option;  (** on the way round to the leg's side *)
-  search : search option;  (** [None] once something leads *)
+  search : search option;
   seen_ms : float;  (** the last picture's time *)
   recent : lead list;  (** newest first *)
+  last_lead : last_lead option;  (** [None] until its landmark leads *)
+  unled_ms : float;  (** of pictures since the count last began *)
+  in_vain : bool;  (** once the search for one that never led ends *)
   heading : float;
 }
 
@@ -39,12 +50,16 @@ let side_deg = 90.
    short. *)
 let search_deg = 50.
 
-(* A landmark that is there is read within this time. *)
+(* Every second of it takes the run most of a second to the side. *)
 let search_ms = 3_000.
 
 (* Pictures further apart, as before and after a battle, show no one stretch of
    looking. *)
 let gap_ms = 1_000.
+
+(* The huts go unread for up to 6.5 s on recorded walks that run straight to
+   them. *)
+let lost_ms = 10_000.
 
 (* From here on the picture shows only what is on the side turned to. *)
 let turned_deg = 45.
@@ -54,18 +69,20 @@ let to_the (side : Legs.side) deg =
   match side with Right -> deg | Left -> -.deg
 
 let start (leg : Legs.leg) ~came =
-  let turned deg = wrap (came +. deg) in
-  let heading, turning, search =
+  let turned side deg = wrap (came +. to_the side deg) in
+  let turning =
+    match leg.go with Ahead -> None | To_the side -> Some { came; side }
+  in
+  let heading, search =
     match (leg.go, leg.toward) with
-    | Ahead, _ -> (came, None, None)
-    | To_the side, None ->
-        (turned (to_the side side_deg), Some { came; side }, None)
+    | Ahead, _ -> (came, None)
+    | To_the side, None -> (turned side side_deg, None)
     | To_the side, Some _ ->
-        let square = turned (to_the side side_deg) in
-        let to_side = { came; side } in
-        ( turned (to_the side search_deg),
-          Some to_side,
-          Some { to_side; square; looked_ms = 0. } )
+        let half_round = turned side search_deg in
+        let then_to = turned side side_deg in
+        let looks = [ half_round ] in
+        ( half_round,
+          Some { looks; looked_ms = 0.; then_to; then_in_vain = false } )
   in
   {
     leg;
@@ -73,6 +90,9 @@ let start (leg : Legs.leg) ~came =
     search;
     seen_ms = Float.neg_infinity;
     recent = [];
+    last_lead = None;
+    unled_ms = 0.;
+    in_vain = false;
     heading = wrap heading;
   }
 
@@ -134,37 +154,105 @@ let led_between recent =
 let still_turning (look : Way_shown.t) { came; side } =
   to_the side (wrap (look.camera -. came)) < turned_deg
 
-let searched t (look : Way_shown.t) search =
+(* How long the player looked on for since the picture before. *)
+let looked_ms t (look : Way_shown.t) =
   let since_ms = look.at_ms -. t.seen_ms in
-  let looks_there = not (still_turning look search.to_side) in
-  if looks_there && since_ms <= gap_ms then
-    { search with looked_ms = search.looked_ms +. since_ms }
-  else search
+  if since_ms <= gap_ms then since_ms else 0.
 
-(* With nothing that leads. *)
-let led_by_nothing t =
+let is_ahead (look : Way_shown.t) heading =
+  Float.abs (wrap (heading -. look.camera)) <= near_enough_deg
+
+let other : Legs.side -> Legs.side = function Left -> Right | Right -> Left
+
+(* A landmark to be passed leads by its open side: that lies ahead, or to the
+   side the landmark is on, when it is gone by. *)
+let last_lead (leg : Legs.leg) (look : Way_shown.t) toward =
+  let off = wrap (toward -. look.camera) in
+  let gone_by =
+    match leg.toward with
+    | Some (Pass { on; _ }) -> to_the on off >= -.near_enough_deg
+    | Some (To _) | None -> false
+  in
+  { toward; on = (if off < 0. then Left else Right); gone_by }
+
+(* One that never led is looked for as if it had, where the leg leads. *)
+let lost t =
+  match (t.leg.toward, t.last_lead, t.leg.go) with
+  | None, _, _ | Some _, Some { gone_by = true; _ }, _ -> None
+  | Some _, Some last, _ -> Some last
+  | Some _, None, To_the on -> Some { toward = t.heading; on; gone_by = false }
+  | Some _, None, Ahead ->
+      Some { toward = t.heading; on = Right; gone_by = false }
+
+let begun t { toward; on; _ } =
+  let look side = wrap (toward +. to_the side search_deg) in
+  let search =
+    {
+      looks = [ look on; look (other on) ];
+      looked_ms = 0.;
+      then_to = toward;
+      then_in_vain = Option.is_none t.last_lead;
+    }
+  in
+  { t with search = Some search; heading = look on }
+
+let searched t (look : Way_shown.t) search =
+  let there = is_ahead look t.heading in
+  let ms = if there then looked_ms t look else 0. in
+  let looked_ms = search.looked_ms +. ms in
+  match search.looks with
+  | _ when looked_ms < search_ms ->
+      { t with search = Some { search with looked_ms } }
+  | _ :: (next :: _ as looks) ->
+      let search = { search with looks; looked_ms = 0. } in
+      { t with search = Some search; heading = next }
+  | _ ->
+      {
+        t with
+        search = None;
+        unled_ms = 0.;
+        in_vain = search.then_in_vain;
+        heading = search.then_to;
+      }
+
+(* Read where it led last, if too seldom to lead. *)
+let still_there t look =
+  match (landmark t.leg look, t.last_lead) with
+  | Some at, Some { toward; _ } ->
+      Float.abs (wrap (at -. toward)) <= near_enough_deg
+  | Some _, None | None, _ -> false
+
+let led_by_nothing t (look : Way_shown.t) =
   match t.search with
-  | Some { square; looked_ms; _ } when looked_ms >= search_ms -> square
-  | Some _ | None -> t.heading
+  | Some search -> searched t look search
+  | None when still_there t look -> { t with unled_ms = 0. }
+  | None -> (
+      let t = { t with unled_ms = t.unled_ms +. looked_ms t look } in
+      match lost t with
+      | Some last when t.unled_ms >= lost_ms -> begun t last
+      | Some _ | None -> t)
+
+let led t heading =
+  { t with heading; search = None; unled_ms = 0.; in_vain = false }
 
 let look t (look : Way_shown.t) =
-  let search = Option.map (searched t look) t.search in
   let turning =
-    match t.turning with
-    | Some turn when still_turning look turn -> Some turn
-    | Some _ | None -> None
+    Option.bind t.turning (fun turn ->
+        if still_turning look turn then Some turn else None)
   in
-  let t = { t with turning; search; seen_ms = look.at_ms } in
+  let t = { t with turning } in
   let fresh l = look.at_ms -. l.at_ms <= recent_ms in
   let recent = leads t look @ List.filter fresh t.recent in
-  let is_ahead heading =
-    Float.abs (wrap (heading -. look.camera)) <= near_enough_deg
+  let t =
+    match (led_by recent Landmark, led_between recent) with
+    | Some heading, _ ->
+        let last_lead = Some (last_lead t.leg look heading) in
+        { (led t heading) with last_lead }
+    | None, Some heading ->
+        led t (if is_ahead look heading then look.camera else heading)
+    | None, None -> led_by_nothing t look
   in
-  match (led_by recent Landmark, led_between recent) with
-  | Some heading, _ -> { t with recent; heading; search = None }
-  | None, None -> { t with recent; heading = led_by_nothing t }
-  | None, Some heading ->
-      let heading = if is_ahead heading then look.camera else heading in
-      { t with recent; heading; search = None }
+  { t with recent; seen_ms = look.at_ms }
 
 let heading t = t.heading
+let in_vain t = t.in_vain

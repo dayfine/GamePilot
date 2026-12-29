@@ -1,6 +1,6 @@
 open Octopath0_readers
 
-let character name : Character.t = { name; pictures = name }
+let character name : Character.t = { name }
 let healer = character "healer"
 let reviver = character "reviver"
 let fighter row = character (Printf.sprintf "fighter %d" row)

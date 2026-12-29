@@ -1,5 +1,10 @@
 module Walk = Sv_rules.Walk_args
-module Decode = Sv_plan_format.Goal_route_decode
+module By_places = Sv_plan_format.Goal_route_decode
+module By_legs = Sv_plan_format.Route_legs_decode
+
+type route =
+  | By_places of Sv_rules.Goal_route.t
+  | By_legs of Sv_rules.Route_legs.t
 
 let ( let* ) = Result.bind
 let folder = "src/games/pokemon/sv/programs/autostory/"
@@ -25,9 +30,16 @@ let read_file kind name decode =
   let* json = Repo_io.Json_file.read path in
   decode ~where:(path ^ ": ") json
 
+let decode ~ground ~where = function
+  | `Assoc fields as json when List.mem_assoc "legs" fields ->
+      Result.map (fun legs -> By_legs legs) (By_legs.route ~where json)
+  | json ->
+      By_places.route ~ground ~where json
+      |> Result.map (fun places -> By_places places)
+
 let read_route route =
-  let ground name = read_file "grounds" name Decode.ground in
-  read_file "routes" route (Decode.route ~ground)
+  let ground name = read_file "grounds" name By_places.ground in
+  read_file "routes" route (decode ~ground)
 
 let not_held set held =
   Printf.sprintf
@@ -36,11 +48,13 @@ let not_held set held =
     set Place_map_dir.variable (String.concat ", " held)
 
 (* Places read in other maps than the route is drawn on lie elsewhere. *)
-let on_these_maps ~maps (route : Sv_rules.Goal_route.t) =
-  match (route.read_by, maps) with
-  | Maps { set }, _ :: _ when List.mem set maps -> Ok route
-  | Maps { set }, _ :: _ -> Error (not_held set maps)
-  | Maps _, [] ->
+let on_these_maps ~maps route =
+  match (route, maps) with
+  | By_legs _, _ -> Ok route
+  | By_places { read_by = Maps { set }; _ }, _ :: _ when List.mem set maps ->
+      Ok route
+  | By_places { read_by = Maps { set }; _ }, _ :: _ -> Error (not_held set maps)
+  | By_places { read_by = Maps _; _ }, [] ->
       Error
         (Printf.sprintf
            "it is walked by the places maps show: name the maps' folder in %s."
@@ -57,6 +71,20 @@ let read_one ~maps found (route, user) =
 let read ~maps plans =
   List.fold_left (read_one ~maps) (Ok []) (List.concat_map named plans)
 
+let by_places routes =
+  let placed = function
+    | name, By_places route -> Some (name, route)
+    | _, By_legs _ -> None
+  in
+  List.filter_map placed routes
+
+let by_legs routes =
+  let legs = function
+    | name, By_legs route -> Some (name, route)
+    | _, By_places _ -> None
+  in
+  List.filter_map legs routes
+
 let set_of (route : Sv_rules.Goal_route.t) =
   match route.read_by with Maps { set } -> set
 
@@ -69,7 +97,9 @@ let on_different_maps id sets =
 let set_walked routes (plan : Sv_engine.Plan.t) =
   let id = plan.checkpoint.checkpoint_id in
   let walked =
-    List.filter_map (fun (route, _) -> List.assoc_opt route routes) (named plan)
+    List.filter_map
+      (fun (route, _) -> List.assoc_opt route (by_places routes))
+      (named plan)
   in
   match List.sort_uniq String.compare (List.map set_of walked) with
   | [] -> Ok None

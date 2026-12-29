@@ -144,9 +144,9 @@ type game_steps = {
     (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
       (** Runs a walk with this route's {!Sv_dodging.Way_source}, the walk's
-          estimate, begun where the route begins, and the first stretch, its
-          places read meanwhile. Fails for a route that was not read before the
-          run, and for a walk that ended far from the route's end. *)
+          estimate, begun where the route begins, and the first stretch, what
+          leads it read meanwhile. Fails for a route that was not read before
+          the run, and for a walk that ended before the route's end. *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

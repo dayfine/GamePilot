@@ -1,7 +1,11 @@
 (** Where one leg of a route ({!Sv_rules.Route_legs}) leads the player, by what
     the pictures show: its landmark, or else between what is on its two sides (a
     wall, or the river it runs down to), or by the one of them that shows.
-    GamePilot's own. *)
+
+    A landmark that does not show is searched for after 10 seconds with nothing
+    to lead: 3 seconds of looking to the side of the picture it was on, then as
+    long to the other. One to be passed that last led straight on, or on its own
+    side, has been passed by then: no search. GamePilot's own. *)
 
 type t
 (** A leg being run. *)
@@ -15,9 +19,12 @@ val look : t -> Way_shown.t -> t
     camera is half round to the side the leg sets off to; where it leads within
     10 degrees of the camera, the heading is the camera's. *)
 
+val in_vain : t -> bool
+(** Its landmark never led, and the search for it has ended: first to the side
+    the leg sets off to, or else to the right, and then to the other. *)
+
 val heading : t -> float
-(** Where to run, in degrees: past a landmark, the end of it on the open side.
-    With nothing read yet, on as before, or square to the side the leg sets off
-    to: half round first if it runs to or past a landmark, and square after 3
-    seconds of looking to that side. With nothing read any more, on by the last.
-*)
+(** Where to run, in degrees. Nothing read: on by the last, if any led, or as
+    before, or square to the side the leg sets off to (half round for the first
+    3 seconds of looking there, if it runs to or past a landmark). In a search:
+    where it looks. Past a landmark: by its end on the open side. *)

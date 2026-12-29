@@ -1051,6 +1051,22 @@ let test_flee_goes_on_after_a_faint _ =
   assert_that pressed (buttons flee_faint_presses);
   logged goes_on lines
 
+(* Area Zero, 2026-12-29: two Runs fail, the wild Espeon attacking after each,
+   its second attack knocks the lead out, and the Run on the prompt gets away
+   34 s after the battle menu first showed. *)
+let test_flee_outlasts_failed_runs_and_a_faint _ =
+  let scene = List.init 75 (fun _ -> blank) in
+  let failed_run = [ menu 0; menu 3; dialog ] @ scene in
+  let clock = ref 0. in
+  let res, _, lines =
+    meet ~clock Flee_and_go
+      (failed_run @ failed_run @ scene @ faint_prompt @ [ dialog ] @ scene
+     @ [ overworld ])
+  in
+  assert_that res battle_over;
+  assert_that !clock (gt (module Float_ord) 30_000.);
+  logged goes_on lines
+
 (* The battle after the faint opens with the next Pokémon: run from as any
    other, and gone on from again when that one faints too. *)
 let test_battles_after_a_faint_are_fled _ =
@@ -1296,6 +1312,8 @@ let () =
            >:: test_fainted_lead_not_healed_fails;
            "flee_and_go: a fainted lead does not stop the walk"
            >:: test_flee_and_go_goes_on_after_a_faint;
+           "flee_and_go: two failed Runs and a faint take over 30 s"
+           >:: test_flee_outlasts_failed_runs_and_a_faint;
            "flee: a fainted lead does not stop the walk"
            >:: test_flee_goes_on_after_a_faint;
            "flee_and_go: the battles after a faint are fled"

@@ -44,6 +44,15 @@ let every_100_ms ~from_ms ~to_ms =
 let answers ?batches t times look =
   List.map (fun t_ms -> sees_at ?batches t t_ms look) times
 
+(* The same with the camera where it led at the time before. *)
+let answers_ahead ?batches t times look =
+  let answer t_ms =
+    let course = t.source.course !(t.estimate) ~t_ms in
+    sees_at ?batches t t_ms
+      { look with camera = Option.value course ~default:0. }
+  in
+  List.map answer times
+
 (* The same with every stretch it gives taken, and all that was sent then. *)
 let taken t times look =
   let sent = ref running in
@@ -147,12 +156,46 @@ let its_course_is_where_the_leg_leads _ =
     (t.source.course !(t.estimate) ~t_ms:1_300.)
     (is_some_and (float_equal ~epsilon:0.5 20.))
 
-let is_never_known_to_be_on_level_ground _ =
-  let t = lead two_legs in
-  ignore (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.));
+let is_level_unless_the_leg_warns_of_a_slope _ =
+  let on_level_ground slope =
+    let leg = { over_there with slope } in
+    let t = lead (route ~landmarks:[ "tree"; "huts" ] [ leg; to_the_huts ]) in
+    ignore (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.));
+    t.source.on_level_ground !(t.estimate) ~t_ms:1_300.
+  in
   assert_that
-    (t.source.on_level_ground !(t.estimate) ~t_ms:1_300.)
-    (equal_to false)
+    (List.map on_level_ground [ None; Some Down; Some Up ])
+    (elements_are [ equal_to true; equal_to false; equal_to false ])
+
+let is_level_again_after_the_slope _ =
+  let slope = { over_there with toward = None; slope = Some Down } in
+  let t = lead (route ~landmarks:[ "huts" ] [ slope; to_the_huts ]) in
+  let level () = t.source.on_level_ground !(t.estimate) ~t_ms:2_000. in
+  let before = level () in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that (before, level ()) (equal_to (false, true))
+
+(* No leg is left to say so. *)
+let is_not_said_to_be_level_once_over _ =
+  let t = lead (route [ { over_there with toward = None } ]) in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  let level () = t.source.on_level_ground !(t.estimate) ~t_ms:2_000. in
+  let before = level () in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that (before, level ()) (equal_to (true, false))
+
+let what_lies_beside_is_the_legs _ =
+  let named : Legs.beside = { left = Some River; right = Some Wall } in
+  let slope = { over_there with toward = None; beside = named } in
+  let walled : Legs.beside = { left = Some Wall; right = None } in
+  let last = { to_the_huts with beside = walled } in
+  let t = lead (route ~landmarks:[ "huts" ] [ slope; last ]) in
+  let before = t.source.beside in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  ignore (answers t times (grass_and_huts_at 0.));
+  assert_that before (equal_to named);
+  assert_that t.source.beside (equal_to walled)
 
 (* {1 Which leg} *)
 
@@ -173,17 +216,21 @@ let left_is_from_where_the_camera_is _ =
     (List.rev (runs (answers t over look)) |> List.hd)
     (leads_to (-50.))
 
-let asks_for_the_leg_it_is_on _ =
+(* What to give as [asked], and the legs it was given, one after the other. *)
+let asked_for () =
   let legs = ref [] in
   let asked (leg : Legs.leg) =
     if List.nth_opt !legs 0 <> Some leg.name then legs := leg.name :: !legs
   in
+  (asked, fun () -> List.rev !legs)
+
+let asks_for_the_leg_it_is_on _ =
+  let asked, legs = asked_for () in
   let t = lead ~asked two_legs in
   let over = every_100_ms ~from_ms:1_000. ~to_ms:2_500. in
   ignore (answers t over (grass_and_huts_at 0.));
   let name = equal_to ~printer:Fun.id in
-  assert_that (List.rev !legs)
-    (elements_are [ name "over there"; name "to the huts" ])
+  assert_that (legs ()) (elements_are [ name "over there"; name "to the huts" ])
 
 (* One picture alone may be wrong, however often it is given. *)
 let the_same_picture_counts_once _ =
@@ -247,6 +294,50 @@ let each_leg_has_its_own_two_minutes _ =
   let on_second = answers t ~batches:long second (grass_and_huts_at 0.) in
   assert_that (given_up (on_first @ on_second)) is_empty
 
+(* {1 A leg that ended too early} *)
+
+let on_bare : Legs.until = On_ground { ground = Bare; after = None }
+
+(* On bare ground from the start, so the first three legs end at once. *)
+let ends_too_early ~asked =
+  let first = leg "on" ~go:(To_the Right) on_bare in
+  let second = leg "down" ~go:(To_the Right) on_bare in
+  let third = leg "over" ~go:(To_the Right) on_bare in
+  lead ~asked
+    (route ~landmarks:[ "huts" ] [ first; second; third; to_the_huts ])
+
+let goes_back_a_leg_then_two_then_three _ =
+  let asked, legs = asked_for () in
+  let t = ends_too_early ~asked in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:65_000. in
+  ignore (answers_ahead t times nothing);
+  let huts = "to the huts" in
+  let all = [ "on"; "down"; "over"; huts ] in
+  let back = [ "over"; huts; "down"; "over"; huts ] @ all in
+  assert_that (legs ())
+    (elements_are (List.map (equal_to ~printer:Fun.id) (all @ back)))
+
+(* On grass by then, the leg goes on, and to the side it went to before. *)
+let runs_the_leg_again_from_its_heading _ =
+  let t = ends_too_early ~asked:ignore in
+  let bare = every_100_ms ~from_ms:1_000. ~to_ms:12_000. in
+  ignore (answers_ahead t bare nothing);
+  let on_grass = every_100_ms ~from_ms:12_100. ~to_ms:28_000. in
+  let runs =
+    runs (answers_ahead t on_grass { nothing with ground = Some Grass })
+  in
+  assert_that (List.hd (List.rev runs)) (leads_to (-90.))
+
+let gives_up_after_three_times_back _ =
+  let t = ends_too_early ~asked:ignore in
+  let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
+  let early = answers_ahead t ~batches:long (until 1_000. 65_000.) nothing in
+  assert_that (given_up early) is_empty;
+  let late = answers_ahead t ~batches:long (until 65_100. 85_000.) nothing in
+  assert_that
+    (List.hd (List.rev late))
+    (gives_up (contains_substring "to the huts"))
+
 (* {1 A battle} *)
 
 let runs_at_once_after_a_flee _ =
@@ -267,8 +358,13 @@ let () =
            >:: a_small_turn_across_the_back_waits;
            "its course is where the leg leads"
            >:: its_course_is_where_the_leg_leads;
-           "it is never known to be on level ground"
-           >:: is_never_known_to_be_on_level_ground;
+           "it is on level ground unless the leg warns of a slope"
+           >:: is_level_unless_the_leg_warns_of_a_slope;
+           "it is level again after the slope"
+           >:: is_level_again_after_the_slope;
+           "it is not said to be level once over"
+           >:: is_not_said_to_be_level_once_over;
+           "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"
@@ -289,4 +385,10 @@ let () =
            >:: gives_up_with_pictures_far_apart;
            "a battle is not counted" >:: a_battle_is_not_counted;
            "it runs at once after a flee" >:: runs_at_once_after_a_flee;
+           "it goes back a leg, then two, then three"
+           >:: goes_back_a_leg_then_two_then_three;
+           "it runs the leg again from its heading"
+           >:: runs_the_leg_again_from_its_heading;
+           "it gives up after three times back"
+           >:: gives_up_after_three_times_back;
          ])

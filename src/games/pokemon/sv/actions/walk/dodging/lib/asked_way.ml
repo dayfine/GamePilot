@@ -29,6 +29,10 @@ let camera_meanwhile estimate walk ~t_ms ~start_ms =
   asked walk ~given_whole:Sv_ways.Path_sticks.As_it_is (fun way ->
       Next_way.camera_meanwhile way estimate ~t_ms ~start_ms)
 
+let beside walk =
+  Option.fold ~none:Sv_rules.Route_legs.nothing_beside ~some:Next_way.beside
+    walk.way
+
 let course estimate walk ~t_ms =
   Option.bind walk.way (fun way -> Next_way.course way estimate ~t_ms)
 

@@ -39,12 +39,12 @@ Give each as `--options KEY=VALUE`:
 | `game` | scarlet \| violet | optional | Scarlet or Violet: which game Pokémon HOME connects to (scarlet when not given). |
 | `home_start` | 1 to 300 | optional | First Pokémon HOME box (1..300) of the contiguous range to sync (241 when not given). |
 | `box_count` | 1 to 32 | optional | Number of consecutive HOME boxes to move into game boxes 32 downwards and return (10 when not given). |
-| `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (61,63,65): each run of consecutive boxes is one range; not with home_start or box_count. |
+| `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (81,83,85): each run of consecutive boxes is one range; not with home_start or box_count. |
 | `keep_in_game` | true \| false | default `false` | true: leave the Pokémon in game boxes 32 downwards (deposit, one save, HOME closed; no return), one range of consecutive boxes only; false: return them to HOME. |
 <!-- /generated -->
 
 To sync boxes that are not consecutive, such as the living dex's odd boxes, list them in one run
-instead of one run per box: `--options home_boxes=61,63,65,67,69`. Each run of consecutive boxes
+instead of one run per box: `--options home_boxes=81,83,85,87,89`. Each run of consecutive boxes
 (`61,62,63` is one) is synced as with `home_start` and `box_count`, all in one Pokémon HOME
 session: HOME is opened once, each range is deposited, saved, returned and saved in turn, the
 game's boxes reopened from HOME's main menu between ranges, and HOME is closed only after the last.

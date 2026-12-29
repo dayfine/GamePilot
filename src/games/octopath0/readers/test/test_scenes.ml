@@ -7,7 +7,7 @@ open OUnit2
 open Matchers
 open Octopath0_readers
 
-let cast = Captured_party.cast
+let party = Captured_party.party
 
 module Scenes = Reader_test_scenes
 
@@ -61,10 +61,10 @@ let menu_text (m : Ship_menu.t) =
     @ [
         shown "healing tab" m.healing_tab;
         opt (Printf.sprintf "item row %d") m.item_row;
-      ]
-    @ List.map
-        (fun (i, row) -> Printf.sprintf "%s at %d" (Healing_item.name i) row)
-        m.item_rows)
+      ])
+
+let items_text =
+  List.map (fun (i, row) -> Printf.sprintf "%s at %d" (Healing_item.name i) row)
 
 let field_text (f : Field_place.t) =
   words
@@ -78,19 +78,24 @@ let field_text (f : Field_place.t) =
 type reading = {
   battle : Battle_screen.t;
   menu : Ship_menu.t;
+  items : (Healing_item.t * int) list;
   field : Field_place.t;
 }
 
 let text r =
-  words [ battle_text r.battle; menu_text r.menu; field_text r.field ]
+  words
+    ([ battle_text r.battle; menu_text r.menu ]
+    @ items_text r.items
+    @ [ field_text r.field ])
 
 let reading (frame : Scenes.scene_frame) =
   let m : Effects.measurements =
     { seq = 0; t_ms = 0.; probes = frame.probes }
   in
   {
-    battle = Battle_screen.read ~cast m;
-    menu = Ship_menu.read ~cast m;
+    battle = Battle_screen.read ~party m;
+    menu = Ship_menu.read ~party m;
+    items = Ship_menu.item_rows m;
     field = Field_place.read m;
   }
 
@@ -113,8 +118,8 @@ let nothing =
         card_hands = [];
         healing_tab = false;
         item_row = None;
-        item_rows = [];
       };
+    items = [];
     field =
       {
         at_sea = false;
@@ -160,14 +165,11 @@ let formation hand = menu Formation (fun m -> { m with card_hands = [ hand ] })
 
 (* The bag's healing tab, with the items this reader knows on their rows. *)
 let bag ?item_row ?(hands = []) () =
-  menu Items (fun m ->
-      {
-        m with
-        healing_tab = true;
-        item_row;
-        card_hands = hands;
-        item_rows = [ (Sp_plum, 6); (Revive_olive, 11) ];
-      })
+  let page =
+    menu Items (fun m ->
+        { m with healing_tab = true; item_row; card_hands = hands })
+  in
+  { page with items = [ (Sp_plum, 6); (Revive_olive, 11) ] }
 
 let at_sea = { nothing.field with at_sea = true }
 
@@ -203,7 +205,8 @@ let battle_scenes =
     ( "reserve-commands",
       battle ~acting:3
         ~fallen:[ back 3 ]
-        ~cursor:(Commands 5) ~boost:Unboosted () );
+        ~actor:Captured_party.dai_li_ti_ya ~cursor:(Commands 5) ~boost:Unboosted
+        () );
     ( "thief-in-front",
       battle ~acting:2
         ~fallen:[ back 3 ]
@@ -304,11 +307,47 @@ let cards_only_on_the_menu fixture =
         let m : Effects.measurements =
           { seq = 0; t_ms = 0.; probes = frame.probes }
         in
-        let read = Option.is_some (Party_cards.members ~cast m) in
+        let read = Option.is_some (Party_cards.members ~party m) in
         if read = (frame.theme = "menu") then None else Some frame.path)
       frames
   in
   "party cards, " ^ fixture >:: fun _ ->
+  assert_that (load fixture)
+    (is_ok_and_holds
+       (field misread (equal_to ~printer:(String.concat ", ") [])))
+
+(* The padlock is on the player's card on every menu scene, wherever they stand,
+   and on no other scene. The name is read with no list of words, so a letter may
+   be off; it must still be close enough to match theirs. *)
+let player_only_on_the_menu fixture =
+  let expected (frame : Scenes.scene_frame) =
+    if frame.theme <> "menu" then None
+    else if Filename.basename frame.path = "formation-swapped.jpg" then
+      Some (back 3, Some Captured_party.kosmos)
+    else Some (front 1, Some Captured_party.kosmos)
+  in
+  let misread frames =
+    List.filter_map
+      (fun (frame : Scenes.scene_frame) ->
+        let m : Effects.measurements =
+          { seq = 0; t_ms = 0.; probes = frame.probes }
+        in
+        let read = Party_cards.player m in
+        let known (who : Character.t) =
+          Expected_words.find (Game_words.names party) who.name
+        in
+        if Option.map (fun (at, who) -> (at, known who)) read = expected frame
+        then None
+        else
+          Some
+            (frame.path ^ ": "
+            ^ opt
+                (fun (at, (who : Character.t)) ->
+                  Party_place.text at ^ " " ^ who.name)
+                read))
+      frames
+  in
+  "the player's card, " ^ fixture >:: fun _ ->
   assert_that (load fixture)
     (is_ok_and_holds
        (field misread (equal_to ~printer:(String.concat ", ") [])))
@@ -321,7 +360,7 @@ let money_only_on_the_menu fixture =
         let m : Effects.measurements =
           { seq = 0; t_ms = 0.; probes = frame.probes }
         in
-        match Party_cards.money ~cast m with
+        match Party_cards.money ~party m with
         | Some money when frame.theme <> "menu" ->
             Some (Printf.sprintf "%s: %d" frame.path money)
         | _ -> None)
@@ -398,6 +437,8 @@ let () =
            every_theme ~same:same_but_unread_panel "shifted";
            cards_only_on_the_menu "scenes";
            cards_only_on_the_menu "shifted";
+           player_only_on_the_menu "scenes";
+           player_only_on_the_menu "shifted";
            money_only_on_the_menu "scenes";
            money_only_on_the_menu "shifted";
            "headroom" >:: headroom;

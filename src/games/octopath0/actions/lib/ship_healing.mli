@@ -13,14 +13,17 @@ type game_steps = {
       string )
     result;
       (** Who stands where, on any page. *)
-  read_money : unit -> (int, string) result;  (** The money, on the main page. *)
+  read_money : unit -> (int, string) result;
+      (** The money, on the main page. *)
+  read_items :
+    unit -> ((Octopath0_readers.Healing_item.t * int) list, string) result;
+      (** The rows of the bag's healing items, on its tab of them. *)
 }
 (** What healing reads and does. *)
 
 val live_game_steps :
   log:(string -> unit) ->
-  cast:Octopath0_readers.Party_cast.t ->
-  names:Octopath0_readers.Screen_template.names ->
+  party:Octopath0_readers.Character.t list ->
   picture:Wire.box ->
   game_steps
 (** Healing on the console; {!Octopath0_readers.Ship_menu}'s probes must be

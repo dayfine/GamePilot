@@ -11,6 +11,15 @@ type measured = { left_room : float option; right_room : float option }
 
 let not_measured = { left_room = None; right_room = None }
 
+let within measured (beside : Sv_rules.Route_legs.beside) =
+  let side neighbour room =
+    if Sv_rules.Route_legs.can_fall neighbour then Some 0. else room
+  in
+  {
+    left_room = side beside.left measured.left_room;
+    right_room = side beside.right measured.right_room;
+  }
+
 type look = { left_blocked : bool; right_blocked : bool }
 
 (* What is left beside the walk where the ground looks blocked. *)

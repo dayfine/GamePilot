@@ -1,1 +1,1 @@
-type t = { name : string; pictures : string }
+type t = { name : string }

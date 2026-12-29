@@ -1,10 +1,10 @@
-(* The routes read before a run for its walks by places
-   (Sv_autostory_series.Place_routes), from the program's own route files; and
+(* The routes read before a run for the walks its plans name
+   (Sv_autostory_series.Named_routes), from the program's own route files; and
    each file's first sticks keep clear of what it says stands there. *)
 
 open OUnit2
 open Matchers
-module Routes = Sv_autostory_series.Place_routes
+module Routes = Sv_autostory_series.Named_routes
 module Way = Sv_dodging.Place_way
 module Room = Sv_ways.Ground_room
 
@@ -120,14 +120,68 @@ let test_its_opening_keeps_clear route _ =
            Room.along (Room.known read.hazards) run.places)
   in
   assert_that
-    (Routes.read ~maps:[ maps_of route ] [ by route ])
+    (Result.map Routes.by_places
+       (Routes.read ~maps:[ maps_of route ] [ by route ]))
     (is_ok_and_holds
        (field (List.assoc route)
           (field room (is_some_and (gt (module Float_ord) Room.touches)))))
 
+let legs_file =
+  {|{"legs": [{"leg": "on", "go": "ahead", "until": {"scene": "dialog"}}]}|}
+
+let places_file =
+  {|{"read_by": "maps", "ground": "lawn", "from": {"right": 0, "ahead": 0,
+     "heading": 0}, "via": [], "goal": {"right": 0, "ahead": 9},
+     "unplaced_s": 8, "described": {"landmarks": [], "sights": [], "legs": [{"leg": "on",
+     "go": {"heading_deg": [0]}, "until": {"ground": "grass"}}]}}|}
+
+let lawn : Sv_plan_format.Goal_route_decode.ground =
+  { set = "1234"; hazards = [] }
+
+let decode file =
+  Routes.decode
+    ~ground:(fun _ -> Ok lawn)
+    ~where:"f: "
+    (Yojson.Safe.from_string file)
+
+let kinds route =
+  let routes = [ ("r", route) ] in
+  (List.map fst (Routes.by_places routes), List.map fst (Routes.by_legs routes))
+
+let test_what_leads_it _ =
+  assert_that (decode legs_file)
+    (is_ok_and_holds (field kinds (equal_to ([], [ "r" ]))));
+  assert_that (decode places_file)
+    (is_ok_and_holds (field kinds (equal_to ([ "r" ], []))))
+
+(* What is wrong with it is told in the words of its own kind. *)
+let test_a_kind_is_not_the_other _ =
+  assert_that
+    (decode {|{"legs": [], "via": []}|})
+    (is_error_and_holds (contains_substring "via"));
+  assert_that (decode "[]") (is_error_and_holds (contains_substring "f: "))
+
+let test_legs_have_no_set _ =
+  let sets file =
+    Result.bind (decode file) (fun route ->
+        Routes.sets [ ("r", route) ] [ by "r" ])
+  in
+  assert_that (sets legs_file) (is_ok_and_holds is_empty);
+  assert_that (sets places_file)
+    (is_ok_and_holds (equal_to [ ("99.01-over", "1234") ]))
+
+let test_legs_need_no_maps _ =
+  let without_maps file =
+    Result.bind (decode file) (Routes.on_these_maps ~maps:[])
+  in
+  assert_that (without_maps legs_file)
+    (is_ok_and_holds (field kinds (equal_to ([], [ "r" ]))));
+  assert_that (without_maps places_file)
+    (is_error_and_holds (contains_substring "GAMEPILOT_SV_PLACE_MAPS"))
+
 let () =
   run_test_tt_main
-    ("place routes"
+    ("named routes"
     >::: [
            "each route once" >:: test_each_route_once;
            "in either arm of a branch" >:: test_in_either_arm;
@@ -146,6 +200,10 @@ let () =
                  ];
            "the set of each checkpoint" >:: test_the_set_of_each_checkpoint;
            "two sets in a checkpoint" >:: test_two_sets_in_a_checkpoint;
+           "what leads it" >:: test_what_leads_it;
+           "a kind is not the other" >:: test_a_kind_is_not_the_other;
+           "legs have no set" >:: test_legs_have_no_set;
+           "legs need no maps" >:: test_legs_need_no_maps;
            "no such file"
            >:: refused ~maps
                  [ by "over-the-hill" ]

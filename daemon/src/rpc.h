@@ -133,6 +133,8 @@ struct ProbeSpec {
   CameraPlaceSpec camera_place;
   // core.upright_quads@1 only.
   UprightQuadsSpec upright_quads;
+  // core.ocr@1 only.
+  OcrSpec ocr;
 };
 
 struct SubscribeParams {

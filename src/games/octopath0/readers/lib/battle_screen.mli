@@ -10,11 +10,8 @@ type t = {
 (** One frame of a battle. *)
 
 val probes :
-  cast:Party_cast.t ->
-  names:Screen_template.names ->
-  picture:Wire.box ->
-  Wire.probe_spec list
+  names:Screen_template.names -> picture:Wire.box -> Wire.probe_spec list
 (** The probes of every reader above. *)
 
-val read : cast:Party_cast.t -> Effects.measurements -> t
+val read : party:Character.t list -> Effects.measurements -> t
 (** The battle on this frame. *)

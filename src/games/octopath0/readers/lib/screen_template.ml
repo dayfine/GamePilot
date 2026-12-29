@@ -1,78 +1,15 @@
-type t =
-  | Turn_name of Character.t
-  | Card_name of Character.t
-  | Healing_name of Character.t
-  | Page_main_menu
-  | Page_recovery
-  | Page_formation
-  | Page_items
-  | Items_tab
-  | Item_name of Healing_item.t
-  | Menu_hand
-  | Boost_lower
-  | Boost_raise
-  | Message_received
-  | Message_no_escape
-  | Message_escaped
-  | Prompt_land
-  | Prompt_land_near
-  | Boat
-  | Octopus_lookout
+type t = Menu_hand | Boost_lower | Boost_raise | Lock | Boat | Octopus_lookout
 
-let all (cast : Party_cast.t) =
-  List.map (fun c -> Turn_name c) cast.actors
-  @ List.map (fun c -> Card_name c) cast.members
-  @ List.map (fun c -> Healing_name c) cast.healers
-  @ [
-      Page_main_menu;
-      Page_recovery;
-      Page_formation;
-      Page_items;
-      Items_tab;
-      Item_name Sp_plum;
-      Item_name Revive_olive;
-      Menu_hand;
-      Boost_lower;
-      Boost_raise;
-      Message_received;
-      Message_no_escape;
-      Message_escaped;
-      Prompt_land;
-      Prompt_land_near;
-      Boat;
-      Octopus_lookout;
-    ]
-
+let all = [ Menu_hand; Boost_lower; Boost_raise; Lock; Boat; Octopus_lookout ]
 let folder = "src/games/octopath0/assets/templates"
-let language = "zh-Hant"
-let written stem = language ^ "/" ^ stem
 
-let name_of (c : Character.t) shown =
-  written (String.concat "/" [ "characters"; c.pictures; shown ])
-
-let stem = function
-  | Turn_name c -> name_of c "turn"
-  | Card_name c -> name_of c "card"
-  | Healing_name c -> name_of c "healing"
-  | Page_main_menu -> written "page_main_menu"
-  | Page_recovery -> written "page_recovery"
-  | Page_formation -> written "page_formation"
-  | Page_items -> written "page_items"
-  | Items_tab -> written "items_tab"
-  | Item_name Sp_plum -> written "item_sp_plum"
-  | Item_name Revive_olive -> written "item_revive_olive"
-  | Message_received -> written "message_received"
-  | Message_no_escape -> written "message_no_escape"
-  | Message_escaped -> written "message_escaped"
-  | Prompt_land -> written "prompt_land"
-  | Prompt_land_near -> written "prompt_land_near"
-  | Menu_hand -> "menu_hand"
-  | Boost_lower -> "boost_lower"
-  | Boost_raise -> "boost_raise"
-  | Boat -> "boat"
-  | Octopus_lookout -> "octopus_lookout"
-
-let file t = stem t ^ ".png"
+let file = function
+  | Menu_hand -> "menu_hand.png"
+  | Boost_lower -> "boost_lower.png"
+  | Boost_raise -> "boost_raise.png"
+  | Lock -> "lock.png"
+  | Boat -> "boat.png"
+  | Octopus_lookout -> "octopus_lookout.png"
 
 type names = t -> string
 

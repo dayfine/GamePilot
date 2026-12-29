@@ -17,7 +17,10 @@ let image_frame box : Wire.frame =
     probes = List.assoc (Printf.sprintf "./icons-box-%d.png" box) fixtures;
   }
 
-let captured = [ 1; 3; 5; 7; 9; 261; 297 ]
+(* The living dex's first boxes; their frames are from when it began at box 1. *)
+let living = [ 21; 23; 25; 27; 29 ]
+let captured = living @ [ 261; 297 ]
+let frame_of box = image_frame (if List.mem box living then box - 20 else box)
 
 let fake_game_steps () : Team_check_session.game_steps * int list ref =
   let opened = ref [] in
@@ -25,7 +28,7 @@ let fake_game_steps () : Team_check_session.game_steps * int list ref =
       open_box =
         (fun box ->
           opened := box :: !opened;
-          if List.mem box captured then Ok (image_frame box)
+          if List.mem box captured then Ok (frame_of box)
           else Error (Printf.sprintf "no capture of box %d" box));
       log = ignore;
     },
@@ -45,7 +48,7 @@ let row_3_team =
   ]
 
 let config box slots : Team_check_session.config =
-  { box; slots; template_boxes = [ 1; 3; 5; 7; 9 ] }
+  { box; slots; template_boxes = living }
 
 let run box slots team =
   let steps, opened = fake_game_steps () in
@@ -55,7 +58,7 @@ let run box slots team =
 let test_team_holds _ =
   let result, opened = run 297 (Team_check_session.row_slots 3) row_3_team in
   assert_that opened
-    (elements_are (List.map (fun b -> equal_to b) [ 1; 3; 5; 7; 9; 297 ]));
+    (elements_are (List.map (fun b -> equal_to b) (living @ [ 297 ])));
   match result with
   | Ok v -> assert_that (Team_check.holds v) (equal_to true)
   | Error e -> OUnit2.assert_failure e
@@ -86,15 +89,15 @@ let test_no_template _ =
   let cfg =
     {
       (config 297 (Team_check_session.row_slots 3)) with
-      template_boxes = [ 1; 3 ];
+      template_boxes = [ 21; 23 ];
     }
   in
   assert_that
     (Team_check_session.check steps cfg row_3_team)
     (is_error_and_holds
        (equal_to ~printer:Fun.id
-          "no icon template for Dodrio (#0085): the living dex's box 5 slot 25 \
-           did not read filled, or that box was not harvested"))
+          "no icon template for Dodrio (#0085): the living dex's box 25 slot \
+           25 did not read filled, or that box was not harvested"))
 
 let test_box_unread _ =
   match run 91 (Team_check_session.row_slots 1) row_3_team with
@@ -174,7 +177,7 @@ let test_of_json_empty _ =
 let test_living_dex_place _ =
   assert_that
     (List.map Team_check_session.living_dex_place [ 1; 30; 31; 911; 1025 ])
-    (equal_to [ (1, 1); (1, 30); (3, 1); (61, 11); (69, 5) ])
+    (equal_to [ (21, 1); (21, 30); (23, 1); (81, 11); (89, 5) ])
 
 let () =
   OUnit2.run_test_tt_main

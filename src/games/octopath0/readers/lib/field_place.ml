@@ -9,18 +9,21 @@ let sea_map : (string * Switch.Native_box.t) list =
 
 let landmarks : (Screen_template.t * Switch.Native_box.t) list =
   [
-    (Prompt_land, { x = 780; y = 290; w = 330; h = 150 });
-    (Prompt_land_near, { x = 780; y = 290; w = 330; h = 150 });
     (Boat, { x = 840; y = 800; w = 200; h = 180 });
     (Octopus_lookout, { x = 850; y = 40; w = 270; h = 195 });
   ]
 
+(* The word beside the prompt's A. The prompt is drawn a little lower and
+   larger when the ship is right at the shore; the box holds the word in both. *)
+let prompt_id = "octopath0.field.prompt"
+let prompt_box : Switch.Native_box.t = { x = 915; y = 350; w = 130; h = 70 }
 let id t = "octopath0.field." ^ Screen_template.file t
 
 let probes ~names ~picture =
   List.concat_map
     (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
     sea_map
+  @ Screen_text.probe ~picture ~id:prompt_id prompt_box
   @ List.concat_map
       (fun (t, box) -> Screen_template.probe ~names ~picture ~id:(id t) t box)
       landmarks
@@ -46,7 +49,8 @@ let read m =
       List.for_all
         (fun (id, _) -> Switch.Solid_color.holds m id is_map_grey)
         sea_map;
-    can_land = shows Prompt_land || shows Prompt_land_near;
+    can_land =
+      Screen_text.find [ (Game_words.landing, true) ] m prompt_id = Some true;
     boat = shows Boat;
     octopus_lookout = shows Octopus_lookout;
   }

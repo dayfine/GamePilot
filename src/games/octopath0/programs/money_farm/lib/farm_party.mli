@@ -27,8 +27,8 @@ val recorded : t
 val role_of : t -> Octopath0_readers.Character.t -> role option
 (** The character's role; [None] for one not in the party. *)
 
-val cast : t -> Octopath0_readers.Party_cast.t
-(** Whom the readers look for. *)
+val members : t -> Octopath0_readers.Character.t list
+(** Everyone in it: whom the readers look for. *)
 
 val setup : t -> Octopath0_actions.Party_setup.t
 (** Where they stand and who heals. *)

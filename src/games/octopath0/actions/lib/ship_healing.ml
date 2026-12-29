@@ -10,6 +10,7 @@ type game_steps = {
   read_party : unit -> (Healing_plan.party, string) result;
   read_members : unit -> ((Place.t * Character.t) list, string) result;
   read_money : unit -> (int, string) result;
+  read_items : unit -> ((Item.t * int) list, string) result;
 }
 
 type result = {
@@ -126,8 +127,9 @@ let open_bag steps =
       true
   in
   steps.menu.press Wire.A;
-  Walk.expect steps.menu ~what:"the hand in the bag" (fun s ->
-      s.item_row <> None)
+  Result.map ignore
+    (Walk.expect steps.menu ~what:"the hand in the bag" (fun s ->
+         s.item_row <> None))
 
 (* What the item is for: a plum gives SP, an olive HP. *)
 let worked (item : Item.t) place ~before ~after =
@@ -140,8 +142,9 @@ let worked (item : Item.t) place ~before ~after =
   points after > points before
 
 let use_item steps ~before item place =
-  let* bag = open_bag steps in
-  match List.assoc_opt item bag.item_rows with
+  let* () = open_bag steps in
+  let* rows = steps.read_items () in
+  match List.assoc_opt item rows with
   | None -> Error ("the bag shows no " ^ Item.name item)
   | Some row ->
       let* () =
@@ -243,22 +246,25 @@ let agreeing_reads ~what read =
   in
   go None most_reads
 
-let live_game_steps ~log ~cast ~names ~picture =
-  let name_probes = Cards.name_probes ~cast ~names ~picture in
+let live_game_steps ~log ~party ~picture =
+  let name_probes = Cards.name_probes ~picture in
   let number_probes = Cards.number_probes ~picture in
   let reading probes ~what read () =
     Effects.with_probes probes (fun () -> agreeing_reads ~what read)
   in
   {
-    menu = Game_screen.live_game_steps ~log (Menu.read ~cast);
+    menu = Game_screen.live_game_steps ~log (Menu.read ~party);
     read_party =
       reading
         (name_probes @ number_probes)
-        ~what:"the party's cards" (Cards.cards ~cast);
+        ~what:"the party's cards" (Cards.cards ~party);
     read_members =
-      reading name_probes ~what:"the party's names" (Cards.members ~cast);
+      reading name_probes ~what:"the party's names" (Cards.members ~party);
     read_money =
       reading
         (name_probes @ Cards.money_probe ~picture)
-        ~what:"the money" (Cards.money ~cast);
+        ~what:"the money" (Cards.money ~party);
+    read_items =
+      reading (Menu.item_probes ~picture) ~what:"the bag's items" (fun m ->
+          Some (Menu.item_rows m));
   }

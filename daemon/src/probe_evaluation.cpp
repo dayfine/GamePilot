@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <memory>
 #include <opencv2/imgproc.hpp>
 #include <utility>
 #include <vector>
+
+#include "camera_place.h"
 
 namespace gamepilot {
 
@@ -36,7 +39,7 @@ FrameFind map_find_probe(const FindSpec& spec, const TemplateStore& templates,
                   find_template(templates, spec.shape_hash));
 }
 
-CameraPlaceProbe map_camera_place(const ProbeSpec& probe,
+SlowProbe<CameraPlace> map_camera_place(const ProbeSpec& probe,
                                   const PointMapStore& point_maps,
                                   const cv::Rect& picture) {
   std::vector<PointMap> maps;
@@ -47,12 +50,29 @@ CameraPlaceProbe map_camera_place(const ProbeSpec& probe,
     }
     maps.push_back(*map);
   }
-  return CameraPlaceProbe(
-      std::make_shared<const CameraPlaceReader>(
-          probe.camera_place, probe.box,
-          static_cast<double>(picture.width) / picture.height,
-          std::move(maps)),
+  const auto reader = std::make_shared<const CameraPlaceReader>(
+      probe.camera_place, probe.box,
+      static_cast<double>(picture.width) / picture.height, std::move(maps));
+  return SlowProbe<CameraPlace>(
+      [reader](const cv::Mat& shown) {
+        return CameraPlace{0, 0, reader->read(shown)};
+      },
       probe.camera_place.min_dt_ms);
+}
+
+SlowProbe<OcrText> map_ocr(const OcrSpec& spec,
+                           const OcrModelFolder& ocr_model) {
+  std::shared_ptr<const OcrModel> model;
+  try {
+    model = ocr_model.model();
+  } catch (const std::exception& error) {
+    throw RpcError(kInvalidParams, error.what());
+  }
+  return SlowProbe<OcrText>(
+      [model, invert = spec.invert](const cv::Mat& line) {
+        return model->read(line, invert);
+      },
+      spec.min_dt_ms);
 }
 
 // The size in game pixels of `pixels`, a rectangle of a width x height frame:
@@ -72,7 +92,8 @@ cv::Size game_size_of(const cv::Rect& pixels, const Viewport& viewport,
 
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height,
-                     const PointMapStore& point_maps) {
+                     const PointMapStore& point_maps,
+                     const OcrModelFolder& ocr_model) {
   if (!is_known_probe_kind(probe.kind)) {
     pa::JsonObject data;
     data["kind"] = probe.kind;
@@ -119,6 +140,10 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     mapped.picture = box_to_pixels(viewport.picture, width, height);
     mapped.camera_place.emplace(
         map_camera_place(probe, point_maps, mapped.picture));
+    return mapped;
+  }
+  if (probe.kind == kOcrKind) {
+    mapped.ocr.emplace(map_ocr(probe.ocr, ocr_model));
     return mapped;
   }
   if (probe.kind == kUprightQuadsKind) {
@@ -189,7 +214,8 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
 
 bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
                          const Viewport& viewport, const cv::Mat& frame,
-                         const PointMapStore& point_maps) {
+                         const PointMapStore& point_maps,
+                         const OcrModelFolder& ocr_model) {
   if (frame.cols <= 0 || frame.rows <= 0) {
     return false;
   }
@@ -198,7 +224,7 @@ bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
   }
   try {
     probe = map_probe(probe.spec, templates, viewport, frame.cols, frame.rows,
-                      point_maps);
+                      point_maps, ocr_model);
     return true;
   } catch (const RpcError&) {
     return false;
@@ -214,6 +240,9 @@ void reset_probe_state(FrameProbe& probe) {
   }
   if (probe.camera_place) {
     probe.camera_place->reset();
+  }
+  if (probe.ocr) {
+    probe.ocr->reset();
   }
 }
 
@@ -240,6 +269,11 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
     std::optional<CameraPlace> place =
         probe.camera_place->read_now(frame(probe.picture), t_ms);
     return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
+  }
+  if (probe.ocr) {
+    std::optional<OcrText> text =
+        probe.ocr->read_now(frame(probe.pixels), t_ms);
+    return text ? std::optional<ProbeResult>(std::move(*text)) : std::nullopt;
   }
   if (probe.spec.kind == kTemplateMatchKind) {
     TemplateMatch match =
@@ -282,13 +316,21 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
   return color_stats(frame, probe.pixels);
 }
 
-std::optional<ProbeResult> exchange_camera_place(FrameProbe& probe,
-                                                 const cv::Mat& frame,
-                                                 std::int64_t seq, double t_ms,
-                                                 CameraPlaceWorker& worker) {
-  std::optional<CameraPlace> place = probe.camera_place->exchange(
-      frame(probe.picture), seq, t_ms, worker);
-  return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
+std::optional<ProbeResult> exchange_probe(FrameProbe& probe,
+                                          const cv::Mat& frame,
+                                          std::int64_t seq, double t_ms,
+                                          ReadThread& thread) {
+  if (probe.camera_place) {
+    std::optional<CameraPlace> place = probe.camera_place->exchange(
+        frame(probe.picture), seq, t_ms, thread);
+    return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
+  }
+  if (probe.ocr) {
+    std::optional<OcrText> text =
+        probe.ocr->exchange(frame(probe.pixels), seq, t_ms, thread);
+    return text ? std::optional<ProbeResult>(std::move(*text)) : std::nullopt;
+  }
+  return evaluate_probe(probe, frame, t_ms);
 }
 
 }  // namespace gamepilot

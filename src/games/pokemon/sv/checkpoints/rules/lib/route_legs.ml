@@ -27,6 +27,12 @@ type leg = {
 type landmark = { name : string; looks : string; read_by : string }
 type t = { legs : leg list; landmarks : landmark list }
 
+let nothing_beside = { left = None; right = None }
+
+let can_fall = function
+  | Some (Drop | River) -> true
+  | Some (Wall | Fence) | None -> false
+
 let error format = Printf.ksprintf Result.error format
 
 (* The first of them that is one. *)

@@ -34,6 +34,13 @@ type neighbour =
 type beside = { left : neighbour option; right : neighbour option }
 (** [None]: nothing to know about that side. *)
 
+val nothing_beside : beside
+(** Nothing to know about either side. *)
+
+val can_fall : neighbour option -> bool
+(** Whether a step too far to that side may leave the way for good: over a drop,
+    or off a river's bank, also where the leg runs down to that river. *)
+
 (** How the game takes over from the walk. *)
 type scene = Dialog  (** Someone talks. *) | Fade  (** The screen fades. *)
 

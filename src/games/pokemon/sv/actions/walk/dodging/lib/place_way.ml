@@ -275,6 +275,7 @@ let rec source t ~camera : Way_source.t =
         { answer; estimate; next = source t ~camera });
     course = course t;
     on_level_ground = on_level_ground t;
+    beside = Sv_rules.Route_legs.nothing_beside;
     ground = Ground_room.outline t.ground;
     camera;
   }

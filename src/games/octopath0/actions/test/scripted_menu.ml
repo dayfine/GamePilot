@@ -200,7 +200,6 @@ let shown game : Menu.t =
       card_hands;
       healing_tab;
       item_row;
-      item_rows = (if healing_tab then game.bag else []);
     }
   in
   match game.screen with
@@ -238,6 +237,11 @@ let steps game : Octopath0_actions.Ship_healing.game_steps =
       (fun () ->
         Ok (List.map (fun (p, (c : Cards.card)) -> (p, c.member)) game.party));
     read_money = (fun () -> numbers game (fun () -> 298991));
+    read_items =
+      (fun () ->
+        match game.screen with
+        | Bag _ -> Ok game.bag
+        | _ -> Error "no items on this page");
   }
 
 let actions game = List.rev game.did

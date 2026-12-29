@@ -33,9 +33,13 @@ type t = {
 }
 (** The whole layout, before it is placed at a first box. *)
 
+val first_living_box : int
+(** 21, the box that holds National Dex 1 to 30: boxes 1 to 20 are the user's
+    staging area. *)
+
 val odd_box : int -> int
-(** The living dex box that holds a National Dex number's canonical copy: box
-    [2k - 1] holds numbers [30(k - 1) + 1] to [30k]. *)
+(** The living dex box that holds a National Dex number's canonical copy: every
+    other box from {!first_living_box} holds the next 30. *)
 
 val section_names : string list
 (** The sections a layout has, in order. *)

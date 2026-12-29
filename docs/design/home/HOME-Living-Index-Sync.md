@@ -5,8 +5,9 @@ commit as a design"). The details below are open for review.
 
 ## Problem
 
-Pokémon HOME holds the user's living dex in its odd boxes: box 2k−1 holds National Dex
-30(k−1)+1 to 30k, so boxes 1, 3, …, 69 cover 001–1025. To register species in Scarlet, Violet,
+Pokémon HOME holds the user's living dex in its odd boxes: box 2k+19 holds National Dex
+30(k−1)+1 to 30k, so boxes 21, 23, …, 89 cover 001–1025 (boxes 1, 3, …, 69 until 2026-12-29:
+the runs described below used the old numbers). To register species in Scarlet, Violet,
 Sword and Shield, we built a second, dedicated set of copies: the dex-sync layout in boxes
 261–289 ([home-swsh-sv-dex-boxes.md](../../roadmap/home-swsh-sv-dex-boxes.md)), 672 slots in three
 sections, filled from spares by hand and with `gamepilot home-dex-boxes`.
@@ -56,7 +57,7 @@ the multi-box pass halves the full sync (see "Speed").
 
 Per game (Scarlet, Violet, Sword, Shield), one program run:
 
-1. `Box_sync` takes the odd boxes as `home_boxes=1,3,…`. Today each odd box is its own range:
+1. `Box_sync` takes the odd boxes as `home_boxes=21,23,…`. Today each odd box is its own range:
    deposit, save, reopen, return, save.
 2. In each box it reads the no-entry marks (`No_entry_mark`: the pink mark or the purple shield)
    and moves the other Pokémon in rectangles (`Partial_box`). A group HOME refuses goes again one
@@ -188,7 +189,7 @@ The marks under Sword have never been read on the odd boxes.
    files only).
 3. `Box_sync` returns each box's observations; `dex-sync-sv` writes them to the run folder;
    `home-sync-plan --fold` adds them to the audit TSV.
-4. Console: one low odd box under Scarlet, then the audit sync of 1–59 under Scarlet and Violet;
+4. Console: one low odd box under Scarlet, then the audit sync of 21–79 under Scarlet and Violet;
    the audit TSV is committed.
 5. `pokemon_home.dex-sync-swsh`, with its guide page; then the audit under Sword and Shield.
 6. The multi-box pass in `Box_sync` and its options; the one-group return of a partial box.

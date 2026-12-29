@@ -8,6 +8,7 @@ type passing = {
 
 type t = {
   legs : Legs.leg list;  (** the one the player is on first *)
+  behind : Legs.leg list;  (** the one ended last first *)
   came_from : bool;  (** the ground its end comes after was run on *)
   passing : passing option;  (** the landmark it passes, once seen *)
   since_ms : float option;
@@ -31,14 +32,23 @@ let same_within_deg = 5.
 (* From the picture's middle to its edge. *)
 let half_view_deg = Sv_rules.Camera_focal.(degrees_right full_hd_width_px)
 
-let start legs =
+let from legs ~behind =
   {
     legs;
+    behind;
     came_from = false;
     passing = None;
     since_ms = None;
     told_ms = Float.neg_infinity;
   }
+
+let start legs = from legs ~behind:[]
+
+let rec back t ~by =
+  match t.behind with
+  | last :: behind when by > 0 ->
+      back (from (last :: t.legs) ~behind) ~by:(by - 1)
+  | _ -> from t.legs ~behind:t.behind
 
 let leg t = match t.legs with [] -> None | leg :: _ -> Some leg
 
@@ -139,4 +149,4 @@ let look t (look : Way_shown.t) =
       | Some false, _ -> { t with since_ms = None }
       | Some true, None -> { t with since_ms = Some look.at_ms }
       | Some true, Some since when look.at_ms -. since < hold_ms -> t
-      | Some true, Some _ -> start rest)
+      | Some true, Some _ -> from rest ~behind:(leg :: t.behind))

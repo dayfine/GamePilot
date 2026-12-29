@@ -36,6 +36,7 @@ bool has_every_probe(const ClientConnection& client) {
 Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
     : backend_(backend),
       options_(std::move(options)),
+      ocr_model_(options_.ocr_model),
       clock_(clock),
       listener_(listen_local(options_.port)),
       schedule_(backend.info().frame_rate),
@@ -336,14 +337,11 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
     std::vector<std::pair<std::string, ProbeResult>> results;
     for (FrameProbe& probe : client->probes) {
       if (!ensure_probe_mapped(probe, client->templates, viewport, frame,
-                               client->point_maps)) {
+                               client->point_maps, ocr_model_)) {
         continue;
       }
       if (std::optional<ProbeResult> result =
-              probe.camera_place
-                  ? exchange_camera_place(probe, frame, seq, t_ms,
-                                          camera_place_worker_)
-                  : evaluate_probe(probe, frame, t_ms)) {
+              exchange_probe(probe, frame, seq, t_ms, read_thread_)) {
         results.emplace_back(probe.spec.id, std::move(*result));
       }
     }
@@ -785,7 +783,8 @@ pa::JsonObject Server::dispatch_probes(ClientConnection& client,
     std::vector<FrameProbe> mapped;
     for (const ProbeSpec& probe : subscribe.probes) {
       mapped.push_back(map_probe(probe, client.templates, info.viewport,
-                                 info.width, info.height, client.point_maps));
+                                 info.width, info.height, client.point_maps,
+                                 ocr_model_));
     }
     std::vector<std::string> ids;
     for (FrameProbe& probe : mapped) {

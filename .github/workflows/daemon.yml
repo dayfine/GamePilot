@@ -8,12 +8,14 @@ on:
       - "protocol/**"
       - "third_party/Arduino-Source"
       - ".github/workflows/daemon.yml"
+      - "dev/ci/link_brew_protobuf.sh"
   pull_request:
     paths:
       - "daemon/**"
       - "protocol/**"
       - "third_party/Arduino-Source"
       - ".github/workflows/daemon.yml"
+      - "dev/ci/link_brew_protobuf.sh"
   workflow_dispatch:
 
 concurrency:
@@ -60,6 +62,7 @@ jobs:
             exit 1
           fi
           echo "opencv@4 $(brew list --versions opencv@4 | awk '{print $2}') with ffmpeg $have"
+          sh dev/ci/link_brew_protobuf.sh
           echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'

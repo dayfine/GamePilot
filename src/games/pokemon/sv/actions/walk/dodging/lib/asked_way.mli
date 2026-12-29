@@ -30,6 +30,9 @@ val camera_meanwhile :
   Sv_ways.Path_sticks.camera_wish * state
 (** {!Next_way.camera_meanwhile} *)
 
+val beside : state -> Sv_rules.Route_legs.beside
+(** {!Next_way.beside}; nothing without a way. *)
+
 val course : Sv_place.Walk_estimate.t -> state -> t_ms:float -> float option
 (** {!Next_way.course} *)
 

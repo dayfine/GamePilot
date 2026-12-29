@@ -68,6 +68,9 @@ program sends neither.
 v1.37 adds `core.upright_quads@1` (`87-subscribe.upright_quads.request.json`,
 `88-frame.upright_quads.notification.json`): pale four-sided figures with upright sides near a line.
 `hello` lists it; a v1.36 program never subscribes it.
+v1.38 adds `core.ocr@1` (`89-subscribe.ocr.request.json`, `90-frame.ocr.notification.json`): the text
+of one line. `hello` lists it, also in a daemon started without a model, which refuses it with
+-32602; a v1.37 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -459,6 +462,15 @@ share of the picture's width and height, rounded to 1e-5), `scale` (frame to ref
 when the reference was taken nearer, rounded to 1e-4) and `rot` (degrees, rounded to 1e-2); all
 zero when no similarity fits. An unknown reference hash is -32602 at subscribe time. It has no
 threshold: the program decides from the inliers and the pose whether the frame is at the place.
+
+`core.ocr@1` (v1.38) gives the text of the one line in `box`, read by the PaddleOCR recognition model
+the daemon was started with (`--ocr-model DIR`, a folder with `rec.onnx` and `dict.txt`; without one
+it is -32602 at subscribe time). `invert` (default false) reads the negative, for light text on a
+coloured ground. `text` is UTF-8, empty when the model sees none, and `confidence` the mean
+probability of its characters (rounded to 1e-4, 0 for no text). Keep the box close to the line: other
+text or a picture in it is read too. It is read beside the frame loop, so `seq`, `t_ms` and
+`min_dt_ms` are as for `core.camera_place@1`. The daemon knows no words: the program matches the text
+against those it expects.
 
 `core.camera_place@1` (v1.34) gives where the camera that took the picture stands in maps of 3D
 points: `maps`, 1..8 `probe.upload_point_map` hashes (an unknown one is -32602 at subscribe time).

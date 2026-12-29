@@ -11,12 +11,12 @@ type t
 (** Result of updating the stall watch on one frame. *)
 type verdict =
   | Moving
-      (** The ground moves, has not stood still for long enough yet, or was not
-          read on this frame: a stall goes on after a frame without a reading.
-      *)
+      (** The ground moves, has not stood still for long enough yet, or this
+          frame does not tell: it was not read, or the camera turns. A stall
+          goes on after such a frame. *)
   | Stalled of int
-      (** Milliseconds since the first frame on which it stood still, those
-          without a reading in between counted too. *)
+      (** Milliseconds since the first frame on which it stood still, those that
+          do not tell in between counted too. *)
 
 val stall_ms : int
 (** 1000 ms of sustained near-zero ground flow counts as stalled. *)
@@ -24,7 +24,8 @@ val stall_ms : int
 val one_band_ms : int
 (** 2000 ms of one band locked, whatever the other reads, counts as stalled too:
     it is stiller and more surely matched than {!stall_ms} asks of the two. Up
-    to a second without a locked reading does not end it; motion does. *)
+    to a second without a locked reading does not end it; motion does, read
+    while the camera is still. *)
 
 val create : unit -> t
 (** A fresh stall watch with no accumulated stall time. *)
@@ -43,7 +44,8 @@ val unread : bands
 val text : bands -> string
 (** Both, for a log line. *)
 
-val judge : t -> t_ms:float -> bands -> t * verdict
-(** Advance the stall watch with one frame's readings. New sticks start the
-    probes anew: up to 0.6 s without a reading are {!Moving} themselves, but do
-    not end a stall. *)
+val judge : t -> t_ms:float -> camera_turns:bool -> bands -> t * verdict
+(** Advance the stall watch with one frame's readings. A turning camera, and up
+    to 0.6 s without a reading, as after new sticks, are {!Moving} themselves
+    but do not end a stall, unless more than a second passes without a reading
+    by a still camera. *)
