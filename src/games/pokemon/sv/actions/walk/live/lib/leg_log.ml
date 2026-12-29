@@ -142,6 +142,12 @@ let told_at_the_end walk =
   if walk.on > walk.legs then "legs: the walk ended after the last."
   else Printf.sprintf "legs: the walk ended on leg %d of %d." walk.on walk.legs
 
+let landmark (cue : Described.cue) =
+  let found read_by : Sv_rules.Route_legs.landmark =
+    { name = cue.name; looks = cue.looks; read_by }
+  in
+  Option.map found cue.read_by
+
 let following_legs t (route : Described.t) estimate f =
   let walk =
     {
@@ -150,7 +156,9 @@ let following_legs t (route : Described.t) estimate f =
       on = 1;
       progress = Progress.start route.legs;
       looked_ms = Float.neg_infinity;
-      landmarks = Landmarks_ahead.start t.readers route.landmarks;
+      landmarks =
+        Landmarks_ahead.start t.readers
+          (List.filter_map landmark route.landmarks);
     }
   in
   t.walk <- Some walk;

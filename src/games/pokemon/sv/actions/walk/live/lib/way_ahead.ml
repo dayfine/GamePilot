@@ -1,0 +1,101 @@
+module Legs = Sv_rules.Route_legs
+module Estimate = Sv_place.Walk_estimate
+module Shown = Sv_ways.Way_shown
+open Sv_readers
+
+type t = {
+  picture : Wire.box;
+  estimate : Estimate.t ref;
+  mutable leg : Legs.leg;  (** the one asked about last *)
+  mutable landmarks : Landmarks_ahead.t;
+  mutable newest : Shown.t option;
+}
+
+let is_found readers (landmark : Legs.landmark) =
+  List.exists
+    (fun (module Reader : Landmark_reader.S) ->
+      Reader.read_by = landmark.read_by)
+    readers
+
+let follows_a_wall_on_the_left (leg : Legs.leg) = leg.beside.left = Some Wall
+
+let make ~picture ~readers (route : Legs.t) estimate =
+  let not_found l = not (is_found readers l) in
+  match
+    ( route.legs,
+      List.find_opt not_found route.landmarks,
+      List.find_opt follows_a_wall_on_the_left route.legs )
+  with
+  | [], _, _ -> Error "there are no legs"
+  | _, Some l, _ ->
+      Error (Printf.sprintf "no reader %S for the landmark %S" l.read_by l.name)
+  | _, _, Some leg ->
+      Error
+        (Printf.sprintf "the leg %S: no reader finds a wall on the left"
+           leg.name)
+  | leg :: _, None, None ->
+      let landmarks = Landmarks_ahead.start readers route.landmarks in
+      Ok { picture; estimate; leg; landmarks; newest = None }
+
+let newest t ~leg =
+  t.leg <- leg;
+  t.newest
+
+let is_led_from_beside leg =
+  List.exists
+    (fun side -> Option.is_some (Legs.led_from leg side))
+    [ Legs.Left; Right ]
+
+let probes t () =
+  let picture = t.picture in
+  let beside =
+    if is_led_from_beside t.leg then Beyond_grass.probes ~picture else []
+  in
+  Overworld.probes ~picture
+  @ Floor_underfoot.probes ~picture
+  @ beside
+  @ Landmarks_ahead.probes t.landmarks ~named:(Legs.landmarks_of t.leg) ~picture
+
+let ground m : Legs.ground option =
+  Option.map
+    (fun on_grass : Legs.ground -> if on_grass then Grass else Bare)
+    (Floor_underfoot.on_grass m)
+
+let read t (m : Effects.measurements) =
+  let estimate = !(t.estimate) in
+  let shown_ms = Estimate.shown_ms estimate m.t_ms in
+  let camera = (Estimate.at estimate ~t_ms:shown_ms).heading in
+  let landmarks =
+    Landmarks_ahead.look t.landmarks ~named:(Legs.landmarks_of t.leg) ~camera m
+  in
+  let seen, landmarks = Landmarks_ahead.news landmarks in
+  let sight (landmark, (s : Landmark_sight.t)) : Shown.sight =
+    { landmark; left = s.left; right = s.right }
+  in
+  let beyond reads =
+    Option.bind (Beyond_grass.read m) reads
+    |> Option.map (fun aside -> Sv_rules.Goal_route.wrap (camera +. aside))
+  in
+  t.landmarks <- landmarks;
+  t.newest <-
+    Some
+      {
+        at_ms = m.t_ms;
+        camera;
+        ground = ground m;
+        sights = List.map sight seen;
+        walls =
+          { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
+        riverbed = beyond Beyond_grass.riverbed;
+      }
+
+(* A battle's screen shows no way, though the sticks still run. *)
+let saw t m = if Overworld.shown m then read t m
+
+let listener t : Sv_dodging.Frame_listener.t =
+  {
+    begins = (fun _ -> t.landmarks <- Landmarks_ahead.begins t.landmarks);
+    probes = probes t;
+    saw = saw t;
+    ended = ignore;
+  }

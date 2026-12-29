@@ -40,20 +40,19 @@ module Beams = Made_up (struct
   let name = "beam_reader"
 end)
 
-let cue name read_by : Sv_rules.Described_route.cue =
-  { name; looks = ""; read_by }
+let landmark name read_by : Sv_rules.Route_legs.landmark =
+  { name; looks = name; read_by }
 
 let start () =
   Ahead.start
     [ (module Trees); (module Beams) ]
     [
-      cue "old tree" (Some "tree_reader");
-      cue "beam" (Some "beam_reader");
-      cue "river" (Some "no_such_reader");
-      cue "rock" None;
+      landmark "old tree" "tree_reader";
+      landmark "beam" "beam_reader";
+      landmark "river" "no_such_reader";
     ]
 
-let everything = [ "old tree"; "beam"; "river"; "rock" ]
+let everything = [ "old tree"; "beam"; "river" ]
 
 (* A picture that shows these kinds. *)
 let shot t_ms kinds : Effects.measurements =
@@ -72,11 +71,11 @@ let asks expected ~named t =
 
 let test_only_the_readers_of_those_named _ =
   let t = Ahead.begins (start ()) in
-  asks [ "of every kind"; "tree_reader" ] ~named:[ "old tree"; "rock" ] t;
+  asks [ "of every kind"; "tree_reader" ] ~named:[ "old tree" ] t;
   asks
     [ "of every kind"; "tree_reader"; "of every kind"; "beam_reader" ]
     ~named:everything t;
-  asks [] ~named:[ "river"; "rock" ] t;
+  asks [] ~named:[ "river" ] t;
   asks [] ~named:[] t
 
 let test_a_reader_asks_nothing_of_its_own_before_a_race _ =

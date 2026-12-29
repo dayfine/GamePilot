@@ -5,7 +5,7 @@ type t
 (** What a run has shown of them. *)
 
 val start :
-  (module Landmark_reader.S) list -> Sv_rules.Described_route.cue list -> t
+  (module Landmark_reader.S) list -> Sv_rules.Route_legs.landmark list -> t
 (** Of these landmarks, those that one of the readers finds. *)
 
 val begins : t -> t
