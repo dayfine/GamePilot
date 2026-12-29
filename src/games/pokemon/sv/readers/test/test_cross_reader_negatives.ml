@@ -162,6 +162,20 @@ let minimap_overlaps =
          ([ "scream-tail-garganacl-dudunsparce"; "dudunsparce-near-huts" ]
          @ cave_without_minimap));
     flag "cave-pokemon" (All_but cave_without_minimap);
+    ball "floor-underfoot" (All_but [ "station-counter-prompt" ]);
+    north "floor-underfoot"
+      (All_but [ "station-counter-prompt"; "cave-party-list" ]);
+    flag "floor-underfoot"
+      (Only
+         [
+           "cave-chansey-subtitles";
+           "cave-dark-subtitles";
+           "cave-mouth-subtitles";
+           "cave-party-list";
+           "cave-tunnel";
+           "none-cave-near-black";
+           "none-grass-before-cave-mouth";
+         ]);
     ball "grass-edge" (All_but [ "battle-menu" ]);
     north "grass-edge" (All_but [ "battle-menu" ]);
     ball "grass-ahead" All;
@@ -206,6 +220,8 @@ let menu_overlaps =
       (Only
          [ "map-switch-tutorial"; "map-tutorial-page-1"; "map-tutorial-page-4" ]);
     overlap "Dialog_box" "the fly prompt's box" "map_app" fly_prompt;
+    overlap "Dialog_box" "a station's prompt" "floor-underfoot"
+      (Only [ "station-counter-prompt" ]);
     overlap "Yes_no" "the fly prompt's Yes and No" "map_app" fly_prompt;
   ]
 
@@ -223,6 +239,7 @@ let known_defects =
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
         ("alert-mark-shade", 1);
+        ("floor-underfoot", 2);
         ("grass-ahead", 1);
         ("map_app", 2);
         ("overworld", 4);
@@ -270,12 +287,13 @@ let known_defects =
        list's"
       [ ("summary", 13) ];
     defect "Esp_training_screen"
-      "a black frame reads as the bubble's white edges"
-      [ ("overworld", 1) ];
+      "a black or near-black frame reads as the bubble's white edges"
+      [ ("floor-underfoot", 2); ("overworld", 1) ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"
       [
+        ("floor-underfoot", 1);
         ("main_menu", 1);
         ("map_app", 19);
         ("new-game", 7);

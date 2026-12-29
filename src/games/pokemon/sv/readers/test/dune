@@ -906,6 +906,18 @@
   image_probe_fixtures))
 
 (test
+ (name test_floor_underfoot)
+ (modules test_floor_underfoot)
+ (deps
+  (glob_files fixtures/floor-underfoot*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_doubtful_shapes)
  (modules test_doubtful_shapes)
  (deps
