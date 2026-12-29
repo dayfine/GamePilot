@@ -123,6 +123,7 @@ jobs:
         # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
         run: |
           brew install opencv@4 ninja
+          sh dev/ci/link_brew_protobuf.sh
           echo "CMAKE_PREFIX_PATH=$(brew --prefix opencv@4)" >> "$GITHUB_ENV"
 
       - name: Install OpenCV (Windows)
