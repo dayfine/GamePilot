@@ -19,6 +19,7 @@ let expected =
     (* Wrong: the waterfall's foot counts with the river, which is further left.
     *)
     ("wall-over-slope", { rock = Some (-2.2); bed = Some (-11.8) });
+    (* The river in view on the left does not count. *)
     ("wall-behind-braviaries", { rock = Some (-8.7); bed = None });
     ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-1.1) });
     ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-1.1) });
@@ -30,17 +31,19 @@ let expected =
     ("river-below-lawn", { rock = None; bed = Some (-7.6) });
     ("river-close", { rock = None; bed = Some (-9.7) });
     ("none-white-flowers", { rock = None; bed = Some (-13.9) });
-    (* A sunlit boulder is left or ahead, the river right of it. *)
+    (* A sunlit boulder is left or ahead, the river right of it. The cliff over
+       the trees counts too and pulls most of these to the left. *)
     ("river-right-of-boulder-far", { rock = None; bed = Some 25.5 });
     ("river-right-of-boulder", { rock = None; bed = Some 19.9 });
     ("river-right-of-boulder-ahead", { rock = None; bed = Some 15.9 });
     ("river-right-of-boulder-near", { rock = None; bed = Some 19.9 });
+    (* Wrong: this is that cliff; the river is near 31 degrees. *)
     ("river-right-of-boulder-close", { rock = None; bed = Some 15.9 });
     ("river-right-of-boulder-at-hand", { rock = None; bed = Some 21.8 });
     (* The wall is on the left. *)
     ("rock-wall-ahead", { rock = None; bed = None });
     ("sunlit-meadow-open", { rock = None; bed = None });
-    (* Pale cliffs, and no river: read as one. *)
+    (* Wrong: pale cliffs, and no river. *)
     ("far-from-riverbank", { rock = Some 2.2; bed = Some (-21.8) });
     ("open-meadow", { rock = None; bed = None });
     (* Wrong: the river fills the view, and what grass there is lies below the

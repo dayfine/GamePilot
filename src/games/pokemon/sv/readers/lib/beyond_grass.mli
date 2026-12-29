@@ -25,6 +25,6 @@ val rock_on_the_right : t -> float option
 
 val riverbed : t -> float option
 (** The middle of the river along the grass, its water and its bed, in the same
-    degrees. Plain grey rock beside it does not count. [None] when under a tenth
-    of the picture's width shows one, or it is so near that no grass shows
-    before it. *)
+    degrees. A boulder's sunlit face does not count, but its shaded side and a
+    cliff seen over a tree may, and move the middle. [None] when under a tenth
+    of the picture's width shows one, or no grass shows before it. *)
