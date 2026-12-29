@@ -241,7 +241,7 @@ Both use the original layout's slots until the [re-pack](#re-pack-the-filled-box
 is saved and audited.
 
 The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
-69. The status is `eligible` when at least one copy can enter the required
+69, numbered as they were then: add 20 for the box since December 29, 2026. The status is `eligible` when at least one copy can enter the required
 game or games, `blocked` when HOME blocks every observed copy for that
 destination, and `absent` when the scan found no copy. `unaudited` marks a
 slot that was filled on December 4 and found empty later (Charmeleon, 261/2):
@@ -502,7 +502,7 @@ Unverified:
 
 ### Blueberry extras (entries 241–243)
 
-Blueberry Pokédex entries 241–243 are **Walking Wake (`#1009`)**, **Iron Leaves (`#1010`)**, and **Pecharunt (`#1025`)**. They are not required for the 240-species standard Blueberry Pokédex completion rewards (Mark Charm / Perrin's 200-species unlock), and are listed separately in `sv_blueberry_extras` (`[1009, 1010, 1025]`). They fall in the Gen 9 range, so syncing odd boxes 67 and 69 registers them in SV as well.
+Blueberry Pokédex entries 241–243 are **Walking Wake (`#1009`)**, **Iron Leaves (`#1010`)**, and **Pecharunt (`#1025`)**. They are not required for the 240-species standard Blueberry Pokédex completion rewards (Mark Charm / Perrin's 200-species unlock), and are listed separately in `sv_blueberry_extras` (`[1009, 1010, 1025]`). They fall in the Gen 9 range, so syncing odd boxes 87 and 89 registers them in SV as well.
 
 ### Perrserker and regional forms
 

@@ -4,5 +4,6 @@
   yojson
   ounit2
   matchers
+  gamepilot.repo_io
   gamepilot.home_dex_plan
   gamepilot.home_dex_format))

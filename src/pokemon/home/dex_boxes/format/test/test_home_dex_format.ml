@@ -126,22 +126,37 @@ let sync_present _ =
   let json =
     layout_with_sync
       {|[{"section":"sv_only","national_dex":[906,1025],
-          "boxes":[61,63,65,67,69]}]|}
+          "boxes":[81,83,85,87,89]}]|}
   in
   assert_that (odd_box_sync json)
-    (equal_to (Ok [ ("sv_only", 906, 1025, [ 61; 63; 65; 67; 69 ]) ]))
+    (equal_to (Ok [ ("sv_only", 906, 1025, [ 81; 83; 85; 87; 89 ]) ]))
+
+(* The layout file the planner reads by default. *)
+let shipped_layout _ =
+  let synced =
+    Result.bind
+      (Repo_io.Repo_files.read_json "docs/roadmap/home-swsh-sv-dex-boxes.json")
+      odd_box_sync
+  in
+  assert_that synced
+    (equal_to
+       (Ok
+          [
+            ("sv_only", 906, 1025, [ 81; 83; 85; 87; 89 ]);
+            ("swsh_only", 810, 898, [ 73; 75; 77; 79 ]);
+          ]))
 
 let sync_wrong_boxes _ =
   let json =
     layout_with_sync
-      {|[{"section":"swsh_only","national_dex":[810,898],"boxes":[55,57,59]}]|}
+      {|[{"section":"swsh_only","national_dex":[810,898],"boxes":[75,77,79]}]|}
   in
   assert_that (Result.is_error (odd_box_sync json)) (equal_to true)
 
 let sync_overlaps_section _ =
   let json =
     layout_with_sync
-      {|[{"section":"sv_only","national_dex":[700,750],"boxes":[47,49]}]|}
+      {|[{"section":"sv_only","national_dex":[700,750],"boxes":[67,69]}]|}
   in
   assert_that (odd_box_sync json)
     (equal_to (Error "a section lists species its odd boxes sync"))
@@ -158,6 +173,7 @@ let () =
            >:: audit_record_outside_sources;
            "a layout without odd box sync" >:: sync_absent;
            "read the odd box sync ranges" >:: sync_present;
+           "read the shipped layout" >:: shipped_layout;
            "odd boxes must match their range" >:: sync_wrong_boxes;
            "a section may not list a synced species" >:: sync_overlaps_section;
          ])

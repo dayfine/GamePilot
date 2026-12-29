@@ -182,7 +182,7 @@ let synced_layout : Dex_layout.t =
       synced_section = "sv_only";
       first = 906;
       last = 1025;
-      odd_boxes = [ 61; 63; 65; 67; 69 ];
+      odd_boxes = [ 81; 83; 85; 87; 89 ];
     }
   in
   { layout with odd_box_sync = [ sync ] }

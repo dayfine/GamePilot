@@ -20,7 +20,7 @@
     },
     {
       "name": "swsh_only",
-      "description": "SwSh Base Galar (400) minus Full SV standard dexes, without National Dex 810-898 (synced from odd boxes 53-59). Sorted ascending by National Dex.",
+      "description": "SwSh Base Galar (400) minus Full SV standard dexes, without National Dex 810-898 (synced from odd boxes 73-79). Sorted ascending by National Dex.",
       "boxes": 5,
       "count": 128,
       "dex_counts": {
@@ -30,7 +30,7 @@
     },
     {
       "name": "sv_only",
-      "description": "Full SV standard dexes minus SwSh Base Galar (400), without National Dex 906-1025 (synced from odd boxes 61-69), ordered with DLC priority first so prefixes, with the overlap and the odd boxes, hit 150 Kitakami + 200 Blueberry (132 species, 5 boxes), 200 Kitakami + 240 Blueberry (222 species, 8 boxes), and 400 Paldea (300 species, 10 boxes).",
+      "description": "Full SV standard dexes minus SwSh Base Galar (400), without National Dex 906-1025 (synced from odd boxes 81-89), ordered with DLC priority first so prefixes, with the overlap and the odd boxes, hit 150 Kitakami + 200 Blueberry (132 species, 5 boxes), 200 Kitakami + 240 Blueberry (222 species, 8 boxes), and 400 Paldea (300 species, 10 boxes).",
       "boxes": 10,
       "count": 300,
       "blocks": [

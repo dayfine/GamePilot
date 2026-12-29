@@ -2,6 +2,7 @@
  (name pokemon_home)
  (public_name gamepilot.pokemon_home)
  (libraries
+  gamepilot.home_dex_plan
   gamepilot.wire
   gamepilot.effects
   gamepilot.switch

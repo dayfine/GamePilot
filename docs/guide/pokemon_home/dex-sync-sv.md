@@ -39,7 +39,7 @@ Give each as `--options KEY=VALUE`:
 | `game` | scarlet \| violet | optional | Scarlet or Violet: which game Pokémon HOME connects to (scarlet when not given). |
 | `home_start` | 1 to 300 | optional | First Pokémon HOME box (1..300) of the contiguous range to sync (241 when not given). |
 | `box_count` | 1 to 32 | optional | Number of consecutive HOME boxes to move into game boxes 32 downwards and return (10 when not given). |
-| `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (61,63,65): each run of consecutive boxes is one range; not with home_start or box_count. |
+| `home_boxes` | text | optional | HOME boxes to sync in one HOME session, increasing and comma separated (81,83,85): each run of consecutive boxes is one range; not with home_start or box_count. |
 | `keep_in_game` | true \| false | default `false` | true: leave the Pokémon in game boxes 32 downwards (deposit, one save, HOME closed; no return), one range of consecutive boxes only; false: return them to HOME. |
 <!-- /generated -->
 

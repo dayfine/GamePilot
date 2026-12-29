@@ -16,8 +16,7 @@ val last_national_dex : int
 (** 1025, the last species the living dex holds. *)
 
 val first_living_box : int
-(** 21, the box that holds National Dex 1 to 30: boxes 1 to 20 are the user's
-    staging area. *)
+(** {!Home_dex_plan.Dex_layout.first_living_box}. *)
 
 val living_dex_species : box:int -> slot:int -> int option
 (** The species the living dex keeps in that box and slot: every other box from

@@ -3,7 +3,7 @@ open Json_field
 type t = { national_dex : int; box : int; slot : int; icon : string }
 
 let last_national_dex = 1025
-let first_living_box = 21
+let first_living_box = Home_dex_plan.Dex_layout.first_living_box
 
 (* The living dex fills every other box, 30 species each: box 21 holds 1-30,
    box 23 holds 31-60. *)
