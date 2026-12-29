@@ -443,8 +443,8 @@ let test_walled_in_it_sets_off_straight_ahead _ =
   let path = opening_path (through [ place 9. 30. ] { route with hazards }) in
   assert_that path (straight_ahead_from 0. 0.)
 
-(* A corner at (0, 4), then right to (4, 4): from 1 before that on, straight on
-   to the right for 2.5 s. *)
+(* A corner at (0, 5.4), then right to (4, 5.4): from 1 before that on, straight
+   on to the right for 2.5 s. *)
 let round_the_corner ?(turning_ms = 2_900) () =
   let turn = ahead ~camera:(0.35, 0.) turning_ms in
   batch [ ahead 3_500; turn; ahead 30_000 ]
@@ -452,7 +452,7 @@ let round_the_corner ?(turning_ms = 2_900) () =
 let at_the_end ?(sent = [ round_the_corner () ]) t t_ms =
   ask ~batches:sent t t_ms
 
-let round_a_corner = through [ place 0. 0.; place 0. 4.; place 4. 4. ]
+let round_a_corner = through [ place 0. 0.; place 0. 5.4; place 4. 5.4 ]
 let corner () = lead (round_a_corner route)
 
 let test_past_the_last_place_it_runs_on_a_moment _ =
@@ -527,6 +527,17 @@ let test_places_at_the_end_change_nothing _ =
   nothing_by 9_300. 4.6 5.1;
   nothing_by 9_800. (-9.) 4.;
   is_at_the_end (at_the_end t 10_400.)
+
+(* It runs on 0.4 to the left of the last place. Then a place is read before that
+   one and 0.6 to its left, as at a wall beside a door. *)
+let test_beside_the_end_it_goes_to_it _ =
+  let last = place 4.2 4.9 in
+  let t = lead (through [ place 0. 0.; place 0. 4.9; last ] route) in
+  assert_that (at_the_end t 5_000.) nothing_new;
+  assert_that (at_the_end t 7_500.) (path (points (not_ (equal_to [ last ]))));
+  assert_that (at_the_end t 8_250.) nothing_new;
+  read t ~at_ms:8_300. ~heading:89. 3.5 5.5;
+  assert_that (at_the_end t 8_300.) (path (points (equal_to [ last ])))
 
 (* Its sticks lead back from the end, but no place believed says so: by the count
    alone the run is not laid again. *)
@@ -897,6 +908,7 @@ let () =
            "short of the end" >:: test_a_place_short_of_the_end_goes_first;
            "back to the end" >:: test_a_place_read_past_the_end_leads_back_to_it;
            "places at the end" >:: test_places_at_the_end_change_nothing;
+           "beside the end" >:: test_beside_the_end_it_goes_to_it;
            "one place" >:: test_a_route_of_one_place_ends_too;
            "one place from elsewhere"
            >:: test_its_end_is_reckoned_from_where_it_began;

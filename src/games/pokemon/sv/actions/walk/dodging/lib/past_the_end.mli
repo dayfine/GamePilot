@@ -22,7 +22,7 @@ val goes_on :
 (** Whether it runs by now, if it was taken at all, and is to go on. A place
     just [believed] ends it when there is still way to go
     ({!Sv_place.Route_progress.to_go}): the count, or a flee's landing, had the
-    player at the end too early. *)
+    player at the end wrongly. *)
 
 val stops_early :
   Walk_so_far.t -> Sv_place.Walk_estimate.t -> t_ms:float -> bool

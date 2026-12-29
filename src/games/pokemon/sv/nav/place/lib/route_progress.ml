@@ -59,6 +59,13 @@ type near_end = { apart : float; along : float }
 
 let near_end = { apart = 2.; along = 1. }
 
+(* From further than this to the side of the last place, straight on may be the
+   wall beside a door. *)
+let in_line = 0.5
+
+(* Less far past it may be a player held up by a wall. *)
+let well_past ~ahead = ahead <= -.nearly
+
 (* Where the way to the next place begins. *)
 let last_left t = Option.value (last_behind t) ~default:t.from
 
@@ -71,9 +78,10 @@ let ahead_and_aside t pose last =
 let at_end t pose =
   match t.left with
   | [ last ] ->
-      let ahead, _ = ahead_and_aside t pose last in
+      let ahead, aside = ahead_and_aside t pose last in
       Route.distance (point pose) last < near_end.apart
       && ahead < near_end.along
+      && (well_past ~ahead || aside < in_line)
   | _ -> false
 
 let to_go t pose =
@@ -81,6 +89,7 @@ let to_go t pose =
   | [ last ] ->
       let ahead, aside = ahead_and_aside t pose last in
       ahead >= near_end.along || aside >= near_end.apart
+      || ((not (well_past ~ahead)) && aside >= in_line)
   | left -> left <> []
 
 let rec last_way = function

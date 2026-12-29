@@ -55,8 +55,12 @@ let test_the_end _ =
   let ended pose = Progress.at_end on_the_last_way pose in
   assert_that (ended (at 10. 18.5)) (equal_to ~printer:string_of_bool false);
   assert_that (ended (at 10. 19.2)) (equal_to ~printer:string_of_bool true);
-  assert_that (ended (at 11.5 19.2)) (equal_to ~printer:string_of_bool true);
-  assert_that (ended (at 12.5 19.2)) (equal_to ~printer:string_of_bool false);
+  assert_that (ended (at 10.4 19.2)) (equal_to ~printer:string_of_bool true);
+  assert_that (ended (at 10.6 19.2)) (equal_to ~printer:string_of_bool false);
+  assert_that (ended (at 9.4 19.2)) (equal_to ~printer:string_of_bool false);
+  assert_that (ended (at 10.6 20.4)) (equal_to ~printer:string_of_bool false);
+  assert_that (ended (at 11.5 20.6)) (equal_to ~printer:string_of_bool true);
+  assert_that (ended (at 12.5 20.6)) (equal_to ~printer:string_of_bool false);
   assert_that
     (Progress.at_end (after []) (at 10. 20.))
     (equal_to ~printer:string_of_bool false);
@@ -82,9 +86,13 @@ let test_what_is_still_to_go _ =
   assert_that (to_go 10. 18.9) (is true);
   assert_that (to_go 10. 19.1) (is false);
   assert_that (to_go 10. 23.) (is false);
-  assert_that (to_go 11.9 20.5) (is false);
-  assert_that (to_go 12.1 20.5) (is true);
-  assert_that (to_go 7.9 20.5) (is true);
+  assert_that (to_go 11.9 20.6) (is false);
+  assert_that (to_go 12.1 20.6) (is true);
+  assert_that (to_go 7.9 20.6) (is true);
+  assert_that (to_go 10.4 19.5) (is false);
+  assert_that (to_go 10.6 19.5) (is true);
+  assert_that (to_go 10.6 20.4) (is true);
+  assert_that (to_go 9.4 19.5) (is true);
   assert_that (Progress.to_go (after []) (at 10. 20.)) (is true);
   assert_that (Progress.to_go (start []) (at 10. 20.)) (is false)
 
