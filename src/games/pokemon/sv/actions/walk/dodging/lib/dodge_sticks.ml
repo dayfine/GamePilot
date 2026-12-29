@@ -161,8 +161,9 @@ and onto_way setup ({ batch; walk; turn_due; _ } : Batch.t) run ~at_ms =
   let camera, walk =
     Asked_way.camera !(setup.estimate) walk ~t_ms:at_ms ~start_ms:starts_ms
   in
+  let turned = Next.kept_turn batch walk ~at_ms in
   let parts, laid =
-    Way_taken.on_the_run !(setup.estimate) ~at_ms ~starts_ms ~camera run
+    Way_taken.on_the_run !(setup.estimate) ~at_ms ~starts_ms ~turned ~camera run
   in
   Next.onto_way batch walk ~at_ms ~turn_due parts laid
   |> play_from setup laid.moves ~hold_ms:parts.runs_ms
@@ -171,9 +172,8 @@ and onto_way setup ({ batch; walk; turn_due; _ } : Batch.t) run ~at_ms =
    not their end. A battle stopped the player where the overworld was last seen.
    A walk given whole may also end at a door, into a scene of any length. *)
 and off_the_overworld setup ({ walk; _ } as batch : Batch.t) =
-  let steps = setup.steps in
   match
-    steps.race
+    setup.steps.race
       [ Wire.Wait { wait_ms = Fail.unknown_screen_ms } ]
       ~course:(fun ~t_ms -> Asked_way.course !(setup.estimate) walk ~t_ms)
       ~started:ignore
@@ -182,7 +182,7 @@ and off_the_overworld setup ({ walk; _ } as batch : Batch.t) =
   with
   | Some (Battle _) -> into_battle setup batch (Batch.last_seen_ms batch)
   | None when Option.is_some walk.way ->
-      Error (Fail.unknown_screen steps.failed)
+      Error (Fail.unknown_screen setup.steps.failed)
   | None | Some (Turn _) -> stand setup walk
 
 (* The last stick held until back on the line. *)

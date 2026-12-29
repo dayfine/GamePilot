@@ -59,14 +59,19 @@ let restarted line = Sv_motion.Walk_pose.restarted (Line.pose line)
 let turned_away walk ~t_ms =
   Dodge_ground.dodges walk.known ~t_ms || Sv_avoid.Wall_turn.turning walk.wall
 
+let keeps_turned batch walk ~at_ms =
+  let ran_ms = int_of_float (at_ms -. batch.began_ms) in
+  turned_away walk ~t_ms:at_ms
+  && Stick_turns.pushed (Sv_motion.Sent_sticks.stick_at ~ms:ran_ms batch.sent)
+
+let kept_turn batch walk ~at_ms =
+  if keeps_turned batch walk ~at_ms then walk.turn.deg else 0.
+
 let onto_way batch walk ~at_ms ~turn_due parts (laid : Sv_ways.Path_sticks.laid)
     =
   let before = walk.known.walk in
   let line = Line.onto before ~stick:(first_moving laid.moves) laid.line in
-  let ran_ms = int_of_float (at_ms -. batch.began_ms) in
-  let keeps_turned =
-    turned_away walk ~t_ms:at_ms
-    && Stick_turns.pushed (Sv_motion.Sent_sticks.stick_at ~ms:ran_ms batch.sent)
+  let keeps_turned = keeps_turned batch walk ~at_ms
   and held = if turn_due then walk.turn.want else walk.turn.deg in
   let same_way =
     Sv_motion.Recorded_path.wrap (held +. restarted before -. restarted line)

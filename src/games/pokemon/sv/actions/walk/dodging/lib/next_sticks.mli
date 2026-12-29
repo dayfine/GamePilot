@@ -57,6 +57,11 @@ val sent :
 
 (** {1 A new stretch} *)
 
+val kept_turn : batch -> state -> at_ms:float -> float
+(** The turn in the sticks held at [at_ms], degrees right, where {!onto_way}
+    turns the new line too, by it or by the one the frame asks for; 0 where it
+    leaves the new line unturned whatever the frame asks. *)
+
 val onto_way :
   batch ->
   state ->

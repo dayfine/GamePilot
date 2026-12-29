@@ -43,13 +43,17 @@ let laid_along estimate ~before ~camera ~starts_ms path =
   let parts, moves = Walk_stands.then_waits laid.moves in
   (parts, { laid with moves })
 
-let on_the_run estimate ~at_ms ~starts_ms ~camera (run : Way_source.run) =
+let on_the_run estimate ~at_ms ~starts_ms ~turned ~camera (run : Way_source.run)
+    =
   match run.stretch with
   | Moves moves ->
       given estimate ~at_ms ~camera ~worked_out:run.worked_out moves
   | Path path ->
       let sent = Estimate.sticks estimate in
-      let before = Sent_sticks.left_until sent starts_ms in
+      let before =
+        Sent_sticks.left_until sent starts_ms
+        |> Sv_avoid.Line_place.turned (-.turned)
+      in
       laid_along estimate ~before ~camera ~starts_ms path
 
 let stood = (0., 0.)
