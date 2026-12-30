@@ -300,6 +300,7 @@
   scripted_meadow
   gamepilot.sv_rules
   gamepilot.sv_motion
+  gamepilot.sv_ground_shape
   gamepilot.sv_ways
   gamepilot.sv_dodging
   gamepilot.sv_overworld_sim))
@@ -318,6 +319,8 @@
   matchers
   yojson
   walk_on_ground
+  gamepilot.sv_ground_shape
+  gamepilot.sv_ways
   gamepilot.sv_plan_format
   gamepilot.sv_overworld_sim))
 
