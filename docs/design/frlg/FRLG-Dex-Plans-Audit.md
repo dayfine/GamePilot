@@ -56,11 +56,11 @@ Kanto Center, saved.
 ## Layout (proposed)
 
 The plan folder is flat (`engine/series/plan_folder.ml` reads one directory, plus `routes/`
-manifests), so subfolders inside `dex_collection/plans/` would need an engine change. Instead:
+manifests), so subfolders inside `dex/collection/plans/` would need an engine change. Instead:
 
-- `dex_collection/plans/`: wild and prize catches plus the utility plans they need (balls,
+- `dex/collection/plans/`: wild and prize catches plus the utility plans they need (balls,
   rods, coins, Snorlax), numbered as today.
-- A new `frlg.legendaries` program (`programs/legendaries/plans/`), the one
+- A new `frlg.legendaries` program (`programs/dex/legendaries/plans/`), the one
   `docs/roadmap/frlg-legendaries.md` already names: Articuno (Seafoam 26-32 + a new exit
   plan), Moltres (72-75 + ferry home), Mewtwo (a new walk in + 76-77), and the
   `navel_rock/` and `birth_island/` folders (+ a ferry home after Deoxys), each chain starting

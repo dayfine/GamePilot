@@ -23,4 +23,5 @@ let program make =
   make ~id:"frlg.living_dex_tour" ~name:"Living Dex Tour"
     ~category:Dex_collection
     ~description:"Shows every living-dex Pokemon's summary page in turn."
-    ~dir:"living_dex_tour" ~backends:[ Mgba; Switch ] ?options:(Some options) ()
+    ~dir:"dex/living_dex_tour" ~backends:[ Mgba; Switch ]
+    ?options:(Some options) ()

@@ -59,7 +59,7 @@ For each rule in catalog order (or the subset the brief names), from the worktre
 - **Judgment**: read what the entry says to read. Bound it: at most 30 files per rule, chosen by
   the entry's grep when it gives one; say what you read.
 
-Recipes cover `src/`, `docs/` and the plans (`src/games/*/programs/*/plans`). Never audit
+Recipes cover `src/`, `docs/` and the plans (every `plans/` folder under a game's `programs/`). Never audit
 `third_party/` (read-only submodules) or `_build/`.
 
 ### Step 3: Confirm each hit by reading it

@@ -14,7 +14,7 @@ let plan_dir program =
   Result.get_ok
     (Repo_io.Repo_files.require (Filename.concat programs (program ^ "/plans")))
 
-let mail_glitch = lazy (plan_dir "mail_glitch")
+let mail_glitch = lazy (plan_dir "glitch/mail_glitch")
 let grind = "05-grind-mr-mime"
 
 let capped grind_cap =
@@ -24,15 +24,18 @@ let capped grind_cap =
 
 let promised id = Plan_dir.promised_before ~plan_dir:(Lazy.force mail_glitch) id
 
-(* Every FRLG program's plan folder, by program. *)
+(* The plan folders under [dir], by path. *)
+let rec plan_folders_in dir =
+  Sys.readdir dir |> Array.to_list |> List.sort compare
+  |> List.concat_map (fun name ->
+         let path = Filename.concat dir name in
+         if not (Sys.is_directory path) then []
+         else if name = "plans" then [ (path, path) ]
+         else plan_folders_in path)
+
+(* Every FRLG program's plan folder, grouped programs among them. *)
 let plan_folders () =
-  Sys.readdir (Result.get_ok (Repo_io.Repo_files.require programs))
-  |> Array.to_list |> List.sort compare
-  |> List.filter_map (fun program ->
-         Option.map
-           (fun dir -> (program, dir))
-           (Repo_io.Repo_files.locate
-              (Filename.concat programs (program ^ "/plans"))))
+  plan_folders_in (Result.get_ok (Repo_io.Repo_files.require programs))
 
 let write_plan dir id json =
   let path = Filename.concat dir (id ^ ".plan.json") in
@@ -68,7 +71,7 @@ let () =
              let retries ?retries () =
                Result.map
                  (fun (plan : Pokemon_engine.Plan.t) -> plan.retries)
-                 (Plan_dir.load_plan ?retries ~plan_dir:(plan_dir "roaming_rng")
+                 (Plan_dir.load_plan ?retries ~plan_dir:(plan_dir "rng/roaming")
                     "02-roamer-catch")
              in
              let are n = is_ok_and_holds (equal_to ~printer:string_of_int n) in

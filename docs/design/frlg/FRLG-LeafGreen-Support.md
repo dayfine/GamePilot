@@ -37,8 +37,8 @@ costs and levels:
 
 - **Encounter table hardcoded (`wild_rng_plan.ml`):** loads `encounter_slots_firered.json` even
   though `src/games/pokemon/frlg/assets/encounter_slots_leafgreen.json` is already extracted.
-- **FR-only targets:** `dex_collection/plans/04-ekans.plan.json` and
-  `wild_rng/plans/02-shiny-ekans.plan.json` target Ekans on Route 10 (LG has Sandshrew).
+- **FR-only targets:** `dex/collection/plans/04-ekans.plan.json` and
+  `rng/wild/plans/02-shiny-ekans.plan.json` target Ekans on Route 10 (LG has Sandshrew).
 - **Cut / Sweet Scent carrier (`05.09`, `06.02`, `wild_rng_steps.ml`, Sevii Ruin Valley):**
   - Oddish (Route 24, learns Sweet Scent at Lv 7) is FR-only; LG has Bellsprout (Route 24,
     Lv 12–14, does not learn Sweet Scent until Lv 23).

@@ -24,4 +24,4 @@ let program make =
   make ~id:"frlg.living_dex" ~name:"Living Dex" ~category:Dex_collection
     ~description:
       "Organizes boxed shinies into Boxes 8-12 and extras into Boxes 1-2."
-    ~dir:"living_dex" ~backends:[ Mgba; Switch ] ?options:(Some options) ()
+    ~dir:"dex/living_dex" ~backends:[ Mgba; Switch ] ?options:(Some options) ()

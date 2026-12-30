@@ -3,7 +3,7 @@
 Plans and design notes for reaching Birth Island, solving the deterministic triangle puzzle,
 and timing a shiny Method 1 Lv 30 Deoxys via `static_rng`.
 
-Plans live in `src/games/pokemon/frlg/programs/legendaries/plans/` (`frlg.legendaries`, 50-52;
+Plans live in `src/games/pokemon/frlg/programs/dex/legendaries/plans/` (`frlg.legendaries`, 50-52;
 they were `birth_island/` 00-02):
 
 - `50-to-birth-island.plan.json`: from `{"anywhere": "outdoors"}`, Flies to `VermilionCity`, walks
