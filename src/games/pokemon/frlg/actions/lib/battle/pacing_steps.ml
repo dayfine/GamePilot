@@ -8,15 +8,15 @@ let step_tap d =
   Wire.press ~hold_ms:walk_tap.hold_ms ~cooldown_ms:walk_tap.release_ms
     [ Menu_input.dpad d ]
 
-(* A flash is seen a little after the game shows it: the Switch's capture runs
-   behind, so a turn's flash came 487-641 ms after a turn and step's first press
-   there and a walk's 946-1134 ms; on mGBA, 366 and 833 ms. *)
+(* The picture runs behind the game: this puts the cutoff midway between a
+   turn's latest flash (641 ms, the Switch) and a walk's earliest (833 ms,
+   mGBA). *)
 let flash_lag_ms = 130
 
-(* How long after a step's first press a battle its walk started can flash: the
-   turn tap and its settle (Route_legs.turn_tap), the tile, then the lag. One
-   the turn started flashes before that. *)
-let walk_ms ~turned =
+(* The tile's walk; after a turn, also the turn tap with its settle
+   (Route_legs.turn_tap) and the lag. A step with no turn needs no lag: only its
+   walk can start a battle. *)
+let walk_flash_from_ms ~turned =
   let turn = if turned then Ow.Route_legs.turn_ms + flash_lag_ms else 0 in
   float (turn + mechanics.walk.tile.across_ms)
 
@@ -53,7 +53,7 @@ let step ~pace (spot : Pacing.spot) =
     | Stopped m -> sign_seen ~start !first m
     | Finished _ -> None
   in
-  Pacing.stepped ~walk_ms:(walk_ms ~turned) seen
+  Pacing.stepped ~walk_flash_from_ms:(walk_flash_from_ms ~turned) seen
 
 let reads look () =
   match Effects.read () with Some m -> look m | None -> false

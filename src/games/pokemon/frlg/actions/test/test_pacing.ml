@@ -163,7 +163,11 @@ let spot_cases =
 
 (* A turn and step's end from its watch. *)
 let stepped sign () =
-  match Pacing.stepped ~walk_ms:(Pacing_steps.walk_ms ~turned:true) sign with
+  match
+    Pacing.stepped
+      ~walk_flash_from_ms:(Pacing_steps.walk_flash_from_ms ~turned:true)
+      sign
+  with
   | Walked -> "walked"
   | Battle_on_walk -> "battle on the walk"
   | Battle_on_turn -> "battle on the turn"

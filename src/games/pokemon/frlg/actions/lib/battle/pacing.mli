@@ -51,15 +51,15 @@ type stepped =
   | Walked  (** no battle showed: the step walked *)
   | Battle_on_walk  (** the step walked, and its flash showed after the walk *)
   | Battle_on_turn
-      (** the flash showed before the walk could end: the step's turn started
-          the battle, and the player faces the step's way on the same tile *)
+      (** the flash showed too soon for the walk's: the step's turn started the
+          battle, and the player faces the step's way on the same tile *)
   | Battle_unflashed
       (** the battle's wipe, its flash missed: a battle started before the step,
           which did not move the player *)
 
-val stepped : walk_ms:float -> sign option -> stepped
-(** A step's end from what its watch saw: [walk_ms] is how long after the step's
-    first press its own walk ends (a turn tap, then the tile). *)
+val stepped : walk_flash_from_ms:float -> sign option -> stepped
+(** A step's end from what its watch saw: a flash [walk_flash_from_ms] or more
+    after the step's first press is its walk's, a sooner one its turn's. *)
 
 type steps = {
   step : spot -> stepped;

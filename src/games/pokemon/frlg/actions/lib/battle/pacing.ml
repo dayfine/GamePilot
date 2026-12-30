@@ -21,9 +21,9 @@ let spot_at ~pace ~patch tile facing =
 type sign = Flash_after of float | Going_black
 type stepped = Walked | Battle_on_walk | Battle_on_turn | Battle_unflashed
 
-let stepped ~walk_ms = function
+let stepped ~walk_flash_from_ms = function
   | None -> Walked
-  | Some (Flash_after ms) when ms >= walk_ms -> Battle_on_walk
+  | Some (Flash_after ms) when ms >= walk_flash_from_ms -> Battle_on_walk
   | Some (Flash_after _) -> Battle_on_turn
   | Some Going_black -> Battle_unflashed
 
