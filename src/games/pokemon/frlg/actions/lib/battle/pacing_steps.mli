@@ -6,6 +6,10 @@
     Unlike the fork, a trainer who speaks fails the search ([pace_trainer]) and
     no debug image is saved. *)
 
+val walk_ms : turned:bool -> float
+(** A battle's flash this long or more after a step's first press came from the
+    step's walk; a sooner one from its turn, if it had one. *)
+
 val overworld_shows : unit -> bool
 (** The fork's overworld_shows(): START opens the Start menu only on the
     overworld, and B closes it again. *)

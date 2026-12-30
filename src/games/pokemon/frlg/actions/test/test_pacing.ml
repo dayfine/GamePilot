@@ -161,9 +161,9 @@ let spot_cases =
     case "the path the turning drifted onto" (spot_at (46, 12)) "off the patch";
   ]
 
-(* A step's end from its watch: a turn and step's walk takes 607 ms. *)
+(* A turn and step's end from its watch. *)
 let stepped sign () =
-  match Pacing.stepped ~walk_ms:607. sign with
+  match Pacing.stepped ~walk_ms:(Pacing_steps.walk_ms ~turned:true) sign with
   | Walked -> "walked"
   | Battle_on_walk -> "battle on the walk"
   | Battle_on_turn -> "battle on the turn"
@@ -180,6 +180,14 @@ let stepped_cases =
     case "the flash before the walk could end"
       (stepped (Some (Flash_after 402.)))
       "battle on the turn";
+    (* The Switch, 2026-12-29, Victory Road: the turns' flashes came up to 641 ms
+       after the press, the walks' from 946 ms. *)
+    case "a turn's flash, late through the Switch's capture"
+      (stepped (Some (Flash_after 641.)))
+      "battle on the turn";
+    case "a walk's flash on the Switch"
+      (stepped (Some (Flash_after 946.)))
+      "battle on the walk";
     case "the wipe" (stepped (Some Going_black)) "battle, its flash missed";
   ]
 
