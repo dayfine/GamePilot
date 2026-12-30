@@ -18,11 +18,14 @@
         "action": "run",
         "args": {
           "target": {
-            "place": "vermilion_center_outside"
-          },
-          "fight_trainers": true
+            "map": "Route11",
+            "tiles": [
+              [6, 8]
+            ],
+            "facing": "south"
+          }
         },
-        "why": "Outdoors, where Fly works."
+        "why": "Out of the south entrance onto Route 11, where Fly works: the next stop flies from here, so no long walk to Vermilion can end a tile off."
       }
     ]
   },
@@ -34,9 +37,9 @@
     "retries": 2,
     "postconditions": {
       "position": {
-        "map": "VermilionCity",
+        "map": "Route11",
         "tiles": [
-          [15, 7]
+          [6, 8]
         ],
         "facing": "south"
       }
