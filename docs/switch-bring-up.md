@@ -194,7 +194,7 @@ level goes first, and nothing is ever released.
 With `--make-room MAP` (the save's map, such as `PalletTown`) the runner deposits them itself, as a
 generated checkpoint 00-make-room before the chain:
 
-    sh run/run_checkpoints_on_switch.sh src/games/pokemon/frlg/programs/mail_glitch/plans \
+    sh run/run_checkpoints_on_switch.sh src/games/pokemon/frlg/programs/glitch/mail_glitch/plans \
         --from 01-celadon-setup --to 08-activate-and-verify --make-room PalletTown
 
 It makes room for the Pokémon that join between `--from` and `--to`, so give the whole chain.

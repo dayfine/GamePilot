@@ -38,9 +38,11 @@ let game =
         };
   }
 
+(* [dir] is the program's folder under programs/, its group first; its guide
+   page is named by its id alone. *)
 let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
   Descriptor.make ~id ~game ~name ~category ~description
-    ~doc:("docs/guide/frlg/" ^ dir ^ ".md")
+    ~doc:("docs/guide/" ^ String.map (function '.' -> '/' | c -> c) id ^ ".md")
     ~checkpoints:("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans")
     ~backends ~viewport:Nso_gba ~rules:Pokemon_grid ~options ()
 
@@ -63,7 +65,7 @@ let sweeper_option =
 let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
     ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
-    ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
+    ~dir:"autostory/sevii_story" ~backends:[ Mgba; Switch ]
     ~options:
       [ Frlg_autostory_options.game_option; sweeper_option; fly_slot_option ]
     ()
@@ -100,8 +102,8 @@ let mail_glitch =
     ~description:
       "Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one \
        item with it."
-    ~dir:"mail_glitch" ~backends:[ Mgba; Switch ] ~options:mail_glitch_options
-    ()
+    ~dir:"glitch/mail_glitch" ~backends:[ Mgba; Switch ]
+    ~options:mail_glitch_options ()
 
 (* The ACE programs hunt nothing, so the game picks only its tile. *)
 let ace_game_option : Run_options.declared =
@@ -115,7 +117,7 @@ let ace_setup =
     ~description:
       "Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box \
        3 slot 1."
-    ~dir:"ace_setup" ~backends:[ Mgba; Switch ]
+    ~dir:"glitch/ace/setup" ~backends:[ Mgba; Switch ]
     ~options:[ ace_game_option; fly_slot_option ]
     ()
 
@@ -154,7 +156,7 @@ let ace =
     ~description:
       "Runs code typed as PC box names through species 0x0351: 999 of an item \
        in the PC, some of them to the bag."
-    ~dir:"ace" ~backends:[ Mgba; Switch ] ~options:ace_options ()
+    ~dir:"glitch/ace/run" ~backends:[ Mgba; Switch ] ~options:ace_options ()
 
 let supplies_options = Frlg_supplies_options.options @ [ fly_slot_option ]
 
@@ -185,15 +187,15 @@ let catcher_prep =
   program ~id:"frlg.catcher_prep" ~name:"Catcher Prep" ~category:Farming
     ~description:
       "Catches Paras and levels it into a Spore Parasect for wild hunts."
-    ~dir:"catcher_prep" ~backends:[ Mgba; Switch ] ~options:[ fly_slot_option ]
-    ()
+    ~dir:"dex/catcher_prep" ~backends:[ Mgba; Switch ]
+    ~options:[ fly_slot_option ] ()
 
 let dex_evolutions =
   program ~id:"frlg.dex_evolutions" ~name:"Dex Evolutions"
     ~category:Dex_collection
     ~description:
       "Evolves a party Pokemon with Rare Candies or an evolution stone."
-    ~dir:"dex_evolutions" ~backends:[ Mgba; Switch ]
+    ~dir:"dex/evolutions" ~backends:[ Mgba; Switch ]
     ~options:Frlg_dex_evolutions_options.options ()
 
 module W = Frlg_actions.Wild_rng_plan
@@ -286,7 +288,7 @@ let dex_collection =
     ~category:Dex_collection
     ~description:
       "Catches Pokemon the Pokedex lacks, toward the National Pokedex."
-    ~dir:"dex_collection" ~backends:[ Mgba; Switch ]
+    ~dir:"dex/collection" ~backends:[ Mgba; Switch ]
     ~options:(dex_collection_options @ [ Frlg_actions.Unown_hunt.declared ])
     ()
 
@@ -298,14 +300,14 @@ let legendaries =
     ~description:
       "Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, \
        Deoxys) and catches it shiny."
-    ~dir:"legendaries" ~backends:[ Mgba; Switch ]
+    ~dir:"dex/legendaries" ~backends:[ Mgba; Switch ]
     ~options:dex_collection_options ()
 
 let wild_rng =
   program ~id:"frlg.wild_rng" ~name:"Wild RNG" ~category:Shiny_hunting
     ~description:
       "Catches a chosen shiny wild Pokemon by timing the game's random numbers."
-    ~dir:"wild_rng" ~backends:[ Mgba ]
+    ~dir:"rng/wild" ~backends:[ Mgba ]
     ~options:
       (attempts_option Grass_or_surf
        :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
@@ -316,7 +318,7 @@ let static_rng =
   program ~id:"frlg.static_rng" ~name:"Static RNG" ~category:Shiny_hunting
     ~description:
       "Catches a shiny static Pokemon by timing the game's random numbers."
-    ~dir:"static_rng" ~backends:[ Mgba; Switch ]
+    ~dir:"rng/static" ~backends:[ Mgba; Switch ]
     ~options:
       ([
          Frlg_actions.Static_targets.target_declared;
@@ -335,7 +337,7 @@ let gift_rng =
   program ~id:"frlg.gift_rng" ~name:"Gift RNG" ~category:Shiny_hunting
     ~description:
       "Claims a shiny gift Pokemon by timing the game's random numbers."
-    ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
+    ~dir:"rng/gift" ~backends:[ Mgba; Switch ]
     ~options:
       (Frlg_autostory_options.game_option
        :: Frlg_actions.Gift_targets.target_declared :: attempts_option Gift
@@ -349,7 +351,7 @@ let sid_finder =
     ~description:
       "Starts a new game at a chosen RNG advance and lists the secret IDs it \
        may have drawn."
-    ~dir:"sid_finder" ~backends:[ Switch ]
+    ~dir:"rng/sid_finder" ~backends:[ Switch ]
     ~options:Frlg_actions.Sid_finder.declared ()
 
 let all =

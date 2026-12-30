@@ -42,7 +42,7 @@ let roaming_rng
     ~category:Descriptor.Shiny_hunting
     ~description:
       "Finds a shiny roaming legendary by timing the game's random numbers."
-    ~dir:"roaming_rng"
+    ~dir:"rng/roaming"
     ~backends:[ Descriptor.Mgba; Switch ]
     ~options:
       (Frlg_actions.Static_targets.roamer_target_declared :: attempts
@@ -67,7 +67,7 @@ let catcher
     ~category:Descriptor.Farming
     ~description:
       "Trains a level 100 Haunter with Mean Look to catch a roaming legendary."
-    ~dir:"roamer_catcher"
+    ~dir:"rng/roamer_catcher"
     ~backends:[ Descriptor.Mgba; Switch ]
     ~options:[ fly_slot ] ()
 

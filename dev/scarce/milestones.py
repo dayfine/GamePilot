@@ -128,7 +128,7 @@ SV_PROGRAM = "sv.autostory"
 LEAFGREEN = "leafgreen"
 # Where the dex program's plans and the game's fragments are (program registry's checkpoints
 # folder; Plan_file.fragments_asset).
-DEX_PLANS = os.path.join(REPO, "src", "games", "pokemon", "frlg", "programs", "dex_collection", "plans")
+DEX_PLANS = os.path.join(REPO, "src", "games", "pokemon", "frlg", "programs", "dex", "collection", "plans")
 FRLG_FRAGMENTS = os.path.join(REPO, "src", "games", "pokemon", "frlg", "fragments", "fragments.json")
 PLAN_SUFFIX = ".plan.json"
 GAME_ACTION = "game_action"

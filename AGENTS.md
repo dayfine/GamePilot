@@ -32,7 +32,7 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   - `games/pokemon/<game>/` for a Pokémon game (FRLG, PLZA, BDSP), `games/<game>/` for any
     other: `readers/`, `actions/`, `maps/`, `checkpoints/`, `series/` (the game's checkpoint
     series runner, which `bin/checkpoint_families.ml` picks by the registry's `rules`), and
-    `programs/<program>/`.
+    `programs/<program>/` (FRLG groups most of its programs: `programs/<group>/<program>/`).
   - `program_registry/`: every program's descriptor (game, group, name, doc, checkpoints folder,
     backends), as PA/CC's program list. A new program registers there (`docs/guide/README.md`, "Adding a program").
   - `hub/`: the local `gamepilot ui` control hub (`Ui_api`, `Ui_page`, `Http_router`, `Run_manager`, `External_runs`), sitting above `program_registry` and `core`.
@@ -119,7 +119,7 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   tracks its `main`: never edit them here. Maps are read from PokemonSimulation
   (`data/games/<game>/maps`), never copied, except the floors the standard FRLG Centers share
   (`frlg/overworld/lib/pokemon_center_*.json`); a map change lands there first. A program's own
-  checkpoint plans live with it (`games/<game>/programs/<program>/plans/`) and are refined here.
+  checkpoint plans live with it (its folder's `plans/`) and are refined here.
 - **`gamepilot/base` is the whole overlay**: fork `main` plus the fewest, smallest patches
   GamePilot needs (today one: `CoreLib` exports its usage requirements). A daily sync
   merges fork `main` into it; it is never merged back.

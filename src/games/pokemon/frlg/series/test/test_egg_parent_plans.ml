@@ -9,7 +9,7 @@ module E = Frlg_checkpoints.Egg_parent_plan
 
 let plan_dir =
   Result.get_ok
-    (Repo_io.Repo_files.require "src/games/pokemon/frlg/programs/egg_rng/plans")
+    (Repo_io.Repo_files.require "src/games/pokemon/frlg/programs/rng/egg/plans")
 
 let options pairs =
   List.fold_left (fun o (k, v) -> Run_options.set o k v) Run_options.none pairs

@@ -9,20 +9,19 @@ let plan_files dir =
   |> List.filter (fun name -> Filename.check_suffix name ".plan.json")
   |> List.sort compare
 
-(* src/games/pokemon/frlg/programs/<program>/plans/*.plan.json, named
-   "<program>/plans/<file>" with "/" on every OS, so the golden file is the
+(* src/games/pokemon/frlg/programs/**/plans/*.plan.json, named by the
+   path under programs/ ("dex/collection/plans/<file>") with "/" on every OS, so the golden file is the
    same on Windows. *)
-let program_plans programs =
-  Sys.readdir programs |> Array.to_list |> List.sort compare
-  |> List.concat_map (fun program ->
-         let dir = Filename.concat (Filename.concat programs program) "plans" in
-         if Sys.file_exists dir then
+let rec program_plans ?(under = "") dir =
+  Sys.readdir dir |> Array.to_list |> List.sort compare
+  |> List.concat_map (fun name ->
+         let path = Filename.concat dir name and under = under ^ name ^ "/" in
+         if not (Sys.is_directory path) then []
+         else if name = "plans" then
            List.map
-             (fun file ->
-               ( String.concat "/" [ program; "plans"; file ],
-                 Filename.concat dir file ))
-             (plan_files dir)
-         else [])
+             (fun file -> (under ^ file, Filename.concat path file))
+             (plan_files path)
+         else program_plans ~under path)
 
 let authored_plans () =
   let relative = "third_party/PokemonSimulation/data/story/frlg-authored" in

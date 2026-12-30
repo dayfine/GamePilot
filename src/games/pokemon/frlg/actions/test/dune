@@ -887,12 +887,12 @@
 
 (rule
  (copy
-  ../../programs/egg_rng/plans/02-egg-held.plan.json
+  ../../programs/rng/egg/plans/02-egg-held.plan.json
   02-egg-held.plan.json))
 
 (rule
  (copy
-  ../../programs/egg_rng/plans/03-egg-pickup.plan.json
+  ../../programs/rng/egg/plans/03-egg-pickup.plan.json
   03-egg-pickup.plan.json))
 
 (test

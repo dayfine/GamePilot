@@ -6,7 +6,7 @@ which game actions, readers and fragments each checkpoint needs that GamePilot d
 for deciding what to build next; nothing here runs.
 
 - **Drafts**: 61 checkpoint plans (13 optional) for Parts 2 and 7 to 20, in the plan shape of
-  `src/games/pokemon/frlg/programs/*/plans/` (`gamepilot-checkpoint/1`), with the 66 places they name. They
+  the `plans/` folders under `src/games/pokemon/frlg/programs/` (`gamepilot-checkpoint/1`), with the 66 places they name. They
   are kept out of this note, in a reference PR (branch `docs/frlg-walkthrough-plan-drafts`), for
   future program PRs to start from; the tables below are counted from them.
 - **Parts 1 to 8** are mostly drafted already: PokemonSimulation's `data/story/frlg-authored/`

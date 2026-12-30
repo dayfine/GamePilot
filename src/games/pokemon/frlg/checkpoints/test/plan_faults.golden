@@ -1,11 +1,3 @@
-== ace_setup/plans/01-buy-magikarp.plan.json
-to_pc: late warp fade: 1 variants, 0 fail
-to_pc: slow fade-in after every warp: 1 variants, 0 fail
-to_pc: warp no-op once: 1 variants, 0 fail
-to_pc: warp no-op: 1 variants, 0 fail
-to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
-to_salesman: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route4_PokemonCenter_1F (3, 3) west, reckoned on Route4_PokemonCenter_1F (2, 3) west
-back_to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
 == autostory/plans/01.03-bedroom-to-pallet.plan.json
 front_door: late warp fade: 1 variants, 0 fail
 front_door: slow fade-in after every warp: 1 variants, 0 fail
@@ -1588,7 +1580,405 @@ below_agathas_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: tu
 == autostory/plans/20.05-league-lance.plan.json
 below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 below_champions_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_ChampionsRoom (6, 19) north, reckoned on PokemonLeague_LancesRoom (6, 6) north
-== catcher_prep/plans/01-catch-paras.plan.json
+== autostory/sevii_story/plans/01-to-one-island.plan.json
+to_bill: late warp fade: 1 variants, 0 fail
+to_bill: slow fade-in after every warp: 1 variants, 0 fail
+to_bill: warp no-op once: 1 variants, 0 fail
+to_bill: warp no-op: 1 variants, 0 fail
+to_bill: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland_PokemonCenter_1F (9, 5) east, reckoned on CinnabarIsland_PokemonCenter_1F (10, 5) east
+== autostory/sevii_story/plans/02-to-two-island.plan.json
+to_harbor_sailor: late warp fade: 1 variants, 0 fail
+to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor_sailor: warp no-op once: 2 variants, 0 fail
+to_harbor_sailor: warp no-op: 2 variants, 0 fail
+to_harbor_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_game_corner: late warp fade: 1 variants, 0 fail
+to_game_corner: slow fade-in after every warp: 1 variants, 0 fail
+to_game_corner: warp no-op once: 1 variants, 0 fail
+to_game_corner: warp no-op: 1 variants, 0 fail
+to_game_corner: dropped turn tap: 4 variants, 0 fail
+== autostory/sevii_story/plans/03-to-three-island.plan.json
+into_game_corner: late warp fade: 1 variants, 0 fail
+into_game_corner: slow fade-in after every warp: 1 variants, 0 fail
+into_game_corner: warp no-op once: 1 variants, 0 fail
+into_game_corner: warp no-op: 1 variants, 0 fail
+into_game_corner: dropped turn tap: 1 variants, 0 fail
+to_harbor_sailor: late warp fade: 1 variants, 0 fail
+to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor_sailor: warp no-op once: 2 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_harbor_sailor: warp no-op: 2 variants, 0 fail
+to_harbor_sailor: dropped turn tap: 4 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/sevii_story/plans/04-three-island-bikers.plan.json
+below_bikers: late warp fade: 1 variants, 0 fail
+below_bikers: slow fade-in after every warp: 1 variants, 0 fail
+below_bikers: warp no-op once: 1 variants, 0 fail
+below_bikers: warp no-op: 1 variants, 0 fail
+below_bikers: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on ThreeIsland (10, 28) north, reckoned on ThreeIsland (8, 28) north
+below_bikers: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (ThreeIsland_Port -> ThreeIsland): FAILED: on ThreeIsland (8, 30) north, reckoned on ThreeIsland (8, 28) north
+== autostory/sevii_story/plans/05-berry-forest.plan.json
+to_nurse: late warp fade: 1 variants, 0 fail
+to_nurse: slow fade-in after every warp: 1 variants, 0 fail
+to_nurse: warp no-op once: 1 variants, 0 fail
+to_nurse: warp no-op: 1 variants, 0 fail
+to_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+over_bond_bridge: wild battle: 12 variants, 1 fail; first: wild step 10 (ThreeIsland_BondBridge (76, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+over_bond_bridge: wild battle, flash missed: 12 variants, 0 fail
+over_bond_bridge: late warp fade: 1 variants, 0 fail
+over_bond_bridge: slow fade-in after every warp: 1 variants, 0 fail
+over_bond_bridge: warp no-op once: 2 variants, 0 fail
+over_bond_bridge: warp no-op: 2 variants, 0 fail
+over_bond_bridge: dropped turn tap: 11 variants, 6 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+over_bond_bridge: wild battle, flash seen late: 7 variants, 0 fail
+over_bond_bridge: wild battle seen after a hold to a wall: 4 variants, 0 fail
+over_bond_bridge: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (ThreeIsland -> ThreeIsland_BondBridge): FAILED: walk_blocked: 0 of 8 tiles walked west after 6 holds again: something stands in the way.
+pace_west: dropped turn tap: 1 variants, 0 fail
+pace_east: dropped turn tap: 1 variants, 0 fail
+pace_west_again: dropped turn tap: 1 variants, 0 fail
+pace_east_again: dropped turn tap: 1 variants, 0 fail
+to_lostelle: wild battle: 17 variants, 0 fail
+to_lostelle: wild battle, flash missed: 17 variants, 5 fail; first: wild step 34 (ThreeIsland_BerryForest (10, 23)): FAILED: walk_uncounted: east 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_lostelle: dropped turn tap: 10 variants, 4 fail; first: turn tap 13: FAILED: on ThreeIsland_BerryForest (39, 29) north, reckoned on ThreeIsland_BerryForest (4, 9) north
+to_lostelle: wild battle, flash seen late: 9 variants, 1 fail; first: wild step 37 (ThreeIsland_BerryForest (19, 23)): FAILED: on ThreeIsland_BerryForest (9, 13) north, reckoned on ThreeIsland_BerryForest (4, 9) north
+to_lostelle: wild battle seen after a hold to a wall: 2 variants, 0 fail
+== autostory/sevii_story/plans/06-back-to-cinnabar.plan.json
+to_lostelles_father: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on TwoIsland_JoyfulGameCorner (6, 6) north, reckoned on TwoIsland_JoyfulGameCorner (5, 6) north
+to_harbor_sailor: late warp fade: 1 variants, 0 fail
+to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor_sailor: warp no-op once: 2 variants, 0 fail
+to_harbor_sailor: warp no-op: 2 variants, 0 fail
+to_harbor_sailor: dropped turn tap: 4 variants, 0 fail
+to_center_west_of_trigger: late warp fade: 1 variants, 0 fail
+to_center_west_of_trigger: slow fade-in after every warp: 1 variants, 0 fail
+to_center_west_of_trigger: warp no-op once: 2 variants, 0 fail
+to_center_west_of_trigger: warp no-op: 2 variants, 0 fail
+to_center_west_of_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (10, 7) east, reckoned on OneIsland_PokemonCenter_1F (11, 7) east
+== autostory/sevii_story/plans/07-celio-asks-for-ruby.plan.json
+to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 2 variants, 0 fail
+below_celio: warp no-op: 2 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
+== autostory/sevii_story/plans/08-mt-ember-rockets.plan.json
+to_kindle_south_shore: late warp fade: 1 variants, 0 fail
+to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op: 1 variants, 0 fail
+to_kindle_south_shore: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
+to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_uncounted: north 24: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
+to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
+to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
+below_password_row: late warp fade: 1 variants, 0 fail
+below_password_row: slow fade-in after every warp: 1 variants, 0 fail
+below_password_row: warp no-op once: 1 variants, 0 fail
+below_password_row: warp no-op: 1 variants, 0 fail
+below_password_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on MtEmber_Exterior (38, 46) north, reckoned on MtEmber_Exterior (38, 44) north
+below_grunt_right: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (42, 42) north, reckoned on MtEmber_Exterior (42, 41) north
+below_grunt_left: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (42, 41) north, reckoned on MtEmber_Exterior (41, 41) north
+into_ruby_path: wild battle: 1 variants, 0 fail
+into_ruby_path: wild battle, flash missed: 1 variants, 0 fail
+into_ruby_path: late warp fade: 1 variants, 0 fail
+into_ruby_path: slow fade-in after every warp: 1 variants, 0 fail
+into_ruby_path: warp no-op once: 1 variants, 0 fail
+into_ruby_path: warp no-op: 1 variants, 0 fail
+into_ruby_path: dropped turn tap: 2 variants, 0 fail
+into_ruby_path: wild battle, flash seen late: 1 variants, 0 fail
+== autostory/sevii_story/plans/09-ruby-path.plan.json
+to_b2f_boulder: wild battle: 26 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b2f_boulder: wild battle, flash missed: 26 variants, 4 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 15)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b2f_boulder: late warp fade: 1 variants, 0 fail
+to_b2f_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_b2f_boulder: warp no-op once: 2 variants, 0 fail
+to_b2f_boulder: warp no-op: 2 variants, 0 fail
+to_b2f_boulder: dropped turn tap: 6 variants, 1 fail; first: turn tap 15: FAILED: on MtEmber_RubyPath_B2F (7, 3) east, reckoned on MtEmber_RubyPath_B2F (8, 3) east
+to_b2f_boulder: wild battle, flash seen late: 14 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b2f_boulder: wild battle seen after a hold to a wall: 12 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+west_of_b2f_second: wild battle: 2 variants, 0 fail
+west_of_b2f_second: wild battle, flash missed: 2 variants, 0 fail
+west_of_b2f_second: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_RubyPath_B2F (10, 5) east, reckoned on MtEmber_RubyPath_B2F (11, 5) east
+west_of_b2f_second: wild battle, flash seen late: 2 variants, 0 fail
+west_of_b2f_second: wild battle seen after a hold to a wall: 1 variants, 0 fail
+below_b2f_third: wild battle: 2 variants, 1 fail; first: wild step 1 (MtEmber_RubyPath_B2F (12, 4)): FAILED: on MtEmber_RubyPath_B2F (12, 4) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
+below_b2f_third: wild battle, flash missed: 2 variants, 0 fail
+below_b2f_third: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B2F (12, 5) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
+below_b2f_third: wild battle, flash seen late: 2 variants, 0 fail
+below_b2f_third: wild battle seen after a hold to a wall: 1 variants, 0 fail
+to_b3f_boulder: wild battle: 7 variants, 0 fail
+to_b3f_boulder: wild battle, flash missed: 7 variants, 0 fail
+to_b3f_boulder: late warp fade: 1 variants, 0 fail
+to_b3f_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_b3f_boulder: warp no-op once: 1 variants, 0 fail
+to_b3f_boulder: warp no-op: 1 variants, 0 fail
+to_b3f_boulder: dropped turn tap: 4 variants, 1 fail; first: turn tap 8: FAILED: on MtEmber_RubyPath_B3F (9, 4) north, not the target
+to_b3f_boulder: wild battle, flash seen late: 4 variants, 0 fail
+to_b3f_boulder: wild battle seen after a hold to a wall: 4 variants, 0 fail
+above_b3f_first: wild battle: 2 variants, 0 fail
+above_b3f_first: wild battle, flash missed: 2 variants, 0 fail
+above_b3f_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B3F (10, 4) south, reckoned on MtEmber_RubyPath_B3F (11, 3) south
+above_b3f_first: wild battle, flash seen late: 2 variants, 0 fail
+east_of_b3f_row13: wild battle: 8 variants, 0 fail
+east_of_b3f_row13: wild battle, flash missed: 8 variants, 2 fail; first: wild step 16 (MtEmber_RubyPath_B3F (19, 10)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+east_of_b3f_row13: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on MtEmber_RubyPath_B3F (18, 13) west, reckoned on MtEmber_RubyPath_B3F (16, 13) west
+east_of_b3f_row13: wild battle, flash seen late: 5 variants, 0 fail
+east_of_b3f_row13: wild battle seen after a hold to a wall: 4 variants, 0 fail
+to_ruby: wild battle: 3 variants, 0 fail
+to_ruby: wild battle, flash missed: 3 variants, 2 fail; first: wild step 4 (MtEmber_RubyPath_B3F (5, 16)): FAILED: a violation on the way: the D-pad held south into a battle.
+to_ruby: late warp fade: 1 variants, 0 fail
+to_ruby: slow fade-in after every warp: 1 variants, 0 fail
+to_ruby: warp no-op once: 2 variants, 0 fail
+to_ruby: warp no-op: 2 variants, 0 fail
+to_ruby: dropped turn tap: 3 variants, 0 fail
+to_ruby: wild battle, flash seen late: 2 variants, 0 fail
+== autostory/sevii_story/plans/10-rainbow-pass.plan.json
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 1 variants, 0 fail
+below_celio: warp no-op: 1 variants, 0 fail
+below_celio: dropped turn tap: 2 variants, 0 fail
+== autostory/sevii_story/plans/11-to-four-island.plan.json
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+south_past_woman: dropped turn tap: 1 variants, 0 fail
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+== autostory/sevii_story/plans/12-icefall-hm07.plan.json
+onto_four_island: late warp fade: 1 variants, 0 fail
+onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
+onto_four_island: warp no-op once: 1 variants, 0 fail
+onto_four_island: warp no-op: 1 variants, 0 fail
+onto_four_island: dropped turn tap: 1 variants, 0 fail
+to_east_shore: dropped turn tap: 4 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland (11, 19) north, reckoned on FourIsland (39, 23) north
+into_icefall_cave: wild battle: 4 variants, 0 fail
+into_icefall_cave: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (FourIsland (38, 16)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+into_icefall_cave: late warp fade: 1 variants, 0 fail
+into_icefall_cave: slow fade-in after every warp: 1 variants, 0 fail
+into_icefall_cave: warp no-op once: 1 variants, 0 fail
+into_icefall_cave: warp no-op: 1 variants, 0 fail
+into_icefall_cave: dropped turn tap: 2 variants, 0 fail
+into_icefall_cave: wild battle, flash seen late: 3 variants, 0 fail
+into_icefall_cave: wild battle seen after a hold to a wall: 1 variants, 0 fail
+below_top_thin_ice: wild battle: 11 variants, 1 fail; first: wild step 16 (FourIsland_IcefallCave_1F (7, 17)): FAILED: on FourIsland_IcefallCave_1F (4, 14) north, reckoned on FourIsland_IcefallCave_1F (8, 4) north
+below_top_thin_ice: wild battle, flash missed: 11 variants, 1 fail; first: wild step 22 (FourIsland_IcefallCave_1F (8, 11)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+below_top_thin_ice: late warp fade: 1 variants, 0 fail
+below_top_thin_ice: slow fade-in after every warp: 1 variants, 0 fail
+below_top_thin_ice: warp no-op once: 1 variants, 0 fail
+below_top_thin_ice: warp no-op: 1 variants, 0 fail
+below_top_thin_ice: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_top_thin_ice: wild battle, flash seen late: 6 variants, 0 fail
+below_top_thin_ice: wild battle seen after a hold to a wall: 2 variants, 0 fail
+above_east_thin_ice: wild battle: 5 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_1F (13, 3)): FAILED: on FourIsland_IcefallCave_1F (15, 5) south, reckoned on FourIsland_IcefallCave_1F (16, 8) south
+above_east_thin_ice: wild battle, flash missed: 5 variants, 1 fail; first: wild step 1 (FourIsland_IcefallCave_B1F (9, 3)): FAILED: a violation on the way: the D-pad held east into a battle.
+above_east_thin_ice: late warp fade: 1 variants, 0 fail
+above_east_thin_ice: slow fade-in after every warp: 1 variants, 0 fail
+above_east_thin_ice: warp no-op once: 1 variants, 0 fail
+above_east_thin_ice: warp no-op: 1 variants, 0 fail
+above_east_thin_ice: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland_IcefallCave_1F (16, 7) south, reckoned on FourIsland_IcefallCave_1F (16, 8) south
+above_east_thin_ice: wild battle, flash seen late: 3 variants, 0 fail
+above_east_thin_ice: wild battle seen after a hold to a wall: 2 variants, 0 fail
+beside_hm07: wild battle: 3 variants, 0 fail
+beside_hm07: wild battle, flash missed: 3 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_B1F (16, 16)): FAILED: a violation on the way: the D-pad held west into a battle.
+beside_hm07: late warp fade: 1 variants, 0 fail
+beside_hm07: slow fade-in after every warp: 1 variants, 0 fail
+beside_hm07: warp no-op once: 1 variants, 0 fail
+beside_hm07: warp no-op: 1 variants, 0 fail
+beside_hm07: dropped turn tap: 3 variants, 0 fail
+beside_hm07: wild battle, flash seen late: 2 variants, 0 fail
+beside_hm07: wild battle seen after a hold to a wall: 2 variants, 0 fail
+== autostory/sevii_story/plans/14-icefall-lorelei.plan.json
+slide_to_west_wall: wild battle: 4 variants, 0 fail
+slide_to_west_wall: wild battle, flash missed: 4 variants, 0 fail
+slide_to_west_wall: dropped turn tap: 2 variants, 0 fail
+slide_to_west_wall: wild battle, flash seen late: 3 variants, 0 fail
+to_entrance_bank: wild battle: 2 variants, 0 fail
+to_entrance_bank: wild battle, flash missed: 2 variants, 0 fail
+to_entrance_bank: late warp fade: 1 variants, 0 fail
+to_entrance_bank: slow fade-in after every warp: 1 variants, 0 fail
+to_entrance_bank: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_entrance_bank: warp no-op: 1 variants, 0 fail
+to_entrance_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_entrance_bank: wild battle, flash seen late: 2 variants, 0 fail
+to_entrance_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
+below_falls: wild battle: 3 variants, 0 fail
+below_falls: wild battle, flash missed: 3 variants, 0 fail
+below_falls: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_IcefallCave_Entrance (17, 22) north, reckoned on FourIsland_IcefallCave_Entrance (17, 21) north
+below_falls: wild battle, flash seen late: 2 variants, 0 fail
+below_lorelei_row: wild battle: 7 variants, 0 fail
+below_lorelei_row: wild battle, flash missed: 7 variants, 1 fail; first: wild step 13 (FourIsland_IcefallCave_Entrance (9, 8)): FAILED: a violation on the way: the D-pad held north into a battle.
+below_lorelei_row: late warp fade: 1 variants, 0 fail
+below_lorelei_row: slow fade-in after every warp: 1 variants, 0 fail
+below_lorelei_row: warp no-op once: 2 variants, 0 fail
+below_lorelei_row: warp no-op: 2 variants, 0 fail
+below_lorelei_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+below_lorelei_row: wild battle, flash seen late: 4 variants, 0 fail
+== autostory/sevii_story/plans/15a-to-six-island.plan.json
+to_four_island_sailor: late warp fade: 1 variants, 0 fail
+to_four_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_four_island_sailor: warp no-op once: 1 variants, 0 fail
+to_four_island_sailor: warp no-op: 1 variants, 0 fail
+to_four_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/sevii_story/plans/15b-water-path.plan.json
+to_water_path_end: wild battle: 6 variants, 0 fail
+to_water_path_end: wild battle, flash missed: 6 variants, 1 fail; first: wild step 15 (SixIsland_WaterPath (16, 74)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_water_path_end: late warp fade: 1 variants, 0 fail
+to_water_path_end: slow fade-in after every warp: 1 variants, 0 fail
+to_water_path_end: warp no-op once: 1 variants, 0 fail
+to_water_path_end: warp no-op: 1 variants, 0 fail
+to_water_path_end: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_WaterPath (3, 91) west
+to_water_path_end: wild battle, flash seen late: 4 variants, 0 fail
+== autostory/sevii_story/plans/15c-ruin-valley-door.plan.json
+to_ruin_valley_east_wall: wild battle: 3 variants, 0 fail
+to_ruin_valley_east_wall: wild battle, flash missed: 3 variants, 0 fail
+to_ruin_valley_east_wall: wild battle, flash seen late: 2 variants, 0 fail
+to_ruin_valley_east_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
+grass_north_wall: wild battle: 3 variants, 0 fail
+grass_north_wall: wild battle, flash missed: 3 variants, 0 fail
+grass_north_wall: dropped turn tap: 1 variants, 0 fail
+grass_north_wall: wild battle, flash seen late: 2 variants, 0 fail
+grass_north_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
+grass_west_wall: wild battle: 7 variants, 0 fail
+grass_west_wall: wild battle, flash missed: 7 variants, 0 fail
+grass_west_wall: dropped turn tap: 1 variants, 0 fail
+grass_west_wall: wild battle, flash seen late: 4 variants, 0 fail
+grass_west_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
+west_column_south: wild battle: 5 variants, 0 fail
+west_column_south: wild battle, flash missed: 5 variants, 0 fail
+west_column_south: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (11, 9) south, reckoned on SixIsland_RuinValley (7, 24) south
+west_column_south: wild battle, flash seen late: 3 variants, 0 fail
+west_column_south: wild battle seen after a hold to a wall: 1 variants, 0 fail
+up_the_west_stairs: wild battle: 7 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
+up_the_west_stairs: wild battle, flash missed: 7 variants, 2 fail; first: wild step 4 (SixIsland_RuinValley (12, 25)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+up_the_west_stairs: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on SixIsland_RuinValley (13, 29) north, reckoned on SixIsland_RuinValley (15, 19) north
+up_the_west_stairs: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
+up_the_west_stairs: wild battle seen after a hold to a wall: 1 variants, 0 fail
+plateau_east_wall: wild battle: 5 variants, 0 fail
+plateau_east_wall: wild battle, flash missed: 5 variants, 0 fail
+plateau_east_wall: dropped turn tap: 2 variants, 0 fail
+plateau_east_wall: wild battle, flash seen late: 3 variants, 0 fail
+plateau_east_wall: wild battle seen after a hold to a wall: 2 variants, 0 fail
+down_column_32: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (29, 16) south, reckoned on SixIsland_RuinValley (32, 25) south
+below_dotted_hole_door: wild battle: 2 variants, 0 fail
+below_dotted_hole_door: wild battle, flash missed: 2 variants, 0 fail
+below_dotted_hole_door: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (31, 25) north, reckoned on SixIsland_RuinValley (24, 25) north
+below_dotted_hole_door: wild battle, flash seen late: 2 variants, 0 fail
+below_dotted_hole_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 6: FAILED: on SixIsland_DottedHole_1F (6, 9) north, reckoned on SixIsland_RuinValley (24, 25) north
+== autostory/sevii_story/plans/15d-dotted-hole.plan.json
+below_sapphire: late warp fade: 1 variants, 0 fail
+below_sapphire: slow fade-in after every warp: 1 variants, 0 fail
+below_sapphire: warp no-op once: 6 variants, 0 fail
+below_sapphire: warp no-op: 6 variants, 0 fail
+below_sapphire: dropped turn tap: 4 variants, 0 fail
+== autostory/sevii_story/plans/16a-to-five-island.plan.json
+to_six_island_sailor: late warp fade: 1 variants, 0 fail
+to_six_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_six_island_sailor: warp no-op once: 1 variants, 0 fail
+to_six_island_sailor: warp no-op: 1 variants, 0 fail
+to_nurse: late warp fade: 1 variants, 0 fail
+to_nurse: slow fade-in after every warp: 1 variants, 0 fail
+to_nurse: warp no-op once: 2 variants, 0 fail
+to_nurse: warp no-op: 2 variants, 0 fail
+to_nurse: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== autostory/sevii_story/plans/16b-meadow-warehouse-door.plan.json
+below_warehouse_door: wild battle: 11 variants, 0 fail
+below_warehouse_door: wild battle, flash missed: 11 variants, 0 fail
+below_warehouse_door: late warp fade: 1 variants, 0 fail
+below_warehouse_door: slow fade-in after every warp: 1 variants, 0 fail
+below_warehouse_door: warp no-op once: 1 variants, 0 fail
+below_warehouse_door: warp no-op: 1 variants, 0 fail
+below_warehouse_door: dropped turn tap: 7 variants, 4 fail; first: turn tap 4: FAILED: on FiveIsland_Meadow (0, 11) north, reckoned on FiveIsland_Meadow (12, 22) north
+below_warehouse_door: wild battle, flash seen late: 6 variants, 0 fail
+below_warehouse_door: wild battle seen after a hold to a wall: 3 variants, 0 fail
+below_warehouse_door: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland -> FiveIsland_Meadow): FAILED: walk_blocked: 0 of 1 tiles walked north after 6 holds again: something stands in the way.
+below_warehouse_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 17: FAILED: on FiveIsland_RocketWarehouse (24, 25) north, reckoned on FiveIsland_Meadow (12, 22) north
+== autostory/sevii_story/plans/16d-warehouse-gideon.plan.json
+before_admin_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on FiveIsland_RocketWarehouse (22, 16) east, reckoned on FiveIsland_RocketWarehouse (23, 16) east
+below_admin_m: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FiveIsland_RocketWarehouse (25, 13) north, reckoned on FiveIsland_RocketWarehouse (25, 12) north
+below_gideon: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FiveIsland_RocketWarehouse (27, 5) east, not the target
+== autostory/sevii_story/plans/17a-to-celio-with-sapphire.plan.json
+meadow_south_shore: wild battle: 2 variants, 0 fail
+meadow_south_shore: wild battle, flash missed: 2 variants, 0 fail
+meadow_south_shore: wild battle, flash seen late: 2 variants, 0 fail
+meadow_south_shore: wild battle seen after a hold to a wall: 1 variants, 0 fail
+meadow_south_shore: unwatched trainer sightline: 1 variants, 1 fail; first: step 5 (FiveIsland_Meadow (12, 27)): FAILED: seen by rocket_m at FiveIsland_Meadow (11, 27)
+to_five_island_sailor: wild battle: 10 variants, 0 fail
+to_five_island_sailor: wild battle, flash missed: 10 variants, 1 fail; first: wild step 4 (FiveIsland_Meadow (19, 23)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_five_island_sailor: late warp fade: 1 variants, 0 fail
+to_five_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_five_island_sailor: warp no-op once: 1 variants, 0 fail
+to_five_island_sailor: warp no-op: 1 variants, 0 fail
+to_five_island_sailor: dropped turn tap: 6 variants, 1 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_five_island_sailor: wild battle, flash seen late: 6 variants, 0 fail
+to_five_island_sailor: wild battle seen after a hold to a wall: 4 variants, 0 fail
+to_five_island_sailor: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland_Meadow -> FiveIsland): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_five_island_sailor: unwatched trainer sightline: 1 variants, 1 fail; first: step 23 (FiveIsland_Meadow (19, 20)): FAILED: seen by rocket_f at FiveIsland_Meadow (18, 18)
+below_celio: late warp fade: 1 variants, 0 fail
+below_celio: slow fade-in after every warp: 1 variants, 0 fail
+below_celio: warp no-op once: 2 variants, 0 fail
+below_celio: warp no-op: 2 variants, 0 fail
+below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
+== autostory/sevii_story/plans/18a-to-cerulean-cave.plan.json
+to_one_island_sailor: late warp fade: 1 variants, 0 fail
+to_one_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_one_island_sailor: warp no-op once: 2 variants, 0 fail
+to_one_island_sailor: warp no-op: 2 variants, 0 fail
+to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_nurse: late warp fade: 1 variants, 0 fail
+to_nurse: slow fade-in after every warp: 1 variants, 0 fail
+to_nurse: warp no-op once: 1 variants, 0 fail
+to_nurse: warp no-op: 1 variants, 0 fail
+to_nurse: dropped turn tap: 1 variants, 0 fail
+route24_bank: late warp fade: 1 variants, 0 fail
+route24_bank: slow fade-in after every warp: 1 variants, 0 fail
+route24_bank: warp no-op once: 1 variants, 0 fail
+route24_bank: warp no-op: 1 variants, 0 fail
+route24_bank: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (18, 12) south, reckoned on Route24 (8, 15) south
+route24_bank: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: walk_short: west 3: the screen moved 1 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+route24_bank: unwatched trainer sightline: 1 variants, 1 fail; first: step 60 (Route24 (11, 31)): FAILED: seen by bug_catcher at Route24 (12, 31)
+beside_guard_tile: wild battle: 19 variants, 1 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: on CeruleanCity (4, 12) west, reckoned on CeruleanCity (2, 13) west
+beside_guard_tile: wild battle, flash missed: 19 variants, 3 fail; first: wild step 46 (CeruleanCity (4, 6)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+beside_guard_tile: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (3, 13) west, reckoned on CeruleanCity (2, 13) west
+beside_guard_tile: wild battle, flash seen late: 10 variants, 0 fail
+beside_guard_tile: wild battle seen after a hold to a wall: 2 variants, 0 fail
+into_cave_mouth: late warp fade: 1 variants, 0 fail
+into_cave_mouth: slow fade-in after every warp: 1 variants, 0 fail
+into_cave_mouth: warp no-op once: 1 variants, 0 fail
+into_cave_mouth: warp no-op: 1 variants, 0 fail
+into_cave_mouth: dropped turn tap: 1 variants, 0 fail
+== autostory/sevii_story/plans/18b-mewtwo-front.plan.json
+onto_1f_bank: wild battle: 5 variants, 0 fail
+onto_1f_bank: wild battle, flash missed: 5 variants, 0 fail
+onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_1F (34, 13) north, reckoned on CeruleanCave_1F (36, 13) north
+onto_1f_bank: wild battle, flash seen late: 3 variants, 0 fail
+onto_1f_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
+to_b1f_stairs: wild battle: 64 variants, 3 fail; first: wild step 49 (CeruleanCave_1F (11, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle, flash missed: 64 variants, 7 fail; first: wild step 61 (CeruleanCave_1F (15, 17)): FAILED: walk_uncounted: east 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_stairs: late warp fade: 1 variants, 0 fail
+to_b1f_stairs: slow fade-in after every warp: 1 variants, 0 fail
+to_b1f_stairs: warp no-op once: 3 variants, 0 fail
+to_b1f_stairs: warp no-op: 3 variants, 0 fail
+to_b1f_stairs: dropped turn tap: 14 variants, 8 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle, flash seen late: 33 variants, 1 fail; first: wild step 73 (CeruleanCave_1F (27, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_b1f_stairs: wild battle seen after a hold to a wall: 22 variants, 0 fail
+to_b1f_stairs: repel budget: 3 unrepelled wild steps (first: CeruleanCave_B1F (13, 3))
+to_b1f_bank: wild battle: 30 variants, 4 fail; first: wild step 7 (CeruleanCave_B1F (18, 3)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
+to_b1f_bank: wild battle, flash missed: 30 variants, 5 fail; first: wild step 31 (CeruleanCave_B1F (33, 10)): FAILED: walk_uncounted: south 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_bank: dropped turn tap: 8 variants, 3 fail; first: turn tap 7: FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
+to_b1f_bank: wild battle, flash seen late: 16 variants, 2 fail; first: wild step 37 (CeruleanCave_B1F (33, 16)): FAILED: walk_blocked: 0 of 3 tiles walked west after 6 holds again: something stands in the way.
+to_b1f_bank: wild battle seen after a hold to a wall: 11 variants, 0 fail
+below_mewtwo: wild battle: 6 variants, 0 fail
+below_mewtwo: wild battle, flash missed: 6 variants, 0 fail
+below_mewtwo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_B1F (9, 16) north, reckoned on CeruleanCave_B1F (7, 13) north
+below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
+below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
+== dex/catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_mt_moon_b1f_paras: wild battle, flash missed: 13 variants, 3 fail; first: wild step 22 (MtMoon_1F (26, 23)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_mt_moon_b1f_paras: late warp fade: 1 variants, 0 fail
@@ -1603,7 +1993,7 @@ outside_route4: slow fade-in after every warp: 1 variants, 0 fail
 outside_route4: warp no-op once: 1 variants, 0 fail
 outside_route4: warp no-op: 1 variants, 0 fail
 outside_route4: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/01-ultra-balls.plan.json
+== dex/collection/plans/01-ultra-balls.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_clerk: warp no-op once: 1 variants, 0 fail
@@ -1615,7 +2005,7 @@ out_of_indigo: slow fade-in after every warp: 1 variants, 0 fail
 out_of_indigo: warp no-op once: 1 variants, 0 fail
 out_of_indigo: warp no-op: 1 variants, 0 fail
 out_of_indigo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/02-voltorb.plan.json
+== dex/collection/plans/02-voltorb.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
@@ -1635,7 +2025,7 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 0 fail
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/03-drowzee.plan.json
+== dex/collection/plans/03-drowzee.plan.json
 to_grass: wild battle: 1 variants, 0 fail
 to_grass: wild battle, flash missed: 1 variants, 0 fail
 to_grass: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
@@ -1652,7 +2042,7 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 0 fail
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/04-ekans.plan.json
+== dex/collection/plans/04-ekans.plan.json
 to_grass: wild battle: 2 variants, 0 fail
 to_grass: wild battle, flash missed: 2 variants, 0 fail
 to_grass: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
@@ -1663,7 +2053,7 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 0 fail
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/05-growlithe.plan.json
+== dex/collection/plans/05-growlithe.plan.json
 growlithe.to_spot: wild battle: 1 variants, 0 fail
 growlithe.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 growlithe.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
@@ -1675,7 +2065,7 @@ growlithe.outside: slow fade-in after every warp: 1 variants, 0 fail
 growlithe.outside: warp no-op once: 1 variants, 0 fail
 growlithe.outside: warp no-op: 1 variants, 0 fail
 growlithe.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/06-oddish.plan.json
+== dex/collection/plans/06-oddish.plan.json
 oddish.to_spot: wild battle: 1 variants, 0 fail
 oddish.to_spot: wild battle, flash missed: 1 variants, 0 fail
 oddish.to_spot: late warp fade: 1 variants, 0 fail
@@ -1690,7 +2080,7 @@ oddish.outside: slow fade-in after every warp: 1 variants, 0 fail
 oddish.outside: warp no-op once: 1 variants, 0 fail
 oddish.outside: warp no-op: 1 variants, 0 fail
 oddish.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/07-psyduck.plan.json
+== dex/collection/plans/07-psyduck.plan.json
 psyduck.to_shore: dropped turn tap: 1 variants, 0 fail
 psyduck.to_pc: late warp fade: 1 variants, 0 fail
 psyduck.to_pc: slow fade-in after every warp: 1 variants, 0 fail
@@ -1703,32 +2093,32 @@ psyduck.outside: slow fade-in after every warp: 1 variants, 0 fail
 psyduck.outside: warp no-op once: 1 variants, 0 fail
 psyduck.outside: warp no-op: 1 variants, 0 fail
 psyduck.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/08-wake-snorlax.plan.json
+== dex/collection/plans/08-wake-snorlax.plan.json
 to_snorlax: late warp fade: 1 variants, 0 fail
 to_snorlax: slow fade-in after every warp: 1 variants, 0 fail
 to_snorlax: warp no-op once: 2 variants, 0 fail
 to_snorlax: warp no-op: 2 variants, 0 fail
 to_snorlax: dropped turn tap: 8 variants, 4 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/09-shellder.plan.json
+== dex/collection/plans/09-shellder.plan.json
 shellder.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 shellder.outside: late warp fade: 1 variants, 0 fail
 shellder.outside: slow fade-in after every warp: 1 variants, 0 fail
 shellder.outside: warp no-op once: 1 variants, 0 fail
 shellder.outside: warp no-op: 1 variants, 0 fail
 shellder.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/10-0-scyther-to-counter.plan.json
+== dex/collection/plans/10-0-scyther-to-counter.plan.json
 scyther.to_counter: late warp fade: 1 variants, 0 fail
 scyther.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 scyther.to_counter: warp no-op once: 1 variants, 0 fail
 scyther.to_counter: warp no-op: 1 variants, 0 fail
 scyther.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/10-scyther.plan.json
+== dex/collection/plans/10-scyther.plan.json
 scyther.outside: late warp fade: 1 variants, 0 fail
 scyther.outside: slow fade-in after every warp: 1 variants, 0 fail
 scyther.outside: warp no-op once: 1 variants, 0 fail
 scyther.outside: warp no-op: 1 variants, 0 fail
 scyther.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/100-unown.plan.json
+== dex/collection/plans/100-unown.plan.json
 unown.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 unown.south_past_woman: dropped turn tap: 1 variants, 0 fail
 unown.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -1767,7 +2157,7 @@ unown.outside: slow fade-in after every warp: 1 variants, 0 fail
 unown.outside: warp no-op once: 1 variants, 0 fail
 unown.outside: warp no-op: 1 variants, 0 fail
 unown.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/101-mantine.plan.json
+== dex/collection/plans/101-mantine.plan.json
 mantine.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 mantine.south_past_woman: dropped turn tap: 1 variants, 0 fail
 mantine.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -1792,7 +2182,7 @@ mantine.outside: slow fade-in after every warp: 1 variants, 0 fail
 mantine.outside: warp no-op once: 1 variants, 0 fail
 mantine.outside: warp no-op: 1 variants, 0 fail
 mantine.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/102-tangela.plan.json
+== dex/collection/plans/102-tangela.plan.json
 tangela.to_shore: dropped turn tap: 2 variants, 0 fail
 tangela.land_route21: wild battle: 4 variants, 1 fail; first: wild step 8 (Route21_North (10, 3)): FAILED: on Route21_North (10, 3) south, reckoned on Route21_North (11, 3) south
 tangela.land_route21: wild battle, flash missed: 4 variants, 0 fail
@@ -1813,7 +2203,7 @@ tangela.outside: slow fade-in after every warp: 1 variants, 0 fail
 tangela.outside: warp no-op once: 1 variants, 0 fail
 tangela.outside: warp no-op: 1 variants, 0 fail
 tangela.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/103-seel.plan.json
+== dex/collection/plans/103-seel.plan.json
 seel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 seel.south_past_woman: dropped turn tap: 1 variants, 0 fail
 seel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -1847,7 +2237,7 @@ seel.outside: slow fade-in after every warp: 1 variants, 0 fail
 seel.outside: warp no-op once: 1 variants, 0 fail
 seel.outside: warp no-op: 1 variants, 0 fail
 seel.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/104-dewgong.plan.json
+== dex/collection/plans/104-dewgong.plan.json
 dewgong.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 dewgong.south_past_woman: dropped turn tap: 1 variants, 0 fail
 dewgong.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -1881,7 +2271,7 @@ dewgong.outside: slow fade-in after every warp: 1 variants, 0 fail
 dewgong.outside: warp no-op once: 1 variants, 0 fail
 dewgong.outside: warp no-op: 1 variants, 0 fail
 dewgong.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/105-ponyta.plan.json
+== dex/collection/plans/105-ponyta.plan.json
 ponyta.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 ponyta.south_past_woman: dropped turn tap: 1 variants, 0 fail
 ponyta.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -1910,7 +2300,7 @@ ponyta.outside: slow fade-in after every warp: 1 variants, 0 fail
 ponyta.outside: warp no-op once: 1 variants, 0 fail
 ponyta.outside: warp no-op: 1 variants, 0 fail
 ponyta.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/106-koffing.plan.json
+== dex/collection/plans/106-koffing.plan.json
 koffing.to_spot: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (8, 32)): FAILED: on PokemonMansion_1F (8, 32) north, reckoned on PokemonMansion_1F (8, 31) north
 koffing.to_spot: wild battle, flash missed: 2 variants, 0 fail
 koffing.to_spot: late warp fade: 1 variants, 0 fail
@@ -1930,7 +2320,7 @@ koffing.outside: slow fade-in after every warp: 1 variants, 0 fail
 koffing.outside: warp no-op once: 1 variants, 0 fail
 koffing.outside: warp no-op: 1 variants, 0 fail
 koffing.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/107-grimer.plan.json
+== dex/collection/plans/107-grimer.plan.json
 grimer.to_spot: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (8, 32)): FAILED: on PokemonMansion_1F (8, 32) north, reckoned on PokemonMansion_1F (8, 31) north
 grimer.to_spot: wild battle, flash missed: 2 variants, 0 fail
 grimer.to_spot: late warp fade: 1 variants, 0 fail
@@ -1950,7 +2340,7 @@ grimer.outside: slow fade-in after every warp: 1 variants, 0 fail
 grimer.outside: warp no-op once: 1 variants, 0 fail
 grimer.outside: warp no-op: 1 variants, 0 fail
 grimer.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/108-diglett.plan.json
+== dex/collection/plans/108-diglett.plan.json
 diglett.to_spot: wild battle: 1 variants, 0 fail
 diglett.to_spot: wild battle, flash missed: 1 variants, 0 fail
 diglett.to_spot: late warp fade: 1 variants, 0 fail
@@ -1966,7 +2356,7 @@ diglett.outside: slow fade-in after every warp: 1 variants, 0 fail
 diglett.outside: warp no-op once: 1 variants, 0 fail
 diglett.outside: warp no-op: 1 variants, 0 fail
 diglett.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/109-dugtrio.plan.json
+== dex/collection/plans/109-dugtrio.plan.json
 dugtrio.to_spot: wild battle: 1 variants, 0 fail
 dugtrio.to_spot: wild battle, flash missed: 1 variants, 0 fail
 dugtrio.to_spot: late warp fade: 1 variants, 0 fail
@@ -1982,7 +2372,7 @@ dugtrio.outside: slow fade-in after every warp: 1 variants, 0 fail
 dugtrio.outside: warp no-op once: 1 variants, 0 fail
 dugtrio.outside: warp no-op: 1 variants, 0 fail
 dugtrio.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/11-paras.plan.json
+== dex/collection/plans/11-paras.plan.json
 to_spot: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_spot: wild battle, flash missed: 13 variants, 3 fail; first: wild step 22 (MtMoon_1F (26, 23)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_spot: late warp fade: 1 variants, 0 fail
@@ -1997,7 +2387,7 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/110-chansey.plan.json
+== dex/collection/plans/110-chansey.plan.json
 chansey.to_gate: late warp fade: 1 variants, 0 fail
 chansey.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 chansey.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2014,7 +2404,7 @@ chansey.outside: slow fade-in after every warp: 1 variants, 0 fail
 chansey.outside: warp no-op once: 1 variants, 0 fail
 chansey.outside: warp no-op: 1 variants, 0 fail
 chansey.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/110-lost-cave-incense.plan.json
+== dex/collection/plans/110-lost-cave-incense.plan.json
 to_room1_east: wild battle: 38 variants, 2 fail; first: wild step 94 (FiveIsland_ResortGorgeous (55, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_room1_east: wild battle, flash missed: 38 variants, 0 fail
 to_room1_east: late warp fade: 1 variants, 0 fail
@@ -2040,7 +2430,7 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 2 variants, 0 fail
-== dex_collection/plans/111-chansey.plan.json
+== dex/collection/plans/111-chansey.plan.json
 chansey.to_gate: late warp fade: 1 variants, 0 fail
 chansey.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 chansey.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2057,7 +2447,7 @@ chansey.outside: slow fade-in after every warp: 1 variants, 0 fail
 chansey.outside: warp no-op once: 1 variants, 0 fail
 chansey.outside: warp no-op: 1 variants, 0 fail
 chansey.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/112-kangaskhan.plan.json
+== dex/collection/plans/112-kangaskhan.plan.json
 kangaskhan.to_gate: late warp fade: 1 variants, 0 fail
 kangaskhan.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 kangaskhan.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2074,7 +2464,7 @@ kangaskhan.outside: slow fade-in after every warp: 1 variants, 0 fail
 kangaskhan.outside: warp no-op once: 1 variants, 0 fail
 kangaskhan.outside: warp no-op: 1 variants, 0 fail
 kangaskhan.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/113-tauros.plan.json
+== dex/collection/plans/113-tauros.plan.json
 tauros.to_gate: late warp fade: 1 variants, 0 fail
 tauros.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 tauros.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2091,7 +2481,7 @@ tauros.outside: slow fade-in after every warp: 1 variants, 0 fail
 tauros.outside: warp no-op once: 1 variants, 0 fail
 tauros.outside: warp no-op: 1 variants, 0 fail
 tauros.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/114-rhyhorn.plan.json
+== dex/collection/plans/114-rhyhorn.plan.json
 rhyhorn.to_gate: late warp fade: 1 variants, 0 fail
 rhyhorn.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 rhyhorn.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2108,7 +2498,7 @@ rhyhorn.outside: slow fade-in after every warp: 1 variants, 0 fail
 rhyhorn.outside: warp no-op once: 1 variants, 0 fail
 rhyhorn.outside: warp no-op: 1 variants, 0 fail
 rhyhorn.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/115-rhyhorn.plan.json
+== dex/collection/plans/115-rhyhorn.plan.json
 rhyhorn.to_gate: late warp fade: 1 variants, 0 fail
 rhyhorn.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 rhyhorn.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2125,7 +2515,7 @@ rhyhorn.outside: slow fade-in after every warp: 1 variants, 0 fail
 rhyhorn.outside: warp no-op once: 1 variants, 0 fail
 rhyhorn.outside: warp no-op: 1 variants, 0 fail
 rhyhorn.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/116-exeggcute.plan.json
+== dex/collection/plans/116-exeggcute.plan.json
 exeggcute.to_gate: late warp fade: 1 variants, 0 fail
 exeggcute.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 exeggcute.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2142,7 +2532,7 @@ exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
 exeggcute.outside: warp no-op once: 1 variants, 0 fail
 exeggcute.outside: warp no-op: 1 variants, 0 fail
 exeggcute.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/117-exeggcute.plan.json
+== dex/collection/plans/117-exeggcute.plan.json
 exeggcute.to_gate: late warp fade: 1 variants, 0 fail
 exeggcute.to_gate: slow fade-in after every warp: 1 variants, 0 fail
 exeggcute.to_gate: warp no-op once: 1 variants, 0 fail
@@ -2159,7 +2549,7 @@ exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
 exeggcute.outside: warp no-op once: 1 variants, 0 fail
 exeggcute.outside: warp no-op: 1 variants, 0 fail
 exeggcute.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/118-tanoby-key-door.plan.json
+== dex/collection/plans/118-tanoby-key-door.plan.json
 tanoby_key.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 tanoby_key.south_past_woman: dropped turn tap: 1 variants, 0 fail
 tanoby_key.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -2173,7 +2563,7 @@ to_key_door: dropped turn tap: 12 variants, 5 fail; first: turn tap 10: FAILED: 
 to_key_door: wild battle, flash seen late: 9 variants, 0 fail
 to_key_door: wild battle seen after a hold to a wall: 5 variants, 0 fail
 to_key_door: map-seam optical-flow drop: 1 variants, 0 fail
-== dex_collection/plans/12-super-rod.plan.json
+== dex/collection/plans/12-super-rod.plan.json
 to_brother: late warp fade: 1 variants, 0 fail
 to_brother: slow fade-in after every warp: 1 variants, 0 fail
 to_brother: warp no-op once: 3 variants, 0 fail
@@ -2184,7 +2574,7 @@ out_of_house: slow fade-in after every warp: 1 variants, 0 fail
 out_of_house: warp no-op once: 1 variants, 0 fail
 out_of_house: warp no-op: 1 variants, 0 fail
 out_of_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/120-dragon-scale.plan.json
+== dex/collection/plans/120-dragon-scale.plan.json
 ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 ferry.south_past_woman: dropped turn tap: 1 variants, 0 fail
 ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -2204,7 +2594,7 @@ to_harbor: warp no-op once: 1 variants, 0 fail
 to_harbor: warp no-op: 1 variants, 0 fail
 below_aide_row: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) north, reckoned on VermilionCity (15, 8) north
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
-== dex_collection/plans/120-togepi.plan.json
+== dex/collection/plans/120-togepi.plan.json
 togepi.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 togepi.south_past_woman: dropped turn tap: 1 variants, 0 fail
 togepi.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -2222,7 +2612,7 @@ to_gentleman: map-seam optical-flow drop: 1 variants, 1 fail; first: connection 
 to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 14) east, not the target
 to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-== dex_collection/plans/122-up-grade.plan.json
+== dex/collection/plans/122-up-grade.plan.json
 ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 ferry.south_past_woman: dropped turn tap: 1 variants, 0 fail
 ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -2248,7 +2638,7 @@ to_harbor: warp no-op: 1 variants, 0 fail
 to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 below_aide_row: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) north, reckoned on VermilionCity (15, 8) north
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
-== dex_collection/plans/123-liptoo-chamber.plan.json
+== dex/collection/plans/123-liptoo-chamber.plan.json
 tanoby.to_tanoby_shore: wild battle: 24 variants, 0 fail
 tanoby.to_tanoby_shore: wild battle, flash missed: 24 variants, 1 fail; first: wild step 58 (SevenIsland_SevaultCanyon (12, 53)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 tanoby.to_tanoby_shore: dropped turn tap: 15 variants, 1 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; no sign on the maps is ahead: off the route
@@ -2259,7 +2649,7 @@ tanoby.to_mouth: wild battle: 15 variants, 1 fail; first: wild step 41 (SevenIsl
 tanoby.to_mouth: wild battle, flash missed: 15 variants, 10 fail; first: wild step 16 (SevenIsland_TanobyRuins (74, 11)): FAILED: on SevenIsland_TanobyRuins (104, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
 tanoby.to_mouth: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SevenIsland_TanobyRuins (101, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
 tanoby.to_mouth: wild battle, flash seen late: 8 variants, 5 fail; first: wild step 19 (SevenIsland_TanobyRuins (77, 11)): FAILED: on SevenIsland_TanobyRuins (102, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
-== dex_collection/plans/125-unown-c-d-home.plan.json
+== dex/collection/plans/125-unown-c-d-home.plan.json
 unown.to_harbor: late warp fade: 1 variants, 0 fail
 unown.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_harbor: warp no-op once: 1 variants, 0 fail
@@ -2276,7 +2666,7 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/13-meowth.plan.json
+== dex/collection/plans/13-meowth.plan.json
 meowth.to_spot: wild battle: 1 variants, 0 fail
 meowth.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 meowth.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
@@ -2288,7 +2678,7 @@ meowth.outside: slow fade-in after every warp: 1 variants, 0 fail
 meowth.outside: warp no-op once: 1 variants, 0 fail
 meowth.outside: warp no-op: 1 variants, 0 fail
 meowth.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/14-voltorb.plan.json
+== dex/collection/plans/14-voltorb.plan.json
 voltorb.to_spot: wild battle: 2 variants, 0 fail
 voltorb.to_spot: wild battle, flash missed: 2 variants, 0 fail
 voltorb.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
@@ -2299,7 +2689,7 @@ voltorb.outside: slow fade-in after every warp: 1 variants, 0 fail
 voltorb.outside: warp no-op once: 1 variants, 0 fail
 voltorb.outside: warp no-op: 1 variants, 0 fail
 voltorb.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/15-drowzee.plan.json
+== dex/collection/plans/15-drowzee.plan.json
 drowzee.to_spot: wild battle: 1 variants, 0 fail
 drowzee.to_spot: wild battle, flash missed: 1 variants, 0 fail
 drowzee.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
@@ -2311,7 +2701,7 @@ drowzee.outside: slow fade-in after every warp: 1 variants, 0 fail
 drowzee.outside: warp no-op once: 1 variants, 0 fail
 drowzee.outside: warp no-op: 1 variants, 0 fail
 drowzee.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/16-magnemite.plan.json
+== dex/collection/plans/16-magnemite.plan.json
 magnemite.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 magnemite.to_spot: wild battle: 1 variants, 0 fail
 magnemite.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -2332,7 +2722,7 @@ magnemite.outside: slow fade-in after every warp: 1 variants, 0 fail
 magnemite.outside: warp no-op once: 1 variants, 0 fail
 magnemite.outside: warp no-op: 1 variants, 0 fail
 magnemite.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/17-pikachu.plan.json
+== dex/collection/plans/17-pikachu.plan.json
 pikachu.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 pikachu.to_spot: wild battle: 1 variants, 0 fail
 pikachu.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -2353,7 +2743,7 @@ pikachu.outside: slow fade-in after every warp: 1 variants, 0 fail
 pikachu.outside: warp no-op once: 1 variants, 0 fail
 pikachu.outside: warp no-op: 1 variants, 0 fail
 pikachu.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/18-magneton.plan.json
+== dex/collection/plans/18-magneton.plan.json
 magneton.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 magneton.to_spot: wild battle: 1 variants, 0 fail
 magneton.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -2374,7 +2764,7 @@ magneton.outside: slow fade-in after every warp: 1 variants, 0 fail
 magneton.outside: warp no-op once: 1 variants, 0 fail
 magneton.outside: warp no-op: 1 variants, 0 fail
 magneton.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/19-tentacool.plan.json
+== dex/collection/plans/19-tentacool.plan.json
 tentacool.to_pc: late warp fade: 1 variants, 0 fail
 tentacool.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 tentacool.to_pc: warp no-op once: 1 variants, 0 fail
@@ -2386,7 +2776,7 @@ tentacool.outside: slow fade-in after every warp: 1 variants, 0 fail
 tentacool.outside: warp no-op once: 1 variants, 0 fail
 tentacool.outside: warp no-op: 1 variants, 0 fail
 tentacool.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/20-sell-rare-candies.plan.json
+== dex/collection/plans/20-sell-rare-candies.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_clerk: warp no-op once: 1 variants, 0 fail
@@ -2401,7 +2791,7 @@ outside.walk: slow fade-in after every warp: 1 variants, 0 fail
 outside.walk: warp no-op once: 1 variants, 0 fail
 outside.walk: warp no-op: 1 variants, 0 fail
 outside.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/21-game-corner-coins.plan.json
+== dex/collection/plans/21-game-corner-coins.plan.json
 to_coins_clerk: late warp fade: 1 variants, 0 fail
 to_coins_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_coins_clerk: warp no-op once: 1 variants, 0 fail
@@ -2412,31 +2802,31 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/22-0-dratini-to-counter.plan.json
+== dex/collection/plans/22-0-dratini-to-counter.plan.json
 dratini.to_counter: late warp fade: 1 variants, 0 fail
 dratini.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 dratini.to_counter: warp no-op once: 1 variants, 0 fail
 dratini.to_counter: warp no-op: 1 variants, 0 fail
 dratini.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/22-dratini.plan.json
+== dex/collection/plans/22-dratini.plan.json
 dratini.outside: late warp fade: 1 variants, 0 fail
 dratini.outside: slow fade-in after every warp: 1 variants, 0 fail
 dratini.outside: warp no-op once: 1 variants, 0 fail
 dratini.outside: warp no-op: 1 variants, 0 fail
 dratini.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/23-0-clefairy-to-counter.plan.json
+== dex/collection/plans/23-0-clefairy-to-counter.plan.json
 clefairy.to_counter: late warp fade: 1 variants, 0 fail
 clefairy.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.to_counter: warp no-op once: 1 variants, 0 fail
 clefairy.to_counter: warp no-op: 1 variants, 0 fail
 clefairy.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/23-clefairy.plan.json
+== dex/collection/plans/23-clefairy.plan.json
 clefairy.outside: late warp fade: 1 variants, 0 fail
 clefairy.outside: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.outside: warp no-op once: 1 variants, 0 fail
 clefairy.outside: warp no-op: 1 variants, 0 fail
 clefairy.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/24-jigglypuff.plan.json
+== dex/collection/plans/24-jigglypuff.plan.json
 jigglypuff.to_spot: wild battle: 1 variants, 0 fail
 jigglypuff.to_spot: wild battle, flash missed: 1 variants, 0 fail
 jigglypuff.to_spot: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route3 (72, 10) east, reckoned on Route3 (73, 10) east
@@ -2448,26 +2838,26 @@ jigglypuff.outside: slow fade-in after every warp: 1 variants, 0 fail
 jigglypuff.outside: warp no-op once: 1 variants, 0 fail
 jigglypuff.outside: warp no-op: 1 variants, 0 fail
 jigglypuff.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/25-horsea.plan.json
+== dex/collection/plans/25-horsea.plan.json
 horsea.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 horsea.outside: late warp fade: 1 variants, 0 fail
 horsea.outside: slow fade-in after every warp: 1 variants, 0 fail
 horsea.outside: warp no-op once: 1 variants, 0 fail
 horsea.outside: warp no-op: 1 variants, 0 fail
 horsea.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/26-0-pinsir-to-counter.plan.json
+== dex/collection/plans/26-0-pinsir-to-counter.plan.json
 pinsir.to_counter: late warp fade: 1 variants, 0 fail
 pinsir.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 pinsir.to_counter: warp no-op once: 1 variants, 0 fail
 pinsir.to_counter: warp no-op: 1 variants, 0 fail
 pinsir.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/26-pinsir.plan.json
+== dex/collection/plans/26-pinsir.plan.json
 pinsir.outside: late warp fade: 1 variants, 0 fail
 pinsir.outside: slow fade-in after every warp: 1 variants, 0 fail
 pinsir.outside: warp no-op once: 1 variants, 0 fail
 pinsir.outside: warp no-op: 1 variants, 0 fail
 pinsir.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/33-pidgey.plan.json
+== dex/collection/plans/33-pidgey.plan.json
 pidgey.to_spot: wild battle: 2 variants, 0 fail
 pidgey.to_spot: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route1 (13, 6)): FAILED: walk_uncounted: south 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 pidgey.to_spot: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on ViridianCity (29, 35) south, reckoned on Route1 (16, 6) south
@@ -2479,7 +2869,7 @@ pidgey.outside: slow fade-in after every warp: 1 variants, 0 fail
 pidgey.outside: warp no-op once: 1 variants, 0 fail
 pidgey.outside: warp no-op: 1 variants, 0 fail
 pidgey.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/34-rattata.plan.json
+== dex/collection/plans/34-rattata.plan.json
 rattata.to_spot: wild battle: 2 variants, 0 fail
 rattata.to_spot: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route1 (13, 6)): FAILED: walk_uncounted: south 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 rattata.to_spot: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on ViridianCity (29, 35) south, reckoned on Route1 (16, 6) south
@@ -2491,7 +2881,7 @@ rattata.outside: slow fade-in after every warp: 1 variants, 0 fail
 rattata.outside: warp no-op once: 1 variants, 0 fail
 rattata.outside: warp no-op: 1 variants, 0 fail
 rattata.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/35-caterpie.plan.json
+== dex/collection/plans/35-caterpie.plan.json
 caterpie.to_spot: wild battle: 1 variants, 0 fail
 caterpie.to_spot: wild battle, flash missed: 1 variants, 0 fail
 caterpie.to_spot: late warp fade: 1 variants, 0 fail
@@ -2506,7 +2896,7 @@ caterpie.outside: slow fade-in after every warp: 1 variants, 0 fail
 caterpie.outside: warp no-op once: 1 variants, 0 fail
 caterpie.outside: warp no-op: 1 variants, 0 fail
 caterpie.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/36-metapod.plan.json
+== dex/collection/plans/36-metapod.plan.json
 metapod.to_spot: wild battle: 1 variants, 0 fail
 metapod.to_spot: wild battle, flash missed: 1 variants, 0 fail
 metapod.to_spot: late warp fade: 1 variants, 0 fail
@@ -2521,7 +2911,7 @@ metapod.outside: slow fade-in after every warp: 1 variants, 0 fail
 metapod.outside: warp no-op once: 1 variants, 0 fail
 metapod.outside: warp no-op: 1 variants, 0 fail
 metapod.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/37-weedle.plan.json
+== dex/collection/plans/37-weedle.plan.json
 weedle.to_spot: wild battle: 1 variants, 0 fail
 weedle.to_spot: wild battle, flash missed: 1 variants, 0 fail
 weedle.to_spot: late warp fade: 1 variants, 0 fail
@@ -2536,7 +2926,7 @@ weedle.outside: slow fade-in after every warp: 1 variants, 0 fail
 weedle.outside: warp no-op once: 1 variants, 0 fail
 weedle.outside: warp no-op: 1 variants, 0 fail
 weedle.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/38-kakuna.plan.json
+== dex/collection/plans/38-kakuna.plan.json
 kakuna.to_spot: wild battle: 1 variants, 0 fail
 kakuna.to_spot: wild battle, flash missed: 1 variants, 0 fail
 kakuna.to_spot: late warp fade: 1 variants, 0 fail
@@ -2551,7 +2941,7 @@ kakuna.outside: slow fade-in after every warp: 1 variants, 0 fail
 kakuna.outside: warp no-op once: 1 variants, 0 fail
 kakuna.outside: warp no-op: 1 variants, 0 fail
 kakuna.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/39-nidoran-m.plan.json
+== dex/collection/plans/39-nidoran-m.plan.json
 nidoran_m.to_spot: wild battle: 1 variants, 0 fail
 nidoran_m.to_spot: wild battle, flash missed: 1 variants, 0 fail
 nidoran_m.to_spot: dropped turn tap: 7 variants, 3 fail; first: turn tap 10: FAILED: on Route3 (47, 11) east, reckoned on Route3 (73, 10) east
@@ -2562,7 +2952,7 @@ nidoran_m.outside: slow fade-in after every warp: 1 variants, 0 fail
 nidoran_m.outside: warp no-op once: 1 variants, 0 fail
 nidoran_m.outside: warp no-op: 1 variants, 0 fail
 nidoran_m.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/40-nidoran-f.plan.json
+== dex/collection/plans/40-nidoran-f.plan.json
 nidoran_f.to_spot: wild battle: 1 variants, 0 fail
 nidoran_f.to_spot: wild battle, flash missed: 1 variants, 0 fail
 nidoran_f.to_spot: dropped turn tap: 7 variants, 3 fail; first: turn tap 10: FAILED: on Route3 (47, 11) east, reckoned on Route3 (73, 10) east
@@ -2573,7 +2963,7 @@ nidoran_f.outside: slow fade-in after every warp: 1 variants, 0 fail
 nidoran_f.outside: warp no-op once: 1 variants, 0 fail
 nidoran_f.outside: warp no-op: 1 variants, 0 fail
 nidoran_f.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/41-mankey.plan.json
+== dex/collection/plans/41-mankey.plan.json
 mankey.to_spot: wild battle: 1 variants, 0 fail
 mankey.to_spot: wild battle, flash missed: 1 variants, 0 fail
 mankey.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
@@ -2584,7 +2974,7 @@ mankey.outside: slow fade-in after every warp: 1 variants, 0 fail
 mankey.outside: warp no-op once: 1 variants, 0 fail
 mankey.outside: warp no-op: 1 variants, 0 fail
 mankey.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/42-zubat.plan.json
+== dex/collection/plans/42-zubat.plan.json
 zubat.to_spot: wild battle: 1 variants, 0 fail
 zubat.to_spot: wild battle, flash missed: 1 variants, 0 fail
 zubat.to_spot: late warp fade: 1 variants, 0 fail
@@ -2599,7 +2989,7 @@ zubat.outside: slow fade-in after every warp: 1 variants, 0 fail
 zubat.outside: warp no-op once: 1 variants, 0 fail
 zubat.outside: warp no-op: 1 variants, 0 fail
 zubat.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/43-geodude.plan.json
+== dex/collection/plans/43-geodude.plan.json
 geodude.to_spot: wild battle: 1 variants, 0 fail
 geodude.to_spot: wild battle, flash missed: 1 variants, 0 fail
 geodude.to_spot: late warp fade: 1 variants, 0 fail
@@ -2614,7 +3004,7 @@ geodude.outside: slow fade-in after every warp: 1 variants, 0 fail
 geodude.outside: warp no-op once: 1 variants, 0 fail
 geodude.outside: warp no-op: 1 variants, 0 fail
 geodude.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/44-spearow.plan.json
+== dex/collection/plans/44-spearow.plan.json
 spearow.to_spot: wild battle: 2 variants, 0 fail
 spearow.to_spot: wild battle, flash missed: 2 variants, 0 fail
 spearow.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
@@ -2625,19 +3015,19 @@ spearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 spearow.outside: warp no-op once: 1 variants, 0 fail
 spearow.outside: warp no-op: 1 variants, 0 fail
 spearow.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/45-0-abra-to-counter.plan.json
+== dex/collection/plans/45-0-abra-to-counter.plan.json
 abra.to_counter: late warp fade: 1 variants, 0 fail
 abra.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 abra.to_counter: warp no-op once: 1 variants, 0 fail
 abra.to_counter: warp no-op: 1 variants, 0 fail
 abra.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/45-abra.plan.json
+== dex/collection/plans/45-abra.plan.json
 abra.outside: late warp fade: 1 variants, 0 fail
 abra.outside: slow fade-in after every warp: 1 variants, 0 fail
 abra.outside: warp no-op once: 1 variants, 0 fail
 abra.outside: warp no-op: 1 variants, 0 fail
 abra.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/46-electabuzz.plan.json
+== dex/collection/plans/46-electabuzz.plan.json
 electabuzz.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 electabuzz.to_spot: wild battle: 1 variants, 0 fail
 electabuzz.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -2658,7 +3048,7 @@ electabuzz.outside: slow fade-in after every warp: 1 variants, 0 fail
 electabuzz.outside: warp no-op once: 1 variants, 0 fail
 electabuzz.outside: warp no-op: 1 variants, 0 fail
 electabuzz.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/47-gastly.plan.json
+== dex/collection/plans/47-gastly.plan.json
 gastly.to_spot: wild battle: 1 variants, 0 fail
 gastly.to_spot: wild battle, flash missed: 1 variants, 0 fail
 gastly.to_spot: late warp fade: 1 variants, 0 fail
@@ -2673,7 +3063,7 @@ gastly.outside: slow fade-in after every warp: 1 variants, 0 fail
 gastly.outside: warp no-op once: 1 variants, 0 fail
 gastly.outside: warp no-op: 1 variants, 0 fail
 gastly.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/48-haunter.plan.json
+== dex/collection/plans/48-haunter.plan.json
 haunter.to_spot: wild battle: 40 variants, 15 fail; first: wild step 7 (PokemonTower_3F (7, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
 haunter.to_spot: wild battle, flash missed: 40 variants, 2 fail; first: wild step 73 (PokemonTower_5F (15, 6)): FAILED: walk_uncounted: east 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 haunter.to_spot: late warp fade: 1 variants, 0 fail
@@ -2689,7 +3079,7 @@ haunter.outside: slow fade-in after every warp: 1 variants, 0 fail
 haunter.outside: warp no-op once: 1 variants, 0 fail
 haunter.outside: warp no-op: 1 variants, 0 fail
 haunter.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/49-cubone.plan.json
+== dex/collection/plans/49-cubone.plan.json
 cubone.to_spot: wild battle: 40 variants, 15 fail; first: wild step 7 (PokemonTower_3F (7, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
 cubone.to_spot: wild battle, flash missed: 40 variants, 2 fail; first: wild step 73 (PokemonTower_5F (15, 6)): FAILED: walk_uncounted: east 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 cubone.to_spot: late warp fade: 1 variants, 0 fail
@@ -2705,7 +3095,7 @@ cubone.outside: slow fade-in after every warp: 1 variants, 0 fail
 cubone.outside: warp no-op once: 1 variants, 0 fail
 cubone.outside: warp no-op: 1 variants, 0 fail
 cubone.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/50-doduo.plan.json
+== dex/collection/plans/50-doduo.plan.json
 doduo.to_spot: wild battle: 3 variants, 0 fail
 doduo.to_spot: wild battle, flash missed: 3 variants, 0 fail
 doduo.to_spot: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route18 (42, 16) south, reckoned on Route18 (44, 16) south
@@ -2717,7 +3107,7 @@ doduo.outside: slow fade-in after every warp: 1 variants, 0 fail
 doduo.outside: warp no-op once: 1 variants, 0 fail
 doduo.outside: warp no-op: 1 variants, 0 fail
 doduo.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/51-venonat.plan.json
+== dex/collection/plans/51-venonat.plan.json
 venonat.to_spot: wild battle: 3 variants, 0 fail
 venonat.to_spot: wild battle, flash missed: 3 variants, 0 fail
 venonat.to_spot: late warp fade: 1 variants, 0 fail
@@ -2732,7 +3122,7 @@ venonat.outside: slow fade-in after every warp: 1 variants, 0 fail
 venonat.outside: warp no-op once: 1 variants, 0 fail
 venonat.outside: warp no-op: 1 variants, 0 fail
 venonat.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/52-gloom.plan.json
+== dex/collection/plans/52-gloom.plan.json
 gloom.to_spot: wild battle: 3 variants, 0 fail
 gloom.to_spot: wild battle, flash missed: 3 variants, 0 fail
 gloom.to_spot: late warp fade: 1 variants, 0 fail
@@ -2747,7 +3137,7 @@ gloom.outside: slow fade-in after every warp: 1 variants, 0 fail
 gloom.outside: warp no-op once: 1 variants, 0 fail
 gloom.outside: warp no-op: 1 variants, 0 fail
 gloom.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/53-pidgeotto.plan.json
+== dex/collection/plans/53-pidgeotto.plan.json
 pidgeotto.to_spot: wild battle: 3 variants, 0 fail
 pidgeotto.to_spot: wild battle, flash missed: 3 variants, 0 fail
 pidgeotto.to_spot: late warp fade: 1 variants, 0 fail
@@ -2762,7 +3152,7 @@ pidgeotto.outside: slow fade-in after every warp: 1 variants, 0 fail
 pidgeotto.outside: warp no-op once: 1 variants, 0 fail
 pidgeotto.outside: warp no-op: 1 variants, 0 fail
 pidgeotto.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/54-ditto.plan.json
+== dex/collection/plans/54-ditto.plan.json
 ditto.to_spot: wild battle: 3 variants, 0 fail
 ditto.to_spot: wild battle, flash missed: 3 variants, 0 fail
 ditto.to_spot: late warp fade: 1 variants, 0 fail
@@ -2777,19 +3167,19 @@ ditto.outside: slow fade-in after every warp: 1 variants, 0 fail
 ditto.outside: warp no-op once: 1 variants, 0 fail
 ditto.outside: warp no-op: 1 variants, 0 fail
 ditto.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/55-0-porygon-to-counter.plan.json
+== dex/collection/plans/55-0-porygon-to-counter.plan.json
 porygon.to_counter: late warp fade: 1 variants, 0 fail
 porygon.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 porygon.to_counter: warp no-op once: 1 variants, 0 fail
 porygon.to_counter: warp no-op: 1 variants, 0 fail
 porygon.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/55-porygon.plan.json
+== dex/collection/plans/55-porygon.plan.json
 porygon.outside: late warp fade: 1 variants, 0 fail
 porygon.outside: slow fade-in after every warp: 1 variants, 0 fail
 porygon.outside: warp no-op once: 1 variants, 0 fail
 porygon.outside: warp no-op: 1 variants, 0 fail
 porygon.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/56-fearow.plan.json
+== dex/collection/plans/56-fearow.plan.json
 fearow.to_spot: wild battle: 3 variants, 0 fail
 fearow.to_spot: wild battle, flash missed: 3 variants, 0 fail
 fearow.to_spot: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route18 (42, 16) south, reckoned on Route18 (44, 16) south
@@ -2801,7 +3191,7 @@ fearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 fearow.outside: warp no-op once: 1 variants, 0 fail
 fearow.outside: warp no-op: 1 variants, 0 fail
 fearow.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/57-raticate.plan.json
+== dex/collection/plans/57-raticate.plan.json
 raticate.to_spot: wild battle: 3 variants, 0 fail
 raticate.to_spot: wild battle, flash missed: 3 variants, 0 fail
 raticate.to_spot: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route18 (42, 16) south, reckoned on Route18 (44, 16) south
@@ -2813,7 +3203,7 @@ raticate.outside: slow fade-in after every warp: 1 variants, 0 fail
 raticate.outside: warp no-op once: 1 variants, 0 fail
 raticate.outside: warp no-op: 1 variants, 0 fail
 raticate.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/58-arbok.plan.json
+== dex/collection/plans/58-arbok.plan.json
 arbok.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 arbok.to_spot: wild battle, flash missed: 3 variants, 0 fail
 arbok.to_spot: late warp fade: 1 variants, 0 fail
@@ -2830,7 +3220,7 @@ arbok.outside: slow fade-in after every warp: 1 variants, 0 fail
 arbok.outside: warp no-op once: 1 variants, 0 fail
 arbok.outside: warp no-op: 1 variants, 0 fail
 arbok.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/59-golbat.plan.json
+== dex/collection/plans/59-golbat.plan.json
 golbat.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 golbat.to_spot: wild battle, flash missed: 3 variants, 0 fail
 golbat.to_spot: late warp fade: 1 variants, 0 fail
@@ -2847,7 +3237,7 @@ golbat.outside: slow fade-in after every warp: 1 variants, 0 fail
 golbat.outside: warp no-op once: 1 variants, 0 fail
 golbat.outside: warp no-op: 1 variants, 0 fail
 golbat.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/60-machop.plan.json
+== dex/collection/plans/60-machop.plan.json
 machop.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 machop.to_spot: wild battle, flash missed: 3 variants, 0 fail
 machop.to_spot: late warp fade: 1 variants, 0 fail
@@ -2864,7 +3254,7 @@ machop.outside: slow fade-in after every warp: 1 variants, 0 fail
 machop.outside: warp no-op once: 1 variants, 0 fail
 machop.outside: warp no-op: 1 variants, 0 fail
 machop.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/61-machoke.plan.json
+== dex/collection/plans/61-machoke.plan.json
 machoke.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 machoke.to_spot: wild battle, flash missed: 3 variants, 0 fail
 machoke.to_spot: late warp fade: 1 variants, 0 fail
@@ -2881,7 +3271,7 @@ machoke.outside: slow fade-in after every warp: 1 variants, 0 fail
 machoke.outside: warp no-op once: 1 variants, 0 fail
 machoke.outside: warp no-op: 1 variants, 0 fail
 machoke.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/62-onix.plan.json
+== dex/collection/plans/62-onix.plan.json
 onix.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 onix.to_spot: wild battle, flash missed: 3 variants, 0 fail
 onix.to_spot: late warp fade: 1 variants, 0 fail
@@ -2898,7 +3288,7 @@ onix.outside: slow fade-in after every warp: 1 variants, 0 fail
 onix.outside: warp no-op once: 1 variants, 0 fail
 onix.outside: warp no-op: 1 variants, 0 fail
 onix.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/63-marowak.plan.json
+== dex/collection/plans/63-marowak.plan.json
 marowak.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 marowak.to_spot: wild battle, flash missed: 3 variants, 0 fail
 marowak.to_spot: late warp fade: 1 variants, 0 fail
@@ -2915,7 +3305,7 @@ marowak.outside: slow fade-in after every warp: 1 variants, 0 fail
 marowak.outside: warp no-op once: 1 variants, 0 fail
 marowak.outside: warp no-op: 1 variants, 0 fail
 marowak.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/64-primeape.plan.json
+== dex/collection/plans/64-primeape.plan.json
 primeape.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
 primeape.to_spot: wild battle, flash missed: 3 variants, 0 fail
 primeape.to_spot: late warp fade: 1 variants, 0 fail
@@ -2932,7 +3322,7 @@ primeape.outside: slow fade-in after every warp: 1 variants, 0 fail
 primeape.outside: warp no-op once: 1 variants, 0 fail
 primeape.outside: warp no-op: 1 variants, 0 fail
 primeape.outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/65-magikarp.plan.json
+== dex/collection/plans/65-magikarp.plan.json
 magikarp.to_shore: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity (28, 24) north, reckoned on CeladonCity (26, 24) north
 magikarp.to_nurse: dropped turn tap: 2 variants, 0 fail
 magikarp.outside: late warp fade: 1 variants, 0 fail
@@ -2940,7 +3330,7 @@ magikarp.outside: slow fade-in after every warp: 1 variants, 0 fail
 magikarp.outside: warp no-op once: 1 variants, 0 fail
 magikarp.outside: warp no-op: 1 variants, 0 fail
 magikarp.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/66-poliwag.plan.json
+== dex/collection/plans/66-poliwag.plan.json
 poliwag.to_shore: wild battle: 3 variants, 0 fail
 poliwag.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 poliwag.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
@@ -2951,7 +3341,7 @@ poliwag.outside: slow fade-in after every warp: 1 variants, 0 fail
 poliwag.outside: warp no-op once: 1 variants, 0 fail
 poliwag.outside: warp no-op: 1 variants, 0 fail
 poliwag.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/67-poliwhirl.plan.json
+== dex/collection/plans/67-poliwhirl.plan.json
 poliwhirl.to_shore: wild battle: 3 variants, 0 fail
 poliwhirl.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 poliwhirl.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
@@ -2962,7 +3352,7 @@ poliwhirl.outside: slow fade-in after every warp: 1 variants, 0 fail
 poliwhirl.outside: warp no-op once: 1 variants, 0 fail
 poliwhirl.outside: warp no-op: 1 variants, 0 fail
 poliwhirl.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/68-gyarados.plan.json
+== dex/collection/plans/68-gyarados.plan.json
 gyarados.to_shore: wild battle: 3 variants, 0 fail
 gyarados.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 gyarados.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
@@ -2973,7 +3363,7 @@ gyarados.outside: slow fade-in after every warp: 1 variants, 0 fail
 gyarados.outside: warp no-op once: 1 variants, 0 fail
 gyarados.outside: warp no-op: 1 variants, 0 fail
 gyarados.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/69-seadra.plan.json
+== dex/collection/plans/69-seadra.plan.json
 seadra.to_shore: wild battle: 4 variants, 0 fail
 seadra.to_shore: wild battle, flash missed: 4 variants, 2 fail; first: wild step 7 (Route1 (12, 36)): FAILED: walk_uncounted: south 32: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 seadra.to_shore: dropped turn tap: 4 variants, 2 fail; first: turn tap 1: FAILED: on Route1 (10, 14) south, reckoned on PalletTown (8, 16) south
@@ -2985,10 +3375,10 @@ seadra.outside: slow fade-in after every warp: 1 variants, 0 fail
 seadra.outside: warp no-op once: 1 variants, 0 fail
 seadra.outside: warp no-op: 1 variants, 0 fail
 seadra.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/70-good-rod.plan.json
+== dex/collection/plans/70-good-rod.plan.json
 to_house_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FuchsiaCity (36, 32) north, reckoned on FuchsiaCity (38, 32) north
 to_house_door: walk_into door-turn overshoot: 1 variants, 0 fail
-== dex_collection/plans/71-krabby.plan.json
+== dex/collection/plans/71-krabby.plan.json
 krabby.to_shore: wild battle: 4 variants, 0 fail
 krabby.to_shore: wild battle, flash missed: 4 variants, 2 fail; first: wild step 7 (Route1 (12, 36)): FAILED: walk_uncounted: south 32: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 krabby.to_shore: dropped turn tap: 4 variants, 2 fail; first: turn tap 1: FAILED: on Route1 (10, 14) south, reckoned on PalletTown (8, 16) south
@@ -3000,7 +3390,7 @@ krabby.outside: slow fade-in after every warp: 1 variants, 0 fail
 krabby.outside: warp no-op once: 1 variants, 0 fail
 krabby.outside: warp no-op: 1 variants, 0 fail
 krabby.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/72-sandshrew.plan.json
+== dex/collection/plans/72-sandshrew.plan.json
 sandshrew.to_spot: wild battle: 1 variants, 0 fail
 sandshrew.to_spot: wild battle, flash missed: 1 variants, 0 fail
 sandshrew.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
@@ -3012,7 +3402,7 @@ sandshrew.outside: slow fade-in after every warp: 1 variants, 0 fail
 sandshrew.outside: warp no-op once: 1 variants, 0 fail
 sandshrew.outside: warp no-op: 1 variants, 0 fail
 sandshrew.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/73-vulpix.plan.json
+== dex/collection/plans/73-vulpix.plan.json
 vulpix.to_spot: wild battle: 1 variants, 0 fail
 vulpix.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 vulpix.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
@@ -3024,7 +3414,7 @@ vulpix.outside: slow fade-in after every warp: 1 variants, 0 fail
 vulpix.outside: warp no-op once: 1 variants, 0 fail
 vulpix.outside: warp no-op: 1 variants, 0 fail
 vulpix.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/74-bellsprout.plan.json
+== dex/collection/plans/74-bellsprout.plan.json
 bellsprout.to_spot: wild battle: 3 variants, 0 fail
 bellsprout.to_spot: wild battle, flash missed: 3 variants, 0 fail
 bellsprout.to_spot: late warp fade: 1 variants, 0 fail
@@ -3039,7 +3429,7 @@ bellsprout.outside: slow fade-in after every warp: 1 variants, 0 fail
 bellsprout.outside: warp no-op once: 1 variants, 0 fail
 bellsprout.outside: warp no-op: 1 variants, 0 fail
 bellsprout.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/75-slowpoke.plan.json
+== dex/collection/plans/75-slowpoke.plan.json
 slowpoke.to_shore: dropped turn tap: 1 variants, 0 fail
 slowpoke.to_pc: late warp fade: 1 variants, 0 fail
 slowpoke.to_pc: slow fade-in after every warp: 1 variants, 0 fail
@@ -3052,14 +3442,14 @@ slowpoke.outside: slow fade-in after every warp: 1 variants, 0 fail
 slowpoke.outside: warp no-op once: 1 variants, 0 fail
 slowpoke.outside: warp no-op: 1 variants, 0 fail
 slowpoke.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/76-staryu.plan.json
+== dex/collection/plans/76-staryu.plan.json
 staryu.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 staryu.outside: late warp fade: 1 variants, 0 fail
 staryu.outside: slow fade-in after every warp: 1 variants, 0 fail
 staryu.outside: warp no-op once: 1 variants, 0 fail
 staryu.outside: warp no-op: 1 variants, 0 fail
 staryu.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/77-magmar.plan.json
+== dex/collection/plans/77-magmar.plan.json
 magmar.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 magmar.south_past_woman: dropped turn tap: 1 variants, 0 fail
 magmar.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3108,7 +3498,7 @@ magmar.outside: slow fade-in after every warp: 1 variants, 0 fail
 magmar.outside: warp no-op once: 1 variants, 0 fail
 magmar.outside: warp no-op: 1 variants, 0 fail
 magmar.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/78-natu.plan.json
+== dex/collection/plans/78-natu.plan.json
 natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 natu.south_past_woman: dropped turn tap: 1 variants, 0 fail
 natu.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3136,7 +3526,7 @@ natu.outside: slow fade-in after every warp: 1 variants, 0 fail
 natu.outside: warp no-op once: 1 variants, 0 fail
 natu.outside: warp no-op: 1 variants, 0 fail
 natu.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/79-yanma.plan.json
+== dex/collection/plans/79-yanma.plan.json
 yanma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 yanma.south_past_woman: dropped turn tap: 1 variants, 0 fail
 yanma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3164,7 +3554,7 @@ yanma.outside: slow fade-in after every warp: 1 variants, 0 fail
 yanma.outside: warp no-op once: 1 variants, 0 fail
 yanma.outside: warp no-op: 1 variants, 0 fail
 yanma.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/80-wooper.plan.json
+== dex/collection/plans/80-wooper.plan.json
 wooper.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 wooper.south_past_woman: dropped turn tap: 1 variants, 0 fail
 wooper.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3192,7 +3582,7 @@ wooper.outside: slow fade-in after every warp: 1 variants, 0 fail
 wooper.outside: warp no-op once: 1 variants, 0 fail
 wooper.outside: warp no-op: 1 variants, 0 fail
 wooper.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/81-wobbuffet.plan.json
+== dex/collection/plans/81-wobbuffet.plan.json
 wobbuffet.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 wobbuffet.south_past_woman: dropped turn tap: 1 variants, 0 fail
 wobbuffet.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3220,7 +3610,7 @@ wobbuffet.outside: slow fade-in after every warp: 1 variants, 0 fail
 wobbuffet.outside: warp no-op once: 1 variants, 0 fail
 wobbuffet.outside: warp no-op: 1 variants, 0 fail
 wobbuffet.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/82-spinarak.plan.json
+== dex/collection/plans/82-spinarak.plan.json
 spinarak.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 spinarak.south_past_woman: dropped turn tap: 1 variants, 0 fail
 spinarak.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3257,7 +3647,7 @@ spinarak.outside: slow fade-in after every warp: 1 variants, 0 fail
 spinarak.outside: warp no-op once: 1 variants, 0 fail
 spinarak.outside: warp no-op: 1 variants, 0 fail
 spinarak.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/83-ledyba.plan.json
+== dex/collection/plans/83-ledyba.plan.json
 ledyba.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 ledyba.south_past_woman: dropped turn tap: 1 variants, 0 fail
 ledyba.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3294,7 +3684,7 @@ ledyba.outside: slow fade-in after every warp: 1 variants, 0 fail
 ledyba.outside: warp no-op once: 1 variants, 0 fail
 ledyba.outside: warp no-op: 1 variants, 0 fail
 ledyba.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/84-heracross.plan.json
+== dex/collection/plans/84-heracross.plan.json
 heracross.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 heracross.south_past_woman: dropped turn tap: 1 variants, 0 fail
 heracross.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3331,7 +3721,7 @@ heracross.outside: slow fade-in after every warp: 1 variants, 0 fail
 heracross.outside: warp no-op once: 1 variants, 0 fail
 heracross.outside: warp no-op: 1 variants, 0 fail
 heracross.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/85-qwilfish.plan.json
+== dex/collection/plans/85-qwilfish.plan.json
 qwilfish.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 qwilfish.south_past_woman: dropped turn tap: 1 variants, 0 fail
 qwilfish.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3355,7 +3745,7 @@ qwilfish.outside: slow fade-in after every warp: 1 variants, 0 fail
 qwilfish.outside: warp no-op once: 1 variants, 0 fail
 qwilfish.outside: warp no-op: 1 variants, 0 fail
 qwilfish.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/86-sentret.plan.json
+== dex/collection/plans/86-sentret.plan.json
 sentret.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 sentret.south_past_woman: dropped turn tap: 1 variants, 0 fail
 sentret.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3384,7 +3774,7 @@ sentret.outside: slow fade-in after every warp: 1 variants, 0 fail
 sentret.outside: warp no-op once: 1 variants, 0 fail
 sentret.outside: warp no-op: 1 variants, 0 fail
 sentret.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/87-phanpy.plan.json
+== dex/collection/plans/87-phanpy.plan.json
 phanpy.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 phanpy.south_past_woman: dropped turn tap: 1 variants, 0 fail
 phanpy.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3414,7 +3804,7 @@ phanpy.outside: slow fade-in after every warp: 1 variants, 0 fail
 phanpy.outside: warp no-op once: 1 variants, 0 fail
 phanpy.outside: warp no-op: 1 variants, 0 fail
 phanpy.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/88-skarmory.plan.json
+== dex/collection/plans/88-skarmory.plan.json
 skarmory.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 skarmory.south_past_woman: dropped turn tap: 1 variants, 0 fail
 skarmory.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3444,7 +3834,7 @@ skarmory.outside: slow fade-in after every warp: 1 variants, 0 fail
 skarmory.outside: warp no-op once: 1 variants, 0 fail
 skarmory.outside: warp no-op: 1 variants, 0 fail
 skarmory.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/89-larvitar.plan.json
+== dex/collection/plans/89-larvitar.plan.json
 larvitar.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 larvitar.south_past_woman: dropped turn tap: 1 variants, 0 fail
 larvitar.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3474,7 +3864,7 @@ larvitar.outside: slow fade-in after every warp: 1 variants, 0 fail
 larvitar.outside: warp no-op once: 1 variants, 0 fail
 larvitar.outside: warp no-op: 1 variants, 0 fail
 larvitar.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/90-hoppip.plan.json
+== dex/collection/plans/90-hoppip.plan.json
 hoppip.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 hoppip.south_past_woman: dropped turn tap: 1 variants, 0 fail
 hoppip.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3503,7 +3893,7 @@ hoppip.outside: slow fade-in after every warp: 1 variants, 0 fail
 hoppip.outside: warp no-op once: 1 variants, 0 fail
 hoppip.outside: warp no-op: 1 variants, 0 fail
 hoppip.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/91-swinub.plan.json
+== dex/collection/plans/91-swinub.plan.json
 swinub.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 swinub.south_past_woman: dropped turn tap: 1 variants, 0 fail
 swinub.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3545,7 +3935,7 @@ swinub.outside: slow fade-in after every warp: 1 variants, 0 fail
 swinub.outside: warp no-op once: 1 variants, 0 fail
 swinub.outside: warp no-op: 1 variants, 0 fail
 swinub.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/92-delibird.plan.json
+== dex/collection/plans/92-delibird.plan.json
 delibird.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 delibird.south_past_woman: dropped turn tap: 1 variants, 0 fail
 delibird.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3587,7 +3977,7 @@ delibird.outside: slow fade-in after every warp: 1 variants, 0 fail
 delibird.outside: warp no-op once: 1 variants, 0 fail
 delibird.outside: warp no-op: 1 variants, 0 fail
 delibird.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/93-slugma.plan.json
+== dex/collection/plans/93-slugma.plan.json
 slugma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 slugma.south_past_woman: dropped turn tap: 1 variants, 0 fail
 slugma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3636,7 +4026,7 @@ slugma.outside: slow fade-in after every warp: 1 variants, 0 fail
 slugma.outside: warp no-op once: 1 variants, 0 fail
 slugma.outside: warp no-op: 1 variants, 0 fail
 slugma.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/94-sneasel.plan.json
+== dex/collection/plans/94-sneasel.plan.json
 sneasel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 sneasel.south_past_woman: dropped turn tap: 1 variants, 0 fail
 sneasel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3678,7 +4068,7 @@ sneasel.outside: slow fade-in after every warp: 1 variants, 0 fail
 sneasel.outside: warp no-op once: 1 variants, 0 fail
 sneasel.outside: warp no-op: 1 variants, 0 fail
 sneasel.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/95-marill.plan.json
+== dex/collection/plans/95-marill.plan.json
 marill.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 marill.south_past_woman: dropped turn tap: 1 variants, 0 fail
 marill.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3706,7 +4096,7 @@ marill.outside: slow fade-in after every warp: 1 variants, 0 fail
 marill.outside: warp no-op once: 1 variants, 0 fail
 marill.outside: warp no-op: 1 variants, 0 fail
 marill.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/96-remoraid.plan.json
+== dex/collection/plans/96-remoraid.plan.json
 remoraid.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 remoraid.south_past_woman: dropped turn tap: 1 variants, 0 fail
 remoraid.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3730,7 +4120,7 @@ remoraid.outside: slow fade-in after every warp: 1 variants, 0 fail
 remoraid.outside: warp no-op once: 1 variants, 0 fail
 remoraid.outside: warp no-op: 1 variants, 0 fail
 remoraid.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/97-dunsparce.plan.json
+== dex/collection/plans/97-dunsparce.plan.json
 dunsparce.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 dunsparce.south_past_woman: dropped turn tap: 1 variants, 0 fail
 dunsparce.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3758,7 +4148,7 @@ dunsparce.outside: slow fade-in after every warp: 1 variants, 0 fail
 dunsparce.outside: warp no-op once: 1 variants, 0 fail
 dunsparce.outside: warp no-op: 1 variants, 0 fail
 dunsparce.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/98-murkrow.plan.json
+== dex/collection/plans/98-murkrow.plan.json
 murkrow.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 murkrow.south_past_woman: dropped turn tap: 1 variants, 0 fail
 murkrow.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3792,7 +4182,7 @@ murkrow.outside: slow fade-in after every warp: 1 variants, 0 fail
 murkrow.outside: warp no-op once: 1 variants, 0 fail
 murkrow.outside: warp no-op: 1 variants, 0 fail
 murkrow.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/99-misdreavus.plan.json
+== dex/collection/plans/99-misdreavus.plan.json
 misdreavus.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 misdreavus.south_past_woman: dropped turn tap: 1 variants, 0 fail
 misdreavus.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -3826,42 +4216,7 @@ misdreavus.outside: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.outside: warp no-op once: 1 variants, 0 fail
 misdreavus.outside: warp no-op: 1 variants, 0 fail
 misdreavus.outside: dropped turn tap: 1 variants, 0 fail
-== egg_rng/plans/00-ditto-out.plan.json
-to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-== egg_rng/plans/00-parents-in.plan.json
-to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-to_daycare_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland (14, 20) north, reckoned on FourIsland (12, 14) north
-to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
-== egg_rng/plans/02-pond-catch-to-box.plan.json
-to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
-to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
-== egg_rng/plans/04-egg-deposit.plan.json
-to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-== egg_rng/plans/05-parents-out.plan.json
-below_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
-to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
-to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-== gift_rng/plans/00a-old-amber.plan.json
-east_of_museum_tree: dropped turn tap: 3 variants, 0 fail
-below_amber_scientist: late warp fade: 1 variants, 0 fail
-below_amber_scientist: slow fade-in after every warp: 1 variants, 0 fail
-below_amber_scientist: warp no-op once: 1 variants, 0 fail
-below_amber_scientist: warp no-op: 1 variants, 0 fail
-below_amber_scientist: dropped turn tap: 1 variants, 0 fail
-out_back_door: late warp fade: 1 variants, 0 fail
-out_back_door: slow fade-in after every warp: 1 variants, 0 fail
-out_back_door: warp no-op once: 1 variants, 0 fail
-out_back_door: warp no-op: 1 variants, 0 fail
-out_back_door: dropped turn tap: 1 variants, 0 fail
-== gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
-below_lab_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland (8, 12) north, reckoned on CinnabarIsland (8, 10) north
-below_lab_door: walk_into door-turn overshoot: 1 variants, 0 fail
-== legendaries/plans/10-seafoam-west-entrance.plan.json
+== dex/legendaries/plans/10-seafoam-west-entrance.plan.json
 heal_fuchsia.walk: late warp fade: 1 variants, 0 fail
 heal_fuchsia.walk: slow fade-in after every warp: 1 variants, 0 fail
 heal_fuchsia.walk: warp no-op once: 1 variants, 0 fail
@@ -3884,7 +4239,7 @@ into_cave: slow fade-in after every warp: 1 variants, 0 fail
 into_cave: warp no-op once: 1 variants, 0 fail
 into_cave: warp no-op: 1 variants, 0 fail
 into_cave: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-== legendaries/plans/11-seafoam-1f-boulders.plan.json
+== dex/legendaries/plans/11-seafoam-1f-boulders.plan.json
 to_first_boulder: wild battle: 10 variants, 1 fail; first: wild step 25 (SeafoamIslands_1F (23, 13)): FAILED: on SeafoamIslands_1F (23, 13) west, reckoned on SeafoamIslands_1F (23, 12) west
 to_first_boulder: wild battle, flash missed: 10 variants, 0 fail
 to_first_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_1F (23, 12) north, not the target
@@ -3912,7 +4267,7 @@ drop_to_b1f: late warp fade: 1 variants, 0 fail
 drop_to_b1f: slow fade-in after every warp: 1 variants, 0 fail
 drop_to_b1f: warp no-op once: 1 variants, 0 fail
 drop_to_b1f: warp no-op: 1 variants, 0 fail
-== legendaries/plans/12-seafoam-b1f-boulders.plan.json
+== dex/legendaries/plans/12-seafoam-b1f-boulders.plan.json
 to_east_boulder: wild battle: 2 variants, 0 fail
 to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
 to_east_boulder: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (29, 8) west, reckoned on SeafoamIslands_B1F (31, 8) west
@@ -3935,7 +4290,7 @@ drop_to_b2f: late warp fade: 1 variants, 0 fail
 drop_to_b2f: slow fade-in after every warp: 1 variants, 0 fail
 drop_to_b2f: warp no-op once: 1 variants, 0 fail
 drop_to_b2f: warp no-op: 1 variants, 0 fail
-== legendaries/plans/13-seafoam-b2f-boulders.plan.json
+== dex/legendaries/plans/13-seafoam-b2f-boulders.plan.json
 to_west_boulder: wild battle: 2 variants, 0 fail
 to_west_boulder: wild battle, flash missed: 2 variants, 0 fail
 to_west_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_B2F (21, 8) south, not the target
@@ -3978,7 +4333,7 @@ drop_to_b3f: late warp fade: 1 variants, 0 fail
 drop_to_b3f: slow fade-in after every warp: 1 variants, 0 fail
 drop_to_b3f: warp no-op once: 1 variants, 0 fail
 drop_to_b3f: warp no-op: 1 variants, 0 fail
-== legendaries/plans/14-seafoam-b3f-boulders.plan.json
+== dex/legendaries/plans/14-seafoam-b3f-boulders.plan.json
 up_the_middle: wild battle: 5 variants, 1 fail; first: wild step 7 (SeafoamIslands_B3F (21, 13)): FAILED: on SeafoamIslands_B3F (18, 7) west, reckoned on SeafoamIslands_B3F (17, 7) west
 up_the_middle: wild battle, flash missed: 5 variants, 0 fail
 up_the_middle: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B3F (19, 11) west, reckoned on SeafoamIslands_B3F (17, 7) west
@@ -4011,13 +4366,13 @@ drop_to_b4f: late warp fade: 1 variants, 0 fail
 drop_to_b4f: slow fade-in after every warp: 1 variants, 0 fail
 drop_to_b4f: warp no-op once: 1 variants, 0 fail
 drop_to_b4f: warp no-op: 1 variants, 0 fail
-== legendaries/plans/15-seafoam-articuno-front.plan.json
+== dex/legendaries/plans/15-seafoam-articuno-front.plan.json
 to_articuno: wild battle: 6 variants, 0 fail
 to_articuno: wild battle, flash missed: 6 variants, 0 fail
 to_articuno: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on SeafoamIslands_B4F (10, 3) north, reckoned on SeafoamIslands_B4F (9, 3) north
 to_articuno: wild battle, flash seen late: 4 variants, 0 fail
 to_articuno: wild battle seen after a hold to a wall: 1 variants, 0 fail
-== legendaries/plans/17-leave-seafoam.plan.json
+== dex/legendaries/plans/17-leave-seafoam.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
@@ -4029,7 +4384,7 @@ articuno.outside: slow fade-in after every warp: 1 variants, 0 fail
 articuno.outside: warp no-op once: 1 variants, 0 fail
 articuno.outside: warp no-op: 1 variants, 0 fail
 articuno.outside: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/20-to-mt-ember.plan.json
+== dex/legendaries/plans/20-to-mt-ember.plan.json
 to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_kindle_south_shore: late warp fade: 1 variants, 0 fail
 to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
@@ -4054,7 +4409,7 @@ into_mt_ember: late warp fade: 1 variants, 0 fail
 into_mt_ember: slow fade-in after every warp: 1 variants, 0 fail
 into_mt_ember: warp no-op once: 1 variants, 0 fail
 into_mt_ember: warp no-op: 1 variants, 0 fail
-== legendaries/plans/21-mt-ember-moltres-front.plan.json
+== dex/legendaries/plans/21-mt-ember-moltres-front.plan.json
 to_exterior_boulder_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (25, 45) west, reckoned on MtEmber_Exterior (23, 45) west
 to_exterior_boulder_2: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (20, 46) west, reckoned on MtEmber_Exterior (18, 46) west
 to_jocelyn_stairs: wild battle: 5 variants, 0 fail
@@ -4091,7 +4446,7 @@ to_summit_boulder_1: wild battle seen after a hold to a wall: 16 variants, 0 fai
 to_summit_boulder_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Summit (9, 11) north, not the target
 to_summit_boulder_4_west: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on MtEmber_Summit (7, 9) north, not the target
 to_moltres: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/23-leave-mt-ember.plan.json
+== dex/legendaries/plans/23-leave-mt-ember.plan.json
 moltres.to_harbor: late warp fade: 1 variants, 0 fail
 moltres.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 moltres.to_harbor: warp no-op once: 1 variants, 0 fail
@@ -4108,7 +4463,7 @@ moltres.outside: slow fade-in after every warp: 1 variants, 0 fail
 moltres.outside: warp no-op once: 1 variants, 0 fail
 moltres.outside: warp no-op: 1 variants, 0 fail
 moltres.outside: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/30-to-cerulean-cave.plan.json
+== dex/legendaries/plans/30-to-cerulean-cave.plan.json
 to_nurse: late warp fade: 1 variants, 0 fail
 to_nurse: slow fade-in after every warp: 1 variants, 0 fail
 to_nurse: warp no-op once: 1 variants, 0 fail
@@ -4131,7 +4486,7 @@ into_cave_mouth: slow fade-in after every warp: 1 variants, 0 fail
 into_cave_mouth: warp no-op once: 1 variants, 0 fail
 into_cave_mouth: warp no-op: 1 variants, 0 fail
 into_cave_mouth: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/31-mewtwo-front.plan.json
+== dex/legendaries/plans/31-mewtwo-front.plan.json
 onto_1f_bank: wild battle: 5 variants, 0 fail
 onto_1f_bank: wild battle, flash missed: 5 variants, 0 fail
 onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_1F (34, 13) north, reckoned on CeruleanCave_1F (36, 13) north
@@ -4157,7 +4512,7 @@ below_mewtwo: wild battle, flash missed: 6 variants, 0 fail
 below_mewtwo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_B1F (9, 16) north, reckoned on CeruleanCave_B1F (7, 13) north
 below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
 below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
-== legendaries/plans/33-leave-cerulean-cave.plan.json
+== dex/legendaries/plans/33-leave-cerulean-cave.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
@@ -4169,23 +4524,23 @@ mewtwo.outside: slow fade-in after every warp: 1 variants, 0 fail
 mewtwo.outside: warp no-op once: 1 variants, 0 fail
 mewtwo.outside: warp no-op: 1 variants, 0 fail
 mewtwo.outside: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/40-to-navel-rock.plan.json
+== dex/legendaries/plans/40-to-navel-rock.plan.json
 east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 south_past_woman: dropped turn tap: 1 variants, 0 fail
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
-== legendaries/plans/41-ho-oh-front.plan.json
+== dex/legendaries/plans/41-ho-oh-front.plan.json
 to_ho_oh_step: late warp fade: 1 variants, 0 fail
 to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
 to_ho_oh_step: warp no-op once: 9 variants, 0 fail
 to_ho_oh_step: warp no-op: 9 variants, 0 fail
 to_ho_oh_step: dropped turn tap: 6 variants, 2 fail; first: turn tap 13: FAILED: on NavelRock_Summit (10, 16) north, reckoned on NavelRock_Summit (9, 13) north
-== legendaries/plans/43-lugia-front.plan.json
+== dex/legendaries/plans/43-lugia-front.plan.json
 to_lugia_base: late warp fade: 1 variants, 0 fail
 to_lugia_base: slow fade-in after every warp: 1 variants, 0 fail
 to_lugia_base: warp no-op once: 17 variants, 0 fail
 to_lugia_base: warp no-op: 17 variants, 0 fail
 to_lugia_base: dropped turn tap: 12 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== legendaries/plans/45-leave-navel-rock.plan.json
+== dex/legendaries/plans/45-leave-navel-rock.plan.json
 to_navel_sailor: late warp fade: 1 variants, 0 fail
 to_navel_sailor: slow fade-in after every warp: 1 variants, 0 fail
 to_navel_sailor: warp no-op once: 16 variants, 0 fail
@@ -4202,7 +4557,7 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/46-restock.plan.json
+== dex/legendaries/plans/46-restock.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_clerk: warp no-op once: 1 variants, 0 fail
@@ -4213,7 +4568,7 @@ out_of_center: slow fade-in after every warp: 1 variants, 0 fail
 out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-== legendaries/plans/50-to-birth-island.plan.json
+== dex/legendaries/plans/50-to-birth-island.plan.json
 east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 south_past_woman: dropped turn tap: 1 variants, 0 fail
 to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
@@ -4222,7 +4577,7 @@ to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
 to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
 to_birth_island_exterior: warp no-op: 1 variants, 0 fail
 to_birth_island_exterior: dropped turn tap: 1 variants, 0 fail
-== legendaries/plans/51-triangle-puzzle.plan.json
+== dex/legendaries/plans/51-triangle-puzzle.plan.json
 to_triangle_1: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) south, reckoned on BirthIsland_Exterior (11, 13) south
 to_triangle_2: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 9) north, reckoned on BirthIsland_Exterior (15, 9) north
 to_triangle_3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (19, 13) south
@@ -4232,7 +4587,7 @@ to_triangle_6: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: 
 to_triangle_7: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (14, 14) west, reckoned on BirthIsland_Exterior (12, 14) west
 to_triangle_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (16, 14) east, reckoned on BirthIsland_Exterior (18, 14) east
 to_triangle_9: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 14) south, reckoned on BirthIsland_Exterior (15, 14) south
-== legendaries/plans/53-leave-birth-island.plan.json
+== dex/legendaries/plans/53-leave-birth-island.plan.json
 to_birth_sailor: late warp fade: 1 variants, 0 fail
 to_birth_sailor: slow fade-in after every warp: 1 variants, 0 fail
 to_birth_sailor: warp no-op once: 1 variants, 0 fail
@@ -4249,7 +4604,41 @@ deoxys.outside: slow fade-in after every warp: 1 variants, 0 fail
 deoxys.outside: warp no-op once: 1 variants, 0 fail
 deoxys.outside: warp no-op: 1 variants, 0 fail
 deoxys.outside: dropped turn tap: 1 variants, 0 fail
-== mail_glitch/plans/01-celadon-setup.plan.json
+== dex/tyrogue_evolution/plans/01-buy-vitamins.plan.json
+to_clerk: late warp fade: 1 variants, 0 fail
+to_clerk: slow fade-in after every warp: 1 variants, 0 fail
+to_clerk: warp no-op once: 1 variants, 0 fail
+to_clerk: warp no-op: 1 variants, 0 fail
+to_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
+to_clerk.walk: dropped turn tap: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+outside: walk_into door-turn overshoot: 1 variants, 0 fail
+outside.walk: late warp fade: 1 variants, 0 fail
+outside.walk: slow fade-in after every warp: 1 variants, 0 fail
+outside.walk: warp no-op once: 1 variants, 0 fail
+outside.walk: warp no-op: 1 variants, 0 fail
+outside.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex/tyrogue_evolution/plans/02-evolve-tyrogue.plan.json
+to_pc: late warp fade: 1 variants, 0 fail
+to_pc: slow fade-in after every warp: 1 variants, 0 fail
+to_pc: warp no-op once: 1 variants, 0 fail
+to_pc: warp no-op: 1 variants, 0 fail
+to_pc: dropped turn tap: 2 variants, 0 fail
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
+== glitch/ace/setup/plans/01-buy-magikarp.plan.json
+to_pc: late warp fade: 1 variants, 0 fail
+to_pc: slow fade-in after every warp: 1 variants, 0 fail
+to_pc: warp no-op once: 1 variants, 0 fail
+to_pc: warp no-op: 1 variants, 0 fail
+to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
+to_salesman: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route4_PokemonCenter_1F (3, 3) west, reckoned on Route4_PokemonCenter_1F (2, 3) west
+back_to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
+== glitch/mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
 to_coin_case_man: warp no-op once: 1 variants, 0 fail
@@ -4269,7 +4658,7 @@ exit_dept_store.walk: slow fade-in after every warp: 1 variants, 0 fail
 exit_dept_store.walk: warp no-op once: 1 variants, 0 fail
 exit_dept_store.walk: warp no-op: 1 variants, 0 fail
 exit_dept_store.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== mail_glitch/plans/01b-coins-and-abra.plan.json
+== glitch/mail_glitch/plans/01b-coins-and-abra.plan.json
 to_coins_clerk: late warp fade: 1 variants, 0 fail
 to_coins_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_coins_clerk: warp no-op once: 1 variants, 0 fail
@@ -4285,7 +4674,7 @@ exit_prize_room: slow fade-in after every warp: 1 variants, 0 fail
 exit_prize_room: warp no-op once: 1 variants, 0 fail
 exit_prize_room: warp no-op: 1 variants, 0 fail
 exit_prize_room: dropped turn tap: 1 variants, 0 fail
-== mail_glitch/plans/02-trade-farfetchd.plan.json
+== glitch/mail_glitch/plans/02-trade-farfetchd.plan.json
 to_route16_wall: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_GameCorner_PrizeRoom (0, 8) west, reckoned on Route16 (33, 14) west
 to_route16_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 to_route16_grass: wild battle: 2 variants, 1 fail; first: wild step 1 (Route16 (35, 7)): FAILED: on Route16 (35, 7) east, reckoned on Route16 (35, 6) east
@@ -4310,7 +4699,7 @@ exit_vermilion_house2: slow fade-in after every warp: 1 variants, 0 fail
 exit_vermilion_house2: warp no-op once: 1 variants, 0 fail
 exit_vermilion_house2: warp no-op: 1 variants, 0 fail
 exit_vermilion_house2: dropped turn tap: 1 variants, 0 fail
-== mail_glitch/plans/03-trade-mr-mime.plan.json
+== glitch/mail_glitch/plans/03-trade-mr-mime.plan.json
 to_route2_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route2 (9, 12) south, reckoned on Route2 (11, 12) south
 to_route2_reyley: late warp fade: 1 variants, 0 fail
 to_route2_reyley: slow fade-in after every warp: 1 variants, 0 fail
@@ -4332,7 +4721,7 @@ heal_lavender.walk: slow fade-in after every warp: 1 variants, 0 fail
 heal_lavender.walk: warp no-op once: 2 variants, 0 fail
 heal_lavender.walk: warp no-op: 2 variants, 0 fail
 heal_lavender.walk: dropped turn tap: 3 variants, 0 fail
-== mail_glitch/plans/04-grind-farfetchd.plan.json
+== glitch/mail_glitch/plans/04-grind-farfetchd.plan.json
 to_tower_5f_patch: wild battle: 27 variants, 6 fail; first: wild step 7 (PokemonTower_3F (7, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_tower_5f_patch: wild battle, flash missed: 27 variants, 0 fail
 to_tower_5f_patch: late warp fade: 1 variants, 0 fail
@@ -4348,14 +4737,14 @@ heal_indigo.walk: slow fade-in after every warp: 1 variants, 0 fail
 heal_indigo.walk: warp no-op once: 1 variants, 0 fail
 heal_indigo.walk: warp no-op: 1 variants, 0 fail
 heal_indigo.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on IndigoPlateau_PokemonCenter_1F (13, 12) east, not the target
-== mail_glitch/plans/06-grind-return.plan.json
+== glitch/mail_glitch/plans/06-grind-return.plan.json
 out_to_indigo_plateau: late warp fade: 1 variants, 0 fail
 out_to_indigo_plateau: slow fade-in after every warp: 1 variants, 0 fail
 out_to_indigo_plateau: warp no-op once: 1 variants, 0 fail
 out_to_indigo_plateau: warp no-op: 1 variants, 0 fail
 out_to_indigo_plateau: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_glitch_prep_start: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on LavenderTown (18, 7) east, not the target
-== mail_glitch/plans/07-glitch-prep.plan.json
+== glitch/mail_glitch/plans/07-glitch-prep.plan.json
 lavender_mart_clerk: late warp fade: 1 variants, 0 fail
 lavender_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
 lavender_mart_clerk: warp no-op once: 1 variants, 0 fail
@@ -4384,7 +4773,7 @@ return_to_route8_grass: wild battle, flash seen late: 2 variants, 0 fail
 to_route16_wall: dropped turn tap: 3 variants, 0 fail
 to_route16_cut_tree: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (39, 12) north, reckoned on Route16 (41, 12) north
 to_lea_and_jed: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on Route16 (30, 9) north, reckoned on Route16 (30, 7) north
-== mail_glitch/plans/08-activate-and-verify.plan.json
+== glitch/mail_glitch/plans/08-activate-and-verify.plan.json
 to_4f_clerk: late warp fade: 1 variants, 0 fail
 to_4f_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_4f_clerk: warp no-op once: 1 variants, 0 fail
@@ -4394,431 +4783,77 @@ to_4f_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
 to_1f_save_spot: walk_into door-turn overshoot: 1 variants, 0 fail
-== roamer_catcher/plans/00-gastly-to-haunter.plan.json
+== rng/egg/plans/00-ditto-out.plan.json
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+== rng/egg/plans/00-parents-in.plan.json
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+to_daycare_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland (14, 20) north, reckoned on FourIsland (12, 14) north
+to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
+== rng/egg/plans/02-pond-catch-to-box.plan.json
+to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
+== rng/egg/plans/04-egg-deposit.plan.json
+to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+== rng/egg/plans/05-parents-out.plan.json
+below_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
+to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+== rng/gift/plans/00a-old-amber.plan.json
+east_of_museum_tree: dropped turn tap: 3 variants, 0 fail
+below_amber_scientist: late warp fade: 1 variants, 0 fail
+below_amber_scientist: slow fade-in after every warp: 1 variants, 0 fail
+below_amber_scientist: warp no-op once: 1 variants, 0 fail
+below_amber_scientist: warp no-op: 1 variants, 0 fail
+below_amber_scientist: dropped turn tap: 1 variants, 0 fail
+out_back_door: late warp fade: 1 variants, 0 fail
+out_back_door: slow fade-in after every warp: 1 variants, 0 fail
+out_back_door: warp no-op once: 1 variants, 0 fail
+out_back_door: warp no-op: 1 variants, 0 fail
+out_back_door: dropped turn tap: 1 variants, 0 fail
+== rng/gift/plans/00b-to-cinnabar-lab-mat.plan.json
+below_lab_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland (8, 12) north, reckoned on CinnabarIsland (8, 10) north
+below_lab_door: walk_into door-turn overshoot: 1 variants, 0 fail
+== rng/roamer_catcher/plans/00-gastly-to-haunter.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
 to_pc: warp no-op: 1 variants, 0 fail
 to_pc: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on LavenderTown_PokemonCenter_1F (11, 2) west, not the target
-== roamer_catcher/plans/01-haunter-lv100.plan.json
+== rng/roamer_catcher/plans/01-haunter-lv100.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
 to_pc: warp no-op: 1 variants, 0 fail
 to_pc: dropped turn tap: 2 variants, 0 fail
-== roaming_rng/plans/00-celio-west.plan.json
+== rng/roaming/plans/00-celio-west.plan.json
 west_of_celio: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on OneIsland_PokemonCenter_1F (15, 7) east, reckoned on OneIsland_PokemonCenter_1F (14, 6) east
-== roaming_rng/plans/00a-leave-celio.plan.json
+== rng/roaming/plans/00a-leave-celio.plan.json
 to_one_island_sailor: late warp fade: 1 variants, 0 fail
 to_one_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
 to_one_island_sailor: warp no-op once: 2 variants, 0 fail
 to_one_island_sailor: warp no-op: 2 variants, 0 fail
 to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== roaming_rng/plans/04-back-to-celio.plan.json
+== rng/roaming/plans/04-back-to-celio.plan.json
 to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 below_celio: late warp fade: 1 variants, 0 fail
 below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 2 variants, 0 fail
 below_celio: warp no-op: 2 variants, 0 fail
 below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
-== sevii_story/plans/01-to-one-island.plan.json
-to_bill: late warp fade: 1 variants, 0 fail
-to_bill: slow fade-in after every warp: 1 variants, 0 fail
-to_bill: warp no-op once: 1 variants, 0 fail
-to_bill: warp no-op: 1 variants, 0 fail
-to_bill: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland_PokemonCenter_1F (9, 5) east, reckoned on CinnabarIsland_PokemonCenter_1F (10, 5) east
-== sevii_story/plans/02-to-two-island.plan.json
-to_harbor_sailor: late warp fade: 1 variants, 0 fail
-to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_harbor_sailor: warp no-op once: 2 variants, 0 fail
-to_harbor_sailor: warp no-op: 2 variants, 0 fail
-to_harbor_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_game_corner: late warp fade: 1 variants, 0 fail
-to_game_corner: slow fade-in after every warp: 1 variants, 0 fail
-to_game_corner: warp no-op once: 1 variants, 0 fail
-to_game_corner: warp no-op: 1 variants, 0 fail
-to_game_corner: dropped turn tap: 4 variants, 0 fail
-== sevii_story/plans/03-to-three-island.plan.json
-into_game_corner: late warp fade: 1 variants, 0 fail
-into_game_corner: slow fade-in after every warp: 1 variants, 0 fail
-into_game_corner: warp no-op once: 1 variants, 0 fail
-into_game_corner: warp no-op: 1 variants, 0 fail
-into_game_corner: dropped turn tap: 1 variants, 0 fail
-to_harbor_sailor: late warp fade: 1 variants, 0 fail
-to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_harbor_sailor: warp no-op once: 2 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_harbor_sailor: warp no-op: 2 variants, 0 fail
-to_harbor_sailor: dropped turn tap: 4 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== sevii_story/plans/04-three-island-bikers.plan.json
-below_bikers: late warp fade: 1 variants, 0 fail
-below_bikers: slow fade-in after every warp: 1 variants, 0 fail
-below_bikers: warp no-op once: 1 variants, 0 fail
-below_bikers: warp no-op: 1 variants, 0 fail
-below_bikers: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on ThreeIsland (10, 28) north, reckoned on ThreeIsland (8, 28) north
-below_bikers: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (ThreeIsland_Port -> ThreeIsland): FAILED: on ThreeIsland (8, 30) north, reckoned on ThreeIsland (8, 28) north
-== sevii_story/plans/05-berry-forest.plan.json
-to_nurse: late warp fade: 1 variants, 0 fail
-to_nurse: slow fade-in after every warp: 1 variants, 0 fail
-to_nurse: warp no-op once: 1 variants, 0 fail
-to_nurse: warp no-op: 1 variants, 0 fail
-to_nurse: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-over_bond_bridge: wild battle: 12 variants, 1 fail; first: wild step 10 (ThreeIsland_BondBridge (76, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-over_bond_bridge: wild battle, flash missed: 12 variants, 0 fail
-over_bond_bridge: late warp fade: 1 variants, 0 fail
-over_bond_bridge: slow fade-in after every warp: 1 variants, 0 fail
-over_bond_bridge: warp no-op once: 2 variants, 0 fail
-over_bond_bridge: warp no-op: 2 variants, 0 fail
-over_bond_bridge: dropped turn tap: 11 variants, 6 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-over_bond_bridge: wild battle, flash seen late: 7 variants, 0 fail
-over_bond_bridge: wild battle seen after a hold to a wall: 4 variants, 0 fail
-over_bond_bridge: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (ThreeIsland -> ThreeIsland_BondBridge): FAILED: walk_blocked: 0 of 8 tiles walked west after 6 holds again: something stands in the way.
-pace_west: dropped turn tap: 1 variants, 0 fail
-pace_east: dropped turn tap: 1 variants, 0 fail
-pace_west_again: dropped turn tap: 1 variants, 0 fail
-pace_east_again: dropped turn tap: 1 variants, 0 fail
-to_lostelle: wild battle: 17 variants, 0 fail
-to_lostelle: wild battle, flash missed: 17 variants, 5 fail; first: wild step 34 (ThreeIsland_BerryForest (10, 23)): FAILED: walk_uncounted: east 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_lostelle: dropped turn tap: 10 variants, 4 fail; first: turn tap 13: FAILED: on ThreeIsland_BerryForest (39, 29) north, reckoned on ThreeIsland_BerryForest (4, 9) north
-to_lostelle: wild battle, flash seen late: 9 variants, 1 fail; first: wild step 37 (ThreeIsland_BerryForest (19, 23)): FAILED: on ThreeIsland_BerryForest (9, 13) north, reckoned on ThreeIsland_BerryForest (4, 9) north
-to_lostelle: wild battle seen after a hold to a wall: 2 variants, 0 fail
-== sevii_story/plans/06-back-to-cinnabar.plan.json
-to_lostelles_father: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on TwoIsland_JoyfulGameCorner (6, 6) north, reckoned on TwoIsland_JoyfulGameCorner (5, 6) north
-to_harbor_sailor: late warp fade: 1 variants, 0 fail
-to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_harbor_sailor: warp no-op once: 2 variants, 0 fail
-to_harbor_sailor: warp no-op: 2 variants, 0 fail
-to_harbor_sailor: dropped turn tap: 4 variants, 0 fail
-to_center_west_of_trigger: late warp fade: 1 variants, 0 fail
-to_center_west_of_trigger: slow fade-in after every warp: 1 variants, 0 fail
-to_center_west_of_trigger: warp no-op once: 2 variants, 0 fail
-to_center_west_of_trigger: warp no-op: 2 variants, 0 fail
-to_center_west_of_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (10, 7) east, reckoned on OneIsland_PokemonCenter_1F (11, 7) east
-== sevii_story/plans/07-celio-asks-for-ruby.plan.json
-to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
-below_celio: late warp fade: 1 variants, 0 fail
-below_celio: slow fade-in after every warp: 1 variants, 0 fail
-below_celio: warp no-op once: 2 variants, 0 fail
-below_celio: warp no-op: 2 variants, 0 fail
-below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
-== sevii_story/plans/08-mt-ember-rockets.plan.json
-to_kindle_south_shore: late warp fade: 1 variants, 0 fail
-to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
-to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
-to_kindle_south_shore: warp no-op: 1 variants, 0 fail
-to_kindle_south_shore: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
-to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_uncounted: north 24: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
-to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
-to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
-to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
-below_password_row: late warp fade: 1 variants, 0 fail
-below_password_row: slow fade-in after every warp: 1 variants, 0 fail
-below_password_row: warp no-op once: 1 variants, 0 fail
-below_password_row: warp no-op: 1 variants, 0 fail
-below_password_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on MtEmber_Exterior (38, 46) north, reckoned on MtEmber_Exterior (38, 44) north
-below_grunt_right: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (42, 42) north, reckoned on MtEmber_Exterior (42, 41) north
-below_grunt_left: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (42, 41) north, reckoned on MtEmber_Exterior (41, 41) north
-into_ruby_path: wild battle: 1 variants, 0 fail
-into_ruby_path: wild battle, flash missed: 1 variants, 0 fail
-into_ruby_path: late warp fade: 1 variants, 0 fail
-into_ruby_path: slow fade-in after every warp: 1 variants, 0 fail
-into_ruby_path: warp no-op once: 1 variants, 0 fail
-into_ruby_path: warp no-op: 1 variants, 0 fail
-into_ruby_path: dropped turn tap: 2 variants, 0 fail
-into_ruby_path: wild battle, flash seen late: 1 variants, 0 fail
-== sevii_story/plans/09-ruby-path.plan.json
-to_b2f_boulder: wild battle: 26 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b2f_boulder: wild battle, flash missed: 26 variants, 4 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 15)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_b2f_boulder: late warp fade: 1 variants, 0 fail
-to_b2f_boulder: slow fade-in after every warp: 1 variants, 0 fail
-to_b2f_boulder: warp no-op once: 2 variants, 0 fail
-to_b2f_boulder: warp no-op: 2 variants, 0 fail
-to_b2f_boulder: dropped turn tap: 6 variants, 1 fail; first: turn tap 15: FAILED: on MtEmber_RubyPath_B2F (7, 3) east, reckoned on MtEmber_RubyPath_B2F (8, 3) east
-to_b2f_boulder: wild battle, flash seen late: 14 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b2f_boulder: wild battle seen after a hold to a wall: 12 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-west_of_b2f_second: wild battle: 2 variants, 0 fail
-west_of_b2f_second: wild battle, flash missed: 2 variants, 0 fail
-west_of_b2f_second: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_RubyPath_B2F (10, 5) east, reckoned on MtEmber_RubyPath_B2F (11, 5) east
-west_of_b2f_second: wild battle, flash seen late: 2 variants, 0 fail
-west_of_b2f_second: wild battle seen after a hold to a wall: 1 variants, 0 fail
-below_b2f_third: wild battle: 2 variants, 1 fail; first: wild step 1 (MtEmber_RubyPath_B2F (12, 4)): FAILED: on MtEmber_RubyPath_B2F (12, 4) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
-below_b2f_third: wild battle, flash missed: 2 variants, 0 fail
-below_b2f_third: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B2F (12, 5) north, reckoned on MtEmber_RubyPath_B2F (12, 3) north
-below_b2f_third: wild battle, flash seen late: 2 variants, 0 fail
-below_b2f_third: wild battle seen after a hold to a wall: 1 variants, 0 fail
-to_b3f_boulder: wild battle: 7 variants, 0 fail
-to_b3f_boulder: wild battle, flash missed: 7 variants, 0 fail
-to_b3f_boulder: late warp fade: 1 variants, 0 fail
-to_b3f_boulder: slow fade-in after every warp: 1 variants, 0 fail
-to_b3f_boulder: warp no-op once: 1 variants, 0 fail
-to_b3f_boulder: warp no-op: 1 variants, 0 fail
-to_b3f_boulder: dropped turn tap: 4 variants, 1 fail; first: turn tap 8: FAILED: on MtEmber_RubyPath_B3F (9, 4) north, not the target
-to_b3f_boulder: wild battle, flash seen late: 4 variants, 0 fail
-to_b3f_boulder: wild battle seen after a hold to a wall: 4 variants, 0 fail
-above_b3f_first: wild battle: 2 variants, 0 fail
-above_b3f_first: wild battle, flash missed: 2 variants, 0 fail
-above_b3f_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on MtEmber_RubyPath_B3F (10, 4) south, reckoned on MtEmber_RubyPath_B3F (11, 3) south
-above_b3f_first: wild battle, flash seen late: 2 variants, 0 fail
-east_of_b3f_row13: wild battle: 8 variants, 0 fail
-east_of_b3f_row13: wild battle, flash missed: 8 variants, 2 fail; first: wild step 16 (MtEmber_RubyPath_B3F (19, 10)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-east_of_b3f_row13: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on MtEmber_RubyPath_B3F (18, 13) west, reckoned on MtEmber_RubyPath_B3F (16, 13) west
-east_of_b3f_row13: wild battle, flash seen late: 5 variants, 0 fail
-east_of_b3f_row13: wild battle seen after a hold to a wall: 4 variants, 0 fail
-to_ruby: wild battle: 3 variants, 0 fail
-to_ruby: wild battle, flash missed: 3 variants, 2 fail; first: wild step 4 (MtEmber_RubyPath_B3F (5, 16)): FAILED: a violation on the way: the D-pad held south into a battle.
-to_ruby: late warp fade: 1 variants, 0 fail
-to_ruby: slow fade-in after every warp: 1 variants, 0 fail
-to_ruby: warp no-op once: 2 variants, 0 fail
-to_ruby: warp no-op: 2 variants, 0 fail
-to_ruby: dropped turn tap: 3 variants, 0 fail
-to_ruby: wild battle, flash seen late: 2 variants, 0 fail
-== sevii_story/plans/10-rainbow-pass.plan.json
-below_celio: late warp fade: 1 variants, 0 fail
-below_celio: slow fade-in after every warp: 1 variants, 0 fail
-below_celio: warp no-op once: 1 variants, 0 fail
-below_celio: warp no-op: 1 variants, 0 fail
-below_celio: dropped turn tap: 2 variants, 0 fail
-== sevii_story/plans/11-to-four-island.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
-south_past_woman: dropped turn tap: 1 variants, 0 fail
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
-== sevii_story/plans/12-icefall-hm07.plan.json
-onto_four_island: late warp fade: 1 variants, 0 fail
-onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
-onto_four_island: warp no-op once: 1 variants, 0 fail
-onto_four_island: warp no-op: 1 variants, 0 fail
-onto_four_island: dropped turn tap: 1 variants, 0 fail
-to_east_shore: dropped turn tap: 4 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland (11, 19) north, reckoned on FourIsland (39, 23) north
-into_icefall_cave: wild battle: 4 variants, 0 fail
-into_icefall_cave: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (FourIsland (38, 16)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-into_icefall_cave: late warp fade: 1 variants, 0 fail
-into_icefall_cave: slow fade-in after every warp: 1 variants, 0 fail
-into_icefall_cave: warp no-op once: 1 variants, 0 fail
-into_icefall_cave: warp no-op: 1 variants, 0 fail
-into_icefall_cave: dropped turn tap: 2 variants, 0 fail
-into_icefall_cave: wild battle, flash seen late: 3 variants, 0 fail
-into_icefall_cave: wild battle seen after a hold to a wall: 1 variants, 0 fail
-below_top_thin_ice: wild battle: 11 variants, 1 fail; first: wild step 16 (FourIsland_IcefallCave_1F (7, 17)): FAILED: on FourIsland_IcefallCave_1F (4, 14) north, reckoned on FourIsland_IcefallCave_1F (8, 4) north
-below_top_thin_ice: wild battle, flash missed: 11 variants, 1 fail; first: wild step 22 (FourIsland_IcefallCave_1F (8, 11)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-below_top_thin_ice: late warp fade: 1 variants, 0 fail
-below_top_thin_ice: slow fade-in after every warp: 1 variants, 0 fail
-below_top_thin_ice: warp no-op once: 1 variants, 0 fail
-below_top_thin_ice: warp no-op: 1 variants, 0 fail
-below_top_thin_ice: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-below_top_thin_ice: wild battle, flash seen late: 6 variants, 0 fail
-below_top_thin_ice: wild battle seen after a hold to a wall: 2 variants, 0 fail
-above_east_thin_ice: wild battle: 5 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_1F (13, 3)): FAILED: on FourIsland_IcefallCave_1F (15, 5) south, reckoned on FourIsland_IcefallCave_1F (16, 8) south
-above_east_thin_ice: wild battle, flash missed: 5 variants, 1 fail; first: wild step 1 (FourIsland_IcefallCave_B1F (9, 3)): FAILED: a violation on the way: the D-pad held east into a battle.
-above_east_thin_ice: late warp fade: 1 variants, 0 fail
-above_east_thin_ice: slow fade-in after every warp: 1 variants, 0 fail
-above_east_thin_ice: warp no-op once: 1 variants, 0 fail
-above_east_thin_ice: warp no-op: 1 variants, 0 fail
-above_east_thin_ice: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland_IcefallCave_1F (16, 7) south, reckoned on FourIsland_IcefallCave_1F (16, 8) south
-above_east_thin_ice: wild battle, flash seen late: 3 variants, 0 fail
-above_east_thin_ice: wild battle seen after a hold to a wall: 2 variants, 0 fail
-beside_hm07: wild battle: 3 variants, 0 fail
-beside_hm07: wild battle, flash missed: 3 variants, 1 fail; first: wild step 4 (FourIsland_IcefallCave_B1F (16, 16)): FAILED: a violation on the way: the D-pad held west into a battle.
-beside_hm07: late warp fade: 1 variants, 0 fail
-beside_hm07: slow fade-in after every warp: 1 variants, 0 fail
-beside_hm07: warp no-op once: 1 variants, 0 fail
-beside_hm07: warp no-op: 1 variants, 0 fail
-beside_hm07: dropped turn tap: 3 variants, 0 fail
-beside_hm07: wild battle, flash seen late: 2 variants, 0 fail
-beside_hm07: wild battle seen after a hold to a wall: 2 variants, 0 fail
-== sevii_story/plans/14-icefall-lorelei.plan.json
-slide_to_west_wall: wild battle: 4 variants, 0 fail
-slide_to_west_wall: wild battle, flash missed: 4 variants, 0 fail
-slide_to_west_wall: dropped turn tap: 2 variants, 0 fail
-slide_to_west_wall: wild battle, flash seen late: 3 variants, 0 fail
-to_entrance_bank: wild battle: 2 variants, 0 fail
-to_entrance_bank: wild battle, flash missed: 2 variants, 0 fail
-to_entrance_bank: late warp fade: 1 variants, 0 fail
-to_entrance_bank: slow fade-in after every warp: 1 variants, 0 fail
-to_entrance_bank: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_entrance_bank: warp no-op: 1 variants, 0 fail
-to_entrance_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_entrance_bank: wild battle, flash seen late: 2 variants, 0 fail
-to_entrance_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
-below_falls: wild battle: 3 variants, 0 fail
-below_falls: wild battle, flash missed: 3 variants, 0 fail
-below_falls: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_IcefallCave_Entrance (17, 22) north, reckoned on FourIsland_IcefallCave_Entrance (17, 21) north
-below_falls: wild battle, flash seen late: 2 variants, 0 fail
-below_lorelei_row: wild battle: 7 variants, 0 fail
-below_lorelei_row: wild battle, flash missed: 7 variants, 1 fail; first: wild step 13 (FourIsland_IcefallCave_Entrance (9, 8)): FAILED: a violation on the way: the D-pad held north into a battle.
-below_lorelei_row: late warp fade: 1 variants, 0 fail
-below_lorelei_row: slow fade-in after every warp: 1 variants, 0 fail
-below_lorelei_row: warp no-op once: 2 variants, 0 fail
-below_lorelei_row: warp no-op: 2 variants, 0 fail
-below_lorelei_row: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-below_lorelei_row: wild battle, flash seen late: 4 variants, 0 fail
-== sevii_story/plans/15a-to-six-island.plan.json
-to_four_island_sailor: late warp fade: 1 variants, 0 fail
-to_four_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_four_island_sailor: warp no-op once: 1 variants, 0 fail
-to_four_island_sailor: warp no-op: 1 variants, 0 fail
-to_four_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== sevii_story/plans/15b-water-path.plan.json
-to_water_path_end: wild battle: 6 variants, 0 fail
-to_water_path_end: wild battle, flash missed: 6 variants, 1 fail; first: wild step 15 (SixIsland_WaterPath (16, 74)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_water_path_end: late warp fade: 1 variants, 0 fail
-to_water_path_end: slow fade-in after every warp: 1 variants, 0 fail
-to_water_path_end: warp no-op once: 1 variants, 0 fail
-to_water_path_end: warp no-op: 1 variants, 0 fail
-to_water_path_end: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: on SixIsland_WaterPath (9, 67) west, reckoned on SixIsland_WaterPath (3, 91) west
-to_water_path_end: wild battle, flash seen late: 4 variants, 0 fail
-== sevii_story/plans/15c-ruin-valley-door.plan.json
-to_ruin_valley_east_wall: wild battle: 3 variants, 0 fail
-to_ruin_valley_east_wall: wild battle, flash missed: 3 variants, 0 fail
-to_ruin_valley_east_wall: wild battle, flash seen late: 2 variants, 0 fail
-to_ruin_valley_east_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
-grass_north_wall: wild battle: 3 variants, 0 fail
-grass_north_wall: wild battle, flash missed: 3 variants, 0 fail
-grass_north_wall: dropped turn tap: 1 variants, 0 fail
-grass_north_wall: wild battle, flash seen late: 2 variants, 0 fail
-grass_north_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
-grass_west_wall: wild battle: 7 variants, 0 fail
-grass_west_wall: wild battle, flash missed: 7 variants, 0 fail
-grass_west_wall: dropped turn tap: 1 variants, 0 fail
-grass_west_wall: wild battle, flash seen late: 4 variants, 0 fail
-grass_west_wall: wild battle seen after a hold to a wall: 1 variants, 0 fail
-west_column_south: wild battle: 5 variants, 0 fail
-west_column_south: wild battle, flash missed: 5 variants, 0 fail
-west_column_south: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (11, 9) south, reckoned on SixIsland_RuinValley (7, 24) south
-west_column_south: wild battle, flash seen late: 3 variants, 0 fail
-west_column_south: wild battle seen after a hold to a wall: 1 variants, 0 fail
-up_the_west_stairs: wild battle: 7 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
-up_the_west_stairs: wild battle, flash missed: 7 variants, 2 fail; first: wild step 4 (SixIsland_RuinValley (12, 25)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-up_the_west_stairs: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on SixIsland_RuinValley (13, 29) north, reckoned on SixIsland_RuinValley (15, 19) north
-up_the_west_stairs: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
-up_the_west_stairs: wild battle seen after a hold to a wall: 1 variants, 0 fail
-plateau_east_wall: wild battle: 5 variants, 0 fail
-plateau_east_wall: wild battle, flash missed: 5 variants, 0 fail
-plateau_east_wall: dropped turn tap: 2 variants, 0 fail
-plateau_east_wall: wild battle, flash seen late: 3 variants, 0 fail
-plateau_east_wall: wild battle seen after a hold to a wall: 2 variants, 0 fail
-down_column_32: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (29, 16) south, reckoned on SixIsland_RuinValley (32, 25) south
-below_dotted_hole_door: wild battle: 2 variants, 0 fail
-below_dotted_hole_door: wild battle, flash missed: 2 variants, 0 fail
-below_dotted_hole_door: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on SixIsland_RuinValley (31, 25) north, reckoned on SixIsland_RuinValley (24, 25) north
-below_dotted_hole_door: wild battle, flash seen late: 2 variants, 0 fail
-below_dotted_hole_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 6: FAILED: on SixIsland_DottedHole_1F (6, 9) north, reckoned on SixIsland_RuinValley (24, 25) north
-== sevii_story/plans/15d-dotted-hole.plan.json
-below_sapphire: late warp fade: 1 variants, 0 fail
-below_sapphire: slow fade-in after every warp: 1 variants, 0 fail
-below_sapphire: warp no-op once: 6 variants, 0 fail
-below_sapphire: warp no-op: 6 variants, 0 fail
-below_sapphire: dropped turn tap: 4 variants, 0 fail
-== sevii_story/plans/16a-to-five-island.plan.json
-to_six_island_sailor: late warp fade: 1 variants, 0 fail
-to_six_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_six_island_sailor: warp no-op once: 1 variants, 0 fail
-to_six_island_sailor: warp no-op: 1 variants, 0 fail
-to_nurse: late warp fade: 1 variants, 0 fail
-to_nurse: slow fade-in after every warp: 1 variants, 0 fail
-to_nurse: warp no-op once: 2 variants, 0 fail
-to_nurse: warp no-op: 2 variants, 0 fail
-to_nurse: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-== sevii_story/plans/16b-meadow-warehouse-door.plan.json
-below_warehouse_door: wild battle: 11 variants, 0 fail
-below_warehouse_door: wild battle, flash missed: 11 variants, 0 fail
-below_warehouse_door: late warp fade: 1 variants, 0 fail
-below_warehouse_door: slow fade-in after every warp: 1 variants, 0 fail
-below_warehouse_door: warp no-op once: 1 variants, 0 fail
-below_warehouse_door: warp no-op: 1 variants, 0 fail
-below_warehouse_door: dropped turn tap: 7 variants, 4 fail; first: turn tap 4: FAILED: on FiveIsland_Meadow (0, 11) north, reckoned on FiveIsland_Meadow (12, 22) north
-below_warehouse_door: wild battle, flash seen late: 6 variants, 0 fail
-below_warehouse_door: wild battle seen after a hold to a wall: 3 variants, 0 fail
-below_warehouse_door: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland -> FiveIsland_Meadow): FAILED: walk_blocked: 0 of 1 tiles walked north after 6 holds again: something stands in the way.
-below_warehouse_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 17: FAILED: on FiveIsland_RocketWarehouse (24, 25) north, reckoned on FiveIsland_Meadow (12, 22) north
-== sevii_story/plans/16d-warehouse-gideon.plan.json
-before_admin_line: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on FiveIsland_RocketWarehouse (22, 16) east, reckoned on FiveIsland_RocketWarehouse (23, 16) east
-below_admin_m: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FiveIsland_RocketWarehouse (25, 13) north, reckoned on FiveIsland_RocketWarehouse (25, 12) north
-below_gideon: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FiveIsland_RocketWarehouse (27, 5) east, not the target
-== sevii_story/plans/17a-to-celio-with-sapphire.plan.json
-meadow_south_shore: wild battle: 2 variants, 0 fail
-meadow_south_shore: wild battle, flash missed: 2 variants, 0 fail
-meadow_south_shore: wild battle, flash seen late: 2 variants, 0 fail
-meadow_south_shore: wild battle seen after a hold to a wall: 1 variants, 0 fail
-meadow_south_shore: unwatched trainer sightline: 1 variants, 1 fail; first: step 5 (FiveIsland_Meadow (12, 27)): FAILED: seen by rocket_m at FiveIsland_Meadow (11, 27)
-to_five_island_sailor: wild battle: 10 variants, 0 fail
-to_five_island_sailor: wild battle, flash missed: 10 variants, 1 fail; first: wild step 4 (FiveIsland_Meadow (19, 23)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_five_island_sailor: late warp fade: 1 variants, 0 fail
-to_five_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_five_island_sailor: warp no-op once: 1 variants, 0 fail
-to_five_island_sailor: warp no-op: 1 variants, 0 fail
-to_five_island_sailor: dropped turn tap: 6 variants, 1 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_five_island_sailor: wild battle, flash seen late: 6 variants, 0 fail
-to_five_island_sailor: wild battle seen after a hold to a wall: 4 variants, 0 fail
-to_five_island_sailor: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland_Meadow -> FiveIsland): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_five_island_sailor: unwatched trainer sightline: 1 variants, 1 fail; first: step 23 (FiveIsland_Meadow (19, 20)): FAILED: seen by rocket_f at FiveIsland_Meadow (18, 18)
-below_celio: late warp fade: 1 variants, 0 fail
-below_celio: slow fade-in after every warp: 1 variants, 0 fail
-below_celio: warp no-op once: 2 variants, 0 fail
-below_celio: warp no-op: 2 variants, 0 fail
-below_celio: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (14, 6) north, reckoned on OneIsland_PokemonCenter_1F (15, 7) north
-== sevii_story/plans/18a-to-cerulean-cave.plan.json
-to_one_island_sailor: late warp fade: 1 variants, 0 fail
-to_one_island_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_one_island_sailor: warp no-op once: 2 variants, 0 fail
-to_one_island_sailor: warp no-op: 2 variants, 0 fail
-to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_nurse: late warp fade: 1 variants, 0 fail
-to_nurse: slow fade-in after every warp: 1 variants, 0 fail
-to_nurse: warp no-op once: 1 variants, 0 fail
-to_nurse: warp no-op: 1 variants, 0 fail
-to_nurse: dropped turn tap: 1 variants, 0 fail
-route24_bank: late warp fade: 1 variants, 0 fail
-route24_bank: slow fade-in after every warp: 1 variants, 0 fail
-route24_bank: warp no-op once: 1 variants, 0 fail
-route24_bank: warp no-op: 1 variants, 0 fail
-route24_bank: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (18, 12) south, reckoned on Route24 (8, 15) south
-route24_bank: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: walk_short: west 3: the screen moved 1 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
-route24_bank: unwatched trainer sightline: 1 variants, 1 fail; first: step 60 (Route24 (11, 31)): FAILED: seen by bug_catcher at Route24 (12, 31)
-beside_guard_tile: wild battle: 19 variants, 1 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: on CeruleanCity (4, 12) west, reckoned on CeruleanCity (2, 13) west
-beside_guard_tile: wild battle, flash missed: 19 variants, 3 fail; first: wild step 46 (CeruleanCity (4, 6)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-beside_guard_tile: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (3, 13) west, reckoned on CeruleanCity (2, 13) west
-beside_guard_tile: wild battle, flash seen late: 10 variants, 0 fail
-beside_guard_tile: wild battle seen after a hold to a wall: 2 variants, 0 fail
-into_cave_mouth: late warp fade: 1 variants, 0 fail
-into_cave_mouth: slow fade-in after every warp: 1 variants, 0 fail
-into_cave_mouth: warp no-op once: 1 variants, 0 fail
-into_cave_mouth: warp no-op: 1 variants, 0 fail
-into_cave_mouth: dropped turn tap: 1 variants, 0 fail
-== sevii_story/plans/18b-mewtwo-front.plan.json
-onto_1f_bank: wild battle: 5 variants, 0 fail
-onto_1f_bank: wild battle, flash missed: 5 variants, 0 fail
-onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_1F (34, 13) north, reckoned on CeruleanCave_1F (36, 13) north
-onto_1f_bank: wild battle, flash seen late: 3 variants, 0 fail
-onto_1f_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
-to_b1f_stairs: wild battle: 64 variants, 3 fail; first: wild step 49 (CeruleanCave_1F (11, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b1f_stairs: wild battle, flash missed: 64 variants, 7 fail; first: wild step 61 (CeruleanCave_1F (15, 17)): FAILED: walk_uncounted: east 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_b1f_stairs: late warp fade: 1 variants, 0 fail
-to_b1f_stairs: slow fade-in after every warp: 1 variants, 0 fail
-to_b1f_stairs: warp no-op once: 3 variants, 0 fail
-to_b1f_stairs: warp no-op: 3 variants, 0 fail
-to_b1f_stairs: dropped turn tap: 14 variants, 8 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b1f_stairs: wild battle, flash seen late: 33 variants, 1 fail; first: wild step 73 (CeruleanCave_1F (27, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b1f_stairs: wild battle seen after a hold to a wall: 22 variants, 0 fail
-to_b1f_stairs: repel budget: 3 unrepelled wild steps (first: CeruleanCave_B1F (13, 3))
-to_b1f_bank: wild battle: 30 variants, 4 fail; first: wild step 7 (CeruleanCave_B1F (18, 3)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
-to_b1f_bank: wild battle, flash missed: 30 variants, 5 fail; first: wild step 31 (CeruleanCave_B1F (33, 10)): FAILED: walk_uncounted: south 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-to_b1f_bank: dropped turn tap: 8 variants, 3 fail; first: turn tap 7: FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
-to_b1f_bank: wild battle, flash seen late: 16 variants, 2 fail; first: wild step 37 (CeruleanCave_B1F (33, 16)): FAILED: walk_blocked: 0 of 3 tiles walked west after 6 holds again: something stands in the way.
-to_b1f_bank: wild battle seen after a hold to a wall: 11 variants, 0 fail
-below_mewtwo: wild battle: 6 variants, 0 fail
-below_mewtwo: wild battle, flash missed: 6 variants, 0 fail
-below_mewtwo: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeruleanCave_B1F (9, 16) north, reckoned on CeruleanCave_B1F (7, 13) north
-below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
-below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
+== rng/wild/plans/01-route10-grass.plan.json
+to_grass: wild battle: 2 variants, 0 fail
+to_grass: wild battle, flash missed: 2 variants, 0 fail
+to_grass: late warp fade: 1 variants, 0 fail
+to_grass: slow fade-in after every warp: 1 variants, 0 fail
+to_grass: warp no-op once: 1 variants, 0 fail
+to_grass: warp no-op: 1 variants, 0 fail
+to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
+to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == supplies/plans/00-sail-home-from-sevii.plan.json
 to_harbor: late warp fade: 1 variants, 0 fail
 to_harbor: slow fade-in after every warp: 1 variants, 0 fail
@@ -4876,41 +4911,6 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== tyrogue_evolution/plans/01-buy-vitamins.plan.json
-to_clerk: late warp fade: 1 variants, 0 fail
-to_clerk: slow fade-in after every warp: 1 variants, 0 fail
-to_clerk: warp no-op once: 1 variants, 0 fail
-to_clerk: warp no-op: 1 variants, 0 fail
-to_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
-to_clerk.walk: dropped turn tap: 1 variants, 0 fail
-outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
-outside: walk_into door-turn overshoot: 1 variants, 0 fail
-outside.walk: late warp fade: 1 variants, 0 fail
-outside.walk: slow fade-in after every warp: 1 variants, 0 fail
-outside.walk: warp no-op once: 1 variants, 0 fail
-outside.walk: warp no-op: 1 variants, 0 fail
-outside.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== tyrogue_evolution/plans/02-evolve-tyrogue.plan.json
-to_pc: late warp fade: 1 variants, 0 fail
-to_pc: slow fade-in after every warp: 1 variants, 0 fail
-to_pc: warp no-op once: 1 variants, 0 fail
-to_pc: warp no-op: 1 variants, 0 fail
-to_pc: dropped turn tap: 2 variants, 0 fail
-outside: late warp fade: 1 variants, 0 fail
-outside: slow fade-in after every warp: 1 variants, 0 fail
-outside: warp no-op once: 1 variants, 0 fail
-outside: warp no-op: 1 variants, 0 fail
-outside: dropped turn tap: 2 variants, 0 fail
-== wild_rng/plans/01-route10-grass.plan.json
-to_grass: wild battle: 2 variants, 0 fail
-to_grass: wild battle, flash missed: 2 variants, 0 fail
-to_grass: late warp fade: 1 variants, 0 fail
-to_grass: slow fade-in after every warp: 1 variants, 0 fail
-to_grass: warp no-op once: 1 variants, 0 fail
-to_grass: warp no-op: 1 variants, 0 fail
-to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
-to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 2163 variants, 163 fail, on 93 route events
 == wild battle, flash missed: 2163 variants, 399 fail, on 105 route events
 == late warp fade: 560 variants, 0 fail, on 0 route events

@@ -109,7 +109,7 @@ let program
     ~description:
       "Hatches a shiny Day Care egg on Four Island by timing the game's random \
        numbers."
-    ~dir:"egg_rng" ~backends:[ Mgba; Switch ]
+    ~dir:"rng/egg" ~backends:[ Mgba; Switch ]
     ~options:
       (Frlg_actions.Egg_targets.parent_declared
      :: Frlg_actions.Egg_targets.species_declared

@@ -5,7 +5,7 @@ Balls via `static_rng`, starting from anywhere outdoors.
 
 Status: both caught on console B on 2026-12-10 with these plans (Ho-Oh in run
 `2026-12-10-04-ho-oh-testing-4`, 29 balls; Lugia in `2026-12-10-06-lugia-testing-4`, 110 balls).
-The plans live in `src/games/pokemon/frlg/programs/legendaries/plans/` (`frlg.legendaries`, 40-46; they were `navel_rock/` 00-06):
+The plans live in `src/games/pokemon/frlg/programs/dex/legendaries/plans/` (`frlg.legendaries`, 40-46; they were `navel_rock/` 00-06):
 
 - `40-to-navel-rock` (anywhere outdoors -> Fly to `VermilionCity` -> pier sailor -> Seagallop to `NavelRock_Harbor` `(8, 5)`)
 - `41-ho-oh-front` (`NavelRock_Harbor` -> `NavelRock_Fork` -> Summit Path -> `NavelRock_Summit` `(9, 13)` north, saved)

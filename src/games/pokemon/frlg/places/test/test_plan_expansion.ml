@@ -377,19 +377,19 @@ let () =
       [] (verify_plan_routes plan)
   in
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/05-growlithe.plan.json"
+    "src/games/pokemon/frlg/programs/dex/collection/plans/05-growlithe.plan.json"
     ~expected_id:"05-growlithe" ~expected_events:11 ~expected_town:"CeladonCity"
     ~catch_index:3 ~expected_species:"growlithe";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/06-oddish.plan.json"
+    "src/games/pokemon/frlg/programs/dex/collection/plans/06-oddish.plan.json"
     ~expected_id:"06-oddish" ~expected_events:11 ~expected_town:"SaffronCity"
     ~catch_index:3 ~expected_species:"oddish";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/07-psyduck.plan.json"
+    "src/games/pokemon/frlg/programs/dex/collection/plans/07-psyduck.plan.json"
     ~expected_id:"07-psyduck" ~expected_events:13 ~expected_town:"ViridianCity"
     ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shellder.plan.json"
+    "src/games/pokemon/frlg/programs/dex/collection/plans/09-shellder.plan.json"
     ~expected_id:"09-shellder" ~expected_events:12
     ~expected_town:"VermilionCity" ~catch_index:4 ~expected_species:"shellder";
   let dex_plan rel =
@@ -397,7 +397,7 @@ let () =
       (Frlg_checkpoints.Plan_file.load
          (Option.get (Repo_io.Repo_files.locate rel)))
   in
-  let dir = "src/games/pokemon/frlg/programs/dex_collection/plans/" in
+  let dir = "src/games/pokemon/frlg/programs/dex/collection/plans/" in
   let to_counter = dex_plan (dir ^ "10-0-scyther-to-counter.plan.json") in
   let claim = dex_plan (dir ^ "10-scyther.plan.json") in
   check_eq ~show:string_of_int "10-0-scyther-to-counter expands to 2 events" 2

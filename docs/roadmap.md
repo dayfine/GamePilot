@@ -9,7 +9,7 @@ section 13 (R1-R20). This file says what is built in what order. Mark each item 
 | Item | Where | Done when |
 |---|---|---|
 | Layout and naming (R16, R17) | `src/` | #5 merged |
-| PokemonSimulation submodule, `mg-*` plans copied (R18) | `third_party/`, `games/pokemon/frlg/programs/mail_glitch/plans/` | #6 merged |
+| PokemonSimulation submodule, `mg-*` plans copied (R18) | `third_party/`, `games/pokemon/frlg/programs/glitch/mail_glitch/plans/` | #6 merged |
 | **OCaml linters** (see below) | `dev/lint/` | run in `dune test` and CI before any large port lands |
 | Contract v1.1: load counter in `frame`, method in responses, probe kind in results; replay checks every recorded request was sent | `protocol/`, `daemon/`, `src/base/wire`, `src/core/replay` | both sides pass the golden files; PoC passes live again |
 
