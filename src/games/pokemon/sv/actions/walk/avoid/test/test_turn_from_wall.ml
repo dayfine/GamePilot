@@ -400,12 +400,11 @@ let test_no_long_turn_toward_an_edge _ =
     (held_between (Some Drop) (Some River))
     (turns_are (shortened right_left_right))
 
-(* Each turn as long as if there were no fall. *)
 let test_away_from_a_fall_on_one_side _ =
-  let once deg = turns_are [ (1000., deg); (7600., 0.) ] in
-  assert_that (held_between (Some River) None) (once 120.);
-  assert_that (held_between (Some Drop) (Some Fence)) (once 120.);
-  assert_that (held_between None (Some Drop)) (once (-120.))
+  let held = held_between ~held_ms:held_in_two_turns_ms in
+  assert_that (held (Some River) None) (turns_are always_right);
+  assert_that (held (Some Drop) (Some Fence)) (turns_are always_right);
+  assert_that (held None (Some Drop)) (turns_are always_left)
 
 let () =
   run_test_tt_main

@@ -45,22 +45,27 @@ let longest = 3
    side of the ground alone. *)
 let same_wall_ms = 6000.
 
-(* With neither a wall nor a fall on one side alone, a new wall is left to the
-   side of the last turn, which most likely got the player loose. *)
-let to_the_right t ~tried (beside : Legs.beside) =
-  let in_turns = if tried = 0 then t.right else not t.right in
+(* Whether the better side is the right one: away from a wall on one side alone,
+   else from a side to fall from. *)
+let better_right (beside : Legs.beside) =
   match (beside.left, beside.right) with
-  | Some Wall, Some Wall -> in_turns
-  | _, Some Wall -> false
-  | Some Wall, _ -> true
+  | Some Wall, Some Wall -> None
+  | _, Some Wall -> Some false
+  | Some Wall, _ -> Some true
   | left, right when Legs.can_fall left <> Legs.can_fall right ->
-      Legs.can_fall left
-  | _ -> in_turns
+      Some (Legs.can_fall left)
+  | _ -> None
 
-(* A turn away from a wall that is itself held up has a rock on its side too:
-   more of the same turn stays there. *)
-let first_back t (beside : Legs.beside) =
-  Option.is_some t.turn && beside.left = Some Wall <> (beside.right = Some Wall)
+(* With neither side better, a new wall is left to the side of the last turn,
+   which most likely got the player loose. *)
+let to_the_right t ~tried beside =
+  let in_turns = if tried = 0 then t.right else not t.right in
+  Option.value (better_right beside) ~default:in_turns
+
+(* A turn to the better side that is itself held up has a rock there too: more
+   of the same turn stays there. *)
+let first_back t beside =
+  Option.is_some t.turn && Option.is_some (better_right beside)
 
 (* Never longer than the first turn toward a side to fall from. *)
 let next t (beside : Legs.beside) ~restarted ~t_ms =

@@ -10,7 +10,7 @@ let nearest_deg = 30.
 let furthest_deg = 60.
 let least_ways = 3
 
-(* In seconds of running: more than a turn away from a rock goes aside. *)
+(* In seconds of running: further than the first turn away from a rock goes. *)
 let open_s = 2.
 
 (* A player held up sees no ground move. *)

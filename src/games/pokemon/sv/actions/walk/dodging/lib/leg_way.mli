@@ -31,5 +31,6 @@ val opening : t -> Sv_motion.Goal_walk.pose -> Sv_ways.Planned_path.t
 val source : t -> camera:Way_source.camera -> Way_source.t
 (** The walk's way. A new stretch comes when the leg leads elsewhere than the
     sticks sent, when they run out and after a flee. It gives up on a leg after
-    two minutes, battles left out. Whether the ground is level or falls, and
-    what lies beside the way, is what the leg warns of. *)
+    two minutes without battles. The slope and what lies beside the way are the
+    leg's, less a wall where the ground was seen open ({!Sv_ways.Open_beside}).
+*)
