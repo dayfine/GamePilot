@@ -87,7 +87,8 @@ neither does, the leg needs a better landmark.
    the player runs. The next leg takes over once enough pictures in a row agree. A `scene` ends the
    leg at once.
 2. **`go` turns the view first.** The camera turns to that side, while running, until the leg's
-   landmark or the open corridor on that side is ahead.
+   landmark or the open corridor on that side is ahead. If that landmark was in view shortly before
+   the leg began, the camera turns to where it was instead.
 3. **A landmark in view gives the heading**, read again in every picture: straight at it for `to`,
    to the open side of it for `pass`.
 4. **With no landmark in view the corridor gives the heading.** What blocks one side makes the walk
@@ -122,8 +123,8 @@ gives the leg's name.
 ## Readers
 
 Each kind of landmark has a reader of its own, which goes by the name in `read_by`. A walk is given
-the readers and asks only those its current leg names, so a new kind changes no other code than the
-list of readers.
+the readers and asks only those its current leg and the next one name, so a new kind changes no
+other code than the list of readers.
 
 ## Proof
 
