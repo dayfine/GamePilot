@@ -30,6 +30,7 @@ type probe_result =
   | Camera_place of Camera_place.t
   | Upright_quads of Upright_quads.t
   | Ocr of Ocr.t
+  | Pixel_shifts of Pixel_shifts.t
   | Other of json
 
 let color_stats_of_json what j =
@@ -105,6 +106,9 @@ let probe_result_of_json j =
   else if kind = Probe.ocr_kind then
     let+ text = Ocr.of_json what j in
     Ocr text
+  else if kind = Probe.pixel_shifts_kind then
+    let+ shifts = Pixel_shifts.of_json what j in
+    Pixel_shifts shifts
   else probe_result_of_kind what j kind
 
 let json_of_color_stats mean stddev =
@@ -146,6 +150,7 @@ let json_of_probe_result = function
   | Camera_place place -> Camera_place.to_json place
   | Upright_quads quads -> Upright_quads.to_json quads
   | Ocr text -> Ocr.to_json text
+  | Pixel_shifts shifts -> Pixel_shifts.to_json shifts
   | Other j -> j
 
 let probes_of_json what j =

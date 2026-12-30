@@ -27,6 +27,7 @@ type probe_spec = Wire.probe_spec = {
   camera_place : Wire.Camera_place.params option;
   upright_quads : Wire.Upright_quads.params option;
   ocr : Wire.Ocr.params option;
+  pixel_shifts : Wire.Pixel_shifts.params option;
   scale : float option;
 }
 [@@deriving test_matcher]
@@ -58,7 +59,7 @@ let test_eye_probe_spec _ =
            ~ink:is_none ~skip_seams:(equal_to false) ~color_range:is_none
            ~test:is_empty ~find:is_none ~motion_flow:is_none ~keyframe:is_none
            ~camera_place:is_none ~upright_quads:is_none ~ocr:is_none
-           ~scale:is_none;
+           ~pixel_shifts:is_none ~scale:is_none;
        ])
 
 let frame : Wire.frame =

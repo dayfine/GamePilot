@@ -833,6 +833,155 @@ let test_upright_quads_over _ =
     (decoded (("over", `List []) :: fields))
     (equal_to (Error "probe: over needs a range"))
 
+(* v1.39: core.pixel_shifts@1. *)
+let level_ground =
+  {
+    Wire.Pixel_shifts.up = (0., -0.93969, -0.34202);
+    move_per_s = (0., -0.82941, 2.27877);
+  }
+
+let shifts_params ?work_width ?step ?(planes = [ level_ground ])
+    ?(min_dt_ms = 200.) ?(focal = 0.65625) () =
+  Wire.Pixel_shifts.params ?work_width ?step ~planes ~min_dt_ms ~focal ()
+
+let test_pixel_shifts dir _ =
+  let module P = Wire.Pixel_shifts in
+  let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
+  assert_that
+    (golden_message dir "91-subscribe.pixel_shifts.request.json")
+    (matching ~msg:"pixel_shifts subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"pixel_shifts probe differs"
+              (Wire.pixel_shifts_probe ~id:"ground" ~box ~delivery:Latest
+                 (decoded (shifts_params ())));
+          ]));
+  let shift dx dy miss = { P.dx; dy; miss } in
+  assert_that
+    (golden_message dir "92-frame.pixel_shifts.notification.json")
+    (matching ~msg:"pixel_shifts frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "ground"
+              (matching ~msg:"not pixel_shifts"
+                 (function Wire.Pixel_shifts s -> Some s | _ -> None)
+                 (equal_to
+                    ~printer:(fun s -> Yojson.Safe.to_string (P.to_json s))
+                    {
+                      P.seq = 1805;
+                      t_ms = 30083.3;
+                      dt_ms = 216.7;
+                      cols = 3;
+                      rows = 2;
+                      shifts =
+                        [|
+                          shift 1. 0. 0.;
+                          shift (-2.5) 16. 0.0625;
+                          shift 0. (-16.) 1.5;
+                          shift 0.0625 0.5 15.9375;
+                          shift (-0.0625) (-2048.) 15.9375;
+                          shift 2047.9375 8. 0.5;
+                        |];
+                    }));
+          ]))
+
+let test_pixel_shifts_limits _ =
+  let ok = List.map Result.is_ok in
+  let all =
+    equal_to ~printer:(fun l -> String.concat " " (List.map string_of_bool l))
+  in
+  let taken =
+    [
+      shifts_params ~work_width:64 ~step:2 ();
+      shifts_params ~work_width:640 ~step:32 ();
+      shifts_params ~planes:[] ~min_dt_ms:0. ();
+      shifts_params ~planes:(List.init 8 (fun _ -> level_ground)) ();
+    ]
+  in
+  assert_that (ok taken) (all (List.map (fun _ -> true) taken));
+  let refused =
+    [
+      shifts_params ~work_width:63 ();
+      shifts_params ~work_width:641 ();
+      shifts_params ~step:1 ();
+      shifts_params ~step:33 ();
+      shifts_params ~focal:0. ();
+      shifts_params ~focal:Float.infinity ();
+      shifts_params ~min_dt_ms:(-1.) ();
+      shifts_params ~planes:(List.init 9 (fun _ -> level_ground)) ();
+      shifts_params ~planes:[ { level_ground with up = (0., -1.1, 0.) } ] ();
+      shifts_params
+        ~planes:[ { level_ground with move_per_s = (0., Float.nan, 0.) } ]
+        ();
+    ]
+  in
+  assert_that (ok refused) (all (List.map (fun _ -> false) refused))
+
+(* A result without exactly one shift for each point is refused. *)
+let test_pixel_shifts_grid dir _ =
+  let shifts =
+    match
+      frame_probes
+        (golden_message dir "92-frame.pixel_shifts.notification.json")
+    with
+    | Some [ (_, Wire.Pixel_shifts s) ] -> Wire.Pixel_shifts.to_json s
+    | _ -> `Null
+  in
+  let with_field name value =
+    match shifts with
+    | `Assoc fields -> `Assoc ((name, value) :: List.remove_assoc name fields)
+    | other -> other
+  in
+  let read j =
+    Result.map (fun _ -> ()) (Wire.Pixel_shifts.of_json "ground" j)
+  in
+  assert_that
+    (List.map read
+       [
+         shifts;
+         with_field "rows" (`Int 3);
+         with_field "cols" (`Int 0);
+         with_field "miss" (`String "AAAA");
+         with_field "dx" (`String "?");
+       ])
+    (equal_to
+       [
+         Ok ();
+         Error "ground.dx: not one number for each point";
+         Error "ground: no grid";
+         Error "ground.miss: not one number for each point";
+         Error "ground.dx: not base64";
+       ])
+
+(* A shift is written to the nearest sixteenth, held within what the wire can
+   carry. *)
+let test_pixel_shifts_written _ =
+  let module P = Wire.Pixel_shifts in
+  let written shift =
+    let one =
+      {
+        P.seq = 1;
+        t_ms = 200.;
+        dt_ms = 100.;
+        cols = 1;
+        rows = 1;
+        shifts = [| shift |];
+      }
+    in
+    Result.map (fun (r : P.t) -> r.shifts) (P.of_json "ground" (P.to_json one))
+  in
+  assert_that
+    (List.map written
+       [
+         { P.dx = 0.05; dy = -0.05; miss = 0.05 };
+         { P.dx = 5000.; dy = -5000.; miss = 99. };
+       ])
+    (equal_to
+       [
+         Ok [| { P.dx = 0.0625; dy = -0.0625; miss = 0.0625 } |];
+         Ok [| { P.dx = 2047.9375; dy = -2048.; miss = 15.9375 } |];
+       ])
+
 (* v1.34: core.camera_place@1. *)
 let test_camera_place dir _ =
   let module C = Wire.Camera_place in
@@ -1006,6 +1155,10 @@ let () =
            "v1.38 ocr" >:: test_ocr dir;
            "upright_quads limits" >:: test_upright_quads_limits;
            "upright_quads over" >:: test_upright_quads_over;
+           "v1.39 pixel_shifts" >:: test_pixel_shifts dir;
+           "pixel_shifts limits" >:: test_pixel_shifts_limits;
+           "pixel_shifts grid" >:: test_pixel_shifts_grid dir;
+           "pixel_shifts written" >:: test_pixel_shifts_written;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "gray_pixels scale" >:: test_gray_pixels_scale dir;
            "hello without watch_notes" >:: test_hello_without_watch_notes;

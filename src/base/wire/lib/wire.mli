@@ -120,6 +120,7 @@ type probe_spec = Probe.probe_spec = {
   upright_quads : Upright_quads.params option;
       (** [core.upright_quads@1] only *)
   ocr : Ocr.params option;  (** [core.ocr@1] only *)
+  pixel_shifts : Pixel_shifts.params option;  (** [core.pixel_shifts@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -189,6 +190,9 @@ module Upright_quads = Upright_quads
 
 module Ocr = Ocr
 (** [core.ocr@1]'s params and text. *)
+
+module Pixel_shifts = Pixel_shifts
+(** [core.pixel_shifts@1]'s params and shifts. *)
 
 module Base64 = Base64
 (** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates and
@@ -274,6 +278,11 @@ val ocr_probe :
   id:string -> box:box -> delivery:delivery -> Ocr.params -> probe_spec
 (** [core.ocr@1]: the text of the one line in [box]. *)
 
+val pixel_shifts_probe :
+  id:string -> box:box -> delivery:delivery -> Pixel_shifts.params -> probe_spec
+(** [core.pixel_shifts@1]: how far each part of the picture moved since an
+    earlier one. The daemon refuses a [box] that is not the whole picture. *)
+
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
@@ -311,6 +320,8 @@ type probe_result = Probe_result.probe_result =
   | Upright_quads of Upright_quads.t
       (** [core.upright_quads@1]: the quads found, the palest level first. *)
   | Ocr of Ocr.t  (** [core.ocr@1]: the line of text read. *)
+  | Pixel_shifts of Pixel_shifts.t
+      (** [core.pixel_shifts@1]: how far each part of the picture moved. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {
