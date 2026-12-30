@@ -61,7 +61,7 @@ would tell someone who already does that.
 | `to` | The landmark to run to |
 | `pass` | A landmark to run past, and the side it is `on` |
 | `keep` | `left` or `right`: the side to take where the way divides or the ground is open |
-| `slope` | `down` or `up`. Down, the way on is hidden until the camera looks down |
+| `slope` | `down` or `up`. Down, the way on is hidden until the camera looks down, and the ground ahead falls |
 | `beside` | What lies close on a side: a `wall`, a `drop`, a `fence` or a `river` |
 | `until` | What ends the leg |
 
@@ -91,11 +91,13 @@ neither does, the leg needs a better landmark.
 3. **A landmark in view gives the heading**, read again in every picture: straight at it for `to`,
    to the open side of it for `pass`.
 4. **With no landmark in view the corridor gives the heading.** What blocks one side makes the walk
-   lean to the other. A `wall` that is `beside` the way is followed where it turns. `keep` decides
-   where two ways are open.
+   lean to the other. A `wall` that is `beside` the way is followed where it turns. A `river` the
+   leg runs down to leads as well: once it has shown, the wall across from it as a
+   rule draws the walk only a little past where the river last led. `keep` decides where two ways are open.
 5. **A leg's warnings turn the camera and bound the dodges.** `slope` tilts it until the way on
-   shows. No dodge goes toward a `drop` that is `beside` the way. An edge that no leg names is no
-   reason to stop.
+   shows; `down` also places wild Pokémon on ground that falls. No dodge leaves the
+   way toward a `drop` or a `river` that is `beside` it. An edge that no leg names is no reason to
+   stop.
 6. **A dodge or a flee is an interruption of the leg, not a new leg.** The walk turns back to the
    leg's landmark or corridor afterwards.
 
