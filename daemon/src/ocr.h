@@ -39,8 +39,8 @@ std::vector<std::string> ocr_characters(const std::string& dictionary);
 
 class OcrModel {
  public:
-  // Loads the model in `folder` and reads an empty picture with it. Throws
-  // std::runtime_error if it cannot.
+  // Loads the model in `folder` and reads an empty picture with it. Throws a
+  // std::exception (OpenCV's own among them) if it cannot.
   explicit OcrModel(const std::string& folder);
 
   // The text of a BGR picture of one line; none, and a line on stderr, when
@@ -63,7 +63,7 @@ class OcrModelFolder {
   OcrModelFolder() = default;  // none
   explicit OcrModelFolder(std::string folder) : folder_(std::move(folder)) {}
 
-  // Throws std::runtime_error without a folder or if it cannot be loaded.
+  // Throws a std::exception without a folder or if it cannot be loaded.
   std::shared_ptr<const OcrModel> model() const;
 
  private:
