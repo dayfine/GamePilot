@@ -63,11 +63,14 @@ For SwSh, 20 of the 28 `swsh_only` species in 810–898 are missing: 17
 eligible in odd boxes 75–79, Nickit blocked, and Orbeetle and Zamazenta
 absent. The other 8 were in their old slots and become spares.
 
-The tracker's rows for `sv_only` 906–1025 (75 rows) and `swsh_only`
-810–898 (20 rows) are now synced from odd boxes; their box and slot
-columns, like every other row's, give the slots before the re-pack below.
+Since December 29 the tracker has no row for a species synced from its odd
+box. The 10 rows it keeps in those ranges (8 SV, 2 SwSh) are copies the game
+can't take or that are absent; their box and slot are the odd-box slot.
 
 ### Re-pack the filled boxes
+
+Done on December 29, 2026 (see the [pass](#december-29-2026-odd-box-re-pack)
+below); this was the plan.
 
 Removing the synced ranges leaves the first 9 boxes and the first 128
 `swsh_only` slots where they were: from start 261, shared 261–269 and
@@ -232,13 +235,12 @@ jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slo
 ### Resume from the latest verified save
 
 The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
-boxes 261–289 in six-slot rows. The [missing tracker](home-swsh-sv-dex-missing.tsv)
+boxes 261–284 in six-slot rows; `unrecorded` is a form nobody wrote down. The [missing tracker](home-swsh-sv-dex-missing.tsv)
 lists each missing species by English and Traditional Chinese name, National
 Dex number, and destination section, box, and slot, in National Dex order.
 Names come from
 [PokeAPI’s species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv).
-Both use the original layout's slots until the [re-pack](#re-pack-the-filled-boxes)
-is saved and audited.
+Both use the re-packed layout's slots.
 
 The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
 69, numbered as they were then: add 20 for the box since December 29, 2026. The status is `eligible` when at least one copy can enter the required
@@ -258,8 +260,29 @@ regenerate the first four tracker columns. Carry forward names and
 odd-box results by National Dex number for species still missing, and
 update odd-box results when those source boxes are audited again.
 
-The dated records below count the original 29-box, 817-slot layout, before
-the odd-box re-pack.
+The dated records below, except the December 29 one, count the original
+29-box, 817-slot layout, before the odd-box re-pack.
+
+### December 29, 2026 odd-box re-pack
+
+Species introduced in the game itself (SV 906–1025, SwSh-only 810–898) no
+longer have a slot here: each game takes them from living-dex boxes 73–89.
+The other SV-only and SwSh-only Pokémon moved up, so the layout is boxes
+261–284. The 65 Gen 8 and Gen 9 spares left in boxes 286–289 then moved to
+the even boxes beside their living-dex boxes (78, 82, 84, 86 and 88), each in
+its own slot where that was free, so boxes 285–294 are empty.
+
+26 odd-box copies that their game refuses (most came from Legends: Z-A)
+were swapped for copies it takes, and four absent species were filled:
+Meowscarada, Iron Hands, Archaludon and Hydrapple. Ceruledge, Capsakid and
+Arctibax still have only refused copies. Spares filled six gaps: Koffing,
+Bagon, Cherubi, Pidove, Bunnelby and Cutiefly.
+
+After the pass, **557 of 672 slots are filled and 115 missing**: 31 shared,
+48 SwSh-only and 36 SV-only. With the 10 odd-box species above, the tracker
+lists 125. Minccino (265/6) is new in it: that slot held a second Cinccino.
+Grubbin (266/20) stays in it: a Charjabug stood in that slot and is now in its own.
+
 
 ### December 4, 2026 stocktake
 
@@ -426,33 +449,33 @@ the outstanding moves.
 
 [`home-swsh-sv-dex-missing.tsv`](home-swsh-sv-dex-missing.tsv) carries a `paldea_no` column
 (regional number from [PokeAPI's Paldea list](https://pokeapi.co/api/v2/pokedex/paldea/), `-`
-for species outside the Paldea dex). 151 of its rows are Paldea species; the other 249 Paldea
-species have their layout slot filled and were synced into both games by December 12. Of the 151,
-`odd_box_status` `eligible` rows (96) are the pool for moving species into Scarlet and Violet;
-`blocked` rows in `swsh_sv_overlap` (17) are worth a recheck, since Sword alone may have blocked
+for species outside the Paldea dex). 43 of its rows are Paldea species; the other 357 Paldea
+species have their layout slot or odd-box slot filled. Of the 43,
+`odd_box_status` `eligible` rows (16) are the pool for moving species into Scarlet and Violet;
+`blocked` rows in `swsh_sv_overlap` (8) are worth a recheck, since Sword alone may have blocked
 them. It does not say which entries each game has registered; the plan to reach 290 caught in
 each game is [issue 1287](https://github.com/dayfine/GamePilot/issues/1287).
 
 ## Catch plan
 
-Three files list where to get each of the tracker's 301 missing species:
+Three files list where to get each of the tracker's 125 missing species:
 
-- [`home-swsh-sv-dex-catch-plan-sv.tsv`](home-swsh-sv-dex-catch-plan-sv.tsv): the 230 species
-  in an SV regional dex, each once, under Paldea (151), Kitakami (29) or Blueberry (50) in that
-  dex's order. 18 are Scarlet only and 14 Violet only.
-- [`home-swsh-sv-dex-catch-plan-swsh.tsv`](home-swsh-sv-dex-catch-plan-swsh.tsv): the 71
-  species in a SwSh dex and no SV dex, all in the Galar dex (3 Sword only, 2 Shield only). A
-  second block repeats the 78 shared-slot species with the SwSh way to get them; those are
+- [`home-swsh-sv-dex-catch-plan-sv.tsv`](home-swsh-sv-dex-catch-plan-sv.tsv): the 75 species
+  in an SV regional dex, each once, under Paldea (43), Kitakami (10) or Blueberry (22) in that
+  dex's order. 8 are Scarlet only and 7 Violet only.
+- [`home-swsh-sv-dex-catch-plan-swsh.tsv`](home-swsh-sv-dex-catch-plan-swsh.tsv): the 50
+  species in a SwSh dex and no SV dex, all in the Galar dex (2 Sword only, 1 Shield only). A
+  second block repeats the 31 shared-slot species with the SwSh way to get them; those are
   counted in the SV file.
 - [`home-swsh-sv-dex-catch-plan-elsewhere.tsv`](home-swsh-sv-dex-catch-plan-elsewhere.tsv):
   species in neither. It has no rows.
 
-`odd_box_status` is carried from the tracker. The 199 `eligible` rows have a usable copy in the
-odd boxes and need a move, not a catch; the other 102 have no usable copy on record.
+`odd_box_status` is carried from the tracker. The 64 `eligible` rows have a usable copy in the
+odd boxes and need a move, not a catch; the other 61 have no usable copy on record.
 
 Regional dex numbers and evolution parents come from PokeAPI's CSVs. Version exclusives and the
 `how` column come from a hand table written from memory, so check a row before relying on it.
-A `?` in `note` marks an unsure claim (5 rows: Scizor, Palafin, Slowking, Gigalith, Steelix).
+A `?` in `note` marks an unsure claim (2 rows: Gigalith, Steelix).
 A shared slot needs one copy that enters both Sword and Violet in a form SwSh knows. A copy
 caught in Sword or Shield is the sure source. A SwSh-legal form caught in SV should also work,
 but that is unverified: check one in HOME before catching many.

@@ -6,6 +6,7 @@ type game_steps = {
   race :
     Wire.command list ->
     course:(t_ms:float -> float option) ->
+    downhill:bool ->
     started:(float -> unit) ->
     turn:(Effects.measurements -> Sv_avoid.Seen_on_run.t -> bool) ->
     keep:(unit -> bool) option ->
@@ -49,13 +50,6 @@ let tail_msg walk ~ms =
   Printf.sprintf
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
     (Sv_avoid.Line_place.off_line walk.known.walk)
-
-(* The overworld was not in the pictures for this long when the sticks ended: a
-   door took the player, or a loading screen, or a battle is opening. *)
-let left_overworld_ms = 300.
-
-let left_overworld (batch : Batch.t) ~now =
-  now -. Batch.last_seen_ms batch > left_overworld_ms
 
 let say_ways steps walk =
   let news, walk = Asked_way.news walk in
@@ -106,6 +100,7 @@ let race setup walk ~hold_ms moves presses =
   let stop =
     setup.steps.race presses
       ~course:(fun ~t_ms -> Asked_way.course !(setup.estimate) walk ~t_ms)
+      ~downhill:(Asked_way.downhill walk)
       ~started:(fun ms -> ignore (batch_at ms : Batch.t))
       ~turn ~keep:(Some keep)
   in
@@ -136,7 +131,8 @@ let rec play_from setup moves ~hold_ms walk =
 and after_race setup (batch : Batch.t) stop ~now =
   let walk = batch.walk in
   match (stop, batch.hand_over) with
-  | None, _ when left_overworld batch ~now -> off_the_overworld setup batch
+  | None, _ when Batch.left_overworld batch ~now ->
+      off_the_overworld setup batch
   | Some (Turn at_ms), Some hand_over -> hand_on setup batch hand_over ~at_ms
   | Some (Turn at_ms), None ->
       Next.turned walk ~at_ms
@@ -161,8 +157,9 @@ and onto_way setup ({ batch; walk; turn_due; _ } : Batch.t) run ~at_ms =
   let camera, walk =
     Asked_way.camera !(setup.estimate) walk ~t_ms:at_ms ~start_ms:starts_ms
   in
+  let turned = Next.kept_turn batch walk ~at_ms in
   let parts, laid =
-    Way_taken.on_the_run !(setup.estimate) ~at_ms ~starts_ms ~camera run
+    Way_taken.on_the_run !(setup.estimate) ~at_ms ~starts_ms ~turned ~camera run
   in
   Next.onto_way batch walk ~at_ms ~turn_due parts laid
   |> play_from setup laid.moves ~hold_ms:parts.runs_ms
@@ -171,18 +168,17 @@ and onto_way setup ({ batch; walk; turn_due; _ } : Batch.t) run ~at_ms =
    not their end. A battle stopped the player where the overworld was last seen.
    A walk given whole may also end at a door, into a scene of any length. *)
 and off_the_overworld setup ({ walk; _ } as batch : Batch.t) =
-  let steps = setup.steps in
   match
-    steps.race
+    setup.steps.race
       [ Wire.Wait { wait_ms = Fail.unknown_screen_ms } ]
       ~course:(fun ~t_ms -> Asked_way.course !(setup.estimate) walk ~t_ms)
-      ~started:ignore
+      ~downhill:(Asked_way.downhill walk) ~started:ignore
       ~turn:(fun _ _ -> true)
       ~keep:None
   with
   | Some (Battle _) -> into_battle setup batch (Batch.last_seen_ms batch)
   | None when Option.is_some walk.way ->
-      Error (Fail.unknown_screen steps.failed)
+      Error (Fail.unknown_screen setup.steps.failed)
   | None | Some (Turn _) -> stand setup walk
 
 (* The last stick held until back on the line. *)

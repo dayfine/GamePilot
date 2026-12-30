@@ -3,10 +3,11 @@ let window_ms = 400.
 (* The dip is below this share of the brightest frame before it (the fork's is
    0.8: Viridian Forest's flash dips only to 0.83, a step with no battle stays
    above 0.95), above this share (lower is a fade to black), and the screen then
-   comes back to this much of the dip (the fork's). *)
+   comes back to this much of the dip (the fork's is 1.1: between the forest's
+   two flashes the Switch's frames can show only 1.1 times the dip). *)
 let darker = 0.88
 let floor_share = 0.4
-let recovery = 1.1
+let recovery = 1.05
 
 type t = { mutable history : (float * float) list  (** oldest first *) }
 

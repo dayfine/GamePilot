@@ -147,13 +147,24 @@ let turns_from_a_rock _ =
   assert_that after (asks_for 120.);
   assert_that (turning after) (is true)
 
-let first_away_from_the_wall_beside_its_way _ =
+let held_up_beside_a_wall =
   let source =
     Made_up_source.source ~beside:{ left = None; right = Some Wall }
       ~camera:Sv_dodging.Way_source.camera_left_alone (fun _ -> Nothing_new)
   in
   let way = Some (Sv_dodging.Next_way.make source) in
-  assert_that (held_up { on_its_way with way }) (asks_for (-120.))
+  held_up { on_its_way with way }
+
+let first_away_from_the_wall_beside_its_way _ =
+  assert_that held_up_beside_a_wall (asks_for (-120.))
+
+(* The turn aside is held up for a second too. *)
+let back_then_aside_again _ =
+  let back = looks stands ~from_ms:2_200 ~to_ms:3_200 held_up_beside_a_wall in
+  assert_that back (asks_for 180.);
+  let aside = looks runs ~from_ms:3_400 ~to_ms:4_200 back in
+  assert_that aside (asks_for (-120.));
+  assert_that (turning aside) (is true)
 
 (* From 2 s on the sticks also turn the camera: pictures show it from about
    2.2 s on, [ms] long. The ground read moves with it. *)
@@ -188,6 +199,18 @@ let not_while_a_dodge_steers _ =
     { steering with turn = Batch_turn.wants steering.turn 0. }
   in
   assert_that (turning (held_up straight_on)) (is true)
+
+(* Held all through the dodge, the ground still on both sides, it turns on the
+   first frame after it. *)
+let once_the_dodge_is_over _ =
+  let stands = { stands with right = stands.left } in
+  let dodged =
+    read one_ahead (walking seen_nothing)
+    |> looks stands ~from_ms:2_400 ~to_ms:3_400
+  in
+  let straight_on = { dodged with turn = Batch_turn.wants dodged.turn 0. } in
+  assert_that (turning dodged) (is false);
+  assert_that (turning (look stands straight_on 3_600.)) (is true)
 
 (* A "!" ahead, seen at 2.4 s: the walk runs from it until 3.9 s. *)
 let not_while_it_runs_from_one _ =
@@ -311,8 +334,10 @@ let suite =
          "turns from a rock" >:: turns_from_a_rock;
          "first away from the wall beside its way"
          >:: first_away_from_the_wall_beside_its_way;
+         "back, then aside again" >:: back_then_aside_again;
          "not ended by the camera's turn" >:: not_ended_by_the_cameras_turn;
          "not while a dodge steers" >:: not_while_a_dodge_steers;
+         "once the dodge is over" >:: once_the_dodge_is_over;
          "not while it runs from one" >:: not_while_it_runs_from_one;
          "not while the stick rests" >:: not_while_the_stick_rests;
          "the way run stays with a new stretch"

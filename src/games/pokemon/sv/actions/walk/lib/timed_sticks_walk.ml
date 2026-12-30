@@ -20,8 +20,8 @@ let dialog_up (s : screen) = s.dialog <> No_dialog && (s.overworld || s.grey_box
 (* The battle menu or a dialog that stays stops the race, cut at the first frame
    off the overworld before it; so does [turn], asked on overworld frames alone.
    [heading] keeps the camera's, for a battle that turns it. *)
-let race_dodge steps ~heading ~estimate ~probes cs ~course ~started ~turn ~keep
-    : Sv_dodging.Dodge_sticks.stop option =
+let race_dodge steps ~heading ~estimate ~probes cs ~course ~downhill ~started
+    ~turn ~keep : Sv_dodging.Dodge_sticks.stop option =
   let gone_at = ref None and dialog_at = ref None and stopped = ref None in
   let stop ({ screen; measured; battle_slot } : raced_frame) seen =
     let t_ms = measured.t_ms in
@@ -47,7 +47,7 @@ let race_dodge steps ~heading ~estimate ~probes cs ~course ~started ~turn ~keep
     | Some (Battle _) | None -> false
   in
   let keep = Option.map on_a_turn keep in
-  let walk : Sv_dodging.Frame_listener.walk = { estimate; course } in
+  let walk : Sv_dodging.Frame_listener.walk = { estimate; course; downhill } in
   let (_ : bool) = steps.race_dodging cs ~walk ~probes ~started ~stop ~keep in
   !stopped
 

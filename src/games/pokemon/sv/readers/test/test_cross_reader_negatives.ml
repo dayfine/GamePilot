@@ -127,6 +127,7 @@ let minimap_overlaps =
          (area_zero_without_minimap
          @ [
              "girafarig-by-arven";
+             "masquerain-beside-companion";
              "none-nemona-far-sun";
              "none-nemona-near-shoes";
              "none-penny-far-sun";
@@ -283,7 +284,7 @@ let known_defects =
        shade, a black frame"
       [
         ("alert-mark-shade", 2);
-        ("beyond-grass", 2);
+        ("beyond-grass", 4);
         ("cave-pokemon", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);

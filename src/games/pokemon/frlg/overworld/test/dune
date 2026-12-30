@@ -132,6 +132,7 @@
  (name test_battle_flash)
  (modules test_battle_flash)
  (deps
+  fixtures/viridian_forest_turn_flash_switch.fade.jsonl
   fixtures/viridian_forest_walk_flash.fade.jsonl
   fixtures/viridian_forest_quiet_steps.fade.jsonl
   fixtures/route3_walk_flash.fade.jsonl

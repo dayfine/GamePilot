@@ -24,8 +24,8 @@ let turning t = Option.is_some (deg t ~restarted:0.)
    counts from before it. *)
 let longest_unasked_ms = 500.
 
-(* A dodge that has just let go may have led along the rock: the player is held
-   to have stood only once the walk's own sticks have found the wall too. *)
+(* A turn can begin on the first frame after a dodge: ground locked in the dodge
+   counts, so the time can lie in it or before it. *)
 let since_when ~t_ms turn : Visual_stall.verdict -> float option = function
   | Stalled ms
     when Option.is_some (Turn_from_wall.turned_deg turn ~restarted:0.) ->
@@ -41,9 +41,23 @@ let look t beside ~restarted ~t_ms ~camera_turns steering bands =
     Turn_from_wall.look before.turn beside ~restarted ~t_ms steering verdict
   in
   let stands_since = since_when ~t_ms turn verdict in
+  let stall =
+    if not (Turn_from_wall.same_turn before.turn turn) then
+      Visual_stall.count_anew stall
+    else
+      match (steering : Turn_from_wall.steering) with
+      | Dodge -> Visual_stall.only_locked stall
+      | Elsewhere -> Visual_stall.count_anew stall
+      | Own -> stall
+  in
   { stall; turn; bands; asked_ms = t_ms; stands_since }
 
+(* Turned further than this it runs straight back, to neither side. *)
+let straight_back_deg = 179.
+
 let text t ~deg =
-  Printf.sprintf "blocked (%s), turning from it to the %s at"
+  Printf.sprintf "blocked (%s), turning %s at"
     (Visual_stall.text t.bands)
-    (if deg < 0. then "left" else "right")
+    (if Float.abs deg > straight_back_deg then "straight back"
+     else if deg < 0. then "from it to the left"
+     else "from it to the right")

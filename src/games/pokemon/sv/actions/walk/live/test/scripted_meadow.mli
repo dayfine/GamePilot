@@ -23,6 +23,7 @@ type t = {
   world : World.t;
   swap_ms : int;
   lag_ms : float;
+  falls_deg : float;
   mutable shown : (float * Wire.Blob_find.blob list) list;
       (** the bodies pictures showed, the last first *)
   running : running;
@@ -56,13 +57,15 @@ val make :
   ?lag_ms:float ->
   ?rock:rock ->
   ?tilt:float ->
+  ?falls_deg:float ->
   ?search:(t -> Wire.probe_spec -> Wire.probe_result) ->
   ?grass_ahead:(t -> bool) ->
   (t -> unit) ->
   t
 (** The function is asked before each picture is shown. The camera looks [tilt]
-    down at first, as on most walks unless told, and the right stick tilts it. A
-    swap takes [swap_ms] and a body shows after [lag_ms], as the walk is told
+    down at first, as on most walks unless told, and the right stick tilts it.
+    The ground falls by [falls_deg] the way the camera looks, level unless told.
+    A swap takes [swap_ms] and a body shows after [lag_ms], as the walk is told
     unless given. *)
 
 val attacker :

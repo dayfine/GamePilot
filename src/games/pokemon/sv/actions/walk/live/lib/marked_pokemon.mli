@@ -12,10 +12,11 @@ val under :
     nearest; none when none was read there. *)
 
 val under_curious :
+  ?downhill:bool ->
   tilt:float ->
   Sv_readers.Overworld_pokemon.sighting list ->
   Sv_readers.Curious_mark.mark ->
   Sv_avoid.Overworld_camera.pokemon option
-(** Where the Pokémon under a "?" stands, seen by the camera at this tilt, when
-    none was read there; none when one was, as that one's own place is better.
-*)
+(** Where the Pokémon under a "?" stands, seen by the camera at this tilt on
+    such ground ({!Tilted_camera.on_ground}), when none was read there; none
+    when one was, as that one's own place is better. *)

@@ -33,6 +33,8 @@ let beside walk =
   Option.fold ~none:Sv_rules.Route_legs.nothing_beside ~some:Next_way.beside
     walk.way
 
+let downhill walk = Option.fold ~none:false ~some:Next_way.downhill walk.way
+
 let course estimate walk ~t_ms =
   Option.bind walk.way (fun way -> Next_way.course way estimate ~t_ms)
 

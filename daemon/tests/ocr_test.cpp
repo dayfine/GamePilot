@@ -47,9 +47,9 @@ void check_scores() {
   const std::vector<std::string> characters = ocr_characters("a\r\nb\n");
   CHECK((characters == std::vector<std::string>{"", "a", "b", " "}));
   // a a blank a b space: the repeat goes, the a after a blank stays.
-  float probabilities[6][4] = {{0, 1, 0, 0},       {0, 0.5F, 0, 0},
-                               {1, 0, 0, 0},       {0, 0.5F, 0.25F, 0},
-                               {0, 0, 0.75F, 0},   {0, 0, 0, 0.75F}};
+  float probabilities[6][4] = {{0, 1, 0, 0},     {0, 0.5F, 0, 0},
+                               {1, 0, 0, 0},     {0, 0.5F, 0.25F, 0},
+                               {0, 0, 0.75F, 0}, {0, 0, 0, 0.75F}};
   const cv::Mat scores(6, 4, CV_32F, probabilities);
   const OcrText read = decode_ocr_scores(scores, characters);
   CHECK(read.text == "aab ");

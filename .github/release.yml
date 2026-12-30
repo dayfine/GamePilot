@@ -3,6 +3,7 @@ changelog:
     labels:
       - rule-audit
   categories:
+    # The only list of game labels: a new game adds its line here (dev/review/pr_labels.py reads it).
     - title: Games
       labels:
         - "game:frlg"

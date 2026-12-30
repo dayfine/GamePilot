@@ -18,8 +18,8 @@ type decision =
   | Next_round of int  (** Run this round (from 1). *)
   | Goal_met of { rounds : int }
   | Capped of { rounds : int }
-      (** Testing with a grind cap: [max_rounds] rounds ran, which passes; the
-          goal is a full grind's. *)
+      (** [max_rounds] rounds ran and that passes: testing with a grind cap, or
+          a plan whose [rounds_are_enough]. *)
   | Stopped of string  (** Why the checkpoint did not pass. *)
 
 val decide : max_rounds:int -> capped:bool -> round list -> decision

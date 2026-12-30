@@ -95,6 +95,22 @@ let a_question_mark_shows_one_for_certain _ =
   assert_that (certain []) (elements_are [ at under_it ]);
   assert_that (certain [ ahead ]) is_empty
 
+(* Near enough to be told by its feet, on level ground and on ground that falls. *)
+let a_question_mark_downhill_is_farther_off _ =
+  let mark = asking (941., 540.) in
+  let x, _ = Sv_readers.Curious_mark.centre mark in
+  let feet = (x, mark.y +. (2. *. mark.h)) in
+  let certain downhill =
+    (Ground.things ~downhill ~tilt ~curious:[ mark ] ()).certain
+  in
+  let on_ground downhill =
+    Camera.on_ground ~downhill ~tilt feet |> Option.get
+  in
+  assert_that (certain false) (elements_are [ at (on_ground false) ]);
+  assert_that (certain true) (elements_are [ at (on_ground true) ]);
+  assert_that (on_ground true).ahead
+    (gt (module Float_ord) ((on_ground false).ahead +. 0.1))
+
 let the_ground_tells_its_blocked_sides _ =
   let sides left_hazard right_hazard =
     let read : Sv_readers.Walkable_ground.reading =
@@ -143,6 +159,8 @@ let () =
            "an alert over none read" >:: an_alert_over_none_read;
            "a question mark shows one for certain"
            >:: a_question_mark_shows_one_for_certain;
+           "a question mark downhill is farther off"
+           >:: a_question_mark_downhill_is_farther_off;
            "the ground tells its blocked sides"
            >:: the_ground_tells_its_blocked_sides;
            "the ground keeps its sides" >:: the_ground_keeps_its_sides;

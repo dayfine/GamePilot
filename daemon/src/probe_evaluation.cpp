@@ -40,8 +40,8 @@ FrameFind map_find_probe(const FindSpec& spec, const TemplateStore& templates,
 }
 
 SlowProbe<CameraPlace> map_camera_place(const ProbeSpec& probe,
-                                  const PointMapStore& point_maps,
-                                  const cv::Rect& picture) {
+                                        const PointMapStore& point_maps,
+                                        const cv::Rect& picture) {
   std::vector<PointMap> maps;
   for (const std::string& hash : probe.camera_place.maps) {
     const PointMap* map = point_maps.find(hash);
@@ -321,8 +321,8 @@ std::optional<ProbeResult> exchange_probe(FrameProbe& probe,
                                           std::int64_t seq, double t_ms,
                                           ReadThread& thread) {
   if (probe.camera_place) {
-    std::optional<CameraPlace> place = probe.camera_place->exchange(
-        frame(probe.picture), seq, t_ms, thread);
+    std::optional<CameraPlace> place =
+        probe.camera_place->exchange(frame(probe.picture), seq, t_ms, thread);
     return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
   }
   if (probe.ocr) {

@@ -75,7 +75,8 @@ module Make (T : Engine_rules.GAME_RULES) = struct
   let repeat (plan : Plan.t) =
     match plan.repeat with
     | None -> "no repeat"
-    | Some { until; max_rounds } ->
-        Printf.sprintf "at most %d rounds, until:\n%s" max_rounds
+    | Some { until; max_rounds; rounds_are_enough } ->
+        Printf.sprintf "at most %d rounds%s, until:\n%s" max_rounds
+          (if rounds_are_enough then " (enough by themselves)" else "")
           (promises_text until)
 end

@@ -171,10 +171,21 @@ let is_level_again_after_the_slope _ =
   let slope = { over_there with toward = None; slope = Some Down } in
   let t = lead (route ~landmarks:[ "huts" ] [ slope; to_the_huts ]) in
   let level () = t.source.on_level_ground !(t.estimate) ~t_ms:2_000. in
-  let before = level () in
+  let before = (level (), t.source.downhill) in
   let times = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
   ignore (answers t times (grass_and_huts_at 0.));
-  assert_that (before, level ()) (equal_to (false, true))
+  assert_that before (equal_to (false, true));
+  assert_that (level (), t.source.downhill) (equal_to (true, false))
+
+let is_downhill_while_the_leg_warns_of_it _ =
+  let downhill slope =
+    let leg = { over_there with slope } in
+    (lead (route ~landmarks:[ "tree"; "huts" ] [ leg; to_the_huts ])).source
+      .downhill
+  in
+  assert_that
+    (List.map downhill [ None; Some Down; Some Up ])
+    (elements_are [ equal_to false; equal_to true; equal_to false ])
 
 (* No leg is left to say so. *)
 let is_not_said_to_be_level_once_over _ =
@@ -362,6 +373,8 @@ let () =
            >:: is_level_unless_the_leg_warns_of_a_slope;
            "it is level again after the slope"
            >:: is_level_again_after_the_slope;
+           "it is downhill while the leg warns of it"
+           >:: is_downhill_while_the_leg_warns_of_it;
            "it is not said to be level once over"
            >:: is_not_said_to_be_level_once_over;
            "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;

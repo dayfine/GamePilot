@@ -226,5 +226,39 @@ let legs_tests =
         (equal_to [ (D.name D.South, 1); (D.name D.North, 1) ]) );
   ]
 
+(* The buttons pressed while no one answers. *)
+let presses_unanswered f =
+  let pressed = ref [] in
+  let press = function
+    | Wire.Press { buttons; _ } -> pressed := List.rev_append buttons !pressed
+    | _ -> ()
+  in
+  let answer (type a) (eff : a Effect.t) :
+      ((a, 'r) Effect.Deep.continuation -> 'r) option =
+    match eff with
+    | Effects.Submit commands ->
+        List.iter press commands;
+        Some
+          (fun k ->
+            Effect.Deep.continue k Wire.{ batch_id = "b"; seq = 0; t_ms = 0. })
+    | Effects.Await _ -> Some (fun k -> Effect.Deep.continue k Effects.Timeout)
+    | Effects.Read -> Some (fun k -> Effect.Deep.continue k None)
+    | _ -> None
+  in
+  let result = Effect.Deep.try_with f () { effc = answer } in
+  (result, List.rev_map Wire.string_of_button !pressed)
+
+let talk_tests =
+  [
+    ( "no doctor: A ahead with no turn tap, then north and south" >:: fun _ ->
+      let steps = Fossil_revival_steps.live_game_steps ~log:ignore in
+      assert_that
+        (presses_unanswered steps.doctor_talks)
+        (equal_to
+           (false, List.map Wire.string_of_button Wire.[ A; Up; A; Down; A ]))
+    );
+  ]
+
 let () =
-  run_test_tt_main ("fossil_revival" >::: run_tests @ row_tests @ legs_tests)
+  run_test_tt_main
+    ("fossil_revival" >::: run_tests @ row_tests @ legs_tests @ talk_tests)

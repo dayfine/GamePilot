@@ -30,6 +30,9 @@ val camera_meanwhile :
   Sv_ways.Path_sticks.camera_wish * state
 (** {!Next_way.camera_meanwhile} *)
 
+val downhill : state -> bool
+(** {!Next_way.downhill}; not without a way. *)
+
 val beside : state -> Sv_rules.Route_legs.beside
 (** {!Next_way.beside}; nothing without a way. *)
 

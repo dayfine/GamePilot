@@ -3,7 +3,8 @@
 label every PR"):
 
   scope  every open PR carries exactly one scope label: a game:<game> label (game code, plans,
-         maps) or core (engine, base, core, tooling: no single game).
+         maps) or core (engine, base, core, tooling: no single game). The game labels are the
+         ones .github/release.yml lists.
   cap    at most five open PRs per game label, drafts included. The open PRs with the label are
          ranked by creation time (then number); the sixth and later fail. core has no cap.
 
@@ -22,10 +23,13 @@ nothing to gate. GAMEPILOT_REPO overrides the repository (default dayfine/GamePi
 merges or closes and the check reruns (a push, or the label removed and added again)."""
 import json
 import os
+import re
 import subprocess
 import sys
 
-GAMES = ("game:frlg", "game:bdsp", "game:sv", "game:plza", "game:swsh", "game:octopath0")
+RELEASE_YML = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "..", "..", ".github", "release.yml")
+GAME_LINE = re.compile(r'^\s*-\s*"(game:[^"]+)"\s*$', re.MULTILINE)
 CORE = "core"
 CAP = 5
 LIST_LIMIT = "300"
@@ -40,8 +44,14 @@ def scope_labels(pr):
     return sorted(l["name"] for l in pr.get("labels") or [] if is_scope(l["name"]))
 
 
+def game_labels():
+    """The game labels, from the release notes' categories: the only list of them."""
+    with open(RELEASE_YML, encoding="utf-8") as f:
+        return GAME_LINE.findall(f.read())
+
+
 def pick_message():
-    games = ", ".join(GAMES)
+    games = ", ".join(game_labels())
     return (f"pick exactly one of {games} (game code, plans, maps) or {CORE} "
             "(engine, base, core, tooling: no single game)")
 

@@ -101,8 +101,11 @@ let past_the_tree =
 let to_the_huts =
   leg "to the huts" ~go:(To_the Left) (Legs.To "huts") (Scene Dialog)
 
-let routes =
-  [ ("to-the-huts", route [ "tree"; "huts" ] [ past_the_tree; to_the_huts ]) ]
+let routes_warning_of slope =
+  let legs = [ { past_the_tree with slope }; to_the_huts ] in
+  [ ("to-the-huts", route [ "tree"; "huts" ] legs) ]
+
+let routes = routes_warning_of None
 
 let walks ?(readers = readers) ?(routes = routes) ?(name = "to-the-huts") m =
   meadow := Some m;
@@ -120,14 +123,16 @@ let furthest_right_by_the_tree track =
        (fun (p : World.vec) -> Float.abs (p.y -. tree_at.y) < 1.)
        track)
 
-let tracked ?tilt each_frame =
+let tracked ?tilt ?falls_deg ?others each_frame =
   let track = ref [] in
   let m =
-    make ?tilt (fun m ->
+    make ?tilt ?falls_deg ?others (fun m ->
         track := m.world.player :: !track;
         each_frame m)
   in
   (m, fun () -> !track)
+
+let lowered = Sv_place.Walk_estimate.lowered_tilt
 
 let legs_told m =
   List.rev m.lines
@@ -173,6 +178,38 @@ let test_after_a_battle _ =
   assert_that (walks m) is_ok;
   assert_that !second (below infinity)
 
+let dodges m =
+  List.filter_map
+    (fun line ->
+      Scanf.sscanf_opt line "%_s@: Pokémon dodging: turning %d deg" Fun.id)
+    m.lines
+
+(* One that stands a little right of the way straight ahead. *)
+let in_the_way () = [ attacker ~from:{ x = 0.15; y = 5. } ~speed:0. () ]
+
+(* The way is laid again before the player is past it. *)
+let test_a_small_dodge_stays_small _ =
+  let m, _ = tracked ~tilt:lowered ~others:(in_the_way ()) talks_at_the_huts in
+  assert_that (walks m) is_ok;
+  assert_that (dodges m) (elements_are [ equal_to (-15) ]);
+  assert_that m.nearest (above 0.5)
+
+(* On ground that falls as the lawn down to the river does. *)
+let dodges_downhill slope =
+  let m, _ =
+    tracked ~tilt:lowered ~falls_deg:15. ~others:(in_the_way ())
+      talks_at_the_huts
+  in
+  assert_that (walks ~routes:(routes_warning_of slope) m) is_ok;
+  assert_that m.nearest (above 0.5);
+  dodges m
+
+let test_a_slope_warned_of_keeps_dodges_small _ =
+  assert_that (dodges_downhill (Some Down)) (elements_are [ equal_to (-15) ]);
+  (* Taken for level ground, it reads much too near. *)
+  let sharpest = List.fold_left min 0 (dodges_downhill None) in
+  assert_that sharpest (le (module Int_ord) (-30))
+
 let test_a_talk_before_the_last_leg _ =
   let m, _ = tracked (fun m -> if m.world.t_ms >= 6_000. then m.talk <- true) in
   assert_that (walks m)
@@ -182,8 +219,6 @@ let test_a_talk_before_the_last_leg _ =
             contains_substring "talk_off_route";
             contains_substring "leg 1 of 2, past the tree";
           ]))
-
-let lowered = Sv_place.Walk_estimate.lowered_tilt
 
 (* The camera begins so low that grass fills the picture: only level ground says
    that the horizon is above it. *)
@@ -195,9 +230,7 @@ let tilts_on_the_first_leg slope =
           tilts := m.world.camera.tilt :: !tilts;
         talks_at_the_huts m)
   in
-  let legs = [ { past_the_tree with slope }; to_the_huts ] in
-  let routes = [ ("to-the-huts", route [ "tree"; "huts" ] legs) ] in
-  assert_that (walks ~routes m) is_ok;
+  assert_that (walks ~routes:(routes_warning_of slope) m) is_ok;
   !tilts
 
 let test_a_slope_leaves_the_camera_down _ =
@@ -238,8 +271,11 @@ let () =
            "past the tree and left to the huts" >:: test_to_the_huts;
            "told in the log" >:: test_told_in_the_log;
            "on by the leg after a battle" >:: test_after_a_battle;
+           "a small dodge stays small" >:: test_a_small_dodge_stays_small;
            "a slope leaves the camera down"
            >:: test_a_slope_leaves_the_camera_down;
+           "a slope warned of keeps dodges small"
+           >:: test_a_slope_warned_of_keeps_dodges_small;
            "a talk before the last leg" >:: test_a_talk_before_the_last_leg;
            "no probes once over" >:: test_nothing_once_over;
            "routes refused before any stick" >:: test_refused;

@@ -89,11 +89,16 @@ remember-moves/evolution-learn-message.jpg
 remember-moves/nurse-menu-cancel.jpg
 remember-moves/yes-no-on-no.jpg
 remember-moves/yes-no-on-yes.jpg
+standout-pokemon/arven-and-golduck-far.jpg
 standout-pokemon/braviary-by-fence.jpg
+standout-pokemon/braviary-flying-off.jpg
+standout-pokemon/buizel-on-gravel.jpg
 standout-pokemon/corviknight-and-girafarig.jpg
 standout-pokemon/corviknight-wings.jpg
 standout-pokemon/espeon-beside-arven.jpg
 standout-pokemon/espeon-far.jpg
+standout-pokemon/farigiraf-before-rock.jpg
+standout-pokemon/farigiraf-on-a-ridge.jpg
 standout-pokemon/flamigo-shade-far.jpg
 standout-pokemon/flamigo-shade.jpg
 standout-pokemon/girafarig-at-players-arm.jpg
@@ -119,6 +124,8 @@ standout-pokemon/girafarig-tail-over-grass.jpg
 standout-pokemon/golduck-and-flamigo.jpg
 standout-pokemon/golduck-cut-off-and-arven-vest.jpg
 standout-pokemon/masquerain-and-own-lycanroc.jpg
+standout-pokemon/masquerain-beside-companion.jpg
+standout-pokemon/nemona-and-golduck-far.jpg
 standout-pokemon/none-companions-from-above.jpg
 standout-pokemon/none-companions-running.jpg
 standout-pokemon/none-hair-from-the-front.jpg
@@ -130,6 +137,7 @@ standout-pokemon/none-penny-and-arven-near.jpg
 standout-pokemon/none-penny-far-sun.jpg
 standout-pokemon/none-penny-near.jpg
 standout-pokemon/none-penny-running-sun.jpg
+standout-pokemon/none-pennys-hood-in-station.jpg
 standout-pokemon/none-river.jpg
 standout-pokemon/none-sparkles.jpg
 standout-pokemon/none-station-door-arriving.jpg
@@ -150,6 +158,8 @@ standout-pokemon/pawmi-pack-and-item-beam.jpg
 standout-pokemon/pawmi-pack-far.jpg
 standout-pokemon/pawmi-pack-near.jpg
 standout-pokemon/pawmi-pack-uphill.jpg
+standout-pokemon/players-hair-and-masquerain-far.jpg
+standout-pokemon/players-hair-and-venomoth-far.jpg
 standout-pokemon/raichu-and-girafarig-sun.jpg
 standout-pokemon/raichu-before-rock.jpg
 standout-pokemon/raichu-downhill.jpg
@@ -195,6 +205,9 @@ beyond-grass/river-right-of-boulder-near.jpg
 beyond-grass/river-right-of-boulder.jpg
 beyond-grass/wall-across.jpg
 beyond-grass/wall-behind-braviaries.jpg
+beyond-grass/wall-behind-venomoth-at-hand.jpg
+beyond-grass/wall-behind-venomoth-near.jpg
+beyond-grass/wall-behind-venomoth.jpg
 beyond-grass/wall-corner-by-river.jpg
 beyond-grass/wall-far-right.jpg
 beyond-grass/wall-over-slope.jpg

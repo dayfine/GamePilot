@@ -15,7 +15,7 @@ let skip_condition = "target_not_fossil"
 
 let is_fossil_target options =
   match Option.bind (Run_options.find options "target") Gift_targets.find with
-  | Some t -> Gift_targets.dialog t = Gift_dialog.Fossil_scientist
+  | Some t -> t.dialog = Gift_dialog.Fossil_scientist
   | None -> false
 
 type game_steps = {

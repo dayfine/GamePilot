@@ -15,14 +15,15 @@ type game_steps = {
   race :
     Wire.command list ->
     course:(t_ms:float -> float option) ->
+    downhill:bool ->
     started:(float -> unit) ->
     turn:(Effects.measurements -> Sv_avoid.Seen_on_run.t -> bool) ->
     keep:(unit -> bool) option ->
     stop option;
       (** Send the batch: [started] gets the time its sticks go out, [turn] each
-          overworld frame. [course] is {!Way_source.t}'s, by the way taken as it
-          begins. None when it ran out. After a [turn] stop on which [keep]
-          holds, the sticks run on to the next race's. *)
+          overworld frame. [course] and [downhill] are {!Way_source.t}'s, by the
+          way taken as it begins. None when it ran out. After a [turn] stop on
+          which [keep] holds, the sticks run on to the next race's. *)
   check_interrupt :
     unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** What is on screen, met as the walk says. *)

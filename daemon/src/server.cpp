@@ -44,6 +44,10 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
   if (!(options_.speed > 0)) {
     throw std::runtime_error("speed must be above 0");
   }
+  // Loaded now, not at a subscribe: that would hold up timed inputs.
+  if (!options_.ocr_model.empty()) {
+    ocr_model_.model();
+  }
   game_zero_ms_ = clock_.now_ms();
   if (keep_awake_.on() && !keep_awake_key(keep_awake_.key())) {
     throw std::runtime_error("bad keep-awake key " + keep_awake_.key());

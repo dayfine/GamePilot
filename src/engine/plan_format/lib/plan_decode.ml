@@ -200,16 +200,24 @@ struct
   let promises ~where obj = C.postconditions_of_plan ~where obj
 
   let repeat_of ~where obj : (Plan.repeat, string) result =
-    let* () = known_fields_only ~where [ "until"; "max_rounds" ] obj in
+    let* () =
+      known_fields_only ~where
+        [ "until"; "max_rounds"; "rounds_are_enough" ]
+        obj
+    in
     let* max_rounds = F.int ~where "max_rounds" obj in
     if max_rounds < 1 then
       F.error "%smax_rounds is %d, not 1 or more." where max_rounds
     else
       let* until = object_field ~where "until" obj in
+      let* rounds_are_enough =
+        F.bool_or ~where ~default:false "rounds_are_enough" obj
+      in
       let+ until = promises ~where:(where ^ "until.") until in
-      { Plan.until; max_rounds }
+      { Plan.until; max_rounds; rounds_are_enough }
 
-  (* The metadata's "repeat": {"until": postconditions, "max_rounds": n}. *)
+  (* The metadata's "repeat": {"until": postconditions, "max_rounds": n,
+     "rounds_are_enough": bool (optional)}. *)
   let repeat ~where = function
     | None -> Ok None
     | Some m ->

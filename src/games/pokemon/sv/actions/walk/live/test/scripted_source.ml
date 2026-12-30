@@ -48,6 +48,7 @@ let rec source ?(battles = 0) ~wish answer : Source.t =
     on;
     course = (fun _ ~t_ms:_ -> None);
     on_level_ground = (fun _ ~t_ms:_ -> false);
+    downhill = false;
     beside = Sv_rules.Route_legs.nothing_beside;
     ground = [];
     camera = camera wish;

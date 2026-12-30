@@ -1,32 +1,35 @@
 (* Expected_words.find on what an OCR reader gives for Chinese and English
    words: exact, with a wrong character, with extras, and not there. *)
 
-let case name input expectation = { Table_test.name; input; expectation }
+open OUnit2
+open Matchers
+
 let same words = List.map (fun w -> (w, w)) words
 let names = same [ "芬恩"; "歐爾貝克"; "畢烏斯"; "Kosmos" ]
 let items = same [ "plum"; "Large plum" ]
 
-let found words text () =
-  Option.value (Expected_words.find words text) ~default:"-"
+let case name words text expected =
+  name >:: fun _ ->
+  assert_that (Expected_words.find words text) (equal_to expected)
 
 let cases =
   [
-    case "the word itself" (found names "歐爾貝克") "歐爾貝克";
-    case "one character of four misread" (found names "歐爾具克") "歐爾貝克";
-    case "one character of four missed" (found names "歐貝克") "歐爾貝克";
-    case "a piece of the picture beside it" (found names "芬恩带") "芬恩";
-    case "one of two misread is too much" (found names "芬思") "-";
-    case "case and spaces do not count" (found names "kos MOS") "Kosmos";
-    case "nothing read" (found names "") "-";
-    case "another word" (found names "TURN 1") "-";
-    case "the longer of two words both there" (found items "Large plum")
-      "Large plum";
-    case "the shorter when only it is there" (found items "a plum") "plum";
-    case "two equally near words" (found (same [ "cat"; "car" ]) "cab") "-";
+    case "the word itself" names "歐爾貝克" (Some "歐爾貝克");
+    case "one character of four misread" names "歐爾具克" (Some "歐爾貝克");
+    case "one character of four missed" names "歐貝克" (Some "歐爾貝克");
+    case "a piece of the picture beside it" names "芬恩带" (Some "芬恩");
+    case "one of two misread is too much" names "芬思" None;
+    case "case and spaces do not count" names "kos MOS" (Some "Kosmos");
+    case "nothing read" names "" None;
+    case "another word" names "TURN 1" None;
+    case "the longer of two words both there" items "Large plum"
+      (Some "Large plum");
+    case "the shorter when only it is there" items "a plum" (Some "plum");
+    case "two equally near words" (same [ "cat"; "car" ]) "cab" None;
     case "two words for one thing"
-      (found [ ("cat", "pet"); ("car", "pet") ] "cab")
-      "pet";
-    case "an empty word is never there" (found [ ("", "empty") ] "text") "-";
+      [ ("cat", "pet"); ("car", "pet") ]
+      "cab" (Some "pet");
+    case "an empty word is never there" [ ("", "empty") ] "text" None;
   ]
 
-let () = Table_test.run "expected_words" cases
+let () = run_test_tt_main ("expected_words" >::: cases)

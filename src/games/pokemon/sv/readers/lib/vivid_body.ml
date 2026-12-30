@@ -16,9 +16,14 @@ type around = {
   olives : Wire.Blob_find.blob list;
   warms : Wire.Blob_find.blob list;
   paints : Wire.Blob_find.blob list;
+  yellows : Wire.Blob_find.blob list;
 }
 
 let any_ring = 0.
+
+(* The least grass round a wing as low as people's heads: 0.32 of a Volcarona's,
+   and under 0.1 of most of a person's skin. *)
+let least_ring_of_skin = 0.25
 
 (* Yellow is a Raichu's or a Girafarig's body; a hall's painted floor is
    taller. *)
@@ -34,8 +39,9 @@ let yellow =
     possible = Standout_place.possible_beside_player;
   }
 
-(* A Volcarona's wing. A companion's neck and arm have its colour: the neck is
-   wider (1.3 and more), the arm less solid (0.3). *)
+(* A Volcarona's wing. A person's skin has its colour: a companion's neck is
+   wider (1.3 and more), an arm less solid (0.3), and a face or a hand has hair or
+   a sleeve round it, not grass ({!is_skin}). *)
 let orange =
   {
     colour = Standout_colours.Orange;
@@ -121,12 +127,25 @@ let possible rule around box =
      && Standout_place.possible_beside_hair_and_pack box
      && unpainted around box
 
+(* An orange Pokémon has yellow on it, or the paler yellow of paint: a
+   Girafarig's legs, a Buizel's collar. Skin has neither. *)
+let is_skin rule around box ~ring =
+  rule.colour = Standout_colours.Orange
+  && Player_parts.as_low_as_a_head box
+  && ring < least_ring_of_skin
+  && not
+       (List.exists
+          (fun b -> touch box (box_around b []))
+          (around.yellows @ around.paints))
+
 let fits rule around box ~px ~ring =
   let w = width box and h = height box in
   within rule.aspect (w /. h)
   && within rule.solid (px /. (w *. h))
   && within rule.tall h && w >= rule.least_width && px >= rule.least_px
-  && ring >= rule.least_ring && possible rule around box
+  && ring >= rule.least_ring
+  && (not (is_skin rule around box ~ring))
+  && possible rule around box
 
 let body around rule pieces =
   let px = pixels_of_all pieces and ring = most_ring pieces in
@@ -149,6 +168,7 @@ let seen all =
       olives = of_colour Standout_colours.Olive blobs;
       warms = of_colour Standout_colours.Warm all;
       paints = of_colour Standout_colours.Wall_paint all;
+      yellows = of_colour Standout_colours.Yellow all;
     }
   in
   List.concat_map

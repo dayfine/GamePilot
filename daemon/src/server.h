@@ -5,8 +5,8 @@
 // since the client's previous frame. With a live backend (the Switch) it is the
 // server thread of two: it takes each captured frame from the backend's ring,
 // probes it the same way, and hands timed key segments to the controller when
-// they are due. core.camera_place@1 alone is read on a thread of its own
-// (read_thread.h).
+// they are due. The slow probes, core.camera_place@1 and core.ocr@1, are read
+// on a thread of their own (read_thread.h).
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
 // templates, point maps and frames; reads are served to all of them. Input
@@ -76,7 +76,7 @@ struct ServerOptions {
   // `fast`); frame and batch_done t_ms stay game time (server.cpp).
   double speed = 1;
   std::string log_path;               // wire log; empty = none
-  std::string ocr_model;  // core.ocr@1's model folder; empty = none
+  std::string ocr_model;              // core.ocr@1's model folder; empty = none
   // The log is a session's (--session-log, v1.29): no frame notifications, no
   // attached run's lines (they go to its own folder).
   bool session_log = false;

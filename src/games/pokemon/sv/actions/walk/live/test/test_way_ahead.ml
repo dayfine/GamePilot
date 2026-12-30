@@ -119,7 +119,8 @@ let ahead ?camera route =
 (* A race begins on the leg last asked for. *)
 let race t =
   let heard = Ahead.listener t in
-  heard.begins { estimate = looking 30.; course = (fun ~t_ms:_ -> None) };
+  heard.begins
+    { estimate = looking 30.; course = (fun ~t_ms:_ -> None); downhill = false };
   heard
 
 let the_walk =

@@ -60,7 +60,8 @@ type leg = {
   toward : toward option;  (** [None]: the corridor alone leads *)
   keep : side option;  (** the side to take where the way divides or is open *)
   slope : slope option;
-      (** [Some Down]: the way on is hidden until the camera looks down *)
+      (** [Some Down]: the ground falls the way the leg runs, and the way on is
+          hidden until the camera looks down *)
   beside : beside;
   until : until;
 }
