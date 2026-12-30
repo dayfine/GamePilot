@@ -32,10 +32,9 @@ val run :
   int list ->
   (int, Pokemon_engine.Failure.cause) result
 (** The boxes toured in this order, [dwell] on each page, the PC closed: how
-    many Pokémon showed. An empty box is passed by. Fails as [box_one_unread],
-    {!Release_box.to_title}'s and {!Release_box.hand_onto}'s causes,
-    [tour_no_summary], or [tour_cut_short] when a box showed fewer Pokémon than
-    it holds. *)
+    many Pokémon showed. Fails as [box_one_unread], {!Release_box.to_title}'s
+    and {!Release_box.hand_onto}'s causes, [tour_no_summary], or
+    [tour_cut_short] when a box showed fewer Pokémon than it holds. *)
 
 val handlers :
   log:(string -> unit) ->
