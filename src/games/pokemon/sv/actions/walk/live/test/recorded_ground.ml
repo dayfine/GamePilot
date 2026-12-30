@@ -268,8 +268,10 @@ let look t rng ~after at ~camera =
     facing = camera;
   }
 
-let shows { picture = { shown; _ }; shape; facing } ~turned ~at_ms : Shown.t =
-  let from_there heading = Sv_rules.Goal_route.wrap (heading -. turned) in
+let shows { picture = { shown; _ }; shape; facing } ~believed ~at_ms : Shown.t =
+  let from_there heading =
+    Sv_rules.Goal_route.wrap (heading -. facing +. believed)
+  in
   let sight (s : Shown.sight) =
     { s with left = from_there s.left; right = from_there s.right }
   in
@@ -289,7 +291,7 @@ let shows { picture = { shown; _ }; shape; facing } ~turned ~at_ms : Shown.t =
       Some
         {
           at_ms;
-          camera = from_there facing;
+          camera = believed;
           ways = shape.ways;
           grass = (if shown.ground = Some Grass then 1. else 0.);
         };

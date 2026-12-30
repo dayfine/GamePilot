@@ -52,7 +52,7 @@ let ways_shown at ~camera found =
   let rng = Random.State.make [| 1 |] in
   let ways _ =
     let look = Ground.look ground rng ~after:None at ~camera in
-    let shown = Ground.shows look ~turned:0. ~at_ms:0. in
+    let shown = Ground.shows look ~believed:camera ~at_ms:0. in
     Option.fold ~none:[] ~some:(fun near -> near.Shown.ways) shown.near
   in
   let so (way : Ways.way) = way.found = found && way.turn <> 0. in
@@ -86,6 +86,16 @@ let on_after_a_battle turned _ =
   assert_that w.battles (size_is 1);
   assert_that w.ended (ended At_the_huts)
 
+(* The camera goes on turning for a moment after the Pokémon is met, which the
+   walk does not see either. *)
+let test_met_while_turning _ =
+  let motion = World.Ambush { at_ms = 300. } in
+  let wild = [ World.thing ~motion "wild" Herd { x = 90.; y = 90. } ] in
+  let start = { past_the_river with heading = 110. } in
+  let w = walks ~from_leg:2 ~turned_by_a_battle:(fun () -> 0.) start wild in
+  assert_that w.battles (size_is 1);
+  assert_that w.ended (ended At_the_huts)
+
 (* Off the slope's left side, looking over it. *)
 let test_falls _ =
   let start : Walk.start =
@@ -104,5 +114,6 @@ let () =
            "on after a battle that turned the camera right"
            >:: on_after_a_battle 30.;
            "or left" >:: on_after_a_battle (-30.);
+           "on after a battle met while turning" >:: test_met_while_turning;
            "falls" >:: test_falls;
          ])

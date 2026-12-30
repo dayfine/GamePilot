@@ -77,7 +77,6 @@ type course = {
   mutable strange : int;  (** pictures in a row that did not fit *)
   mutable met : World.vec list;  (** the battles, the last first *)
   mutable menu_at : float;
-  mutable turned : float;  (** how far battles turned the camera in all *)
   turned_by_a_battle : unit -> float;
 }
 
@@ -122,7 +121,6 @@ let meets_the_wild course (m : M.t) =
 let opens_the_menu course (m : M.t) =
   if m.gone && m.world.t_ms >= course.menu_at then (
     let turned = course.turned_by_a_battle () in
-    course.turned <- course.turned +. turned;
     let camera = m.world.camera in
     m.world.camera <- { camera with heading = camera.heading +. turned };
     m.gone <- false;
@@ -140,8 +138,11 @@ let each_picture ground rng course (m : M.t) =
       m.talk <- true)
 
 let plays (m : M.t) route course (start : start) =
-  let read ~leg:_ _ _ =
-    let shown (at_ms, look) = Ground.shows look ~turned:course.turned ~at_ms in
+  let read ~leg:_ estimate _ =
+    let shown (at_ms, look) =
+      let believed = (Sv_place.Walk_estimate.at estimate ~t_ms:at_ms).heading in
+      Ground.shows look ~believed ~at_ms
+    in
     Option.map shown course.looked
   in
   let way = Way.make route ~read ~heading:start.way_before in
@@ -164,7 +165,6 @@ let walk ?turned_by_a_battle ground route rng ~wild (start : start) =
       strange = 0;
       met = [];
       menu_at = infinity;
-      turned = 0.;
       turned_by_a_battle = Option.value turned_by_a_battle ~default:recorded;
     }
   in
