@@ -63,7 +63,11 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) = struct
     events : event list;
   }
 
-  type repeat = { until : T.Postconditions.t; max_rounds : int }
+  type repeat = {
+    until : T.Postconditions.t;
+    max_rounds : int;
+    rounds_are_enough : bool;
+  }
 
   type t = {
     game : string;

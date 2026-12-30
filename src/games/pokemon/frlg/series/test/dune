@@ -253,3 +253,14 @@
   gamepilot.run_options
   gamepilot.frlg_actions
   gamepilot.frlg_series))
+
+(test
+ (name test_repeat_rounds)
+ (modules test_repeat_rounds)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.engine_series
+  gamepilot.pokemon_engine
+  gamepilot.frlg_series))

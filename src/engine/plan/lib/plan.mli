@@ -87,6 +87,10 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
         (** The goal, read after each passing round: the rounds end once it
             holds. *)
     max_rounds : int;  (** Rounds to run before giving up; at least 1. *)
+    rounds_are_enough : bool;
+        (** Whether [max_rounds] passing rounds pass the checkpoint although
+            [until] does not hold: a catch spot worth so many tries, after which
+            the chain moves on. [false] unless the plan says so. *)
   }
   (** The metadata's [repeat]: the checkpoint is a round that runs again (each
       pass saved like any checkpoint's) until [until] holds. It starts and ends
