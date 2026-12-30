@@ -181,9 +181,9 @@ let battle_on_first_turn (sim : Sim.t) =
             Scripted_screen.show screen ~at_ms:(p.at_ms + after_ms) shown)
           [ (300, Scripted_screen.Flash); (550, Overworld); (3700, Battle) ]))
 
-(* Run 2026-12-30-372-moltres-front-testing-1: the turn before Mt. Ember's
-   "north 4" set off a battle, and the shot the leg was counted from was taken
-   in its flash. No tile was walked, and the walk went on as if all were. *)
+(* The turn from south to east sets off a battle, its flash showing as the turn
+   ends, so no tile of "east 4" is walked. Counted from a shot before the turn
+   that is a clear 0, and the whole leg is held again. *)
 let battle_on_turn =
   "a battle set off by the turn before the leg: the whole leg walked"
   >:: fun _ ->

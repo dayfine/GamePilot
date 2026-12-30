@@ -21,8 +21,9 @@
    this walk never opens the party, so no step of it turns on them. The next
    re-record replaces them. When Route_walk took its shot before a leg's turn
    tap instead of after it, each such shot (its subscribe to its unsubscribe)
-   was moved before the tap, the ids, times and frame numbers renumbered: the
-   tap only turns the player, whom the count leaves out. *)
+   was moved before the tap by hand. The frames in each such stretch keep the
+   log's own frame numbers and times, in their new order; the request ids are
+   in order again. The tap only turns the player, whom the count leaves out. *)
 
 open Frlg_checkpoints
 

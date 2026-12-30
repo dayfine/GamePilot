@@ -215,7 +215,8 @@ let uncounted_cause (spec : Grid_walker.Leg_spec.t) =
    walked). Where someone wanders, only the last hold again says so: until then
    a person may stand in the way. The rest of a leg with wild battles is held
    again too: a battle mid-leg whose tiles [measured] cannot count is placed by
-   its flash's timing, which video lag (about 200 ms) puts a tile too far. *)
+   its flash's timing, which the Switch's video lag (about 200 ms) puts a tile
+   too far on a running leg. *)
 let short_verdict ~may_be_blocked ~wild ~holds (spec : Grid_walker.Leg_spec.t)
     walked =
   let sure_after = if may_be_blocked then max_retries else 1 in
@@ -272,10 +273,8 @@ let bump_ms = 550
 let count_hold ~log ~may_be_blocked ~wild ~late_battle ~hold
     { spec; before; holds } =
   let after = Option.bind before (fun _ -> shot ()) in
-  match
-    verdict ~may_be_blocked ~wild ~late_battle ~holds spec
-      (reading spec before after)
-  with
+  let reading = reading spec before after in
+  match verdict ~may_be_blocked ~wild ~late_battle ~holds spec reading with
   | Walked_all -> Ok None
   | At_wall ->
       pause bump_ms;

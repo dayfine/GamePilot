@@ -163,7 +163,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     Walked_tiles.count_hold ~log:t.log ~may_be_blocked ~wild ~hold
   in
   match count_later with
-  | Some later -> later := Some (held, count_hold ~late_battle:false)
+  | Some later -> later := Some (held, count_hold)
   | None ->
       Result.iter_error
         (fun c -> raise (Walk_failed c))
@@ -204,26 +204,31 @@ type walked =
   | Walked of at
   | Stopped_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
 
-(* The piece's hold counted, or its rest held again and left to count. *)
-let count_piece later () =
+(* The piece's hold counted, or its rest held again and left to count; [fled]:
+   a wild battle was fled since the hold ended. *)
+let count_piece later ~fled () =
   match !later with
   | None -> Ok Trainer_crossing.Whole
   | Some (held, count) ->
+      let counted = count ~late_battle:!fled held in
+      fled := false;
       Result.map
         (fun rest ->
           later := Option.map (fun held -> (held, count)) rest;
           if Option.is_none rest then Trainer_crossing.Whole else Held_again)
-        (count held)
+        counted
 
 let crossing_steps t ~beaten now : Trainer_crossing.game_steps =
+  let t, fled = noting_flee t in
   let later = ref None in
   {
     walk_piece =
       (fun ~seen piece ->
         later := None;
         let count_later = if seen then Some later else None in
-        now := walk_plain t ~beaten ?count_later !now piece);
-    count_piece = count_piece later;
+        now := walk_plain t ~beaten ?count_later !now piece;
+        fled := false);
+    count_piece = count_piece later ~fled;
     await_trainer = Trainer_crossing.await_on_screen;
     flee = t.flee;
     answer_text =
