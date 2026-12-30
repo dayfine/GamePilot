@@ -1,7 +1,7 @@
 # Living Dex Tour
 
-Shows your living dex one Pokemon at a time: it opens each one's summary page in the PC, waits, and
-goes on to the next. Nothing is moved.
+Shows your PC boxes one page at a time, then your living dex one Pokemon at a time: it opens each
+one's summary page in the PC, waits, and goes on to the next. Nothing is moved.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -10,7 +10,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 ## Before you start
 
 - Stand in a Pokemon Center facing its PC, with the game saved.
-- Keep the living dex as [Living Dex](living_dex.md) lays it out: Boxes 8 to 12 hold #1 to #150, and Boxes 5 to 7 hold the later species.
+- Keep the living dex as [Living Dex](living_dex.md) lays it out: Boxes 8 to 12 hold #1 to #150, Boxes 5 to 7 hold the later species, and the Unown letters are in their slots.
 - Leave each box's name as the game gave it (BOX8) or as the ACE program set it, and the Stars wallpaper on Box 1.
 
 <!-- generated:needs -->
@@ -23,8 +23,10 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `boxes` | all \| kanto \| later | default `all` | which living-dex boxes to show: kanto is Boxes 8-12 (#1 to #150), later is Boxes 5-7 (the species past #151), all is both |
-| `seconds` | 1 to 5 | default `2` | how long each Pokemon's page stays up |
+| `boxes` | text | default `1-14` | the boxes whose page is shown, in this order: boxes and ranges (1-12,14), or none |
+| `per_slot_view` | text | default `8-12,5-7,unown` | the boxes then shown one Pokemon at a time, in this order (5,6,7,8-10,4,2,1), or none; unown is every Unown letter, A to Z, ! and ?; not Boxes 3, 13 and 14, which ACE uses |
+| `box_seconds` | 1 \| 1.5 \| 2 \| 3 \| 5 | default `2` | how long each box's page stays up |
+| `pokemon_seconds` | 1 \| 1.5 \| 2 \| 3 \| 5 | default `2` | how long each Pokemon's page stays up, from the press that asks for it |
 <!-- /generated -->
 
 <!-- generated:commands -->
@@ -43,23 +45,35 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex_tour --from 01-tour --to 01-
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-tour | Facing a Pokemon Center's PC: every living-dex Pokemon's summary shown in turn |
+| 01-tour | Facing a Pokemon Center's PC: each box's page, then every living-dex Pokemon and Unown letter shown in turn |
 
-<!-- plans: 93a15fe21db6 -->
+<!-- plans: c821b218ed7d -->
 <!-- /generated -->
 
-1. It opens MOVE POKeMON and goes to the first box.
-2. It opens the box's first Pokemon and presses Down for each one after it. In the game, Down stays in one box and does nothing on its last Pokemon. When the page still names the same species (Unown's letters, or
-   two of one kind side by side), it closes the page and opens the next slot from the box.
-3. It closes the summary, goes to the next box, and does the same. It skips empty slots and empty boxes.
+1. It opens MOVE POKeMON and shows the page of each box in `boxes`, all 14 unless you say otherwise.
+   It opens nothing here.
+2. It shows the Pokemon of each box in `per_slot_view` one by one: #1 to #150 in Boxes 8 to 12, then
+   the later species in Boxes 5 to 7, unless you say otherwise. It opens a box's first Pokemon and
+   presses Down for each one after it. In the game, Down stays in one box and does nothing on its last
+   Pokemon.
+3. Where `per_slot_view` says `unown`, it shows the Unown letters, A to Z, then ! and ?. The A is also
+   the later species' own Unown, so with Box 5 in the list it shows twice.
 
-It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny.
+To choose your own boxes and order:
+
+```sh
+--options boxes=1-12 --options per_slot_view=5,6,7,8,9,10,4,2,1
+```
+
+It skips empty slots. Boxes you leave out of `per_slot_view` show only their page. The log gives each box's
+count. It does not read the Pokemon's pages, so each stays up for the time you asked.
 
 ## When it stops
 
 | It says | What to do |
 |---|---|
 | `tour_no_summary` | A summary did not open or close. Run it again. |
+| `tour_boxes_unread` | `boxes` or `per_slot_view` is not a list it can read, or asks to open Box 3, 13 or 14. Nothing was pressed. |
 | `release_wrong_box` | The box's name is not one it knows. Check the name and run it again. |
 | `release_hand_lost`, `release_unread` | A press was missed or the box did not read. Run it again. |
 | `box_one_unread` | Box 1 does not show the Stars wallpaper, which it counts the boxes from. Set it on Box 1. |
@@ -73,4 +87,4 @@ It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny
 ## Known limits
 
 - It reads English games only.
-- When it opens a slot from the box, a missed press can leave it on a neighbour, which it does not notice. That one shows twice, or another is skipped.
+- It does not check what a page shows. If a Down is missed, one Pokemon shows twice and the box's last does not show.

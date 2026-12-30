@@ -31,6 +31,9 @@ val later_boxes : int list
 val reserved_boxes : int list
 (** Boxes 13..14: reserved for ACE, never used as move targets. *)
 
+val ace_slot : slot
+(** Box 3 position 0: ACE's glitch Pokémon, never moved. *)
+
 val dex_slot : int -> slot
 (** Target {!slot} for national dex number [n] (1..150): Box [8 + (n-1)/30],
     position [(n-1) mod 30]. *)

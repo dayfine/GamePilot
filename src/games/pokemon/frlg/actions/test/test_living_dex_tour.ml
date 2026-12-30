@@ -7,6 +7,7 @@ open Matchers
 open Frlg_actions
 module C = Release_check
 module T = Living_dex_tour
+module A = Living_dex_tour_args
 
 type screen = Box | Menu of int  (** The cursor's row. *) | Summary
 
@@ -126,10 +127,22 @@ let fake_game_steps st : C.game_steps =
     read_summary =
       (fun () ->
         match (st.screen, under st) with
-        | Summary, Some s -> Some { C.species = Some s; shiny = s <> "ditto" }
+        | Summary, Some _ -> Some { C.species = None; shiny = false }
         | _ -> None);
     wait = ignore;
   }
+
+let pace show : T.pace =
+  {
+    now = (fun () -> 0.);
+    show_box = show;
+    show_pokemon = (fun ~since:_ -> show ());
+  }
+
+let parts ?(boxes = "none") per_slot =
+  match (A.boxes boxes, A.per_slot per_slot) with
+  | Ok boxes, Ok per_slot -> T.parts ~boxes ~per_slot
+  | Error e, _ | _, Error e -> assert_failure e
 
 type outcome = {
   result : (int, string) result;
@@ -139,12 +152,14 @@ type outcome = {
 }
 [@@deriving show]
 
-let run ?(boxes = [ 8; 9 ]) (st : fake) =
+let wholes boxes = [ T.Pokemon (List.map T.whole boxes) ]
+
+let run ?(boxes = [ 8; 9 ]) ?(parts = wholes boxes) (st : fake) =
   let dwell () =
     st.pages <- Option.value (under st) ~default:"nothing" :: st.pages
   in
   let result =
-    T.run ~log:ignore ~dwell (fake_game_steps st) boxes
+    T.run ~log:ignore ~pace:(pace dwell) (fake_game_steps st) parts
     |> Result.map_error (fun (c : Pokemon_engine.Failure.cause) -> c.code)
   in
   {
@@ -186,22 +201,18 @@ let tour_tests =
       assert_that
         (run ~boxes:[ 7; 9 ] (make two_boxes))
         (is_outcome (Ok 2) ~pages:[ "nidorina"; "poliwag" ] ~opened:[ 9 ]) );
-    ( "Unown's letters share a name: each is opened from the box" >:: fun _ ->
-      let st = make [ (7, 5, "unown"); (7, 6, "unown"); (7, 7, "unown") ] in
-      assert_that (run ~boxes:[ 7 ] st)
-        (is_outcome (Ok 3)
-           ~pages:[ "unown"; "unown"; "unown" ]
-           ~opened:[ 7; 7; 7 ]) );
-    ( "two of one species side by side both show" >:: fun _ ->
+    ( "two of one species side by side both show, one summary" >:: fun _ ->
       let st = make [ (9, 2, "haunter"); (9, 3, "haunter"); (9, 5, "onix") ] in
       assert_that (run ~boxes:[ 9 ] st)
         (is_outcome (Ok 3)
            ~pages:[ "haunter"; "haunter"; "onix" ]
-           ~opened:[ 9; 9 ]) );
-    ( "a missed DOWN: the next is opened from the box" >:: fun _ ->
+           ~opened:[ 9 ]) );
+    ( "a missed DOWN: its page twice, the box's last not shown" >:: fun _ ->
       assert_that
         (run (make ~drops:(one_missed Wire.Down) two_boxes))
-        (is_outcome (Ok 5) ~pages:both ~opened:[ 8; 8; 9 ]) );
+        (is_outcome (Ok 5)
+           ~pages:[ "bulbasaur"; "bulbasaur"; "ivysaur"; "nidorina"; "poliwag" ]
+           ~opened:[ 8; 9 ]) );
     ( "a missed B is pressed again" >:: fun _ ->
       assert_that (run (make ~drops:(one_missed Wire.B) two_boxes)) toured );
     ( "MOVE is never picked" >:: fun _ ->
@@ -223,18 +234,87 @@ let stop_tests =
         (is_outcome (Error "tour_no_summary")) );
   ]
 
-let boxes_tests =
+let boxes_opened = function
+  | T.Pages _ -> []
+  | T.Pokemon stops -> List.map (fun (s : T.stop) -> s.box) stops
+
+let pages_tests =
   [
-    ( "the choices never reach the glitch or ACE boxes" >:: fun _ ->
-      let all = List.concat_map T.boxes_of T.choices in
+    ( "each box's page, none opened, then the Pokémon" >:: fun _ ->
+      let st = make two_boxes in
+      let shown = ref [] in
+      let dwell () = shown := (st.cur_box, st.screen = Summary) :: !shown in
+      let parts = [ T.Pages [ 1; 2; 13; 14 ]; Pokemon [ T.whole 9 ] ] in
+      ignore (T.run ~log:ignore ~pace:(pace dwell) (fake_game_steps st) parts);
+      assert_that (List.rev !shown)
+        (equal_to
+           [
+             (1, false);
+             (2, false);
+             (13, false);
+             (14, false);
+             (9, true);
+             (9, true);
+           ]) );
+    ( "Unown's letters: one summary a box, DOWN through them" >:: fun _ ->
+      let letters = [ (5, 27); (7, 5); (7, 6); (7, 29); (2, 28); (2, 29) ] in
+      let unown = List.map (fun (b, p) -> (b, p, "unown")) letters in
+      let st = make ((5, 28, "wobbuffet") :: (7, 4, "deoxys") :: unown) in
       assert_that
-        (List.sort_uniq compare all)
-        (equal_to [ 5; 6; 7; 8; 9; 10; 11; 12 ]) );
-    ( "all starts at #1" >:: fun _ ->
+        (run ~parts:(parts "unown") st)
+        (is_outcome (Ok 6)
+           ~pages:(List.map (fun _ -> "unown") letters)
+           ~opened:[ 5; 7; 2 ]) );
+    ( "with unown asked for, Box 7 stops before its letters" >:: fun _ ->
+      let st = make [ (5, 27, "unown"); (7, 4, "deoxys"); (7, 5, "unown") ] in
       assert_that
-        (T.boxes_of T.default_choice)
-        (equal_to [ 8; 9; 10; 11; 12; 5; 6; 7 ]) );
+        (run ~parts:(parts "5-7,unown") st)
+        (is_outcome (Ok 4)
+           ~pages:[ "unown"; "deoxys"; "unown"; "unown" ]
+           ~opened:[ 5; 7; 5; 7 ]) );
+    ( "without it, Box 7's letters end the box" >:: fun _ ->
+      let st = make [ (7, 4, "deoxys"); (7, 5, "unown"); (7, 6, "unown") ] in
+      assert_that
+        (run ~parts:(parts "7") st)
+        (is_outcome (Ok 3) ~pages:[ "deoxys"; "unown"; "unown" ] ~opened:[ 7 ])
+    );
+  ]
+
+let boxes_text = equal_to ~printer:[%show: (int list, string) result]
+
+let refused read text =
+  assert_that (Result.is_error (read text)) (equal_to true)
+
+let choice_tests =
+  [
+    ( "boxes and ranges keep their order" >:: fun _ ->
+      assert_that (A.boxes "5,6,8-10,4") (boxes_text (Ok [ 5; 6; 8; 9; 10; 4 ]));
+      assert_that (A.boxes "none") (boxes_text (Ok [])) );
+    ( "no box, a box past 14, a range backwards: refused" >:: fun _ ->
+      List.iter (refused A.boxes) [ "0"; "15"; "9-7"; "a"; "1,,2"; "1-2-3" ] );
+    ( "the glitch's and ACE's boxes are never opened" >:: fun _ ->
+      List.iter (refused A.per_slot) [ "3"; "13"; "14"; "1-4"; "12-13" ] );
+    ( "the defaults: every page, then #1 on, the later ones, the letters"
+    >:: fun _ ->
+      assert_that
+        (List.map boxes_opened
+           (parts ~boxes:A.default_boxes A.default_per_slot))
+        (equal_to [ []; [ 8; 9; 10; 11; 12; 5; 6; 7; 5; 7; 2 ] ]) );
+    ( "each page is timed from the DOWN that asked for it" >:: fun _ ->
+      let clock = ref 0. and asked = ref [] in
+      let now () =
+        clock := !clock +. 1.;
+        !clock
+      in
+      let show_pokemon ~since = asked := since :: !asked in
+      let pace : T.pace = { now; show_box = ignore; show_pokemon } in
+      ignore
+        (T.run ~log:ignore ~pace
+           (fake_game_steps (make two_boxes))
+           (wholes [ 8 ]));
+      assert_that (List.rev !asked) (equal_to [ 1.; 2.; 3. ]) );
   ]
 
 let () =
-  run_test_tt_main ("living_dex_tour" >::: tour_tests @ stop_tests @ boxes_tests)
+  run_test_tt_main
+    ("living_dex_tour" >::: tour_tests @ stop_tests @ pages_tests @ choice_tests)

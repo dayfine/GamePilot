@@ -1,7 +1,7 @@
 (** Options and program descriptor for [frlg.living_dex_tour]. *)
 
 val options : Run_options.declared list
-(** Declared options for [frlg.living_dex_tour]: [boxes] and [seconds]. *)
+(** Declared options for [frlg.living_dex_tour]: the boxes and the seconds. *)
 
 val program :
   (id:string ->
