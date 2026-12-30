@@ -68,9 +68,9 @@ Older releases fail at configure time. Ubuntu 24.04 (and Linux Mint 22) ship 4.6
 4.10 or later from source there, or upgrade the OS.
 
 When either side bumps OpenCV (a new Arduino-Source pin, a new runner image, or a daemon change
-that needs a newer OpenCV), check this table against Arduino-Source again and keep the floor in
-`daemon/CMakeLists.txt` and the versions in `.github/workflows/daemon.yml` and `release.yml` in
-line with it.
+that needs a newer OpenCV), check this table against Arduino-Source again and keep in line with it
+the floor in `daemon/CMakeLists.txt`, the versions in `.github/workflows/daemon.yml` and
+`release.yml`, and macOS's formula in `dev/ci/install_opencv_macos.sh`.
 
 ## Pick a backend
 
