@@ -36,5 +36,5 @@ val stands_since : t -> float option
     camera turns. The time can lie before the walk's own sticks were pushed. *)
 
 val text : t -> deg:float -> string
-(** The start of a log line: both bands' readings and the side of this turn. It
+(** The start of a log line: both bands' readings and the way of this turn. It
     ends in "at", for the caller to add the angle. *)

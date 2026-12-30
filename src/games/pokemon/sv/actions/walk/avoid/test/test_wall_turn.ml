@@ -121,13 +121,15 @@ let stood_while_a_dodge_steered _ =
 let in_words _ =
   let wall = look Wall.start 0. in
   let text deg = Wall.text wall ~deg in
-  let is side =
+  let is way =
     equal_to ~printer:Fun.id
       ("blocked (ground left 0.0003 pictures/s at 0.99, right 0.0003 \
-        pictures/s at 0.99), turning from it to the " ^ side ^ " at")
+        pictures/s at 0.99), turning " ^ way ^ " at")
   in
-  assert_that (text 120.) (is "right");
-  assert_that (text (-120.)) (is "left")
+  assert_that (text 120.) (is "from it to the right");
+  assert_that (text (-120.)) (is "from it to the left");
+  assert_that (text 180.) (is "straight back");
+  assert_that (text (-180.)) (is "straight back")
 
 let () =
   run_test_tt_main

@@ -45,15 +45,15 @@ let bands (left, right) : Stall.bands =
   { left = band left; right = band right }
 
 (* Each frame's time and the turn after it. *)
-let turns ?(steering = fun _ -> Turn.Own)
+let turns ?(steering = fun _ -> Turn.Own) ?(restarted = 0.)
     ?(beside = fun _ -> Sv_rules.Route_legs.nothing_beside) readings =
   let frame (wall, seen) (t_ms, left, right) =
     let wall =
-      Wall.look wall (beside t_ms) ~restarted:0. ~t_ms ~camera_turns:false
+      Wall.look wall (beside t_ms) ~restarted ~t_ms ~camera_turns:false
         (steering t_ms)
         (bands (left, right))
     in
-    let deg = Option.value (Wall.deg wall ~restarted:0.) ~default:0. in
+    let deg = Option.value (Wall.deg wall ~restarted) ~default:0. in
     (wall, (t_ms, deg) :: seen)
   in
   let _, seen = List.fold_left frame (Wall.start, []) readings in
@@ -242,7 +242,8 @@ let wall_on_the_left_from ms t_ms : Sv_rules.Route_legs.beside =
 let test_another_wall_with_one_beside_the_way _ =
   assert_that
     (at_another_wall ~beside:(wall_on_the_left_from 10_000.) ())
-    (elements_are (List.map turn_at (first_wall @ [ (14_200., 120.) ])));
+    (elements_are
+       (List.map turn_at (first_wall @ [ (14_200., 120.); (15_200., 180.) ])));
   assert_that
     (at_another_wall
        ~beside:(fun _ -> { left = Some Wall; right = Some Wall })
@@ -288,43 +289,111 @@ let test_no_turn_longer_than_three_first_ones _ =
   in
   assert_that (List.nth (changes seen) 4) (turn_at (8600., 0.))
 
-(* The turns with each side of the way so named: held for 3 s, then loose. *)
-let held_between left right =
+(* The turns with each side of the way so named: held for 3 s, or
+   [held_ms], then loose. *)
+let held_between ?(held_ms = 3000) ?restarted left right =
   let beside : Sv_rules.Route_legs.beside = { left; right } in
   changes
-    (turns
+    (turns ?restarted
        ~beside:(fun _ -> beside)
-       (frames ~from_ms:0 ~to_ms:3000 still
-       @ frames ~from_ms:3200 ~to_ms:9000 running))
+       (frames ~from_ms:0 ~to_ms:held_ms still
+       @ frames ~from_ms:(held_ms + 200) ~to_ms:10_000 running))
 
 let right_left_right =
   [ (1000., 120.); (2000., -120.); (3000., 120.); (7600., 0.) ]
 
-(* Three turns to one side, each begun before the last one is over. *)
-let always_left = [ (1000., -120.); (7600., 0.) ]
-let always_right = [ (1000., 120.); (7600., 0.) ]
+(* Each turn is held up: the second and the third first go straight back, and
+   the third goes aside for 4.5 s. *)
+let held_in_two_turns_ms = 3800
+
+let always deg =
+  [
+    (1000., deg);
+    (2000., 180.);
+    (2800., deg);
+    (3800., 180.);
+    (4600., deg);
+    (9200., 0.);
+  ]
+
+let always_left = always (-120.)
+let always_right = always 120.
 let turns_are expected = elements_are (List.map turn_at expected)
 
 let test_never_toward_a_wall_on_one_side _ =
-  assert_that (held_between None (Some Wall)) (turns_are always_left);
-  assert_that (held_between (Some Wall) None) (turns_are always_right);
+  assert_that
+    (held_between ~held_ms:held_in_two_turns_ms None (Some Wall))
+    (turns_are always_left);
+  assert_that
+    (held_between ~held_ms:held_in_two_turns_ms (Some Wall) None)
+    (turns_are always_right);
   assert_that
     (held_between (Some Wall) (Some Wall))
     (turns_are right_left_right);
   assert_that (held_between None (Some Fence)) (turns_are right_left_right)
 
+(* With a wall on the right alone. *)
+let beside_a_wall ?steering readings =
+  let beside : Sv_rules.Route_legs.beside =
+    { left = None; right = Some Wall }
+  in
+  changes (turns ?steering ~beside:(fun _ -> beside) readings)
+
+(* The first turn gets it loose; the wall is met again right after it. *)
+let test_straight_back_only_from_a_turn _ =
+  assert_that
+    (beside_a_wall
+       (frames ~from_ms:0 ~to_ms:1000 still
+       @ frames ~from_ms:1200 ~to_ms:2400 running
+       @ frames ~from_ms:2600 ~to_ms:3600 still
+       @ frames ~from_ms:3800 ~to_ms:8000 running))
+    (turns_are [ (1000., -120.); (2600., 0.); (3600., -120.); (6600., 0.) ])
+
+let test_nothing_after_a_run_back_cut_short _ =
+  let cut_by other t_ms =
+    if t_ms > 2100. && t_ms < 2700. then other else Turn.Own
+  in
+  let readings =
+    frames ~from_ms:0 ~to_ms:2000 still
+    @ frames ~from_ms:2200 ~to_ms:6000 running
+  in
+  List.iter
+    (fun other ->
+      assert_that
+        (beside_a_wall ~steering:(cut_by other) readings)
+        (turns_are [ (1000., -120.); (2000., 180.); (2200., 0.) ]))
+    [ Turn.Dodge; Turn.Elsewhere ]
+
+(* No picture for 400 ms as the run back ends, and it reads as held up. *)
+let test_aside_after_a_run_back_even_if_held _ =
+  assert_that
+    (beside_a_wall
+       (frames ~from_ms:0 ~to_ms:2600 still
+       @ frames ~from_ms:3000 ~to_ms:3000 still
+       @ frames ~from_ms:3200 ~to_ms:8000 running))
+    (turns_are [ (1000., -120.); (2000., 180.); (3000., -120.); (5800., 0.) ])
+
+(* On a line begun anew at 40 degrees. *)
+let test_from_a_line_begun_anew _ =
+  assert_that
+    (held_between ~held_ms:held_in_two_turns_ms ~restarted:40. None (Some Wall))
+    (turns_are always_left)
+
 (* The third turn, too, ends after 1.5 s where it goes toward the edge. *)
 let test_no_long_turn_toward_an_edge _ =
   let shortened turns =
-    List.map (fun (t, deg) -> ((if t = 7600. then 4600. else t), deg)) turns
+    let sooner t =
+      if t = 7600. then 4600. else if t = 9200. then 6200. else t
+    in
+    List.map (fun (t, deg) -> (sooner t, deg)) turns
   in
   List.iter
     (fun edge ->
       assert_that
-        (held_between edge (Some Wall))
+        (held_between ~held_ms:held_in_two_turns_ms edge (Some Wall))
         (turns_are (shortened always_left));
       assert_that
-        (held_between (Some Wall) edge)
+        (held_between ~held_ms:held_in_two_turns_ms (Some Wall) edge)
         (turns_are (shortened always_right));
       assert_that (held_between None edge)
         (turns_are (shortened right_left_right)))
@@ -367,5 +436,12 @@ let () =
            >:: test_no_turn_longer_than_three_first_ones;
            "never_toward_a_wall_on_one_side"
            >:: test_never_toward_a_wall_on_one_side;
+           "straight_back_only_from_a_turn"
+           >:: test_straight_back_only_from_a_turn;
+           "nothing_after_a_run_back_cut_short"
+           >:: test_nothing_after_a_run_back_cut_short;
+           "aside_after_a_run_back_even_if_held"
+           >:: test_aside_after_a_run_back_even_if_held;
+           "from_a_line_begun_anew" >:: test_from_a_line_begun_anew;
            "no_long_turn_toward_an_edge" >:: test_no_long_turn_toward_an_edge;
          ])
