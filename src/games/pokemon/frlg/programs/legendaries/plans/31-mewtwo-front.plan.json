@@ -13,7 +13,7 @@
     },
     "events": [
       {
-        "id": "lead_blastoise",
+        "id": "sweeper_first",
         "kind": "game_action",
         "action": "party_swap",
         "args": {

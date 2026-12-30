@@ -29,7 +29,7 @@
     },
     "events": [
       {
-        "id": "lead_blastoise",
+        "id": "sweeper_first",
         "kind": "game_action",
         "action": "party_swap",
         "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
