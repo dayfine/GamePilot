@@ -19,103 +19,23 @@
         "then": [
           {
             "id": "ninetales",
-            "kind": "branch",
-            "when": "pokedex_caught:vulpix",
-            "then": [
-              {
-                "id": "ninetales.withdraw",
-                "kind": "game_action",
-                "action": "pc_withdraw",
-                "args": {
-                  "species": ["vulpix"],
-                  "holding": "anything"
-                },
-                "skip_if": ["pokedex_caught:ninetales"],
-                "why": "The vulpix to evolve; one in its own living-dex slot stays."
-              },
-              {
-                "id": "ninetales.stone",
-                "kind": "game_action",
-                "action": "use_evolution_stone",
-                "time_limit_s": 1800,
-                "args": {
-                  "item": "fire-stone",
-                  "species": "vulpix",
-                  "expect_species": "ninetales"
-                },
-                "skip_if": ["pokedex_caught:ninetales"]
-              },
-              {
-                "id": "ninetales.store",
-                "kind": "game_action",
-                "action": "pc_deposit",
-                "args": {
-                  "species": ["ninetales"]
-                },
-                "skip_if": ["pokedex_caught:ninetales"],
-                "why": "Its party slot is free again for the next one."
-              },
-              {
-                "id": "ninetales.save",
-                "kind": "game_action",
-                "action": "save_game",
-                "args": {},
-                "skip_if": ["pokedex_caught:ninetales"],
-                "why": "Keep ninetales if a later evolution fails."
-              }
-            ],
-            "why": "Only with a vulpix caught."
+            "fragment": "evolve_by_stone",
+            "args": {
+              "species": "vulpix",
+              "item": "fire-stone",
+              "into": "ninetales"
+            }
           }
         ],
         "else": [
           {
             "id": "arcanine",
-            "kind": "branch",
-            "when": "pokedex_caught:growlithe",
-            "then": [
-              {
-                "id": "arcanine.withdraw",
-                "kind": "game_action",
-                "action": "pc_withdraw",
-                "args": {
-                  "species": ["growlithe"],
-                  "holding": "anything"
-                },
-                "skip_if": ["pokedex_caught:arcanine"],
-                "why": "The growlithe to evolve; one in its own living-dex slot stays."
-              },
-              {
-                "id": "arcanine.stone",
-                "kind": "game_action",
-                "action": "use_evolution_stone",
-                "time_limit_s": 1800,
-                "args": {
-                  "item": "fire-stone",
-                  "species": "growlithe",
-                  "expect_species": "arcanine"
-                },
-                "skip_if": ["pokedex_caught:arcanine"]
-              },
-              {
-                "id": "arcanine.store",
-                "kind": "game_action",
-                "action": "pc_deposit",
-                "args": {
-                  "species": ["arcanine"]
-                },
-                "skip_if": ["pokedex_caught:arcanine"],
-                "why": "Its party slot is free again for the next one."
-              },
-              {
-                "id": "arcanine.save",
-                "kind": "game_action",
-                "action": "save_game",
-                "args": {},
-                "skip_if": ["pokedex_caught:arcanine"],
-                "why": "Keep arcanine if a later evolution fails."
-              }
-            ],
-            "why": "Only with a growlithe caught."
+            "fragment": "evolve_by_stone",
+            "args": {
+              "species": "growlithe",
+              "item": "fire-stone",
+              "into": "arcanine"
+            }
           }
         ],
         "why": "vulpix is LeafGreen's catch, growlithe FireRed's: one of the two needs its stone."

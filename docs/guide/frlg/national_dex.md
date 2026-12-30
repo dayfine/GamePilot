@@ -101,8 +101,8 @@ Runs on: mGBA, the Switch (in its GBA app).
   checkpoint a run starts from, so a run started at a catching stop does not check them.
 - The list above names each catch "in the party". Those are what the program catches and then stores
   before the evolutions; bring none of them.
-- On LeafGreen give `--options game=leafgreen`: the default is FireRed, and it decides which game's
-  lines take the Leaf Stone, the Fire Stone and the second Moon Stone.
+- On LeafGreen give `--options game=leafgreen`; the default is FireRed. It decides which of the two
+  games' species below are caught and evolved, and so what the stones are used on.
 - Keep one party slot free for the evolutions.
 - Lead with a strong member that can run from or beat wild Pokémon up to Lv 36, or Lv 48 on Victory
   Road, and bring spare healing items: the program does not heal at a Pokémon Center.
@@ -133,7 +133,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME; also which version's catches take the Leaf, Fire and second Moon Stone |
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME, and which version's species are caught and evolved |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball \| master-ball | optional | the ball to throw (overrides each catch plan's default) |
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
@@ -197,7 +197,7 @@ sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c
 | 85b-store-catches | Store the Victory Road catches still in the party |
 | 85c-evolve-victory-road | Evolve the Victory Road catches (repeats, at most 1 rounds) |
 
-<!-- plans: b2350446c60b -->
+<!-- plans: 85a3fc00a25b -->
 <!-- /generated -->
 
 ## When it stops

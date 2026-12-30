@@ -318,11 +318,10 @@ let national_dex =
     ~options:
       [
         {
-          tile_game_option with
+          Frlg_autostory_options.game_option with
           doc =
-            tile_game_option.doc
-            ^ "; also which version's catches take the Leaf, Fire and second \
-               Moon Stone";
+            "the game played: its tile on the Switch HOME, and which version's \
+             species are caught and evolved";
         };
         ball_option (catch_balls @ [ "master-ball" ]);
         most_balls_option;

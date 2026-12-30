@@ -80,6 +80,19 @@ let () =
       case "events that call no fragment are left as they are"
         (expanded [ {|{"id": "x", "kind": "talk"}|} ])
         {|{"id":"x","kind":"talk"}|};
+      case "calls in a branch's arms: each arm's events, filled in"
+        (expanded
+           [
+             {|{"id": "b", "kind": "branch", "when": "c", "then": [{"id": "buy", "fragment": "buy_at", "args": {"shop": "corner"}}], "else": [{"id": "x", "kind": "talk"}, {"fragment": "buy_at", "args": {"shop": "corner"}}]}|};
+           ])
+        {|{"id":"b","kind":"branch","when":"c","then":[{"id":"buy.walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner"},{"id":"buy","kind":"talk"}],"else":[{"id":"x","kind":"talk"},{"id":"walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner"},{"id":"","kind":"talk"}]}|};
+      case "a misspelt fragment in a branch's arm: the error names the arm"
+        (expanded
+           [
+             {|{"id": "b", "kind": "branch", "when": "c", "then": [], "else": [{"id": "x", "fragment": "buy_ta", "args": {}}]}|};
+           ])
+        "t: checkpoint.events[0]: else.events[0]: no fragment \"buy_ta\"; did \
+         you mean buy_at?";
       case "a misspelt fragment suggests the nearest"
         (expanded [ {|{"id": "x", "fragment": "buy_ta", "args": {}}|} ])
         "t: checkpoint.events[0]: no fragment \"buy_ta\"; did you mean buy_at?";
