@@ -515,6 +515,11 @@ let repeat_cases : Table_test.case list =
         repeat_of
           {|{"repeat": {"until": {"caught": {"at_least": 60}}, "max_rounds": 8}}|})
       "at most 8 rounds, until:\ncaught at least 60";
+    case "rounds that are enough by themselves"
+      (fun () ->
+        repeat_of
+          {|{"repeat": {"until": {"caught": {"at_least": 60}}, "max_rounds": 8, "rounds_are_enough": true}}|})
+      "at most 8 rounds (enough by themselves), until:\ncaught at least 60";
     case "an unknown goal field is refused"
       (fun () ->
         repeat_of {|{"repeat": {"until": {"badges": 3}, "max_rounds": 3}}|})
