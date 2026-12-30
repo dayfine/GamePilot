@@ -1,8 +1,8 @@
 # Scarlet/Violet walks by legs
 
 The loop for a walk over open 3D ground, as in Area Zero. The leg format and the rules of a walk are
-in [SV-Route-Legs.md](../../../docs/design/sv/SV-Route-Legs.md); the test cases are listed in
-[sv-walk-tests](../../../docs/research/sv-walk-tests/README.md).
+in [SV-Route-Legs.md](/docs/design/sv/SV-Route-Legs.md); the test cases are listed in
+[sv-walk-tests](/docs/research/sv-walk-tests/README.md).
 
 **A console run confirms what the offline tests already show. It is not how a fix is tried out.**
 
