@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "45a-route11",
+    "title": "To Route 11's grass",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "vermilion",
+          "spot": "route11_west_grass"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "Route11",
+        "tiles": [
+          [15, 13]
+        ],
+        "facing": "east"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "25a-route7",
+    "title": "To Route 7's grass",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "celadon",
+          "spot": "route7_grass"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "Route7",
+        "tiles": [
+          [11, 6]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

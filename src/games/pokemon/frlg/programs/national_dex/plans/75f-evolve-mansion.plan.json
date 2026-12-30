@@ -1,0 +1,242 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "75f-evolve-mansion",
+    "title": "Evolve the Pokemon Mansion catches",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "ninetales-or-arcanine",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "ninetales",
+            "kind": "branch",
+            "when": "pokedex_caught:vulpix",
+            "then": [
+              {
+                "id": "ninetales.withdraw",
+                "kind": "game_action",
+                "action": "pc_withdraw",
+                "args": {
+                  "species": ["vulpix"],
+                  "holding": "anything"
+                },
+                "skip_if": ["pokedex_caught:ninetales"],
+                "why": "The vulpix to evolve; one in its own living-dex slot stays."
+              },
+              {
+                "id": "ninetales.stone",
+                "kind": "game_action",
+                "action": "use_evolution_stone",
+                "time_limit_s": 1800,
+                "args": {
+                  "item": "fire-stone",
+                  "species": "vulpix",
+                  "expect_species": "ninetales"
+                },
+                "skip_if": ["pokedex_caught:ninetales"]
+              },
+              {
+                "id": "ninetales.store",
+                "kind": "game_action",
+                "action": "pc_deposit",
+                "args": {
+                  "species": ["ninetales"]
+                },
+                "skip_if": ["pokedex_caught:ninetales"],
+                "why": "Its party slot is free again for the next one."
+              },
+              {
+                "id": "ninetales.save",
+                "kind": "game_action",
+                "action": "save_game",
+                "args": {},
+                "skip_if": ["pokedex_caught:ninetales"],
+                "why": "Keep ninetales if a later evolution fails."
+              }
+            ],
+            "why": "Only with a vulpix caught."
+          }
+        ],
+        "else": [
+          {
+            "id": "arcanine",
+            "kind": "branch",
+            "when": "pokedex_caught:growlithe",
+            "then": [
+              {
+                "id": "arcanine.withdraw",
+                "kind": "game_action",
+                "action": "pc_withdraw",
+                "args": {
+                  "species": ["growlithe"],
+                  "holding": "anything"
+                },
+                "skip_if": ["pokedex_caught:arcanine"],
+                "why": "The growlithe to evolve; one in its own living-dex slot stays."
+              },
+              {
+                "id": "arcanine.stone",
+                "kind": "game_action",
+                "action": "use_evolution_stone",
+                "time_limit_s": 1800,
+                "args": {
+                  "item": "fire-stone",
+                  "species": "growlithe",
+                  "expect_species": "arcanine"
+                },
+                "skip_if": ["pokedex_caught:arcanine"]
+              },
+              {
+                "id": "arcanine.store",
+                "kind": "game_action",
+                "action": "pc_deposit",
+                "args": {
+                  "species": ["arcanine"]
+                },
+                "skip_if": ["pokedex_caught:arcanine"],
+                "why": "Its party slot is free again for the next one."
+              },
+              {
+                "id": "arcanine.save",
+                "kind": "game_action",
+                "action": "save_game",
+                "args": {},
+                "skip_if": ["pokedex_caught:arcanine"],
+                "why": "Keep arcanine if a later evolution fails."
+              }
+            ],
+            "why": "Only with a growlithe caught."
+          }
+        ],
+        "why": "vulpix is LeafGreen's catch, growlithe FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "muk",
+        "kind": "branch",
+        "when": "pokedex_caught:grimer",
+        "then": [
+          {
+            "id": "muk.withdraw",
+            "kind": "game_action",
+            "action": "pc_withdraw",
+            "args": {
+              "species": ["grimer"],
+              "holding": "anything"
+            },
+            "skip_if": ["pokedex_caught:muk"],
+            "why": "The grimer to evolve; one in its own living-dex slot stays."
+          },
+          {
+            "id": "muk.candy",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 3600,
+            "args": {
+              "species": "grimer",
+              "evolve": true,
+              "target_level": 38,
+              "expect_species": "muk"
+            },
+            "skip_if": ["pokedex_caught:muk"]
+          },
+          {
+            "id": "muk.store",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["muk"]
+            },
+            "skip_if": ["pokedex_caught:muk"],
+            "why": "Its party slot is free again for the next one."
+          },
+          {
+            "id": "muk.save",
+            "kind": "game_action",
+            "action": "save_game",
+            "args": {},
+            "skip_if": ["pokedex_caught:muk"],
+            "why": "Keep muk if a later evolution fails."
+          }
+        ],
+        "why": "Only with a grimer caught."
+      },
+      {
+        "id": "weezing",
+        "kind": "branch",
+        "when": "pokedex_caught:koffing",
+        "then": [
+          {
+            "id": "weezing.withdraw",
+            "kind": "game_action",
+            "action": "pc_withdraw",
+            "args": {
+              "species": ["koffing"],
+              "holding": "anything"
+            },
+            "skip_if": ["pokedex_caught:weezing"],
+            "why": "The koffing to evolve; one in its own living-dex slot stays."
+          },
+          {
+            "id": "weezing.candy",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 3600,
+            "args": {
+              "species": "koffing",
+              "evolve": true,
+              "target_level": 35,
+              "expect_species": "weezing"
+            },
+            "skip_if": ["pokedex_caught:weezing"]
+          },
+          {
+            "id": "weezing.store",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["weezing"]
+            },
+            "skip_if": ["pokedex_caught:weezing"],
+            "why": "Its party slot is free again for the next one."
+          }
+        ],
+        "why": "Only with a koffing caught."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "One round: the repeat is there to read the species caught after the evolutions. Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 1,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "Route4_PokemonCenter_1F",
+        "tiles": [
+          [11, 2]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

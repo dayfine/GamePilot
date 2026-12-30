@@ -118,6 +118,97 @@
         }
       ]
     },
+    "fly_to_catch_spot": {
+      "notes": "Any catch stop's way in: from anywhere outdoors to a place in a patch, by the town's Pokemon Center.",
+      "params": {"town": "town", "spot": "place"},
+      "events": [
+        {
+          "id": "fly",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
+          "declared_after": {"place": "{town.outside}"},
+          "why": "Fly to {town}."
+        },
+        {
+          "id": "to_spot",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{spot}"}, "fight_trainers": true},
+          "why": "Walk to {spot}."
+        }
+      ]
+    },
+    "store_for_evolution": {
+      "notes": "At a Pokemon Center's PC, before the evolutions: a caught {species} still in the party goes to the boxes, so the party has a free slot for each evolution in turn. Nothing when {into} is already caught.",
+      "params": {"species": "string", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "party_has_species:{species}",
+          "then": [
+            {
+              "id": "{species}.deposit",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{species}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "{species} joins the other catches in the boxes."
+            }
+          ],
+          "why": "Only a {species} caught while the party had room."
+        }
+      ]
+    },
+    "evolve_by_stone": {
+      "notes": "At a Pokemon Center's PC: take a {species} from the boxes, use the {item} on it, store {into} and save. Nothing when no {species} is caught, or {into} already is. Needs a free party slot.",
+      "params": {"species": "string", "item": "string", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.stone",
+              "kind": "game_action",
+              "action": "use_evolution_stone",
+              "time_limit_s": 1800,
+              "args": {"item": "{item}", "species": "{species}", "expect_species": "{into}"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {item} makes it {into}."
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
     "wild_rng_grass_catch": {
       "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
       "params": {
@@ -252,12 +343,9 @@
         }
       ]
     },
-    "wild_rng_power_plant_catch": {
-      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
-      "params": {
-        "town": "town",
-        "species": "string"
-      },
+    "power_plant_crossing": {
+      "notes": "From anywhere outdoors to the Power Plant's island on Route 10, by Fly and Surf; ends on its landing.",
+      "params": {},
       "events": [
         {
           "id": "fly",
@@ -296,7 +384,16 @@
           },
           "declared_after": {"place": "route10_power_plant_landing"},
           "why": "Surf down the river to the south shore, west along it, then north off the water onto the Power Plant's island, up to the ledge; a second hold north makes sure the walk on reaches it."
-        },
+        }
+      ]
+    },
+    "wild_rng_power_plant_catch": {
+      "notes": "Starts on the Power Plant's landing, after power_plant_crossing (same call id). Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
         {
           "id": "to_spot",
           "kind": "route",

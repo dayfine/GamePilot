@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "65a-route3",
+    "title": "To Route 3's grass",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "route4",
+          "spot": "route3_east_grass"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "Route3",
+        "tiles": [
+          [73, 10]
+        ],
+        "facing": "east"
+      }
+    }
+  }
+}

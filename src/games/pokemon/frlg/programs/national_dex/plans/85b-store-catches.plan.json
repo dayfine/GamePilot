@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "85b-store-catches",
+    "title": "Store the Victory Road catches still in the party",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "machop",
+        "fragment": "store_for_evolution",
+        "args": {
+          "species": "machop",
+          "into": "machoke"
+        }
+      },
+      {
+        "id": "geodude",
+        "fragment": "store_for_evolution",
+        "args": {
+          "species": "geodude",
+          "into": "graveler"
+        }
+      },
+      {
+        "id": "zubat",
+        "fragment": "store_for_evolution",
+        "args": {
+          "species": "zubat",
+          "into": "golbat"
+        }
+      },
+      {
+        "id": "onix",
+        "kind": "branch",
+        "when": "party_has_species:onix",
+        "then": [
+          {
+            "id": "onix.deposit",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["onix"]
+            },
+            "why": "onix joins the other catches in the boxes; it evolves only by trade."
+          }
+        ],
+        "why": "Only an onix caught while the party had room."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Apart from the trip before it: the pre-flight counts every species named here as needed in the party, so this is no checkpoint to start a run from.",
+    "postconditions": {
+      "position": {
+        "map": "Route4_PokemonCenter_1F",
+        "tiles": [
+          [11, 2]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

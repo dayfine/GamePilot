@@ -1,0 +1,78 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "40b-digletts-cave-catches",
+    "title": "Diglett's Cave (repeats): one new species a round, saved after each",
+    "start": {
+      "map": "DiglettsCave_B1F",
+      "tiles": [
+        [81, 71]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "heal_lead",
+        "kind": "game_action",
+        "action": "heal_party",
+        "args": {
+          "slots": [1],
+          "hp_item": "full-restore",
+          "status_item": "full-restore",
+          "hp_threshold": 0.5
+        },
+        "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+      },
+      {
+        "id": "catch_diglett",
+        "kind": "game_action",
+        "action": "capture",
+        "time_limit_s": 2400,
+        "args": {
+          "uncaught": ["diglett"],
+          "catches": 1,
+          "encounters": 25
+        },
+        "skip_if": ["pokedex_caught:diglett"],
+        "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+      },
+      {
+        "id": "back_from_diglett",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "digletts_cave_b1f_floor"
+          }
+        },
+        "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 3,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "DiglettsCave_B1F",
+        "tiles": [
+          [81, 71]
+        ],
+        "facing": "west"
+      }
+    }
+  }
+}

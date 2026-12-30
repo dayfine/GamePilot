@@ -1,0 +1,327 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "75c-evolve-route3",
+    "title": "Evolve the Route 3 catches",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "wigglytuff",
+        "fragment": "evolve_by_stone",
+        "args": {
+          "species": "jigglypuff",
+          "item": "moon-stone",
+          "into": "wigglytuff"
+        }
+      },
+      {
+        "id": "nidoqueen-or-nidoking",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "nidoqueen",
+            "kind": "branch",
+            "when": "pokedex_caught:nidoran-f",
+            "then": [
+              {
+                "id": "nidoqueen.withdraw",
+                "kind": "game_action",
+                "action": "pc_withdraw",
+                "args": {
+                  "species": ["nidoran-f"],
+                  "holding": "anything"
+                },
+                "skip_if": ["pokedex_caught:nidorina", "pokedex_caught:nidoqueen"],
+                "why": "The nidoran-f to evolve; one in its own living-dex slot stays."
+              },
+              {
+                "id": "nidoqueen.candy",
+                "kind": "game_action",
+                "action": "candy_level",
+                "time_limit_s": 3600,
+                "args": {
+                  "species": "nidoran-f",
+                  "evolve": true,
+                  "target_level": 16,
+                  "expect_species": "nidorina"
+                },
+                "skip_if": ["pokedex_caught:nidorina", "pokedex_caught:nidoqueen"]
+              },
+              {
+                "id": "nidoqueen.stone",
+                "kind": "game_action",
+                "action": "use_evolution_stone",
+                "time_limit_s": 1800,
+                "args": {
+                  "item": "moon-stone",
+                  "species": "nidorina",
+                  "expect_species": "nidoqueen"
+                },
+                "skip_if": ["pokedex_caught:nidorina", "pokedex_caught:nidoqueen"]
+              },
+              {
+                "id": "nidoqueen.store",
+                "kind": "game_action",
+                "action": "pc_deposit",
+                "args": {
+                  "species": ["nidoqueen"]
+                },
+                "skip_if": ["pokedex_caught:nidorina", "pokedex_caught:nidoqueen"],
+                "why": "Its party slot is free again for the next one."
+              },
+              {
+                "id": "nidoqueen.save",
+                "kind": "game_action",
+                "action": "save_game",
+                "args": {},
+                "skip_if": ["pokedex_caught:nidorina", "pokedex_caught:nidoqueen"],
+                "why": "Keep nidoqueen if a later evolution fails."
+              }
+            ],
+            "why": "Only with a nidoran-f caught."
+          }
+        ],
+        "else": [
+          {
+            "id": "nidoking",
+            "kind": "branch",
+            "when": "pokedex_caught:nidoran-m",
+            "then": [
+              {
+                "id": "nidoking.withdraw",
+                "kind": "game_action",
+                "action": "pc_withdraw",
+                "args": {
+                  "species": ["nidoran-m"],
+                  "holding": "anything"
+                },
+                "skip_if": ["pokedex_caught:nidorino", "pokedex_caught:nidoking"],
+                "why": "The nidoran-m to evolve; one in its own living-dex slot stays."
+              },
+              {
+                "id": "nidoking.candy",
+                "kind": "game_action",
+                "action": "candy_level",
+                "time_limit_s": 3600,
+                "args": {
+                  "species": "nidoran-m",
+                  "evolve": true,
+                  "target_level": 16,
+                  "expect_species": "nidorino"
+                },
+                "skip_if": ["pokedex_caught:nidorino", "pokedex_caught:nidoking"]
+              },
+              {
+                "id": "nidoking.stone",
+                "kind": "game_action",
+                "action": "use_evolution_stone",
+                "time_limit_s": 1800,
+                "args": {
+                  "item": "moon-stone",
+                  "species": "nidorino",
+                  "expect_species": "nidoking"
+                },
+                "skip_if": ["pokedex_caught:nidorino", "pokedex_caught:nidoking"]
+              },
+              {
+                "id": "nidoking.store",
+                "kind": "game_action",
+                "action": "pc_deposit",
+                "args": {
+                  "species": ["nidoking"]
+                },
+                "skip_if": ["pokedex_caught:nidorino", "pokedex_caught:nidoking"],
+                "why": "Its party slot is free again for the next one."
+              },
+              {
+                "id": "nidoking.save",
+                "kind": "game_action",
+                "action": "save_game",
+                "args": {},
+                "skip_if": ["pokedex_caught:nidorino", "pokedex_caught:nidoking"],
+                "why": "Keep nidoking if a later evolution fails."
+              }
+            ],
+            "why": "Only with a nidoran-m caught."
+          }
+        ],
+        "why": "nidoran-f is LeafGreen's catch, nidoran-m FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "primeape",
+        "kind": "branch",
+        "when": "pokedex_caught:mankey",
+        "then": [
+          {
+            "id": "primeape.withdraw",
+            "kind": "game_action",
+            "action": "pc_withdraw",
+            "args": {
+              "species": ["mankey"],
+              "holding": "anything"
+            },
+            "skip_if": ["pokedex_caught:primeape"],
+            "why": "The mankey to evolve; one in its own living-dex slot stays."
+          },
+          {
+            "id": "primeape.candy",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 3600,
+            "args": {
+              "species": "mankey",
+              "evolve": true,
+              "target_level": 28,
+              "expect_species": "primeape"
+            },
+            "skip_if": ["pokedex_caught:primeape"]
+          },
+          {
+            "id": "primeape.store",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["primeape"]
+            },
+            "skip_if": ["pokedex_caught:primeape"],
+            "why": "Its party slot is free again for the next one."
+          },
+          {
+            "id": "primeape.save",
+            "kind": "game_action",
+            "action": "save_game",
+            "args": {},
+            "skip_if": ["pokedex_caught:primeape"],
+            "why": "Keep primeape if a later evolution fails."
+          }
+        ],
+        "why": "Only with a mankey caught."
+      },
+      {
+        "id": "fearow",
+        "kind": "branch",
+        "when": "pokedex_caught:spearow",
+        "then": [
+          {
+            "id": "fearow.withdraw",
+            "kind": "game_action",
+            "action": "pc_withdraw",
+            "args": {
+              "species": ["spearow"],
+              "holding": "anything"
+            },
+            "skip_if": ["pokedex_caught:fearow"],
+            "why": "The spearow to evolve; one in its own living-dex slot stays."
+          },
+          {
+            "id": "fearow.candy",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 3600,
+            "args": {
+              "species": "spearow",
+              "evolve": true,
+              "target_level": 20,
+              "expect_species": "fearow"
+            },
+            "skip_if": ["pokedex_caught:fearow"]
+          },
+          {
+            "id": "fearow.store",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["fearow"]
+            },
+            "skip_if": ["pokedex_caught:fearow"],
+            "why": "Its party slot is free again for the next one."
+          },
+          {
+            "id": "fearow.save",
+            "kind": "game_action",
+            "action": "save_game",
+            "args": {},
+            "skip_if": ["pokedex_caught:fearow"],
+            "why": "Keep fearow if a later evolution fails."
+          }
+        ],
+        "why": "Only with a spearow caught."
+      },
+      {
+        "id": "pidgeot",
+        "kind": "branch",
+        "when": "pokedex_caught:pidgey",
+        "then": [
+          {
+            "id": "pidgeot.withdraw",
+            "kind": "game_action",
+            "action": "pc_withdraw",
+            "args": {
+              "species": ["pidgey"],
+              "holding": "anything"
+            },
+            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"],
+            "why": "The pidgey to evolve; one in its own living-dex slot stays."
+          },
+          {
+            "id": "pidgeot.candy",
+            "kind": "game_action",
+            "action": "candy_level",
+            "time_limit_s": 3600,
+            "args": {
+              "species": "pidgey",
+              "evolve": true,
+              "target_level": 36,
+              "expect_species": "pidgeot"
+            },
+            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"]
+          },
+          {
+            "id": "pidgeot.store",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "species": ["pidgeot"]
+            },
+            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"],
+            "why": "Its party slot is free again for the next one."
+          }
+        ],
+        "why": "Only with a pidgey caught."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "One round: the repeat is there to read the species caught after the evolutions. Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 1,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "Route4_PokemonCenter_1F",
+        "tiles": [
+          [11, 2]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

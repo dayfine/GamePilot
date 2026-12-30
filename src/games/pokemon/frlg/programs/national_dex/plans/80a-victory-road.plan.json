@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "80a-victory-road",
+    "title": "To Victory Road 2F",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "indigo_plateau",
+          "spot": "victory_road_2f_floor"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "VictoryRoad_2F",
+        "tiles": [
+          [45, 10]
+        ],
+        "facing": "west"
+      }
+    }
+  }
+}

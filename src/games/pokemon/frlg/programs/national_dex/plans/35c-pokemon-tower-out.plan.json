@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "35c-pokemon-tower-out",
+    "title": "Out of Pokemon Tower 7F",
+    "start": {
+      "map": "PokemonTower_7F",
+      "tiles": [
+        [12, 16]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_center_outside"
+          },
+          "fight_trainers": true
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "LavenderTown",
+        "tiles": [
+          [6, 6]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

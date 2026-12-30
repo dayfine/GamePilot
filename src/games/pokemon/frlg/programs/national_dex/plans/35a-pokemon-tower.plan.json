@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "35a-pokemon-tower",
+    "title": "To Pokemon Tower 7F",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "lavender",
+          "spot": "pokemon_tower_7f_floor"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "PokemonTower_7F",
+        "tiles": [
+          [12, 16]
+        ],
+        "facing": "east"
+      }
+    }
+  }
+}

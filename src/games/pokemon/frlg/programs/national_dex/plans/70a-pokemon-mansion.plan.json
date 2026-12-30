@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "70a-pokemon-mansion",
+    "title": "To Pokemon Mansion 1F",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "cinnabar",
+          "spot": "pokemon_mansion_1f_floor"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "PokemonMansion_1F",
+        "tiles": [
+          [8, 31]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

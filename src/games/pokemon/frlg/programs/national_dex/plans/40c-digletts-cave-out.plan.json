@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "40c-digletts-cave-out",
+    "title": "Out of Diglett's Cave",
+    "start": {
+      "map": "DiglettsCave_B1F",
+      "tiles": [
+        [81, 71]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          },
+          "fight_trainers": true
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity",
+        "tiles": [
+          [15, 7]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

@@ -8,6 +8,11 @@
     "events": [
       {
         "id": "pikachu",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "pikachu",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "pikachu"}
       },

@@ -1,0 +1,46 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "30a-power-plant",
+    "title": "To the Power Plant",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "to_spot",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "power_plant_floor"
+          },
+          "fight_trainers": true
+        },
+        "why": "Into the Power Plant."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "PowerPlant",
+        "tiles": [
+          [5, 37]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

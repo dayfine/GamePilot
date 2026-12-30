@@ -8,6 +8,11 @@
     "events": [
       {
         "id": "magneton",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "magneton",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "magneton"}
       },

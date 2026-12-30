@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "85a-evolution-center",
+    "title": "To the Route 4 Center PC",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "route4",
+          "spot": "route4_center_pc"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "Route4_PokemonCenter_1F",
+        "tiles": [
+          [11, 2]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

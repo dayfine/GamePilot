@@ -367,6 +367,10 @@ let () =
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])
         "error: --options ball=master-ball: ball is poke-ball | great-ball | \
          ultra-ball | luxury-ball";
+      case "options: frlg.national_dex accepts master-ball"
+        (fun () ->
+          options_for (Some "frlg.national_dex") [ ("ball", "master-ball") ])
+        "ok game=firered ball=master-ball";
       case
         "options: frlg.static_rng defaults to luxury-ball and 99 balls, no \
          target"

@@ -1,0 +1,37 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "40a-digletts-cave",
+    "title": "To Diglett's Cave",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "fly_to_catch_spot",
+        "args": {
+          "town": "vermilion",
+          "spot": "digletts_cave_b1f_floor"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "DiglettsCave_B1F",
+        "tiles": [
+          [81, 71]
+        ],
+        "facing": "west"
+      }
+    }
+  }
+}
