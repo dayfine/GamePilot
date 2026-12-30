@@ -121,13 +121,23 @@ let test_small_turns_to_a_wall_do_not_add_up _ =
   assert_that (after slope_leg (river_then_none @ further)) (is 29.)
 
 (* The camera swings to the wall in steps too small to leave the heading. *)
-let test_nor_with_the_camera_that_swings_to_it _ =
+let test_a_camera_swinging_to_a_far_wall_leads_nobody _ =
   let swing = List.init 8 (fun i -> 28. +. (8. *. float_of_int i)) in
   let on_the_way = List.map (fun camera -> (1, wall ~camera 90.)) swing in
   assert_that
     (after slope_leg
        (river_then_none @ [ (3, wall ~camera:20. 90.) ] @ on_the_way))
     (is 20.)
+
+let test_a_wall_just_short_of_a_slow_camera_leads _ =
+  let swing = List.init 31 (fun i -> 34. +. (2. *. float_of_int i)) in
+  let short_of camera = (1, wall ~camera (camera -. 5.)) in
+  assert_that
+    (after slope_leg
+       (river_then_none
+       @ [ (3, wall ~camera:34. 29.) ]
+       @ List.map short_of swing))
+    (is 94.)
 
 (* Not seen for 10 s, the huts are looked for to the right, then to the left. *)
 let test_nor_does_it_end_a_search _ =
@@ -469,8 +479,10 @@ let () =
            >:: test_a_wall_near_where_the_river_led_leads;
            "small turns to a wall do not add up"
            >:: test_small_turns_to_a_wall_do_not_add_up;
-           "nobody to it with the camera that swings to it"
-           >:: test_nor_with_the_camera_that_swings_to_it;
+           "a camera swinging to a far wall leads nobody"
+           >:: test_a_camera_swinging_to_a_far_wall_leads_nobody;
+           "but one just short of a slow camera leads"
+           >:: test_a_wall_just_short_of_a_slow_camera_leads;
            "nor does it end a search" >:: test_nor_does_it_end_a_search;
            "a river cut off by the picture does not lead"
            >:: test_a_river_cut_off_by_the_picture_does_not_lead;
