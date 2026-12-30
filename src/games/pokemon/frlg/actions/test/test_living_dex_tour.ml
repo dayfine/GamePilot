@@ -139,12 +139,14 @@ type outcome = {
 }
 [@@deriving show]
 
-let run ?(boxes = [ 8; 9 ]) (st : fake) =
+let wholes boxes = [ T.Pokemon (List.map T.whole boxes) ]
+
+let run ?(boxes = [ 8; 9 ]) ?(parts = wholes boxes) (st : fake) =
   let dwell () =
     st.pages <- Option.value (under st) ~default:"nothing" :: st.pages
   in
   let result =
-    T.run ~log:ignore ~dwell (fake_game_steps st) boxes
+    T.run ~log:ignore ~dwell (fake_game_steps st) parts
     |> Result.map_error (fun (c : Pokemon_engine.Failure.cause) -> c.code)
   in
   {
@@ -223,18 +225,57 @@ let stop_tests =
         (is_outcome (Error "tour_no_summary")) );
   ]
 
-let boxes_tests =
+let boxes_opened = function
+  | T.Pages _ -> []
+  | T.Pokemon stops -> List.map (fun (s : T.stop) -> s.box) stops
+
+let pages_tests =
   [
-    ( "the choices never reach the glitch or ACE boxes" >:: fun _ ->
-      let all = List.concat_map T.boxes_of T.choices in
+    ( "each box's page, none opened, then the Pokémon" >:: fun _ ->
+      let st = make two_boxes in
+      let shown = ref [] in
+      let dwell () = shown := (st.cur_box, st.screen = Summary) :: !shown in
+      let parts = [ T.Pages [ 1; 2; 13; 14 ]; Pokemon [ T.whole 9 ] ] in
+      ignore (T.run ~log:ignore ~dwell (fake_game_steps st) parts);
+      assert_that (List.rev !shown)
+        (equal_to
+           [
+             (1, false);
+             (2, false);
+             (13, false);
+             (14, false);
+             (9, true);
+             (9, true);
+           ]) );
+    ( "Unown's letters: one summary a box, DOWN through them" >:: fun _ ->
+      let letters = [ (5, 27); (7, 5); (7, 6); (7, 29); (2, 28); (2, 29) ] in
+      let unown = List.map (fun (b, p) -> (b, p, "unown")) letters in
+      let st = make ((5, 28, "wobbuffet") :: (7, 4, "deoxys") :: unown) in
       assert_that
-        (List.sort_uniq compare all)
-        (equal_to [ 5; 6; 7; 8; 9; 10; 11; 12 ]) );
-    ( "all starts at #1" >:: fun _ ->
+        (run ~parts:(T.parts_of "unown") st)
+        (is_outcome (Ok 6)
+           ~pages:(List.map (fun _ -> "unown") letters)
+           ~opened:[ 5; 7; 2 ]) );
+    ( "later stops before Box 7's letters, and keeps Box 5's Unown" >:: fun _ ->
+      let st = make [ (5, 27, "unown"); (7, 4, "deoxys"); (7, 5, "unown") ] in
       assert_that
-        (T.boxes_of T.default_choice)
-        (equal_to [ 8; 9; 10; 11; 12; 5; 6; 7 ]) );
+        (run ~parts:(T.parts_of "later") st)
+        (is_outcome (Ok 2) ~pages:[ "unown"; "deoxys" ] ~opened:[ 5; 7 ]) );
+  ]
+
+let parts_tests =
+  [
+    ( "no summary is opened in the glitch's or ACE's boxes" >:: fun _ ->
+      let parts = List.concat_map T.parts_of T.choices in
+      assert_that
+        (List.sort_uniq compare (List.concat_map boxes_opened parts))
+        (equal_to [ 2; 5; 6; 7; 8; 9; 10; 11; 12 ]) );
+    ( "all: the pages, then #1 on, the later ones, the letters" >:: fun _ ->
+      assert_that
+        (List.map boxes_opened (T.parts_of T.default_choice))
+        (equal_to [ []; [ 8; 9; 10; 11; 12 ]; [ 5; 6; 7 ]; [ 5; 7; 2 ] ]) );
   ]
 
 let () =
-  run_test_tt_main ("living_dex_tour" >::: tour_tests @ stop_tests @ boxes_tests)
+  run_test_tt_main
+    ("living_dex_tour" >::: tour_tests @ stop_tests @ pages_tests @ parts_tests)

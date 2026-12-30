@@ -1,7 +1,7 @@
 # Living Dex Tour
 
-Shows your living dex one Pokemon at a time: it opens each one's summary page in the PC, waits, and
-goes on to the next. Nothing is moved.
+Shows your PC boxes one page at a time, then your living dex one Pokemon at a time: it opens each
+one's summary page in the PC, waits, and goes on to the next. Nothing is moved.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -10,7 +10,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 ## Before you start
 
 - Stand in a Pokemon Center facing its PC, with the game saved.
-- Keep the living dex as [Living Dex](living_dex.md) lays it out: Boxes 8 to 12 hold #1 to #150, and Boxes 5 to 7 hold the later species.
+- Keep the living dex as [Living Dex](living_dex.md) lays it out: Boxes 8 to 12 hold #1 to #150, Boxes 5 to 7 hold the later species, and the Unown letters are in their slots.
 - Leave each box's name as the game gave it (BOX8) or as the ACE program set it, and the Stars wallpaper on Box 1.
 
 <!-- generated:needs -->
@@ -23,7 +23,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `boxes` | all \| kanto \| later | default `all` | which living-dex boxes to show: kanto is Boxes 8-12 (#1 to #150), later is Boxes 5-7 (the species past #151), all is both |
+| `show` | all \| pages \| kanto \| later \| unown | default `all` | what to show: pages is each of the 14 boxes' pages, kanto is #1 to #150 one by one, later is the species past #151, unown is each letter, all is the four in that order |
 | `seconds` | 1 to 5 | default `2` | how long each Pokemon's page stays up |
 <!-- /generated -->
 
@@ -43,17 +43,21 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex_tour --from 01-tour --to 01-
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-tour | Facing a Pokemon Center's PC: every living-dex Pokemon's summary shown in turn |
+| 01-tour | Facing a Pokemon Center's PC: each box's page, then every living-dex Pokemon and Unown letter shown in turn |
 
-<!-- plans: 93a15fe21db6 -->
+<!-- plans: 9730970b755e -->
 <!-- /generated -->
 
-1. It opens MOVE POKeMON and goes to the first box.
-2. It opens the box's first Pokemon and presses Down for each one after it. In the game, Down stays in one box and does nothing on its last Pokemon. When the page still names the same species (Unown's letters, or
-   two of one kind side by side), it closes the page and opens the next slot from the box.
-3. It closes the summary, goes to the next box, and does the same. It skips empty slots and empty boxes.
+1. It opens MOVE POKeMON and shows the page of each of the 14 boxes. It opens nothing here.
+2. It goes to Box 8 and shows #1 to #150 one by one, then the later species in Boxes 5 to 7. It opens
+   a box's first Pokemon and presses Down for each one after it. In the game, Down stays in one box and
+   does nothing on its last Pokemon. When the page still names the same species (two of one kind side by
+   side), it closes the page and opens the next slot from the box.
+3. It shows the Unown letters, A to Z, then ! and ?. The A is also the later species' own Unown, so it
+   shows twice.
 
-It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny.
+It skips empty slots. The other Pokemon show only on their box's page. The log gives each box's count,
+names each Pokemon and says which are shiny. `--options show=...` picks one of these parts.
 
 ## When it stops
 
@@ -74,3 +78,4 @@ It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny
 
 - It reads English games only.
 - When it opens a slot from the box, a missed press can leave it on a neighbour, which it does not notice. That one shows twice, or another is skipped.
+- Every Unown page has the same name, so a missed Down among the letters goes unnoticed: one letter shows twice and the box's last does not show.

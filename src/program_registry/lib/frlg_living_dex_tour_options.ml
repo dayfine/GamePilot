@@ -4,12 +4,13 @@ module T = Frlg_actions.Living_dex_tour
 let options : Run_options.declared list =
   [
     {
-      key = "boxes";
+      key = "show";
       value = One_of T.choices;
       presence = Default T.default_choice;
       doc =
-        "which living-dex boxes to show: kanto is Boxes 8-12 (#1 to #150), \
-         later is Boxes 5-7 (the species past #151), all is both";
+        "what to show: pages is each of the 14 boxes' pages, kanto is #1 to \
+         #150 one by one, later is the species past #151, unown is each \
+         letter, all is the four in that order";
     };
     {
       key = "seconds";
@@ -22,5 +23,7 @@ let options : Run_options.declared list =
 let program make =
   make ~id:"frlg.living_dex_tour" ~name:"Living Dex Tour"
     ~category:Dex_collection
-    ~description:"Shows every living-dex Pokemon's summary page in turn."
+    ~description:
+      "Shows each PC box, then every living-dex Pokemon and Unown letter in \
+       turn."
     ~dir:"living_dex_tour" ~backends:[ Mgba; Switch ] ?options:(Some options) ()
