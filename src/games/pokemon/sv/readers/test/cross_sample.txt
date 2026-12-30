@@ -57,6 +57,10 @@ floor-underfoot/river-bed-in-shade.jpg
 floor-underfoot/river-bed-open.jpg
 floor-underfoot/river-bed-shadow-beside.jpg
 floor-underfoot/river-bed-sunlit-bank.jpg
+floor-underfoot/rock-half-in-shade.jpg
+floor-underfoot/rock-in-shade-beam-and-arven.jpg
+floor-underfoot/rock-in-shade-by-river.jpg
+floor-underfoot/rock-in-shade-penny-near.jpg
 floor-underfoot/station-counter-prompt.jpg
 floor-underfoot/station-doorstep-in-shade.jpg
 grass-ahead/lawn-below-ramp.jpg

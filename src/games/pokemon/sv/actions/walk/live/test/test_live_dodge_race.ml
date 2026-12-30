@@ -253,12 +253,14 @@ let settled_in_the_cave () =
   floor := Settled.saw !floor ~t_ms:frame.t_ms (Some Floor.Cave_stone);
   floor
 
-(* Blue stone all round the feet and no grass above them. *)
+(* Blue stone all round the feet, no grass above them and black overhead. *)
 let on_stone =
   let stone = { (blob (480., 670.) (960., 334.)) with filter = 1; fill = 1. } in
+  let black = { (blob (0., 0.) (1920., 180.)) with fill = 1. } in
   [
     ("sv.floor_underfoot.feet", Wire.Find { blobs = [ stone ] });
     ("sv.floor_underfoot.view", Wire.Find { blobs = [] });
+    ("sv.floor_underfoot.overhead", Wire.Find { blobs = [ black ] });
   ]
 
 (* How many wild Pokémon a race sees with one body found by the lawn's search and

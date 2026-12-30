@@ -1,6 +1,5 @@
 (** The floor a walk runs over, by {!Sv_readers.Floor_underfoot} on one picture
-    after another: a single picture may show the shade of a rock or a river's
-    bed as the cave's stone. GamePilot's own. *)
+    after another, as a single picture may be misread. GamePilot's own. *)
 
 type t
 (** The floor last settled on, and the other one while it is read. *)
