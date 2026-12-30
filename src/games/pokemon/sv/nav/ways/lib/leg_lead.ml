@@ -33,6 +33,8 @@ type t = {
   unled_ms : float;  (** of pictures since the count last began *)
   in_vain : bool;  (** once the search for one that never led ends *)
   heading : float;
+  river_led : float option;
+      (** the heading when the river beside the way last showed its way *)
 }
 
 (* Long enough for the right readings to outnumber those of a gap in a wall. *)
@@ -44,6 +46,10 @@ let least_readings = 3
 (* The ends of what is beside the way are read about this far off. *)
 let near_enough_deg = 10.
 let side_deg = 90.
+
+(* A river read further to the side than this may be cut off by the picture's
+   edge: the middle of what shows is then not where it runs. *)
+let cut_off_deg = 25.
 
 (* A picture shows 37 degrees to each side: from here, nearly all between ahead
    and square to the side. Past [turned_deg] by the 5 degrees a camera may stop
@@ -94,6 +100,7 @@ let start (leg : Legs.leg) ~came =
     unled_ms = 0.;
     in_vain = false;
     heading = wrap heading;
+    river_led = None;
   }
 
 let landmark (leg : Legs.leg) look =
@@ -143,12 +150,37 @@ let led_by recent source =
   if List.length of_it < least_readings then None
   else median (List.map (fun (l : lead) -> l.heading) of_it)
 
+(* A wall over 10 degrees past the river's last lead that would turn the walk
+   further. One that turns it back, or is just short of the camera, leads. *)
+let draws_from_river t side heading =
+  let beyond from = to_the side (wrap (heading -. from)) in
+  let far led = beyond led > near_enough_deg in
+  Legs.led_from t.leg side = Some Wall
+  && beyond t.heading > 0.
+  && Option.fold ~none:false ~some:far t.river_led
+
 (* Between what is on the two sides, or by the one side that shows. *)
-let led_between recent =
+let led_between t recent =
+  let alone side heading =
+    if draws_from_river t side heading then None else Some heading
+  in
   match (led_by recent (Beside Left), led_by recent (Beside Right)) with
   | Some left, Some right -> Some (Way_shown.halfway left right)
-  | Some heading, None | None, Some heading -> Some heading
+  | Some heading, None -> alone Left heading
+  | None, Some heading -> alone Right heading
   | None, None -> None
+
+let is_by_river (leg : Legs.leg) (l : lead) =
+  match l.source with
+  | Beside side -> Legs.led_from leg side = Some River
+  | Landmark -> false
+
+let has_river_shown (leg : Legs.leg) recent =
+  let by side =
+    Legs.led_from leg side = Some River
+    && Option.is_some (led_by recent (Beside side))
+  in
+  by Left || by Right
 
 (* A camera turned to the other side has all of the turn before it. *)
 let still_turning (look : Way_shown.t) { came; side } =
@@ -161,6 +193,12 @@ let looked_ms t (look : Way_shown.t) =
 
 let is_ahead (look : Way_shown.t) heading =
   Float.abs (wrap (heading -. look.camera)) <= near_enough_deg
+
+(* With the camera on the walk's heading, a river at the edge is still turned to. *)
+let is_cut_off t (look : Way_shown.t) (l : lead) =
+  is_by_river t.leg l
+  && Float.abs (wrap (l.heading -. look.camera)) > cut_off_deg
+  && not (is_ahead look t.heading)
 
 let other : Legs.side -> Legs.side = function Left -> Right | Right -> Left
 
@@ -242,9 +280,10 @@ let look t (look : Way_shown.t) =
   in
   let t = { t with turning } in
   let fresh l = look.at_ms -. l.at_ms <= recent_ms in
-  let recent = leads t look @ List.filter fresh t.recent in
+  let leads = List.filter (fun l -> not (is_cut_off t look l)) (leads t look) in
+  let recent = leads @ List.filter fresh t.recent in
   let t =
-    match (led_by recent Landmark, led_between recent) with
+    match (led_by recent Landmark, led_between t recent) with
     | Some heading, _ ->
         let last_lead = Some (last_lead t.leg look heading) in
         { (led t heading) with last_lead }
@@ -252,7 +291,10 @@ let look t (look : Way_shown.t) =
         led t (if is_ahead look heading then look.camera else heading)
     | None, None -> led_by_nothing t look
   in
-  { t with recent; seen_ms = look.at_ms }
+  let river_led =
+    if has_river_shown t.leg recent then Some t.heading else t.river_led
+  in
+  { t with recent; seen_ms = look.at_ms; river_led }
 
 let heading t = t.heading
 let in_vain t = t.in_vain
