@@ -233,13 +233,16 @@ let huts_told leg =
   let heard = Log.listener log in
   let estimate = ref (estimate [ (0., Runs 0.) ]) in
   let asked = ref [] in
-  let race ?(shows = Huts_in_a_picture.huts ~right:10.) from =
+  let race ?(shows = Huts_in_a_picture.huts ~right:10. ()) from =
     heard.begins { estimate; course = (fun ~t_ms:_ -> None); downhill = false };
     asked := looks_for_huts heard :: !asked;
     let saw t_ms =
       let m = frame ~grass:all t_ms in
       heard.saw
-        { m with probes = m.probes @ Huts_in_a_picture.grass ~picture @ shows }
+        {
+          m with
+          probes = m.probes @ Huts_in_a_picture.grass ~picture () @ shows;
+        }
     in
     List.iter saw [ from; from +. 200. ];
     heard.ended ()

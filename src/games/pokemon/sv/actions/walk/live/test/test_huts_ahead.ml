@@ -10,14 +10,14 @@ let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let shot t_ms probes : Effects.measurements =
   { seq = int_of_float t_ms; t_ms; probes }
 
-let grass = Huts_in_a_picture.grass ~picture
+let grass = Huts_in_a_picture.grass ~picture ()
 
 (* A race that begins after a picture of the grass at 0 ms. *)
 let race = Ahead.(begins (look none ~camera:0. (shot 0. grass)))
 
 (* Huts so far right of a camera that looks this way. *)
 let sees t (t_ms, camera, right) =
-  Ahead.look t ~camera (shot t_ms (grass @ Huts_in_a_picture.huts ~right))
+  Ahead.look t ~camera (shot t_ms (grass @ Huts_in_a_picture.huts ~right ()))
 
 let last sights = Ahead.last (List.fold_left sees race sights)
 
@@ -68,6 +68,23 @@ let test_an_old_edge _ =
     (seen_at ~heading:10. ~at_ms:1_200.);
   assert_that (last [ (1_200., 0., 10.); (1_300., 0., 10.) ]) is_none
 
+(* Huts stand on their own picture's edge when the camera has tilted since the
+   race's, and on the race's when half the lawn lies in shade and hides it. *)
+let test_either_edge _ =
+  let lower = 150. in
+  let usual = Huts_in_a_picture.huts ~right:10. () in
+  let huts = Huts_in_a_picture.huts ~lower ~right:10. () in
+  let moved = Huts_in_a_picture.grass ~lower ~picture () in
+  let after probes =
+    let see t at_ms = Ahead.look t ~camera:0. (shot at_ms probes) in
+    Ahead.last (List.fold_left see race [ 200.; 400. ])
+  in
+  assert_that (after (moved @ huts)) (seen_at ~heading:10. ~at_ms:400.);
+  assert_that (after (grass @ huts)) is_none;
+  assert_that (after huts) is_none;
+  assert_that (after (moved @ usual)) (seen_at ~heading:10. ~at_ms:400.);
+  assert_that (after usual) (seen_at ~heading:10. ~at_ms:400.)
+
 let ids = List.map (fun (p : Wire.probe_spec) -> p.id)
 let asked t = ids (Ahead.probes t ~picture)
 let looks_for_huts t = List.mem Sv_readers.Station_huts.probe_id (asked t)
@@ -96,5 +113,6 @@ let () =
            "an odd reading is no sight" >:: test_an_odd_reading_is_no_sight;
            "readings far apart" >:: test_readings_far_apart;
            "an old edge" >:: test_an_old_edge;
+           "either picture's edge" >:: test_either_edge;
            "the edge of the race before" >:: test_the_edge_of_the_race_before;
          ])

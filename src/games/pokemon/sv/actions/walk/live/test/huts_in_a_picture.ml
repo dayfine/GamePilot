@@ -1,8 +1,9 @@
 open Sv_readers
 
-let edge = 600.
+let edge lower = 600. +. lower
 
-let grass ~picture =
+let grass ?(lower = 0.) ~picture () =
+  let edge = edge lower in
   let below (p : Wire.probe_spec) =
     let blob : Wire.Blob_find.blob =
       {
@@ -22,7 +23,8 @@ let grass ~picture =
   in
   List.map below (Grass_edge.line_probes ~picture)
 
-let huts ~right =
+let huts ?(lower = 0.) ~right () =
+  let edge = edge lower in
   let middle = 960. +. (1260. *. Float.tan (right *. Float.pi /. 180.)) in
   let panel left : Wire.Upright_quads.quad =
     {

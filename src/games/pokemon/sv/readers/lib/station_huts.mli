@@ -1,10 +1,10 @@
 (** A research station's white huts by their shape. A hut is a plain box, so its
     walls and doors show as pale flat panels: four straight sides, the left and
-    right ones upright. Huts are read where two or more such panels stand side
-    by side where the grass ends, with at most the width of one wall between two
-    of them. Other things make such a row now and then (a pale rock wall,
-    subtitle letters, an alert mark's bubble, fence posts), so one reading is no
-    proof. GamePilot's own. *)
+    right ones upright, about as wide as tall or narrower. Huts are read where
+    two or more such panels stand side by side where the grass ends, with at
+    most the width of one wall between two of them. Other things make such a row
+    now and then (a pale rock wall, subtitle letters, an alert mark's bubble,
+    fence posts), so one reading is no proof. GamePilot's own. *)
 
 type row = {
   box : Switch.Native_box.t;  (** around the panels read *)
@@ -17,12 +17,15 @@ val probe_id : string
 (** {!probe}'s id. *)
 
 val probe : picture:Wire.box -> Grass_edge.line -> Wire.probe_spec list
-(** The pale four-sided panels near this edge of the grass. *)
+(** The pale four-sided panels near this edge of the grass, looked for far
+    enough round it that they are found when the edge has moved in the picture.
+*)
 
 val read : Grass_edge.line -> Effects.measurements -> row option
-(** The huts in view on this edge, the one {!probe} was given; [None] when no
-    two panels make a row there, when half or more of what is right above the
-    row is grass, or without the probe. *)
+(** The huts in view on this edge, the one {!probe} was given or one the
+    camera's turn has moved it to; [None] when no two panels make a row there,
+    when half or more of what is right above the row is grass, or without the
+    probe. *)
 
 val degrees_right : row -> float
 (** The direction to the middle of the panels read, in degrees right of the
