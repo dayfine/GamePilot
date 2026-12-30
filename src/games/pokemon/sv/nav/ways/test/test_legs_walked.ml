@@ -53,6 +53,49 @@ let test_the_ground_it_comes_after_is_run_on_first _ =
        [ (5, bare) ])
     (is "last")
 
+(* Bare ground, with this much grass just ahead and one way of this kind, seen
+   this many seconds of running far. *)
+let bare_with ?(at = 2.) grass found =
+  let way = { Sv_ground_shape.Ways_ahead.turn = 0.; found; at } in
+  let near : Shown.near = { at_ms = 0.; camera = 0.; ways = [ way ]; grass } in
+  { bare with near = Some near }
+
+let test_bare_ground_is_run_onto _ =
+  let slope_then pictures = after river ((1, grass) :: pictures) in
+  assert_that (slope_then [ (5, bare_with 0. Clear) ]) (is "river");
+  assert_that (slope_then [ (5, bare_with ~at:1.2 0. Clear) ]) (is "river");
+  assert_that (slope_then [ (9, bare_with ~at:1.1 0. Clear) ]) (is "slope");
+  assert_that (slope_then [ (9, bare_with 0. Blocked) ]) (is "slope");
+  assert_that (slope_then [ (9, bare_with 0.15 Clear) ]) (is "slope");
+  assert_that (slope_then [ (9, bare_with 0. Unseen) ]) (is "slope")
+
+(* A rock in the river bed leaves most ways clear. One the player stands against
+   leaves only those past its side. *)
+let test_most_ways_are_clear _ =
+  let ends ways =
+    let near : Shown.near = { at_ms = 0.; camera = 0.; ways; grass = 0. } in
+    after river [ (1, grass); (9, { bare with near = Some near }) ]
+  in
+  let way found at = { Sv_ground_shape.Ways_ahead.turn = 0.; found; at } in
+  let clear = way Clear 2. in
+  assert_that (ends [ clear; clear; way Blocked 0.8 ]) (is "river");
+  assert_that (ends [ clear; way Clear 0.2; way Unseen 0. ]) (is "slope")
+
+let test_only_grass_ahead_starts_bare_ground_over _ =
+  let clear = bare_with 0. Clear in
+  let broken_by it =
+    after river [ (1, grass); (3, clear); (1, it); (3, clear) ]
+  in
+  assert_that (broken_by (bare_with 0. Unseen)) (is "river");
+  assert_that (broken_by (bare_with 0. Blocked)) (is "river");
+  assert_that (broken_by (bare_with 0.15 Clear)) (is "slope")
+
+let test_grass_needs_no_ground_ahead _ =
+  let still_grass = { (bare_with 0.15 Unseen) with ground = Some Grass } in
+  assert_that
+    (after river [ (1, grass); (6, bare); (5, still_grass) ])
+    (is "last")
+
 let test_each_leg_waits_for_its_own_end _ =
   assert_that (after river [ (1, grass); (9, bare) ]) (is "river");
   assert_that (after river [ (1, grass); (6, bare); (4, grass) ]) (is "river");
@@ -254,6 +297,11 @@ let () =
            >:: test_pictures_far_apart_do_not_hold;
            "the ground it comes after is run on first"
            >:: test_the_ground_it_comes_after_is_run_on_first;
+           "bare ground is run onto" >:: test_bare_ground_is_run_onto;
+           "most ways are clear" >:: test_most_ways_are_clear;
+           "only grass ahead starts bare ground over"
+           >:: test_only_grass_ahead_starts_bare_ground_over;
+           "grass needs no ground ahead" >:: test_grass_needs_no_ground_ahead;
            "each leg waits for its own end"
            >:: test_each_leg_waits_for_its_own_end;
            "a landmark in sight" >:: test_a_landmark_in_sight;
