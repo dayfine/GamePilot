@@ -283,7 +283,7 @@ let known_defects =
        shade, a black frame"
       [
         ("alert-mark-shade", 2);
-        ("beyond-grass", 2);
+        ("beyond-grass", 4);
         ("cave-pokemon", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);

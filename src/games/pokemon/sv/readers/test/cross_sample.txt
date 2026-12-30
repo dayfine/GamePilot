@@ -195,6 +195,9 @@ beyond-grass/river-right-of-boulder-near.jpg
 beyond-grass/river-right-of-boulder.jpg
 beyond-grass/wall-across.jpg
 beyond-grass/wall-behind-braviaries.jpg
+beyond-grass/wall-behind-venomoth-at-hand.jpg
+beyond-grass/wall-behind-venomoth-near.jpg
+beyond-grass/wall-behind-venomoth.jpg
 beyond-grass/wall-corner-by-river.jpg
 beyond-grass/wall-far-right.jpg
 beyond-grass/wall-over-slope.jpg
