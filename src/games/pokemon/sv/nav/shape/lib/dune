@@ -1,0 +1,4 @@
+(library
+ (name sv_ground_shape)
+ (public_name gamepilot.sv_ground_shape)
+ (libraries gamepilot.sv_rules))
