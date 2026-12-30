@@ -69,6 +69,7 @@ let test_a_wall_near_the_way_changes_nothing _ =
   assert_that (after along_wall [ (3, wall ~camera:(-175.) 178.) ]) (is (-175.))
 
 let to_bare = On_ground { ground = Bare; after = Some Grass }
+let slope_leg = leg ~left:River ~right:Wall to_bare
 
 let test_down_to_the_river _ =
   assert_that (after (leg ~left:River to_bare) [ (3, bed (-40.)) ]) (is (-40.));
@@ -95,24 +96,41 @@ let test_between_the_wall_and_the_river _ =
   assert_that (after slope [ (3, wall 90.) ]) (is 90.);
   assert_that (after slope [ (3, bed 40.) ]) (is 40.)
 
-let turned camera look = { look with Shown.camera }
+let seen_from camera look = { look with Shown.camera }
+let river_then_none = [ (3, bed 20.); (6, nothing) ]
 
-let test_a_wall_alone_draws_nobody_to_it_after_the_river _ =
-  let slope = leg ~left:River ~right:Wall to_bare in
-  let river = (3, bed 20.) and gone = (6, nothing) in
-  assert_that (after slope [ river; gone; (3, wall 90.) ]) (is 20.);
-  assert_that (after slope [ river; gone; (3, wall (-40.)) ]) (is (-40.));
-  assert_that (after slope [ (3, wall 90.) ]) (is 90.);
+let test_a_wall_alone_leads_nobody_to_it_after_the_river _ =
+  let after_the_river leg wall = after leg (river_then_none @ [ (3, wall) ]) in
+  assert_that (after_the_river slope_leg (wall 90.)) (is 20.);
+  assert_that (after_the_river slope_leg (wall (-40.))) (is (-40.));
+  assert_that (after slope_leg [ (3, wall 90.) ]) (is 90.);
   let mirrored = leg ~left:Wall ~right:River to_bare in
+  assert_that (after_the_river mirrored (wall_on_left (-40.))) (is 20.);
+  assert_that (after_the_river mirrored (wall_on_left 60.)) (is 60.)
+
+(* The camera swings to the wall in steps too small to leave the heading. *)
+let test_nor_with_the_camera_that_swings_to_it _ =
+  let swing = List.init 8 (fun i -> 28. +. (8. *. float_of_int i)) in
+  let on_the_way = List.map (fun camera -> (1, wall ~camera 90.)) swing in
   assert_that
-    (after mirrored [ river; gone; (3, wall_on_left (-40.)) ])
+    (after slope_leg
+       (river_then_none @ [ (3, wall ~camera:20. 90.) ] @ on_the_way))
     (is 20.)
+
+(* Not seen for 10 s, the huts are looked for to the right, then to the left. *)
+let test_nor_does_it_end_a_search _ =
+  let to_huts = leg ~left:River ~right:Wall ~toward:(To "huts") to_bare in
+  let begun = [ (3, bed 0.); (60, nothing) ] in
+  assert_that (after to_huts begun) (is 50.);
+  assert_that
+    (after to_huts (begun @ [ (20, wall ~camera:50. 90.) ]))
+    (is (-50.))
 
 (* As after a dodge: the camera is turned away from where the walk leads. *)
 let test_a_river_cut_off_by_the_picture_does_not_lead _ =
   let slope = leg ~left:River to_bare in
   let after_a_dodge river =
-    after slope [ (3, bed 20.); (6, nothing); (3, turned 70. (bed river)) ]
+    after slope (river_then_none @ [ (3, seen_from 70. (bed river)) ])
   in
   assert_that (after_a_dodge 44.) (is 20.);
   assert_that (after_a_dodge 46.) (is 46.);
@@ -123,8 +141,6 @@ let test_a_landmark_leads_before_a_wall _ =
   assert_that
     (after (leg ~toward:(To "huts") ~right:Wall huts) [ (3, both) ])
     (is 25.)
-
-let slope_leg = leg ~left:River ~right:Wall to_bare
 
 let test_three_readings_in_a_second _ =
   assert_that (after along_wall [ (2, wall 40.) ]) (is 0.);
@@ -435,8 +451,11 @@ let () =
            "down to the river" >:: test_down_to_the_river;
            "between the wall and the river"
            >:: test_between_the_wall_and_the_river;
-           "a wall alone draws nobody to it after the river"
-           >:: test_a_wall_alone_draws_nobody_to_it_after_the_river;
+           "a wall alone leads nobody to it after the river"
+           >:: test_a_wall_alone_leads_nobody_to_it_after_the_river;
+           "nor with the camera that swings to it"
+           >:: test_nor_with_the_camera_that_swings_to_it;
+           "nor does it end a search" >:: test_nor_does_it_end_a_search;
            "a river cut off by the picture does not lead"
            >:: test_a_river_cut_off_by_the_picture_does_not_lead;
            "a landmark leads before a wall"
