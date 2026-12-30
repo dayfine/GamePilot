@@ -112,9 +112,14 @@ let with_bodies kind bodies sightings =
   in
   List.fold_left add sightings bodies
 
+let is_hair ~brights s =
+  s.kind = Warm && Player_parts.is_hair ~brights (Violet_body.box_at s.at)
+
 let seen found =
+  let brights = List.filter Standout_colours.(among [ Yellow; Orange ]) found in
   shapes found
   |> List.filter_map sighting_of
+  |> List.filter (fun s -> not (is_hair ~brights s))
   |> with_bodies Violet (Violet_body.seen found)
   |> with_bodies Vivid (Vivid_body.seen found)
 
