@@ -91,7 +91,9 @@ let camera_turns estimate ~t_ms =
    where the player is: its old line leads to the rock again. *)
 let from_wall estimate batch walk ~t_ms ~stick bands =
   let steering : Sv_avoid.Turn_from_wall.steering =
-    if pushed stick && not (dodge_steers walk ~t_ms) then Own else Elsewhere
+    if not (pushed stick) then Elsewhere
+    else if dodge_steers walk ~t_ms then Dodge
+    else Own
   in
   let turning = Sv_avoid.Wall_turn.turning walk.wall in
   let restarted =

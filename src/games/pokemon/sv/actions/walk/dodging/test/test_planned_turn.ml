@@ -189,6 +189,18 @@ let not_while_a_dodge_steers _ =
   in
   assert_that (turning (held_up straight_on)) (is true)
 
+(* Held all through the dodge, the ground still on both sides, it turns on the
+   first frame after it. *)
+let once_the_dodge_is_over _ =
+  let stands = { stands with right = stands.left } in
+  let dodged =
+    read one_ahead (walking seen_nothing)
+    |> looks stands ~from_ms:2_400 ~to_ms:3_400
+  in
+  let straight_on = { dodged with turn = Batch_turn.wants dodged.turn 0. } in
+  assert_that (turning dodged) (is false);
+  assert_that (turning (look stands straight_on 3_600.)) (is true)
+
 (* A "!" ahead, seen at 2.4 s: the walk runs from it until 3.9 s. *)
 let not_while_it_runs_from_one _ =
   let escaping =
@@ -313,6 +325,7 @@ let suite =
          >:: first_away_from_the_wall_beside_its_way;
          "not ended by the camera's turn" >:: not_ended_by_the_cameras_turn;
          "not while a dodge steers" >:: not_while_a_dodge_steers;
+         "once the dodge is over" >:: once_the_dodge_is_over;
          "not while it runs from one" >:: not_while_it_runs_from_one;
          "not while the stick rests" >:: not_while_the_stick_rests;
          "the way run stays with a new stretch"

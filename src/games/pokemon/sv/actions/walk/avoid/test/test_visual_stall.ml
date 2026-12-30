@@ -232,6 +232,74 @@ let not_stalled_while_it_turns _ =
   let frames = List.map camera_still [ 0.; 800.; 1500. ] in
   assert_that (after_seen (frames @ [ (1600., true, still) ])) moving
 
+(* Walk 6 of ours by legs from Station 2: pinned from 61 s on, the camera
+   swinging. Every frame with a reading, with both bands' speed and response. *)
+let pinned_while_the_camera_swings =
+  [
+    (82090., (0.0012, 0.99), (0.0072, 0.99));
+    (82300., (0.0145, 0.39), (0.1574, 0.23));
+    (82490., (0.0299, 0.79), (0.0134, 0.73));
+    (82690., (0.0015, 0.96), (0.0068, 1.00));
+    (82890., (0.0003, 0.99), (0.0073, 1.00));
+    (83160., (0.0001, 1.00), (0.0072, 1.00));
+  ]
+
+let in_the_pocket ~camera_turns frames =
+  after_seen
+    (List.map
+       (fun (t_ms, (l, l_sure), (r, r_sure)) ->
+         ( t_ms,
+           camera_turns,
+           { Stall.left = band l l_sure; right = band r r_sure } ))
+       frames)
+
+(* Locked on four frames over 1.07 s, whether or not the camera is taken to
+   turn; less than a second of them is too little. *)
+let locked_now_and_then _ =
+  let all = pinned_while_the_camera_swings in
+  List.iter
+    (fun camera_turns ->
+      assert_that
+        (in_the_pocket ~camera_turns all)
+        (is_verdict (Stall.Stalled 1070));
+      assert_that
+        (in_the_pocket ~camera_turns (List.filteri (fun i _ -> i < 5) all))
+        moving)
+    [ false; true ]
+
+(* Each locked frame within a second of the one before, or once a little more. *)
+let locked_too_long_ago _ =
+  let locked = both (band 0.0003 0.99)
+  and moving_ground = both (band 0.2 0.2) in
+  let last_at ms =
+    after
+      [
+        (0., locked);
+        (500., moving_ground);
+        (900., locked);
+        (1400., moving_ground);
+        (ms, locked);
+      ]
+  in
+  assert_that (last_at 1900.) (is_verdict (Stall.Stalled 1900));
+  assert_that (last_at 1910.) moving
+
+let counted_anew _ =
+  let locked = both (band 0.0003 0.99)
+  and moving_ground = both (band 0.2 0.2) in
+  let judge stall (t_ms, bands) =
+    fst (Stall.judge stall ~t_ms ~camera_turns:false bands)
+  in
+  let before =
+    List.fold_left judge (Stall.create ())
+      [ (0., locked); (500., locked); (900., moving_ground) ]
+  in
+  let then_locked stall =
+    snd (Stall.judge stall ~t_ms:1100. ~camera_turns:false locked)
+  in
+  assert_that (then_locked before) (is_verdict (Stall.Stalled 1100));
+  assert_that (then_locked (Stall.count_anew before)) moving
+
 let a_long_turn_starts_over _ =
   let turned until_ms =
     let ms = List.init 8 (fun i -> float_of_int (i + 1) *. 100.) in
@@ -307,6 +375,9 @@ let () =
            "long without a reading" >:: long_without_a_reading;
            "pinned while the way flips" >:: pinned_while_the_way_flips;
            "not stalled while it turns" >:: not_stalled_while_it_turns;
+           "locked now and then" >:: locked_now_and_then;
+           "locked too long ago" >:: locked_too_long_ago;
+           "counted anew" >:: counted_anew;
            "a long turn starts over" >:: a_long_turn_starts_over;
            "unread after a turn" >:: unread_after_a_turn;
            "unread frames do not lengthen it"

@@ -13,9 +13,12 @@ type t
 (** Who has the sticks on a frame. *)
 type steering =
   | Own  (** The walk's own sticks, the left one pushed, in the overworld. *)
+  | Dodge
+      (** A dodge's turn of the left stick, which goes first: a turn under way
+          ends and none begins, but standing still counts toward a stall. *)
   | Elsewhere
-      (** The dodge, a battle, a dialog, a scene or a stick at rest: standing
-          still says nothing then, and a turn under way ends. *)
+      (** A battle, a dialog, a scene or a stick at rest: standing still says
+          nothing then, and a turn under way ends. *)
 
 val start : t
 (** No turn under way and none tried. *)
@@ -29,10 +32,13 @@ val look :
   Visual_stall.verdict ->
   t
 (** One frame's verdict, and what lies beside the way then ([restarted]:
-    {!Sv_motion.Walk_pose.restarted}). A stall counts only from when the walk
-    got its own sticks back, from something else or from a turn, or from when
+    {!Sv_motion.Walk_pose.restarted}). A stall counts only from when the walk or
+    its dodge got the sticks, from something else or from a turn, or from when
     the turn began: each has {!Visual_stall.stall_ms} to get the player loose.
 *)
+
+val same_turn : t -> t -> bool
+(** Whether both have the same turn under way, or neither has one. *)
 
 val turned_deg : t -> restarted:float -> float option
 (** How far the left stick is turned now from the unturned one, in degrees

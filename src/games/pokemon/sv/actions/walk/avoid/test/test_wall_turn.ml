@@ -53,9 +53,12 @@ let half_a_second_without_a_picture _ =
 
 (* The picture moves with the camera, over a player who stands all along. *)
 let turns_once_the_camera_is_still _ =
-  let wall = looks Wall.start (until 800) in
+  let nearly_still = both 0.01 in
+  let wall = looks ~bands:nearly_still Wall.start (until 800) in
   let seen camera_turns = look ~bands:running ~camera_turns wall 1000. in
-  let then_still wall = Wall.deg (look wall 1200.) ~restarted:0. in
+  let then_still wall =
+    Wall.deg (look ~bands:nearly_still wall 1200.) ~restarted:0.
+  in
   assert_that (Wall.turning (seen true)) (is false);
   assert_that (then_still (seen true)) (turn 120.);
   assert_that (then_still (seen false)) is_none
@@ -88,8 +91,8 @@ let since_when_it_stands _ =
   assert_that (Wall.turning unread) (is true);
   assert_that (since (look unread 1800.)) (is_some_and (float_equal 200.))
 
-(* The ground stood still while a dodge steered: it tells nothing until the
-   walk's own sticks have found the wall too. *)
+(* The ground stood still in a scene: it tells nothing until the walk's own
+   sticks have found the wall too. *)
 let stood_while_something_else_steered _ =
   let wall = look Wall.start 0. in
   let wall = looks ~steering:Elsewhere wall (every ~from_ms:200 ~to_ms:1200) in
@@ -99,6 +102,21 @@ let stood_while_something_else_steered _ =
   assert_that
     (Wall.stands_since (look wall 2400.))
     (is_some_and (float_equal 0.))
+
+(* Its first frame is the walk's own, the next ones a dodge's: held all through
+   it, or running in it and held only after. *)
+let stood_while_a_dodge_steered _ =
+  let after_a_dodge bands =
+    let wall = look Wall.start 0. in
+    let dodge = every ~from_ms:200 ~to_ms:1200 in
+    let wall = looks ~steering:Dodge ~bands wall dodge in
+    assert_that (Wall.stands_since wall) is_none;
+    look wall 1400.
+  in
+  assert_that
+    (Wall.stands_since (after_a_dodge still))
+    (is_some_and (float_equal 0.));
+  assert_that (Wall.stands_since (after_a_dodge running)) is_none
 
 let in_words _ =
   let wall = look Wall.start 0. in
@@ -121,6 +139,7 @@ let () =
            "a new stretch keeps the way run" >:: a_new_stretch_keeps_the_way_run;
            "stands since the gap" >:: stands_since_the_gap;
            "since when it stands" >:: since_when_it_stands;
+           "stood while a dodge steered" >:: stood_while_a_dodge_steered;
            "stood while something else steered"
            >:: stood_while_something_else_steered;
            "in words" >:: in_words;

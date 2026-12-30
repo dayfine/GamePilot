@@ -1,10 +1,12 @@
-(* Turn_from_wall over Visual_stall. The recorded readings are the two ground
-   bands' motion in the pictures of two of our own console walks; speeds are in
-   pictures a second. The other readings are made up. *)
+(* Turn_from_wall over Visual_stall, as Wall_turn keeps them. The recorded
+   readings are the two ground bands' motion in the pictures of two of our own
+   console walks; speeds are in pictures a second. The other readings are made
+   up. *)
 open OUnit2
 open Matchers
 module Stall = Sv_avoid.Visual_stall
 module Turn = Sv_avoid.Turn_from_wall
+module Wall = Sv_avoid.Wall_turn
 
 (* A frame's time, and each band's speed and response. *)
 type reading = float * (float * float) * (float * float)
@@ -45,19 +47,16 @@ let bands (left, right) : Stall.bands =
 (* Each frame's time and the turn after it. *)
 let turns ?(steering = fun _ -> Turn.Own)
     ?(beside = fun _ -> Sv_rules.Route_legs.nothing_beside) readings =
-  let frame (stall, turn, seen) (t_ms, left, right) =
-    let stall, verdict =
-      Stall.judge stall ~t_ms ~camera_turns:false (bands (left, right))
+  let frame (wall, seen) (t_ms, left, right) =
+    let wall =
+      Wall.look wall (beside t_ms) ~restarted:0. ~t_ms ~camera_turns:false
+        (steering t_ms)
+        (bands (left, right))
     in
-    let turn =
-      Turn.look turn (beside t_ms) ~restarted:0. ~t_ms (steering t_ms) verdict
-    in
-    let deg = Option.value (Turn.turned_deg turn ~restarted:0.) ~default:0. in
-    (stall, turn, (t_ms, deg) :: seen)
+    let deg = Option.value (Wall.deg wall ~restarted:0.) ~default:0. in
+    (wall, (t_ms, deg) :: seen)
   in
-  let _, _, seen =
-    List.fold_left frame (Stall.create (), Turn.start, []) readings
-  in
+  let _, seen = List.fold_left frame (Wall.start, []) readings in
   List.rev seen
 
 let turn_at (t_ms, deg) = pair (float_equal t_ms) (float_equal deg)
@@ -89,6 +88,52 @@ let test_no_turn_while_something_else_steers _ =
   let steering _ = Turn.Elsewhere in
   assert_that (changes (turns ~steering onto_a_boulder)) is_empty
 
+(* Held from the start, in a dodge until 1.6 s: the dodge is not turned, and the
+   walk's own sticks are on their first frame. *)
+let test_held_through_a_dodge _ =
+  let steering t_ms = if t_ms < 1700. then Turn.Dodge else Turn.Own in
+  assert_that
+    (changes (turns ~steering (frames ~from_ms:0 ~to_ms:2000 still)))
+    (elements_are [ turn_at (1800., 120.) ])
+
+(* Cavern walk of ours: running, the left band reads as still and the right one
+   not; in the dodge that says nothing, and after it takes its 2 s again. *)
+let test_one_side_still_in_a_dodge_is_no_wall _ =
+  let one_side t_ms = (t_ms, (0.003, 0.95), (0.05, 0.45)) in
+  let every ms =
+    List.init ((ms / 200) + 1) (fun i -> one_side (float_of_int (i * 200)))
+  in
+  let steering t_ms =
+    if t_ms > 700. && t_ms < 1700. then Turn.Dodge else Turn.Own
+  in
+  assert_that (changes (turns ~steering (every 3600))) is_empty;
+  assert_that
+    (changes (turns ~steering (every 3800)))
+    (elements_are [ turn_at (3800., 120.) ])
+
+(* The dodge ends the turn, and has a second of its own from its next frame:
+   on its first one the ground still tells of the turn. *)
+let test_a_dodge_ends_a_turn_and_is_held_up_anew _ =
+  let steering t_ms =
+    if t_ms > 1500. && t_ms < 1900. then Turn.Dodge else Turn.Own
+  in
+  assert_that
+    (changes (turns ~steering (frames ~from_ms:0 ~to_ms:2800 still)))
+    (elements_are
+       (List.map turn_at [ (1000., 120.); (1600., 0.); (2800., -120.) ]))
+
+(* A still scene, 0.6 s of running, then one frame that looks locked. *)
+let test_a_still_scene_before_a_run_is_no_wall _ =
+  let steering t_ms = if t_ms < 1100. then Turn.Elsewhere else Turn.Own in
+  let readings =
+    frames ~from_ms:0 ~to_ms:1000 still
+    @ frames ~from_ms:1200 ~to_ms:1600 running
+    @ frames ~from_ms:1800 ~to_ms:1800 still
+    @ frames ~from_ms:2000 ~to_ms:2200 running
+    @ frames ~from_ms:2400 ~to_ms:2400 still
+  in
+  assert_that (changes (turns ~steering readings)) is_empty
+
 let test_a_still_menu_is_no_wall _ =
   let steering t_ms = if t_ms < 5000. then Turn.Elsewhere else Turn.Own in
   let menu_then_run =
@@ -98,7 +143,7 @@ let test_a_still_menu_is_no_wall _ =
   assert_that (changes (turns ~steering menu_then_run)) is_empty
 
 let test_the_dodge_ends_a_turn _ =
-  let steering t_ms = if t_ms < 1500. then Turn.Own else Turn.Elsewhere in
+  let steering t_ms = if t_ms < 1500. then Turn.Own else Turn.Dodge in
   assert_that
     (changes (turns ~steering (frames ~from_ms:0 ~to_ms:2000 still)))
     (elements_are (List.map turn_at [ (1000., 120.); (1600., 0.) ]))
@@ -107,7 +152,7 @@ let test_the_dodge_ends_a_turn _ =
    within 6 s of that end is the same wall's. *)
 let test_a_turn_cut_short_was_one_too _ =
   let steering t_ms =
-    if t_ms >= 1500. && t_ms < 1900. then Turn.Elsewhere else Turn.Own
+    if t_ms >= 1500. && t_ms < 1900. then Turn.Dodge else Turn.Own
   in
   let stalled_again_at ms =
     let frames =
@@ -126,7 +171,7 @@ let test_a_turn_cut_short_was_one_too _ =
 (* A dodge after the turn is over does not make the turn end later. *)
 let test_a_later_dodge_does_not_move_its_end _ =
   let steering t_ms =
-    if t_ms >= 4000. && t_ms < 4500. then Turn.Elsewhere else Turn.Own
+    if t_ms >= 4000. && t_ms < 4500. then Turn.Dodge else Turn.Own
   in
   let frames =
     frames ~from_ms:0 ~to_ms:1000 still
@@ -294,6 +339,13 @@ let () =
            "runs_on_under_subtitles" >:: test_runs_on_under_subtitles;
            "no_turn_while_something_else_steers"
            >:: test_no_turn_while_something_else_steers;
+           "held_through_a_dodge" >:: test_held_through_a_dodge;
+           "one_side_still_in_a_dodge_is_no_wall"
+           >:: test_one_side_still_in_a_dodge_is_no_wall;
+           "a_dodge_ends_a_turn_and_is_held_up_anew"
+           >:: test_a_dodge_ends_a_turn_and_is_held_up_anew;
+           "a_still_scene_before_a_run_is_no_wall"
+           >:: test_a_still_scene_before_a_run_is_no_wall;
            "a_still_menu_is_no_wall" >:: test_a_still_menu_is_no_wall;
            "the_dodge_ends_a_turn" >:: test_the_dodge_ends_a_turn;
            "a_turn_cut_short_was_one_too" >:: test_a_turn_cut_short_was_one_too;
