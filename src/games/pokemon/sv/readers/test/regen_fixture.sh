@@ -401,9 +401,9 @@
 # line_probes (write_probe_spec.exe grass-edge), the same way.
 # And fixtures/station-huts.probes.jsonl and its .shifted.probes.jsonl: the
 # pictures listed below (the other readers' whole frames, and
-# images/station-huts: the huts of Research Stations 2 and 3, and a pale cliff
-# foot, in Area Zero runs of 2026-12-26 and 2026-12-27) probed twice: for the
-# edge of the grass, then with Station_huts's probe near the edge found in that
+# images/station-huts: the huts of Research Stations 2 and 3, a pale cliff
+# foot, and pale cliff behind a fence, in Area Zero runs of 2026-12-26,
+# 2026-12-27 and 2026-12-30) probed twice: for the edge of the grass, then with Station_huts's probe near the edge found in that
 # picture (write_probe_spec.exe station-huts [RESULTS IMAGE]), shifted the same
 # way.
 # And fixtures/grass-ahead.probes.jsonl and its .shifted.probes.jsonl:
@@ -718,9 +718,12 @@ sh_images="
   images/station-huts/beside-tree.jpg
   images/station-huts/close-from-below.jpg
   images/station-huts/far-over-dark-ridge.jpg
+  images/station-huts/none-cliff-behind-fence.jpg
+  images/station-huts/none-cliff-close-behind-fence.jpg
   images/station-huts/none-pale-cliff-foot.jpg
   images/station-huts/station-2-near.jpg
   images/station-huts/station-2-over-sunlit-lawn.jpg
+  images/station-huts/station-3-past-the-tree.jpg
   images/walkable-ground/boulder-center.jpg
   images/walkable-ground/cave-wall-ahead.jpg
   images/walkable-ground/open-meadow.jpg

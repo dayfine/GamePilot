@@ -29,7 +29,9 @@ let agree_deg = 5.
 let read_huts t (m : Effects.measurements) =
   match t.asked with
   | Some edge when m.t_ms -. edge.seen_ms <= oldest_edge_ms ->
-      Station_huts.read edge.line m
+      let on line = Station_huts.read line m in
+      let row = Option.bind (Grass_edge.line m) on in
+      if Option.is_some row then row else on edge.line
   | Some _ | None -> None
 
 let agree (a : Sight.t) (b : Sight.t) =
