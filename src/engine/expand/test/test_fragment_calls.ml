@@ -38,6 +38,22 @@ let skipping =
 let expanded_skipping =
   Expand_cases.expanded (Engine_expand.Fragment_calls.expand skipping resolve)
 
+(* A fragment with a number, alone in a field and inside a sentence. *)
+let training =
+  Result.get_ok
+    (T.parse ~source:"f.json"
+       (Yojson.Safe.from_string
+          {|{"format": "gamepilot-fragments/1", "game": "test", "fragments": {
+              "train": {"params": {"level": "number"}, "events": [
+                {"id": "", "kind": "game_action", "args": {"target_level": "{level}"}, "why": "to level {level}"}]},
+              "field_of_number": {"params": {"level": "number"}, "events": [
+                {"id": "", "kind": "talk", "why": "{level.clerk}"}]}}}|}))
+
+let expanded_training call =
+  Expand_cases.expanded
+    (Engine_expand.Fragment_calls.expand training resolve)
+    [ call ]
+
 let parse text () =
   match T.parse ~source:"f.json" (Yojson.Safe.from_string text) with
   | Ok t ->
@@ -77,6 +93,22 @@ let () =
              {|{"id": "go", "fragment": "fly_to", "args": {"shop": "corner"}}|};
            ])
         {|{"id":"go.fly","kind":"game_action","skip_if":["on_map:corner"]}|};
+      case "a number: a JSON number alone in a field, its digits in a sentence"
+        (expanded_training
+           {|{"id": "x", "fragment": "train", "args": {"level": 28}}|})
+        {|{"id":"x","kind":"game_action","args":{"target_level":28},"why":"to level 28"}|};
+      case "a string for a number"
+        (expanded_training
+           {|{"id": "x", "fragment": "train", "args": {"level": "28"}}|})
+        "t: checkpoint.events[0]: args.level is not a whole number.";
+      case "a number for a string"
+        (expanded
+           [ {|{"id": "x", "fragment": "buy_at", "args": {"shop": 3}}|} ])
+        "t: checkpoint.events[0]: args.shop is not a string.";
+      case "a field of a number"
+        (expanded_training
+           {|{"id": "x", "fragment": "field_of_number", "args": {"level": 28}}|})
+        "t: checkpoint.events[0]: a number has no clerk";
       case "events that call no fragment are left as they are"
         (expanded [ {|{"id": "x", "kind": "talk"}|} ])
         {|{"id":"x","kind":"talk"}|};

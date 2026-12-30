@@ -13,23 +13,29 @@ let check_fields (call : J.fields) =
   | Some (k, _) -> Error (k ^ " is not a field a fragment call takes.")
   | None -> Ok ()
 
-let arg (name, value) =
-  match value with
-  | `String s -> Ok (name, s)
-  | _ -> Error ("args." ^ name ^ " is not a string.")
+(* An argument: a key the game looks up, or a whole number. *)
+type arg = Key of { kind : string; key : string } | Number of int
+
+let arg (p : T.param) value =
+  match (p.param_kind, value) with
+  | kind, `Int n when kind = T.number_kind -> Ok (p.param, Number n)
+  | kind, _ when kind = T.number_kind ->
+      Error ("args." ^ p.param ^ " is not a whole number.")
+  | kind, `String key -> Ok (p.param, Key { kind; key })
+  | _ -> Error ("args." ^ p.param ^ " is not a string.")
 
 let named = function [] -> "none" | l -> String.concat ", " l
 
-(* The call's args, with each one's kind: exactly the fragment's params. *)
+(* The call's args, by name: exactly the fragment's params, each of its
+   kind. *)
 let args (f : T.fragment) (call : J.fields) =
-  let* given = all_ok (List.map arg (J.object_field "args" call)) in
+  let given = J.object_field "args" call in
   let names = List.sort compare (List.map fst given) in
   let params = List.map (fun (p : T.param) -> p.param) f.params in
   if names = List.sort compare params then
-    Ok
+    all_ok
       (List.map
-         (fun (p : T.param) ->
-           (p.param, (p.param_kind, List.assoc p.param given)))
+         (fun (p : T.param) -> arg p (List.assoc p.param given))
          f.params)
   else
     Error
@@ -59,15 +65,28 @@ let replace_all ~sub ~by s =
 let fill (resolve : resolve) given s =
   let one acc ((name, field) as p) =
     let* s = acc in
-    let kind, value = List.assoc name given in
-    let* by = resolve ~kind value ~field in
+    let* by =
+      match (List.assoc name given, field) with
+      | Key { kind; key }, _ -> resolve ~kind key ~field
+      | Number n, None -> Ok (string_of_int n)
+      | Number _, Some f -> Error (Printf.sprintf "a number has no %s" f)
+    in
     Ok (replace_all ~sub:(text p) ~by s)
   in
   List.fold_left one (Ok s) (T.placeholders s)
 
+(* The number whose placeholder is the whole string, if it is one. *)
+let whole_number given s =
+  List.find_map
+    (function name, Number n when s = text (name, None) -> Some n | _ -> None)
+    given
+
 let rec substitute resolve given :
     Yojson.Safe.t -> (Yojson.Safe.t, string) result = function
-  | `String s -> Result.map (fun s -> `String s) (fill resolve given s)
+  | `String s -> (
+      match whole_number given s with
+      | Some n -> Ok (`Int n)
+      | None -> Result.map (fun s -> `String s) (fill resolve given s))
   | `List l ->
       Result.map
         (fun l -> `List l)

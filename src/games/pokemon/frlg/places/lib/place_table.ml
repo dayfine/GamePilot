@@ -166,7 +166,8 @@ let resolve t : Engine_expand.Fragment_calls.resolve =
   | "town" -> Towns.field t.towns value ~field
   | "place" -> resolve_place t value ~field
   | "string" -> resolve_string value ~field
-  | other -> Error ("no parameter kind " ^ other ^ " (town, place, string)")
+  | other ->
+      Error ("no parameter kind " ^ other ^ " (town, place, string, number)")
 
 let fly_maps () =
   Result.map
