@@ -29,11 +29,11 @@ on a console. What is counted over these cases, and the target of each count, is
 | `walk/dodging/test/test_leg_way_walks` | a made-up land | legs lead a whole walk over a river, past a tree, to the huts |
 | `walk/live/test/test_live_leg_route` | a made-up meadow | the same through the live loop, with a battle and Pokémon in the way |
 | `walk/live/test/test_walks_*` | the made-up meadow | dodging, walls, battles and talks |
-| `walk/live/test/test_walk_on_ground` | where the kept Station 2 to 3 walks ran, and what their pictures showed there | the last two legs lead from past the river to the huts, also after a battle that turned the camera; a Pokémon ahead on the slope is dodged; running over an edge ends the walk |
+| `walk/live/test/test_walk_on_ground` | where the kept Station 2 to 3 walks ran, and what their pictures showed there | the last two legs lead from past the river to the huts, also after a battle that turned the camera; a Pokémon ahead on the slope is dodged; running over an edge ends the walk; what is close by shows on its side |
 
 No suite walks through recorded pictures: readers are tested on stills, and the walks take what a
-picture shows from numbers. The first two legs over recorded ground are not in CI: with today's code
-every walk from Station 2 falls at the slope's first bend.
+picture shows from numbers. The first two legs over recorded ground are not in CI: too many
+simulated walks from Station 2 still fall or stray from the route on them.
 
 ## Only on one machine
 
