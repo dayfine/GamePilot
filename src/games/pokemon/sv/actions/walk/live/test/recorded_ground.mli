@@ -40,9 +40,11 @@ val look :
 val fits : look -> World.vec -> camera:float -> bool
 (** Whether it was taken near enough to tell what a player here sees. *)
 
-val shows : look -> turned:float -> at_ms:float -> Sv_ways.Way_shown.t
-(** What it shows, as if taken then, to a walk whose own headings are off by
-    [turned] degrees: battles turned the camera so far, which no walk sees. *)
+val shows : look -> believed:float -> at_ms:float -> Sv_ways.Way_shown.t
+(** What it shows, as if taken then, to a walk that believes the camera's
+    heading is [believed]. As on the console, a heading is this one and how far
+    to its side the thing is seen, so a turn that the walk did not see moves
+    them all. *)
 
 val random_place : t -> Random.State.t -> World.vec
 (** Where one of the pictures was taken. *)
