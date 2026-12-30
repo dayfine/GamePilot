@@ -52,7 +52,12 @@ let look t beside ~restarted ~t_ms ~camera_turns steering bands =
   in
   { stall; turn; bands; asked_ms = t_ms; stands_since }
 
+(* Turned further than this it runs straight back, to neither side. *)
+let straight_back_deg = 179.
+
 let text t ~deg =
-  Printf.sprintf "blocked (%s), turning from it to the %s at"
+  Printf.sprintf "blocked (%s), turning %s at"
     (Visual_stall.text t.bands)
-    (if deg < 0. then "left" else "right")
+    (if Float.abs deg > straight_back_deg then "straight back"
+     else if deg < 0. then "from it to the left"
+     else "from it to the right")
