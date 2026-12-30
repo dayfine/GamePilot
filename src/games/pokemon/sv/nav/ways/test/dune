@@ -85,11 +85,17 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
 
 (tests
- (names test_legs_walked test_leg_lead test_slow_lean test_wall_beside)
+ (names
+  test_legs_walked
+  test_leg_lead
+  test_slow_lean
+  test_open_beside
+  test_wall_beside)
  (modules
   test_legs_walked
   test_leg_lead
   test_slow_lean
+  test_open_beside
   test_wall_beside
   made_up_legs)
  (libraries

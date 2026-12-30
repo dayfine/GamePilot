@@ -209,6 +209,19 @@ let what_lies_beside_is_the_legs _ =
   assert_that before (equal_to named);
   assert_that t.source.beside (equal_to walled)
 
+let a_wall_that_is_not_close_is_left_out _ =
+  let named : Legs.beside = { left = Some River; right = Some Wall } in
+  let slope = { over_there with toward = None; beside = named } in
+  let t = lead (route [ slope ]) in
+  let goes_on i : Sv_ground_shape.Ways_ahead.way =
+    { turn = 30. +. (5. *. float_of_int i); found = Clear; at = 3. }
+  in
+  let ways = List.init 7 goes_on in
+  let near : Shown.near = { at_ms = 900.; camera = 0.; ways; grass = 1. } in
+  let look = { nothing with ground = Some Grass; near = Some near } in
+  ignore (sees_at t 1_000. look);
+  assert_that t.source.beside (equal_to { named with right = None })
+
 (* {1 Which leg} *)
 
 let the_next_leg_leads_on _ =
@@ -379,6 +392,8 @@ let () =
            "it is not said to be level once over"
            >:: is_not_said_to_be_level_once_over;
            "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
+           "a wall that is not close is left out"
+           >:: a_wall_that_is_not_close_is_left_out;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"

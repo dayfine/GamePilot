@@ -394,11 +394,18 @@ let test_no_long_turn_toward_an_edge _ =
         (turns_are (shortened always_left));
       assert_that
         (held_between ~held_ms:held_in_two_turns_ms (Some Wall) edge)
-        (turns_are (shortened always_right));
-      assert_that (held_between None edge)
-        (turns_are (shortened right_left_right)))
+        (turns_are (shortened always_right)))
     [ Some Sv_rules.Route_legs.Drop; Some River ];
-  assert_that (held_between (Some Drop) None) (turns_are right_left_right)
+  assert_that
+    (held_between (Some Drop) (Some River))
+    (turns_are (shortened right_left_right))
+
+(* Each turn as long as if there were no fall. *)
+let test_away_from_a_fall_on_one_side _ =
+  let once deg = turns_are [ (1000., deg); (7600., 0.) ] in
+  assert_that (held_between (Some River) None) (once 120.);
+  assert_that (held_between (Some Drop) (Some Fence)) (once 120.);
+  assert_that (held_between None (Some Drop)) (once (-120.))
 
 let () =
   run_test_tt_main
@@ -434,6 +441,7 @@ let () =
            "how_long_a_wall_is_the_same" >:: test_how_long_a_wall_is_the_same;
            "no_turn_longer_than_three_first_ones"
            >:: test_no_turn_longer_than_three_first_ones;
+           "away_from_a_fall_on_one_side" >:: test_away_from_a_fall_on_one_side;
            "never_toward_a_wall_on_one_side"
            >:: test_never_toward_a_wall_on_one_side;
            "straight_back_only_from_a_turn"

@@ -45,14 +45,16 @@ let longest = 3
    side of the ground alone. *)
 let same_wall_ms = 6000.
 
-(* With no wall on one side alone, a new wall is left to the side of the last
-   turn, which most likely got the player loose. *)
+(* With neither a wall nor a fall on one side alone, a new wall is left to the
+   side of the last turn, which most likely got the player loose. *)
 let to_the_right t ~tried (beside : Legs.beside) =
   let in_turns = if tried = 0 then t.right else not t.right in
   match (beside.left, beside.right) with
   | Some Wall, Some Wall -> in_turns
   | _, Some Wall -> false
   | Some Wall, _ -> true
+  | left, right when Legs.can_fall left <> Legs.can_fall right ->
+      Legs.can_fall left
   | _ -> in_turns
 
 (* A turn away from a wall that is itself held up has a rock on its side too:
