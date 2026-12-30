@@ -1,0 +1,54 @@
+{
+  "legs": [
+    {
+      "leg": "along the slope, down to the river",
+      "go": "right",
+      "slope": "down",
+      "beside": {
+        "left": "river",
+        "right": "wall"
+      },
+      "until": {
+        "ground": "bare",
+        "after": "grass"
+      }
+    },
+    {
+      "leg": "across the river",
+      "go": "ahead",
+      "until": {
+        "ground": "grass",
+        "after": "bare"
+      }
+    },
+    {
+      "leg": "past the tree",
+      "go": "ahead",
+      "pass": {
+        "landmark": "tree",
+        "on": "right"
+      },
+      "until": {
+        "passed": "tree"
+      }
+    },
+    {
+      "leg": "to the huts",
+      "go": "left",
+      "to": "huts",
+      "until": {
+        "scene": "dialog"
+      }
+    }
+  ],
+  "landmarks": {
+    "tree": {
+      "looks": "a single tree on the far bank",
+      "read_by": "lone_tree"
+    },
+    "huts": {
+      "looks": "white hexagonal huts with blue roof edges",
+      "read_by": "station_huts"
+    }
+  }
+}
