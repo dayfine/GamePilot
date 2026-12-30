@@ -37,8 +37,9 @@ val list_wait_ms : int
 val live_game_steps : log:(string -> unit) -> Fossil_revival.game_steps
 (** The steps on the game: bag counts ({!Bag_items.count}), the room legs from
     the player on the mat facing north, A and the doctor's page
-    ({!Frlg_readers.Dialog.dialog_up}), and the hand-over (his pages, the row,
-    {!Menu_input.answer_yes}, the talk settle). *)
+    ({!Frlg_readers.Dialog.advance_arrow}) ahead, then north and south, and the
+    hand-over (his pages, the row, {!Menu_input.answer_yes}, the talk settle).
+*)
 
 val handlers :
   log:(string -> unit) ->

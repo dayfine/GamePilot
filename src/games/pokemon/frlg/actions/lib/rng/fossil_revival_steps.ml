@@ -25,6 +25,7 @@ let door_exit_ms = 600
    walk to the doctor ends a tile short of him. *)
 let door_entry_ms = 1000
 let doctor_answer_ms = 1500
+let doctor_page_ms = 4000
 let pages_to_list = 3
 let list_wait_ms = 1500
 let walk ~log facing legs = List.iter (L.walk_leg ~log facing) legs
@@ -37,25 +38,37 @@ let door_round_trip ~log facing () =
   L.walk_leg ~log facing into_door;
   ignore (Effects.submit [ Wire.Wait { wait_ms = door_entry_ms } ])
 
-let talks_ahead () =
+(* His first page ends in the arrow for more; the machine's one page, north of
+   the player when he is away, has none. *)
+let talks_ahead ~log () =
   M.press Wire.A;
   match
     Effects.await ~timeout_ms:doctor_answer_ms Frlg_readers.Dialog.dialog_up
   with
-  | Holds _ -> true
   | Timeout -> false
+  | Holds _ -> (
+      match
+        Effects.await ~timeout_ms:doctor_page_ms
+          Frlg_readers.Dialog.advance_arrow
+      with
+      | Holds _ -> true
+      | Timeout ->
+          M.settle_back ~label:"not the doctor" ~log;
+          false)
 
-(* The walk ends at (11, 3) facing his desk (12, 3); he wanders a tile from
-   it, and of his tiles only (11, 2) and (11, 4) are also next to the
-   player's, so A is tried facing east, then north, then south. *)
-let doctor_sides = [ D.East; D.North; D.South ]
+(* The walk ends facing east, to his desk (12, 3), which he wanders a tile
+   around: he can also stand north or south of the player. No tap turns the
+   player east first: already facing it, he would step onto the empty desk
+   tile, away from those two. *)
+let turned_sides = [ D.North; D.South ]
 
 let doctor_talks ~log facing () =
-  List.exists
-    (fun side ->
-      L.walk_leg ~log facing (L.leg side 0);
-      talks_ahead ())
-    doctor_sides
+  talks_ahead ~log ()
+  || List.exists
+       (fun side ->
+         L.walk_leg ~log facing (L.leg side 0);
+         talks_ahead ~log ())
+       turned_sides
 
 (* pret: the doctor's YES leads to more of his pages, which the settle B's. *)
 let never_past_question (_ : Effects.measurements) = false
