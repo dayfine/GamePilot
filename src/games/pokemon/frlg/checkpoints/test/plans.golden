@@ -4710,6 +4710,13 @@ retries 3
 postconditions:
 none
 no repeat
+== living_dex_tour/plans/01-tour.plan.json
+frlg 01-tour from (no start): 1 game_action
+tour_living_dex: [tour_living_dex] game_action {} time_limit_s 2400
+retries 3
+postconditions:
+none
+no repeat
 == mail_glitch/plans/01-celadon-setup.plan.json
 frlg 01-celadon-setup from anywhere outdoors: 4 game_action, 5 route, 1 talk, 1 scene
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south

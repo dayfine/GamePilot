@@ -50,6 +50,7 @@ let keeping_actions =
     A.Daycare_collect_egg.name;
     A.Daycare_decline_egg.name;
     A.Release_box_args.action;
+    A.Living_dex_tour.action;
   ]
 
 (* Named actions that use the member in --options slot. *)

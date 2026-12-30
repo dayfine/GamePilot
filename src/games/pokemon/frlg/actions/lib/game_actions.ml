@@ -277,6 +277,7 @@ let handlers ctx =
   @ Move_pokemon.handlers ~log:ctx.log
   @ Deposit_slot_check.handlers ~log:ctx.log
   @ Release_box_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ Living_dex_tour.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_trigger.handlers ~log:ctx.log ~options:ctx.options
   @ Item_storage.handlers ~log:ctx.log
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options

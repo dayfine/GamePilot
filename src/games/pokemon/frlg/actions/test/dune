@@ -515,6 +515,20 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_living_dex_tour)
+ (modules test_living_dex_tour)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_release_box)
  (modules test_release_box)
  (preprocess

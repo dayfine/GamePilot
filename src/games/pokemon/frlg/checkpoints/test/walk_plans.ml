@@ -58,6 +58,7 @@ let menu_actions =
     "evolve_catch";
     "evolve_tyrogue";
     "release_box";
+    "tour_living_dex";
     "level";
     "league_top_up";
     "teach";
