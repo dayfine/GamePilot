@@ -54,6 +54,7 @@ let rec back t ~by =
   | _ -> from t.legs ~behind:t.behind
 
 let leg t = match t.legs with [] -> None | leg :: _ -> Some leg
+let next t = match t.legs with _ :: next :: _ -> Some next | _ -> None
 
 (* How far right of the picture's middle, in degrees. *)
 let in_picture (look : Way_shown.t) sight =

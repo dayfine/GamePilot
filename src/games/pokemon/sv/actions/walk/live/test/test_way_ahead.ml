@@ -318,13 +318,13 @@ let test_what_a_leg_asks _ =
   in
   let strips = are (ids (Beyond_grass.probes ~picture)) in
   assert_that (asked plain) is_empty;
-  assert_that (asked by_a_drop) is_empty;
+  assert_that (asked by_a_drop) (are [ "tree_reader"; "huts_reader" ]);
   assert_that (asked by_the_wall) strips;
   assert_that (asked down_to_the_river) strips;
   assert_that (asked down_on_the_right) strips;
   assert_that (asked along_the_river) is_empty;
   assert_that (asked past_the_tree) (are [ "tree_reader"; "huts_reader" ]);
-  assert_that (asked to_the_huts) (are [ "huts_reader" ])
+  assert_that (asked to_the_huts) (are [ "huts_reader"; "rock_reader" ])
 
 let test_the_first_leg_is_asked_for_at_first _ =
   let t = ahead (route ~landmarks:[] [ by_the_wall; plain ]) in

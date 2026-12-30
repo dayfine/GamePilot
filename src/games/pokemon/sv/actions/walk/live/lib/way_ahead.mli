@@ -1,6 +1,7 @@
 (** What the pictures of a walk led by its legs show of the way
     ({!Sv_ways.Way_shown}). Each race asks only the readers of the leg the walk
-    was on as it began. GamePilot's own. *)
+    was on as it began, and the landmark readers of the leg after it.
+    GamePilot's own. *)
 
 type t
 (** One walk's readers, and the newest picture they read. *)
