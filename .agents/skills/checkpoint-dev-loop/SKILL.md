@@ -5,7 +5,7 @@ description: Self-correcting checkpoint development and debugging loop for GameP
 
 # Checkpoint Dev Loop
 
-Structured loop for building and debugging GamePilot checkpoints without blind timer tuning or long hardware retry cycles. See [REFERENCE.md](REFERENCE.md) for the per-game signal matrix, keyframe extraction recipe, and offline test patterns, and [SWSH.md](SWSH.md) for Sword/Shield plan rules.
+Structured loop for building and debugging GamePilot checkpoints without blind timer tuning or long hardware retry cycles. See [REFERENCE.md](REFERENCE.md) for the per-game signal matrix, keyframe extraction recipe, and offline test patterns, [SWSH.md](SWSH.md) for Sword/Shield plan rules, and [SV-WALKS.md](SV-WALKS.md) for Scarlet/Violet walks by legs, which are backtested before a console run.
 
 ## Phase 0 — Pre-flight Topology & Signal Check
 
