@@ -1,20 +1,33 @@
 module Estimate = Sv_place.Walk_estimate
 module Lead = Sv_ways.Leg_lead
+module Lean = Sv_ways.Slow_lean
 module Legs = Sv_rules.Route_legs
 module Limits = Sv_motion.Loop_limits
 module Shown = Sv_ways.Way_shown
+module Rock = Sv_ways.Round_rock
+module Wall = Sv_ways.Wall_beside
 module Open = Sv_ways.Open_beside
 module Path = Sv_ways.Planned_path
 module Walked = Sv_ways.Legs_walked
 
 type read = leg:Legs.leg -> Estimate.t -> Effects.measurements -> Shown.t option
-type on_leg = { leg : Legs.leg; came : float; lead : Lead.t; run_ms : float }
+
+type on_leg = {
+  leg : Legs.leg;
+  came : float;
+  lead : Lead.t;
+  lean : Lean.t;  (** toward the way beside its wall *)
+  run_ms : float;
+}
+
 type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 
 type t = {
   read : read;
-  walked : Walked.t;
+  rock : Rock.t;
+  wall : Wall.t;
   opened : Open.t;
+  walked : Walked.t;
   on_leg : on_leg option;  (** [None] after the last leg's end *)
   ended : on_leg list;  (** the last first *)
   times_back : int;
@@ -38,7 +51,7 @@ let most_times_back = 3
 let least_turn_deg = 5.
 
 let begin_leg ~came leg =
-  { leg; came; lead = Lead.start leg ~came; run_ms = 0. }
+  { leg; came; lead = Lead.start leg ~came; lean = Lean.none; run_ms = 0. }
 
 let on walked ~came = Option.map (begin_leg ~came) (Walked.leg walked)
 
@@ -46,8 +59,10 @@ let make (route : Legs.t) ~read ~heading =
   let walked = Walked.start route.legs in
   {
     read;
-    walked;
+    rock = Rock.start;
+    wall = Wall.start;
     opened = Open.start;
+    walked;
     on_leg = on walked ~came:heading;
     ended = [];
     times_back = 0;
@@ -57,7 +72,19 @@ let make (route : Legs.t) ~read ~heading =
   }
 
 let leg t = Option.map (fun on_leg -> on_leg.leg) t.on_leg
-let heading t = Option.map (fun on_leg -> Lead.heading on_leg.lead) t.on_leg
+
+(* Where the leg leads, but nearer its wall if the player strayed from it. *)
+let wanted { lead; lean; _ } = Lean.heading lean ~lead:(Lead.heading lead)
+
+let leaning wall (look : Shown.t) on_leg =
+  let lead = Lead.heading on_leg.lead in
+  let wanted = Wall.heading wall on_leg.leg.beside ~lead in
+  { on_leg with lean = Lean.look on_leg.lean ~at_ms:look.at_ms ~lead ~wanted }
+
+let on_the_way t on_leg =
+  Option.value (Rock.heading t.rock ~at_ms:t.shown_ms) ~default:(wanted on_leg)
+
+let heading t = Option.map (on_the_way t) t.on_leg
 
 let straight (pose : Sv_motion.Goal_walk.pose) ~heading ~for_ms =
   Path.straight Turns pose ~heading ~for_ms:(Float.to_int for_ms)
@@ -98,8 +125,15 @@ let next_leg t (look : Shown.t) =
       { t with walked; ended; on_leg = on walked ~came:look.camera }
 
 let take_in t (look : Shown.t) =
-  let opened = Open.look t.opened look in
-  { (next_leg t look) with opened; shown_ms = look.at_ms }
+  let opened = Open.look t.opened look and wall = Wall.look t.wall look in
+  let t = next_leg t look in
+  let t = { t with on_leg = Option.map (leaning wall look) t.on_leg } in
+  let rock =
+    match (look.near, t.on_leg) with
+    | Some near, Some on_leg -> Rock.look t.rock near ~wanted:(wanted on_leg)
+    | None, _ | _, None -> t.rock
+  in
+  { t with rock; wall; opened; shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =
@@ -156,8 +190,8 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
       ( Give_up
           (Printf.sprintf "nothing to see of where the leg %S leads" leg.name),
         t )
-  | Some { lead; _ } ->
-      let heading = Lead.heading lead in
+  | Some on_leg ->
+      let heading = on_the_way t on_leg in
       if waits_to_begin t estimate ~t_ms then (Nothing_new, t)
       else if leads_elsewhere estimate ~t_ms heading || runs_out estimate ~t_ms
       then run t estimate ~t_ms heading

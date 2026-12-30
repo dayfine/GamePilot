@@ -106,6 +106,51 @@ let a_small_turn_waits _ =
   assert_that (turns_for 6.) (elements_are [ leads_to 6. ]);
   assert_that (turns_for 60.) (elements_are [ leads_to 60. ])
 
+(* Rock straight ahead with its right end near, and open ground on its right. *)
+let rock_ahead ~at_ms : Shown.near =
+  let way i : Sv_ground_shape.Ways_ahead.way =
+    let turn = (float_of_int i *. 5.) -. 60. in
+    if turn <= 10. then { turn; found = Blocked; at = 1.5 }
+    else { turn; found = Clear; at = 3.5 }
+  in
+  { at_ms; camera = 0.; ways = List.init 25 way; grass = 0. }
+
+(* Clear ground on every side. *)
+let open_ground ~at_ms : Shown.near =
+  let way turn : Sv_ground_shape.Ways_ahead.way =
+    { turn; found = Clear; at = 3.5 }
+  in
+  let ways = List.init 25 (fun i -> way ((float_of_int i *. 5.) -. 60.)) in
+  { at_ms; camera = 0.; ways; grass = 0. }
+
+let runs_nearer_its_wall _ =
+  let turns_by right =
+    let along = leg "along" ?right on_grass_again in
+    let t = lead (route [ along ]) in
+    let look t_ms =
+      let walls : Shown.walls = { on_left = None; on_right = Some 0. } in
+      let near = Some (open_ground ~at_ms:(t_ms -. 400.)) in
+      sees_at t t_ms { nothing with walls; near }
+    in
+    runs (List.map look (every_100_ms ~from_ms:1_000. ~to_ms:2_600.))
+  in
+  assert_that
+    (turns_by (Some Legs.Wall))
+    (elements_are [ leads_to 5.4; leads_to 9.4 ]);
+  assert_that (turns_by None) is_empty
+
+let runs_round_a_rock_and_on _ =
+  let t = lead two_legs in
+  let turns = runs (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.)) in
+  assert_that turns is_empty;
+  let beside t_ms =
+    { (tree_at 0.) with near = Some (rock_ahead ~at_ms:(t_ms -. 400.)) }
+  in
+  nothing_new (sees_at t 1_300. (beside 1_300.));
+  let turning, sent = taken t [ 1_500. ] (beside 1_500.) in
+  assert_that turning (elements_are [ leads_to 20. ]);
+  assert_that (sees_at ~batches:sent t 3_000. (tree_at 0.)) (leads_to 0.)
+
 (* Until the new sticks are under way a picture still shows the old ones. *)
 let one_turn_at_a_time _ =
   let t = lead two_legs in
@@ -379,6 +424,8 @@ let () =
            "it sets off to the leg's side" >:: sets_off_to_the_side;
            "it runs to what the leg names" >:: runs_to_what_the_leg_names;
            "a small turn waits" >:: a_small_turn_waits;
+           "runs round a rock and on" >:: runs_round_a_rock_and_on;
+           "runs nearer its wall" >:: runs_nearer_its_wall;
            "a small turn across the back waits"
            >:: a_small_turn_across_the_back_waits;
            "its course is where the leg leads"
