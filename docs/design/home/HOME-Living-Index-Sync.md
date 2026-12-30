@@ -9,7 +9,7 @@ Pokémon HOME holds the user's living dex in its odd boxes: box 2k+19 holds Nati
 30(k−1)+1 to 30k, so boxes 21, 23, …, 89 cover 001–1025 (boxes 1, 3, …, 69 until 2026-12-29:
 the runs described below used the old numbers). To register species in Scarlet, Violet,
 Sword and Shield, we built a second, dedicated set of copies: the dex-sync layout in boxes
-261–289 ([home-swsh-sv-dex-boxes.md](../../roadmap/home-swsh-sv-dex-boxes.md)), 672 slots in three
+261–289 ([home-swsh-sv-dex-boxes.md](/docs/roadmap/home-swsh-sv-dex-boxes.md)), 672 slots in three
 sections, filled from spares by hand and with `gamepilot home-dex-boxes`.
 
 That layout is quick to sync, since most of its boxes move whole. But it is a second collection to

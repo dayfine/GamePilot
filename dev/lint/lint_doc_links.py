@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Checks the relative links of every tracked .md outside third_party/.
+"""Checks the links into the repo of every tracked .md outside third_party/.
 
-- The file or folder a link names exists.
+- The file or folder a link names exists. A link that starts with / is from the repo root, as
+  GitHub reads it.
+- No link climbs with ../: it is written from the root, so that it holds when the page moves.
 - A link to an .ml or .mli whose whole text is one capitalised name in backticks, as in
-  [`Walk_interrupt.Battle_over`](../../src/games/pokemon/sv/actions/lib/walk_interrupt.mli),
+  [`Walk_interrupt.Battle_over`](/src/games/pokemon/sv/actions/lib/walk_interrupt.mli),
   names that file's module, and each name after the module stands in the file outside comments.
 
 So a renamed or moved module fails here until the docs that link it are changed too. A link is
@@ -21,7 +23,7 @@ import sys
 LINK = re.compile(r"""\[((?:[^\[\]\n]|\n(?![ \t]*\n)|\[[^\[\]]*\])*)\]"""
                   r"""\(\s*([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)""")
 DEFINITION = re.compile(r"^ {0,3}\[([^\[\]\n]+)\]:[ \t]*(\S+)", re.MULTILINE)
-ELSEWHERE = re.compile(r"[a-z][\w+.-]*:|#|/")
+ELSEWHERE = re.compile(r"[a-z][\w+.-]*:|#|//")
 CODE_NAME = re.compile(r"`([A-Z]\w*(?:\.\w+)*)`")
 
 
@@ -51,13 +53,17 @@ def name_problem(name, target):
     return None
 
 
-def link_problem(doc, text, link):
-    """What is wrong with one link of `doc`, or None."""
+def link_problem(root, doc, text, link):
+    """What is wrong with one link of `doc`, a path from `root`, or None."""
     if ELSEWHERE.match(link):
         return None
-    target = doc.parent / link.split("#")[0]
+    path = link.split("#")[0]
+    target = root / path[1:] if path.startswith("/") else (root / doc).parent / path
     if not target.exists():
         return "no such file"
+    if ".." in path.split("/"):
+        from_root = target.resolve().relative_to(root.resolve()).as_posix()
+        return f"write it from the repo root: /{from_root}"
     name = CODE_NAME.fullmatch(text)
     if name and target.suffix in (".ml", ".mli"):
         return name_problem(name[1], target)
@@ -79,7 +85,7 @@ def problems(root, docs):
     for doc in docs:
         source = (root / doc).read_text(encoding="utf-8")
         for start, text, link in sorted(links(source)):
-            problem = link_problem(root / doc, text, link)
+            problem = link_problem(root, doc, text, link)
             if problem:
                 yield f"{doc}:{source.count(chr(10), 0, start) + 1}: {link}: {problem}"
 

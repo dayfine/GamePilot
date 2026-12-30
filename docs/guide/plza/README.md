@@ -1,6 +1,6 @@
 # Pokémon Legends: Z-A
 
-Programs for Pokémon Legends: Z-A on the Switch. See the [user guides index](../README.md) for all
+Programs for Pokémon Legends: Z-A on the Switch. See the [user guides index](/docs/guide/README.md) for all
 games.
 
 <!-- generated:programs plza -->

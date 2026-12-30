@@ -16,7 +16,7 @@ The plans live in `src/games/pokemon/frlg/programs/legendaries/plans/` (`frlg.le
 - `46-restock` (Indigo Plateau Mart: 10 Full Restores and 5 Max Potions, what one trip needs)
 
 Run them as `frlg.legendaries --from 40-to-navel-rock --to 45-leave-navel-rock`
-([guide](../guide/frlg/legendaries.md)).
+([guide](/docs/guide/frlg/legendaries.md)).
 Navel Rock has no PC, so the chain's two catches need two free party slots; the runner's
 make-room step frees them at a Pokémon Center before `40-to-navel-rock` when the party is too
 full.

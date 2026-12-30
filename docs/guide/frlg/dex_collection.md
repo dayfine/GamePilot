@@ -567,7 +567,7 @@ short (`[Census] 87 of 112 lines short of their wanted count`).
 - Ball choice (`--options ball=...` and `--options balls=...`) overrides the ball thrown during
   catches; `01-ultra-balls` still buys Ultra Balls at Indigo Plateau (start from `02-voltorb`
   if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes
-  the required ball count from Gen 3 catch-rate math (see [Capture Ball Budget](../../frlg/ball-count.md)).
+  the required ball count from Gen 3 catch-rate math (see [Capture Ball Budget](/docs/frlg/ball-count.md)).
 - It never weakens a Pokemon before throwing: Ultra Balls catch these three often enough at full HP.
 
 ## How it works

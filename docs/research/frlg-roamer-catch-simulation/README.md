@@ -2,7 +2,7 @@
 
 A simulation of the shiny roamer catch battle (Haunter, Mean Look, Hypnosis, Luxury Balls), kept so
 the next question about it starts from these runs. The mechanics and their decomp sources are in
-[FRLG-Roamer-Catch](../../design/frlg/FRLG-Roamer-Catch.md). Newest entry first; add an entry for
+[FRLG-Roamer-Catch](/docs/design/frlg/FRLG-Roamer-Catch.md). Newest entry first; add an entry for
 each new question and leave the old ones as they are.
 
 | File | What it does |

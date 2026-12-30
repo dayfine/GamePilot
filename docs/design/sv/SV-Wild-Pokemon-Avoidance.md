@@ -3,7 +3,7 @@
 Status: **design, partly built**. Written after two days of Area Zero runs (plans 20.03-20.06) on
 the user's direction: detect the wild Pokémon and steer around them, stay moving, treat the "!" as
 the sign that one is coming for us, and evaluate the whole thing "as a self-driving car". The work
-tracks and their state are in [the roadmap page](../../roadmap/sv-wild-pokemon-avoidance.md); this
+tracks and their state are in [the roadmap page](/docs/roadmap/sv-wild-pokemon-avoidance.md); this
 page is the design they follow.
 
 ## 1. Problem

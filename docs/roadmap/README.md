@@ -33,7 +33,7 @@ The [Area Zero atlas](sv-area-zero-atlas.md) has that port's maps, events and pl
 checkpoints 20.01 to 20.13.
 
 Item I serves that port's Area Zero checkpoints first; its design is
-[SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
+[SV-Wild-Pokemon-Avoidance.md](/docs/design/sv/SV-Wild-Pokemon-Avoidance.md).
 
 Rules every item follows (from `docs/roadmap.md` and R21): ports are transparent (same behaviour and
 timings as the C++, each module names its C++ source), mGBA first where the game runs there, the

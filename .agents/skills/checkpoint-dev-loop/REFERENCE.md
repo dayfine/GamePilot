@@ -7,7 +7,7 @@ Companion reference for [SKILL.md](SKILL.md): per-game navigation/signal matrix,
 | Game family | Camera & movement | Top-down ground truth | Primary closed-loop signals | Fast-loop isolation |
 | --- | --- | --- | --- | --- |
 | **FRLG / BDSP** | 2D tile grid | `third_party/PokemonSimulation` (`data/games/<game>/maps`) | Tile position, warp fades, dialog/menu readers, battle state | mGBA: `--from ID --to ID --from-event N --speed S` (FRLG); Switch: split at room warps / saves (BDSP) |
-| **SwSh / Octopath 0** | 3D fixed-camera / HD-2D | SwSh: waypoint maps traced from guidebook maps ([`src/games/pokemon/swsh/maps/README.md`](../../../src/games/pokemon/swsh/maps/README.md)); Octopath: schematics, room layouts | `wall_slide` + `stop: wall`, motion-flow stall detection (~250–300 ms), fades, dialog/HUD probes; SwSh plan rules in [SWSH.md](SWSH.md) | `--from ID --to ID`; split behind long cutscenes at doorway/warp or save-point landmarks |
+| **SwSh / Octopath 0** | 3D fixed-camera / HD-2D | SwSh: waypoint maps traced from guidebook maps ([`src/games/pokemon/swsh/maps/README.md`](/src/games/pokemon/swsh/maps/README.md)); Octopath: schematics, room layouts | `wall_slide` + `stop: wall`, motion-flow stall detection (~250–300 ms), fades, dialog/HUD probes; SwSh plan rules in [SWSH.md](SWSH.md) | `--from ID --to ID`; split behind long cutscenes at doorway/warp or save-point landmarks |
 | **PLZA / SV** | 3D free-camera | Reference map & minimap geometry | Minimap / compass heading, optical-flow progress & stall abort, UI/dialog/fade probes | `--from ID --to ID`; anchor start pose on fast-travel, doorway, or hard wall corner |
 
 ## Miss #1 Keyframe & `wire.jsonl` Extraction Recipe

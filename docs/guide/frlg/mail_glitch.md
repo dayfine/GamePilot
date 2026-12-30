@@ -78,7 +78,7 @@ Give each as `--options KEY=VALUE`:
 <!-- /generated -->
 
 Build first (`cd src && opam exec -- dune build`; on the Switch, also the daemon), and set the
-`GAMEPILOT_*` variables described in [Running on mGBA](../../mgba.md) (mGBA) and
+`GAMEPILOT_*` variables described in [Running on mGBA](/docs/mgba.md) (mGBA) and
 `docs/switch-bring-up.md` (the Switch).
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
