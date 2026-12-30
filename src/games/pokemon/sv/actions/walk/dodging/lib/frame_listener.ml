@@ -1,6 +1,7 @@
 type walk = {
   estimate : Sv_place.Walk_estimate.t ref;
   course : t_ms:float -> float option;
+  downhill : bool;
 }
 
 type t = {

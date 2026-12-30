@@ -71,6 +71,10 @@ type t = {
       (** The heading the walk runs in, when that is not the camera's. *)
   on_level_ground : Sv_place.Walk_estimate.t -> t_ms:float -> bool;
       (** Whether the walk is known to be on level ground then. *)
+  downhill : bool;
+      (** Whether the ground is known to fall the way the walk runs: a wild
+          Pokémon ahead then stands farther off than its feet show on level
+          ground. *)
   beside : Sv_rules.Route_legs.beside;
       (** What is known to lie beside the way: a dodge gets no room beyond the
           walk's line on a side to fall from, and a push off a rock never goes

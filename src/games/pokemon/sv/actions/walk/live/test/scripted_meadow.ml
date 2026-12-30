@@ -2,6 +2,7 @@ module WT = Sv_walk.Walk_and_talk
 module Walk = Sv_rules.Walk_args
 module World = Sv_overworld_sim.Sim_world
 module Camera = Sv_overworld_sim.Sim_camera
+module Plane = Sv_overworld_sim.Sim_geometry
 
 type played = { at_ms : float; left : float * float; right : float * float }
 type rock = { near : float; far : float; left : float; right : float }
@@ -14,6 +15,7 @@ type t = {
   world : World.t;
   swap_ms : int;
   lag_ms : float;
+  falls_deg : float;
   mutable shown : (float * Wire.Blob_find.blob list) list;
   running : running;
   mutable frames : int;
@@ -46,7 +48,7 @@ let hazard { near; far; left; right } : World.hazard =
   { id = "rock"; what = Rock; points }
 
 let make ?(others = []) ?(swap_ms = delays.swap_ms)
-    ?(lag_ms = delays.picture_lag_ms) ?rock ?tilt
+    ?(lag_ms = delays.picture_lag_ms) ?rock ?tilt ?(falls_deg = 0.)
     ?(search = fun _ _ -> Wire.Other `Null) ?(grass_ahead = fun _ -> true)
     each_frame =
   let hazards = List.map hazard (Option.to_list rock) in
@@ -54,6 +56,7 @@ let make ?(others = []) ?(swap_ms = delays.swap_ms)
     world = World.make ?tilt ~hazards others;
     swap_ms;
     lag_ms;
+    falls_deg;
     shown = [];
     running = { queue = []; into_ms = 0. };
     frames = 0;
@@ -154,8 +157,11 @@ let shown m (thing : World.thing) =
   let { Sv_walk_live.Tilted_camera.behind; height; _ } =
     Sv_walk_live.Tilted_camera.view ~tilt:camera.tilt
   in
-  Camera.shown camera { behind; height } ~player:m.world.player ~at:thing.at
-    (World.size thing.kind)
+  let size = World.size thing.kind and player = m.world.player in
+  let ahead = Plane.(dot (sub thing.at player) (dir camera.heading)) in
+  let lower = ahead *. tan (Plane.radians m.falls_deg) in
+  Camera.shown camera { behind; height } ~player ~at:thing.at
+    { size with base = size.base -. lower }
 
 let blob filter ~x ~y ~w ~h : Wire.Blob_find.blob =
   {

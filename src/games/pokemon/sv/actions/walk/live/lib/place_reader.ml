@@ -218,7 +218,7 @@ let look_in_battle t estimate =
 let not_yet ~t_ms:_ = None
 
 let leading t estimate f =
-  t.led <- Some { estimate; course = not_yet };
+  t.led <- Some { estimate; course = not_yet; downhill = false };
   let ended = f () in
   t.led <- None;
   ended
@@ -232,7 +232,7 @@ let leads t (walk : Sv_dodging.Frame_listener.walk) =
 let choose_for_the_led t walk =
   if leads t walk then t.led <- Some walk;
   Option.iter
-    (fun { Sv_dodging.Frame_listener.estimate; course } ->
+    (fun { Sv_dodging.Frame_listener.estimate; course; _ } ->
       choose_maps t { at = (fun ~t_ms -> Estimate.at !estimate ~t_ms); course })
     t.led
 

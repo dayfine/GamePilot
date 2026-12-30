@@ -130,6 +130,7 @@ let on t estimate (event : Way_source.event) =
 
 let course t = t.source.course
 let beside t = t.source.beside
+let downhill t = t.source.downhill
 let ground t = t.source.ground
 
 let camera t estimate ~t_ms ~start_ms =

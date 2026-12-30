@@ -51,20 +51,34 @@ let min_dip = 0.02
 let shortest = 0.1
 let tallest = 0.34
 
-(* The height taken for one whose feet stand above the horizon, a Venomoth's and
-   a Girafarig's 1.5 m: it flies or stands on a slope, so only its size tells
-   how far off it is. *)
+(* The height taken for one whose feet's ray does not reach the ground, a
+   Venomoth's and a Girafarig's 1.5 m: it flies or stands on a slope, so only its
+   size tells how far off it is. *)
 let usual = 0.2
 
-(* Where the feet's ray meets level ground, from the camera's foot, and how
-   deep in the view; none for a ray that hardly comes down, or not at all. *)
-let on_level_ground view v =
+(* How steeply a downhill falls: that of the lawn from Station 2 to the river,
+   by how long the player took to come beside the Pokémon seen there. *)
+let downhill_deg = 15.
+let fall ~downhill = if downhill then tan (radians downhill_deg) else 0.
+
+type met = {
+  from_camera : float;  (** along the ground from the camera's foot *)
+  depth : float;  (** how deep in the view *)
+  dip : float;  (** how fast the ray nears the ground, by its depth *)
+}
+
+(* Where the feet's ray meets the ground, which falls by this share of the way
+   and has the player on it; none for a ray that hardly nears it or not at all, or
+   with the camera under that ground. *)
+let meets_ground view ~fall v =
   let pitch = radians view.pitch_deg and slope = (v -. centre_y) /. focal_px in
-  let dip = sin pitch +. (slope *. cos pitch) in
-  if dip <= min_dip then None
+  let along = cos pitch -. (slope *. sin pitch) in
+  let dip = sin pitch +. (slope *. cos pitch) -. (fall *. along)
+  and over = view.height -. (fall *. view.behind) in
+  if dip <= min_dip || over <= 0. then None
   else
-    let depth = view.height /. dip in
-    Some (depth *. (cos pitch -. (slope *. sin pitch)), depth)
+    let depth = over /. dip in
+    Some { from_camera = depth *. along; depth; dip }
 
 (* How far wrong each way of telling the distance is, as a share of it: the
    feet's ray by the tilt's error over its dip, the size by how unlike each other
@@ -93,25 +107,27 @@ let place (view : view) u ~from_camera ~depth =
     side = (u -. centre_x) *. depth /. focal_px;
   }
 
-let on_ground ~tilt (u, v) =
+let on_ground ?(downhill = false) ~tilt (u, v) =
   let view = view ~tilt in
-  on_level_ground view v
-  |> Option.map (fun (from_camera, depth) -> place view u ~from_camera ~depth)
+  meets_ground view ~fall:(fall ~downhill) v
+  |> Option.map (fun { from_camera; depth; _ } ->
+         place view u ~from_camera ~depth)
 
 let at_depth ~tilt u depth =
   let view = view ~tilt in
   place view u ~from_camera:(depth *. cos (radians view.pitch_deg)) ~depth
 
-(* On lower ground the feet read much too near: the size bounds the depth. *)
-let ground_position ~tilt (s : Sv_readers.Overworld_pokemon.sighting) =
+(* On ground lower than taken the feet read much too near: the size bounds the
+   depth. *)
+let ground_position ?(downhill = false) ~tilt
+    (s : Sv_readers.Overworld_pokemon.sighting) =
   let view = view ~tilt and u, v = Sv_readers.Overworld_pokemon.feet s in
   let nearest = focal_px *. shortest /. s.h
   and farthest = focal_px *. tallest /. s.h
   and by_size = focal_px *. usual /. s.h in
-  match on_level_ground view v with
+  match meets_ground view ~fall:(fall ~downhill) v with
   | None -> at_depth ~tilt u by_size
-  | Some (from_camera, depth) ->
-      let dip = view.height /. depth in
+  | Some { from_camera; depth; dip } ->
       let depth_read = nearer_by_size ~dip ~by_feet:depth ~by_size in
       let kept = Float.min farthest (Float.max nearest depth_read) in
       place view u ~from_camera:(from_camera *. kept /. depth) ~depth:kept

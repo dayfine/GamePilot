@@ -3,6 +3,7 @@
     {!Sv_avoid.Things_seen} from the player. GamePilot's own. *)
 
 val things :
+  ?downhill:bool ->
   tilt:float ->
   ?pokemon:Sv_readers.Overworld_pokemon.sighting list ->
   ?marks:Sv_readers.Alert_mark.mark list ->
@@ -11,10 +12,10 @@ val things :
   ?walkable_ground:Sv_readers.Walkable_ground.reading ->
   unit ->
   Sv_avoid.Things_seen.t
-(** By a camera that looked down by [tilt] degrees in this picture. The first of
-    the [marks] ("!") is the alert; each [curious] ("?") with no Pokémon read
-    under it shows one for certain. A list left out is empty; without the
-    [walkable_ground] the sides are not told. *)
+(** On the ground of {!Tilted_camera.ground_position}. The first of the [marks]
+    ("!") is the alert; each [curious] ("?") with no Pokémon read under it shows
+    one for certain. A list left out is empty; without the [walkable_ground] the
+    sides are not told. *)
 
 val ground :
   Sv_readers.Walkable_ground.reading -> Sv_avoid.Ground_centering.reading

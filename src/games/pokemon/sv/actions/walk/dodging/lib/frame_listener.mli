@@ -8,6 +8,7 @@ type walk = {
           after [ended] *)
   course : t_ms:float -> float option;
       (** the heading it runs in ({!Way_source.t}), as its batch begins *)
+  downhill : bool;  (** {!Way_source.t}'s, as its batch begins *)
 }
 (** The walk that sends a batch. *)
 

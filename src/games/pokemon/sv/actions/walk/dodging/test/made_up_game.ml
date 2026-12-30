@@ -39,6 +39,7 @@ type outcome = {
   waits : int list;  (** the races with no stick in them, ms *)
   kept : bool list;  (** whether the sticks ran on, at each turn stop *)
   courses : float option list;  (** the course at each race's start *)
+  downhill : bool list;  (** whether each race was told it runs downhill *)
   log : string list;
   ended_ms : float;
   estimate : Estimate.t;
@@ -54,6 +55,7 @@ type game = {
   mutable waited : int list;
   mutable ran_on : bool list;
   mutable headed : float option list;
+  mutable falls : bool list;
   mutable lines : string list;
 }
 
@@ -102,7 +104,8 @@ let frame game (script : script) ~turn : Dodge_sticks.stop option =
       in
       if turn m (script.sees game.clock) then Some (Turn game.clock) else None
 
-let race game (script : script) cs ~course ~started ~turn ~keep =
+let race game (script : script) cs ~course ~downhill ~started ~turn ~keep =
+  game.falls <- downhill :: game.falls;
   game.clock <- game.clock +. swap_ms;
   let ends_ms = game.clock +. notes_batch game cs ~course in
   started game.clock;
@@ -133,6 +136,7 @@ let walk ?(estimate = Made_up_walk.standing) (script : script) play =
       waited = [];
       ran_on = [];
       headed = [];
+      falls = [];
       lines = [];
     }
   in
@@ -153,6 +157,7 @@ let walk ?(estimate = Made_up_walk.standing) (script : script) play =
     waits = List.rev game.waited;
     kept = List.rev game.ran_on;
     courses = List.rev game.headed;
+    downhill = List.rev game.falls;
     log = List.rev game.lines;
     ended_ms = game.clock;
     estimate = !estimate;
