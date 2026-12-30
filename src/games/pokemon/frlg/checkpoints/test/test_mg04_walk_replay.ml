@@ -19,7 +19,10 @@
    layout), the log's two subscribes were given the new boxes by hand. The
    measurements the log holds under those three ids are still the old boxes';
    this walk never opens the party, so no step of it turns on them. The next
-   re-record replaces them. *)
+   re-record replaces them. When Route_walk took its shot before a leg's turn
+   tap instead of after it, each such shot (its subscribe to its unsubscribe)
+   was moved before the tap, the ids, times and frame numbers renumbered: the
+   tap only turns the player, whom the count leaves out. *)
 
 open Frlg_checkpoints
 

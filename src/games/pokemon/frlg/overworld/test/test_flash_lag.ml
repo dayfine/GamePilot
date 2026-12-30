@@ -6,7 +6,8 @@
    leg walked on came up a tile short. Walked on the overworld sim of Route 1's
    grass, running, the flash seen [lag_ms] late. And down Sevault Canyon, a leg
    longer than the shots before and after it can count: a shot after the battle
-   places the player where the timing is a tile off. *)
+   places the player where the timing is a tile off. And a battle the turn before
+   a leg sets off, no tile of it walked. *)
 
 open OUnit2
 open Matchers
@@ -51,8 +52,9 @@ let legs route =
 
 (* A battle on each of the leg's [battle_steps], its flash [lag_ms] late; the
    walker reckons with [flash_delay_ms], and with [shows_map] counts tiles on
-   the screen. Where the walk ends. *)
-let walk ?shows_map ?(route = east_8) ~lag_ms ~flash_delay_ms battle_steps =
+   the screen. [prepare] scripts the sim further. Where the walk ends. *)
+let walk ?shows_map ?(prepare = ignore) ?(route = east_8) ~lag_ms
+    ~flash_delay_ms battle_steps =
   let faults =
     {
       Sim.no_faults with
@@ -63,6 +65,7 @@ let walk ?shows_map ?(route = east_8) ~lag_ms ~flash_delay_ms battle_steps =
     }
   in
   let sim = Sim.create ~faults ?shows_map w route.from route.facing in
+  prepare sim;
   let walker : Frlg_overworld.Route_walk.t =
     {
       world = w;
@@ -144,4 +147,52 @@ let counted_twice =
        ~flash_delay_ms:mgba [ 3; 8 ])
     (at south_10.target)
 
-let () = run_test_tt_main ("flash_lag" >::: cases @ counted @ [ counted_twice ])
+(* Every pixel at a third of its distance from [flash_gray]: the map in a
+   flash. *)
+let flash_gray = 90
+
+let dimmed = function
+  | Wire.Gray_pixels ({ pixels; _ } as shot) ->
+      let dim c = flash_gray + ((Char.code c - flash_gray) / 3) in
+      Wire.Gray_pixels
+        { shot with pixels = String.map (fun c -> Char.chr (dim c)) pixels }
+  | probe -> probe
+
+(* The first turn tap sets off a battle, its flash showing from 300 ms after
+   the tap for 250 ms, the map dimmed in it; the battle's screen comes later. *)
+let battle_on_first_turn (sim : Sim.t) =
+  let react = sim.screen.react and more_probes = sim.screen.more_probes in
+  let set_off = ref false in
+  sim.screen.more_probes <-
+    (fun ~subscribed -> function
+      | Scripted_screen.Flash ->
+          more_probes ~subscribed Scripted_screen.Overworld
+          |> List.map (fun (id, probe) -> (id, dimmed probe))
+      | screen -> more_probes ~subscribed screen);
+  sim.screen.react <-
+    (fun screen p ->
+      react screen p;
+      if sim.turn_taps = 1 && not !set_off then (
+        set_off := true;
+        sim.battle <- true;
+        sim.free_at <- max_int;
+        List.iter
+          (fun (after_ms, shown) ->
+            Scripted_screen.show screen ~at_ms:(p.at_ms + after_ms) shown)
+          [ (300, Scripted_screen.Flash); (550, Overworld); (3700, Battle) ]))
+
+(* Run 2026-12-30-372-moltres-front-testing-1: the turn before Mt. Ember's
+   "north 4" set off a battle, and the shot the leg was counted from was taken
+   in its flash. No tile was walked, and the walk went on as if all were. *)
+let battle_on_turn =
+  "a battle set off by the turn before the leg: the whole leg walked"
+  >:: fun _ ->
+  let east_4 = { east_8 with target = place w "Route1" 15 7; facing = South } in
+  assert_that
+    (walk ~shows_map:true ~prepare:battle_on_first_turn ~route:east_4 ~lag_ms:0
+       ~flash_delay_ms:mgba [])
+    (at east_4.target)
+
+let () =
+  run_test_tt_main
+    ("flash_lag" >::: cases @ counted @ [ counted_twice; battle_on_turn ])

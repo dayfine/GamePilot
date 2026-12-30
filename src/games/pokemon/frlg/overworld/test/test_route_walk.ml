@@ -152,11 +152,15 @@ let () =
         "at Route1 (14, 6) south; fled 1; down, down 667, down\n\
          Route: south 3\n\
          Leg: a wild battle after 760ms, about 2 tiles walked, 1 to go.";
-      case "a battle flashing a second after the hold: the watch flees it"
+      case
+        "a battle flashing a second after the hold: fled, and with no screen \
+         to count the leg by the walk stops there"
         (walk ~react:flash_late
            ~from:(place pallet "Route1" 14 3)
            (target "Route1" [ (14, 6) ]))
-        "at Route1 (14, 6) south; fled 1; down, down 667";
+        "failed walk_uncounted: south 3: a battle seen late may have cut the \
+         leg short, and the screen does not tell how many tiles were walked.; \
+         fled 1; down, down 667";
       case "a message, then a trainer's battle: the walk stops"
         (walk
            ~react:(fun screen p ->
