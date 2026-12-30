@@ -638,6 +638,79 @@ void decode_upright_quads(const pa::JsonObject& probe, ProbeSpec& spec) {
   quads.over_hsv = optional_hsv(probe, spec.id);
 }
 
+cv::Vec3d require_vector(const pa::JsonObject& object, const char* key,
+                         const std::string& probe_id) {
+  cv::Vec3d vector;
+  const pa::JsonArray& items = require_array(object, key);
+  bool ok = items.size() == 3;
+  for (int i = 0; ok && i < 3; ++i) {
+    vector[i] = items[static_cast<std::size_t>(i)].to_double_default(
+        std::numeric_limits<double>::quiet_NaN());
+    ok = std::isfinite(vector[i]);
+  }
+  if (!ok) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " needs three numbers: " + probe_id);
+  }
+  return vector;
+}
+
+std::vector<PassingPlane> optional_planes(const pa::JsonObject& probe,
+                                          const std::string& probe_id) {
+  constexpr std::size_t kMaxPlanes = 8;
+  constexpr double kUnitWithin = 0.01;
+  std::vector<PassingPlane> planes;
+  if (probe.get_value("planes") == nullptr) {
+    return planes;
+  }
+  for (const pa::JsonValue& item : require_array(probe, "planes")) {
+    const pa::JsonObject& plane = require_object(item, "planes");
+    planes.push_back({require_vector(plane, "up", probe_id),
+                      require_vector(plane, "move_per_s", probe_id)});
+    if (std::abs(cv::norm(planes.back().up) - 1) > kUnitWithin) {
+      throw RpcError(kInvalidParams, "up must be a unit vector: " + probe_id);
+    }
+  }
+  if (planes.size() > kMaxPlanes) {
+    throw RpcError(kInvalidParams, "at most 8 planes: " + probe_id);
+  }
+  return planes;
+}
+
+void decode_pixel_shifts(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"work_width", "step", "focal", "planes", "min_dt_ms"});
+  constexpr double kMinWorkWidth = 64;
+  constexpr double kMaxWorkWidth = 640;
+  constexpr double kMinStep = 2;
+  constexpr double kMaxStep = 32;
+  PixelShiftsProbeSpec& shifts = spec.pixel_shifts;
+  const double width =
+      optional_positive(probe, "work_width", shifts.work_width, spec.id);
+  const double step =
+      optional_positive(probe, "step", shifts.shifts.step, spec.id);
+  if (width < kMinWorkWidth || width > kMaxWorkWidth ||
+      width != std::floor(width) || step < kMinStep || step > kMaxStep ||
+      step != std::floor(step)) {
+    throw RpcError(kInvalidParams,
+                   "work_width must be an integer in 64..640 and step one in "
+                   "2..32: " +
+                       spec.id);
+  }
+  if (spec.box.x != 0 || spec.box.y != 0 || spec.box.w != 1 ||
+      spec.box.h != 1) {
+    throw RpcError(kInvalidParams,
+                   "pixel_shifts reads the whole picture: " + spec.id);
+  }
+  shifts.work_width = static_cast<int>(width);
+  shifts.shifts.step = static_cast<int>(step);
+  require_number(probe, "focal");
+  shifts.shifts.focal =
+      optional_positive(probe, "focal", shifts.shifts.focal, spec.id);
+  shifts.shifts.planes = optional_planes(probe, spec.id);
+  shifts.min_dt_ms = optional_ms(probe, "min_dt_ms");
+}
+
 ProbeSpec decode_probe(const pa::JsonObject& probe) {
   ProbeSpec spec;
   spec.id = require_string(probe, "id");
@@ -676,10 +749,32 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_upright_quads(probe, spec);
   } else if (spec.kind == kOcrKind) {
     decode_ocr(probe, spec);
+  } else if (spec.kind == kPixelShiftsKind) {
+    decode_pixel_shifts(probe, spec);
   } else if (spec.kind == kColorStatsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
   return spec;
+}
+
+// `part` of each shift in 1/16 pixels, held within Number's range, as base64 of
+// little-endian Numbers.
+template <typename Number>
+std::string base64_sixteenths(const std::vector<PixelShift>& shifts,
+                              float PixelShift::* part) {
+  constexpr float kPerPixel = 16;
+  constexpr int kByteBits = 8;
+  std::string bytes;
+  bytes.reserve(shifts.size() * sizeof(Number));
+  for (const PixelShift& shift : shifts) {
+    const long sixteenths = std::clamp<long>(
+        std::lround(shift.*part * kPerPixel),
+        std::numeric_limits<Number>::min(), std::numeric_limits<Number>::max());
+    for (std::size_t byte = 0; byte < sizeof(Number); ++byte) {
+      bytes.push_back(static_cast<char>(sixteenths >> (kByteBits * byte)));
+    }
+  }
+  return encode_base64(bytes);
 }
 
 pa::JsonArray rounded_list(const std::vector<double>& values, double scale) {
@@ -858,6 +953,18 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
           json["t_ms"] = round_to(value.t_ms, 10);  // as the frame's
           json["text"] = value.text;
           json["confidence"] = round_to(value.confidence, 1e4);
+        } else if constexpr (std::is_same_v<T, PixelShiftsReading>) {
+          json["kind"] = std::string(kPixelShiftsKind);
+          json["seq"] = value.seq;
+          json["t_ms"] = round_to(value.t_ms, 10);  // as the frame's
+          json["dt_ms"] = round_to(value.dt_ms, 10);
+          json["cols"] = static_cast<std::int64_t>(value.shifts.cols);
+          json["rows"] = static_cast<std::int64_t>(value.shifts.rows);
+          const std::vector<PixelShift>& shifts = value.shifts.shifts;
+          json["dx"] = base64_sixteenths<std::int16_t>(shifts, &PixelShift::dx);
+          json["dy"] = base64_sixteenths<std::int16_t>(shifts, &PixelShift::dy);
+          json["miss"] =
+              base64_sixteenths<std::uint8_t>(shifts, &PixelShift::miss);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);

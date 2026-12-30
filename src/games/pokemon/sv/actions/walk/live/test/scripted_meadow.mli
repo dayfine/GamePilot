@@ -60,6 +60,7 @@ val make :
   ?falls_deg:float ->
   ?search:(t -> Wire.probe_spec -> Wire.probe_result) ->
   ?grass_ahead:(t -> bool) ->
+  ?surface:(World.vec -> World.surface) ->
   (t -> unit) ->
   t
 (** The function is asked before each picture is shown. The camera looks [tilt]
@@ -104,6 +105,17 @@ val walks_by_legs :
 (** Plays a plan's walk by the legs of its route of this name, as on the
     console. *)
 
+val runs_by :
+  ?from:Sv_motion.Goal_walk.pose ->
+  t ->
+  Sv_dodging.Way_source.t ->
+  Sv_dodging.Way_source.stretch ->
+  (unit, string) result
+(** Plays a walk that this source leads, on foot from a lowered camera, this
+    stretch first, until a talk ends it; the [Error] is the failure's code. It
+    reckons from [from], the origin unless told; the world's player and camera
+    are the test's to place. *)
+
 val asks_its_way :
   ?camera:
     (Scripted_source.asked -> start_ms:float -> Sv_ways.Path_sticks.camera_wish) ->
@@ -119,9 +131,15 @@ val let_go_ms : ?until:float -> t -> float list
 (** When the left stick was let go before [until], from its first push to its
     last. *)
 
+val battle_opening_ms : float
+(** How long a wild battle opens before its menu comes. *)
+
 val opens_a_battle : ?opening_ms:float -> at:float -> t -> unit
 (** For [each_frame]: a wild battle's opening from [at] on. The overworld goes,
-    the menu comes after [opening_ms] (4.9 s unless told). *)
+    the menu comes after [opening_ms] ({!battle_opening_ms} unless told). *)
+
+val dodges : t -> int list
+(** Each turn of a dodge in the log so far, the last first, in degrees. *)
 
 val ahead : int -> Sv_rules.Walk_args.stick_move
 (** The left stick straight up for these ms, the camera left alone. *)

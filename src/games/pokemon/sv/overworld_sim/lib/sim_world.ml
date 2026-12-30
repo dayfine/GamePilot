@@ -8,6 +8,7 @@ let radians = radians
 
 type hazard_kind = Rock | Drop | Wall
 type hazard = { id : string; what : hazard_kind; points : vec list }
+type surface = Open | Solid | Over_an_edge
 
 type t = {
   mutable t_ms : float;
@@ -22,13 +23,14 @@ type t = {
   speed : float;
   things : thing list;
   hazards : hazard list;
+  surface : vec -> surface;
   rng : Random.State.t;
 }
 
 let usual_tilt = 24.
 
 let make ?(speed = 1.) ?(tilt = usual_tilt) ?(rng = Random.State.make [| 0 |])
-    ?(hazards = []) things =
+    ?(hazards = []) ?(surface = fun _ -> Open) things =
   {
     t_ms = 0.;
     player = { x = 0.; y = 0. };
@@ -42,6 +44,7 @@ let make ?(speed = 1.) ?(tilt = usual_tilt) ?(rng = Random.State.make [| 0 |])
     speed;
     things;
     hazards;
+    surface;
     rng;
   }
 
@@ -60,9 +63,10 @@ let meets w ~from next what =
     w.hazards
 
 let free w ~from next =
-  List.for_all
-    (fun what -> Option.is_none (meets w ~from next what))
-    [ Drop; Rock; Wall ]
+  w.surface next = Open
+  && List.for_all
+       (fun what -> Option.is_none (meets w ~from next what))
+       [ Drop; Rock; Wall ]
 
 let friend_reach = 0.3
 let half = 0.5
@@ -100,14 +104,34 @@ let round_friend w ~from next (t : thing) ~dt_ms =
   if distance w.player from < half *. norm step then
     w.friend_ms <- w.friend_ms +. dt_ms
 
+(* The turns tried off solid ground, whose side may face any way: a little, half
+   and most of the way to a right angle, to either side. *)
+let glancing_deg = 20.
+let half_way_deg = 45.
+let steepest_deg = 65.
+
+let turns_off =
+  List.concat_map
+    (fun deg -> [ deg; -.deg ])
+    [ glancing_deg; half_way_deg; steepest_deg ]
+
+let along_it w ~from next =
+  if w.surface next = Solid then
+    let step = sub next from in
+    let turned deg =
+      let far = norm step *. cos (radians deg) in
+      add from (scale far (dir (heading_of step +. deg)))
+    in
+    List.map turned turns_off
+  else [ { next with y = from.y }; { next with x = from.x } ]
+
 (* Against a rock or a wall the player slides along it, as in the game; the
    time in touch is counted. *)
 let slide w ~from next ~dt_ms =
   if free w ~from next then w.player <- next
   else (
     w.wedged_ms <- w.wedged_ms +. dt_ms;
-    let slides = [ { next with y = from.y }; { next with x = from.x } ] in
-    match List.find_opt (free w ~from) slides with
+    match List.find_opt (free w ~from) (along_it w ~from next) with
     | Some p -> w.player <- p
     | None -> ())
 
@@ -123,6 +147,7 @@ let run ~heading ~left:(x, y) ~dt_ms =
 let onto w ~from next ~dt_ms =
   match (meets w ~from next Drop, friend_in_way w ~from next) with
   | Some h, _ -> w.fell <- Some h.id
+  | None, _ when w.surface next = Over_an_edge -> w.fell <- Some "an edge"
   | None, Some t when free w ~from next -> round_friend w ~from next t ~dt_ms
   | None, _ -> slide w ~from next ~dt_ms
 

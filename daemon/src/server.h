@@ -5,8 +5,8 @@
 // since the client's previous frame. With a live backend (the Switch) it is the
 // server thread of two: it takes each captured frame from the backend's ring,
 // probes it the same way, and hands timed key segments to the controller when
-// they are due. The slow probes, core.camera_place@1 and core.ocr@1, are read
-// on a thread of their own (read_thread.h).
+// they are due. The slow probes are read on a thread of their own
+// (read_thread.h).
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
 // templates, point maps and frames; reads are served to all of them. Input

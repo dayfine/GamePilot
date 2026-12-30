@@ -140,6 +140,7 @@ add_library(gamepilot_core STATIC
   src/point_map_store.cpp
   src/press_latency.cpp
   src/pixel_shifts.cpp
+  src/pixel_shifts_probe.cpp
   src/probe_evaluation.cpp
   src/probes.cpp
   src/read_thread.cpp
@@ -235,7 +236,8 @@ foreach(test blob_find_test board_session_test camera_place_test
              input_lease_test input_record_test keep_awake_test
              keyframe_match_test
              mask_patches_test
-             lockstep_speed_test ocr_test pixel_shifts_test probes_test
+             lockstep_speed_test ocr_test pixel_shifts_probe_test pixel_shifts_test
+             probes_test
              read_thread_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
