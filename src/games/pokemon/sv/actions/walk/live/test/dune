@@ -111,14 +111,36 @@
   gamepilot.sv_dodging
   gamepilot.sv_walk_live))
 
+(library
+ (name scripted_meadow)
+ (wrapped false)
+ (modules scripted_meadow scripted_source)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_avoid
+  gamepilot.sv_dodging
+  gamepilot.sv_walk
+  gamepilot.sv_walk_live
+  gamepilot.sv_overworld_sim
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
+
 (tests
  (names test_live_place_route test_live_leg_route)
- (modules
-  test_live_place_route
-  test_live_leg_route
-  scripted_meadow
-  scripted_source)
+ (modules test_live_place_route test_live_leg_route)
  (libraries
+  scripted_meadow
   ounit2
   matchers
   yojson
@@ -230,10 +252,9 @@
   test_walks_dodge_on_a_bend
   test_walks_from_walls
   test_walks_ask_their_way
-  test_tilts_on_the_run
-  scripted_meadow
-  scripted_source)
+  test_tilts_on_the_run)
  (libraries
+  scripted_meadow
   ounit2
   matchers
   yojson
@@ -268,3 +289,34 @@
   gamepilot.sv_motion
   gamepilot.sv_avoid
   gamepilot.sv_walk_live))
+
+(library
+ (name walk_on_ground)
+ (wrapped false)
+ (modules recorded_ground walk_on_ground)
+ (libraries
+  ounit2
+  yojson
+  scripted_meadow
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_dodging
+  gamepilot.sv_overworld_sim))
+
+(executable
+ (name walks_on_ground)
+ (modules walks_on_ground)
+ (libraries walk_on_ground yojson gamepilot.sv_plan_format))
+
+(test
+ (name test_walk_on_ground)
+ (modules test_walk_on_ground)
+ (deps station_2_to_3_ground.json station_2_to_3_legs.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  walk_on_ground
+  gamepilot.sv_plan_format
+  gamepilot.sv_overworld_sim))

@@ -1,4 +1,4 @@
-// The picture a feature probe works on: the game picture in gray at a fixed
+// The picture a probe works on: the game picture in gray at a fixed
 // width ("work pixels"), and the mask of where its features are kept.
 
 #pragma once

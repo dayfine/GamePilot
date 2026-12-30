@@ -1,0 +1,11 @@
+(library
+ (name made_up_scene)
+ (modules made_up_scene)
+ (libraries gamepilot.sv_ground_shape))
+
+(tests
+ (names test_camera_move test_linear_equations)
+ (modules test_camera_move test_linear_equations)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers made_up_scene gamepilot.sv_ground_shape))

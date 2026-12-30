@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "ocr.h"
+#include "pixel_shifts_probe.h"
 #include "point_map_store.h"
 #include "probes.h"
 #include "rpc.h"
@@ -24,8 +25,8 @@ struct FrameProbe {
   int frame_width = 0;   // frame dimensions this probe was mapped against
   int frame_height = 0;
   cv::Rect pixels;  // the box in frame pixels
-  // core.keyframe_match@1, core.camera_place@1 and core.upright_quads@1 only:
-  // the game picture in frame pixels.
+  // core.keyframe_match@1, core.camera_place@1, core.upright_quads@1 and
+  // core.pixel_shifts@1 only: the game picture in frame pixels.
   cv::Rect picture;
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
   // (8-bit grayscale): the template scaled to frame pixels, and for
@@ -48,6 +49,8 @@ struct FrameProbe {
   std::optional<SlowProbe<CameraPlace>> camera_place;
   // core.ocr@1 only.
   std::optional<SlowProbe<OcrText>> ocr;
+  // core.pixel_shifts@1 only.
+  std::optional<PixelShiftsProbe> pixel_shifts;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)
@@ -57,8 +60,9 @@ struct FrameProbe {
 // has no whole pixel), for a find probe whose template or shape is not in
 // `templates`, and for a motion_flow probe whose scaled grid cell is smaller
 // than 16x16 pixels, for a keyframe_match probe whose reference is not in
-// `templates`, for a camera_place probe whose map is not in `point_maps` and
-// for an ocr probe when `ocr_model` has no model.
+// `templates`, for a camera_place probe whose map is not in `point_maps`,
+// for an ocr probe when `ocr_model` has no model, and for a pixel_shifts probe
+// whose work picture is under 12 pixels high.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height,
                      const PointMapStore& point_maps = {},
@@ -85,8 +89,9 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
                                           double t_ms = 0.0);
 
 // The probe's result in the frame loop, where `frame` is `seq`: that of a slow
-// probe (core.camera_place@1, core.ocr@1) is of an earlier frame, once `thread`
-// has read it (SlowProbe::exchange); any other is evaluate_probe's.
+// probe (core.camera_place@1, core.ocr@1, core.pixel_shifts@1) is of an earlier
+// frame, once `thread` has read it (its exchange); any other is
+// evaluate_probe's.
 std::optional<ProbeResult> exchange_probe(FrameProbe& probe,
                                           const cv::Mat& frame,
                                           std::int64_t seq, double t_ms,

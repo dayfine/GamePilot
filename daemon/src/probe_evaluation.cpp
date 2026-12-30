@@ -5,10 +5,12 @@
 #include <exception>
 #include <memory>
 #include <opencv2/imgproc.hpp>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "camera_place.h"
+#include "work_picture.h"
 
 namespace gamepilot {
 
@@ -73,6 +75,29 @@ SlowProbe<OcrText> map_ocr(const OcrSpec& spec,
         return model->read(line, invert);
       },
       spec.min_dt_ms);
+}
+
+PixelShiftsProbe map_pixel_shifts(const ProbeSpec& probe,
+                                  const cv::Rect& picture) {
+  constexpr int kSmallestSide = 12;  // pixel_shifts' own
+  // The grid's first row must lie in the picture.
+  const int min_height =
+      std::max(kSmallestSide, probe.pixel_shifts.shifts.step / 2 + 1);
+  const cv::Size work =
+      work_size_of(probe.pixel_shifts.work_width,
+                   static_cast<double>(picture.width) / picture.height);
+  if (work.height < min_height) {
+    throw RpcError(kInvalidParams, "pixel_shifts work picture is under " +
+                                       std::to_string(min_height) +
+                                       " pixels high: " + probe.id);
+  }
+  return PixelShiftsProbe(probe.pixel_shifts, work);
+}
+
+template <typename Reading>
+std::optional<ProbeResult> as_result(std::optional<Reading> reading) {
+  return reading ? std::optional<ProbeResult>(std::move(*reading))
+                 : std::nullopt;
 }
 
 // The size in game pixels of `pixels`, a rectangle of a width x height frame:
@@ -144,6 +169,11 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
   }
   if (probe.kind == kOcrKind) {
     mapped.ocr.emplace(map_ocr(probe.ocr, ocr_model));
+    return mapped;
+  }
+  if (probe.kind == kPixelShiftsKind) {
+    mapped.picture = box_to_pixels(viewport.picture, width, height);
+    mapped.pixel_shifts.emplace(map_pixel_shifts(probe, mapped.picture));
     return mapped;
   }
   if (probe.kind == kUprightQuadsKind) {
@@ -244,6 +274,9 @@ void reset_probe_state(FrameProbe& probe) {
   if (probe.ocr) {
     probe.ocr->reset();
   }
+  if (probe.pixel_shifts) {
+    probe.pixel_shifts->reset();
+  }
 }
 
 std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
@@ -266,14 +299,13 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
     return ProbeResult(std::move(*match));
   }
   if (probe.camera_place) {
-    std::optional<CameraPlace> place =
-        probe.camera_place->read_now(frame(probe.picture), t_ms);
-    return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
+    return as_result(probe.camera_place->read_now(frame(probe.picture), t_ms));
+  }
+  if (probe.pixel_shifts) {
+    return as_result(probe.pixel_shifts->read_now(frame(probe.picture), t_ms));
   }
   if (probe.ocr) {
-    std::optional<OcrText> text =
-        probe.ocr->read_now(frame(probe.pixels), t_ms);
-    return text ? std::optional<ProbeResult>(std::move(*text)) : std::nullopt;
+    return as_result(probe.ocr->read_now(frame(probe.pixels), t_ms));
   }
   if (probe.spec.kind == kTemplateMatchKind) {
     TemplateMatch match =
@@ -321,14 +353,16 @@ std::optional<ProbeResult> exchange_probe(FrameProbe& probe,
                                           std::int64_t seq, double t_ms,
                                           ReadThread& thread) {
   if (probe.camera_place) {
-    std::optional<CameraPlace> place =
-        probe.camera_place->exchange(frame(probe.picture), seq, t_ms, thread);
-    return place ? std::optional<ProbeResult>(std::move(*place)) : std::nullopt;
+    return as_result(
+        probe.camera_place->exchange(frame(probe.picture), seq, t_ms, thread));
+  }
+  if (probe.pixel_shifts) {
+    return as_result(
+        probe.pixel_shifts->exchange(frame(probe.picture), seq, t_ms, thread));
   }
   if (probe.ocr) {
-    std::optional<OcrText> text =
-        probe.ocr->exchange(frame(probe.pixels), seq, t_ms, thread);
-    return text ? std::optional<ProbeResult>(std::move(*text)) : std::nullopt;
+    return as_result(
+        probe.ocr->exchange(frame(probe.pixels), seq, t_ms, thread));
   }
   return evaluate_probe(probe, frame, t_ms);
 }

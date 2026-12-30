@@ -1,0 +1,45 @@
+(** Ground that console walks ran on: where it is rock and where it drops, and
+    what the walks' pictures showed from where they were taken. Places are in
+    seconds of running from the walks' start, as
+    {!Sv_overworld_sim.Sim_world}'s. *)
+
+module World = Sv_overworld_sim.Sim_world
+
+type t
+
+val read : string -> t
+(** From a file: [ground] has the surface by rows of square cells, a row its
+    runs ([12.3#5D]: 12 open, 3 of rock, 5 over an edge), then the huts' place,
+    how far battles turned the camera, and [walks], each with the console [run]
+    it came from (not read) and its pictures one by one, the [sights] as
+    picture, left end, right end. *)
+
+val surface : t -> World.vec -> World.surface
+(** Rock and edges are kept only where the walks' pictures showed them; the rest
+    is open. *)
+
+val huts : t -> World.vec
+(** Where the walks ended. *)
+
+val turned_by_a_battle : t -> Random.State.t -> float
+(** How far one battle of the walks turned the camera, in degrees. *)
+
+type look
+(** A picture of a recorded walk. *)
+
+val look :
+  t -> Random.State.t -> after:look option -> World.vec -> camera:float -> look
+(** What a player here sees, the camera at this heading: mostly the picture that
+    followed [after] in its walk while it still fits, or else one of the six
+    taken nearest to here. *)
+
+val taken_at : look -> World.vec
+
+val fits : look -> World.vec -> camera:float -> bool
+(** Whether it was taken near enough to tell what a player here sees. *)
+
+val shows : look -> turned:float -> at_ms:float -> Sv_ways.Way_shown.t
+(** What it shows, as if taken then, to a walk whose own headings are off by
+    [turned] degrees: battles turned the camera so far, which no walk sees. *)
+
+val random_look : t -> Random.State.t -> look

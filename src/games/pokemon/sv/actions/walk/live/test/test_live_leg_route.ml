@@ -178,12 +178,6 @@ let test_after_a_battle _ =
   assert_that (walks m) is_ok;
   assert_that !second (below infinity)
 
-let dodges m =
-  List.filter_map
-    (fun line ->
-      Scanf.sscanf_opt line "%_s@: Pokémon dodging: turning %d deg" Fun.id)
-    m.lines
-
 (* One that stands a little right of the way straight ahead. *)
 let in_the_way () = [ attacker ~from:{ x = 0.15; y = 5. } ~speed:0. () ]
 

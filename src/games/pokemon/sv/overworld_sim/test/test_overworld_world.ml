@@ -49,6 +49,25 @@ let test_a_wall_stops_getting_on _ =
   run_up w ~dt_ms:10. ~for_ms:2_000.;
   assert_that w.moved_ms (float_equal ~epsilon:50. 1_000.)
 
+let runs_on surface ~for_ms =
+  let w = W.make ~surface [] in
+  run_up w ~dt_ms:10. ~for_ms;
+  w
+
+(* Its side runs up to the right: the player is led along it. *)
+let test_slides_along_solid_ground _ =
+  let solid ({ x; y } : W.vec) = if y > 1. +. x then W.Solid else Open in
+  let w = runs_on solid ~for_ms:3_000. in
+  assert_that w.player.x (gt (module Float_ord) 0.5);
+  assert_that w.player.y (le (module Float_ord) (1. +. w.player.x));
+  assert_that w.fell is_none
+
+let test_falls_over_an_edge _ =
+  let edge ({ y; _ } : W.vec) = if y > 1. then W.Over_an_edge else Open in
+  let w = runs_on edge ~for_ms:3_000. in
+  assert_that w.fell (equal_to (Some "an edge"));
+  assert_that w.player.y (le (module Float_ord) 1.)
+
 (* A friend is where the player was, whatever the length of a step. *)
 let test_a_friend_lags_by_time _ =
   let behind dt_ms =
@@ -112,6 +131,8 @@ let () =
     >::: [
            "player walks and slides rock" >:: test_player_walks_and_slides_rock;
            "a wall stops getting on" >:: test_a_wall_stops_getting_on;
+           "slides along solid ground" >:: test_slides_along_solid_ground;
+           "falls over an edge" >:: test_falls_over_an_edge;
            "a friend lags by time" >:: test_a_friend_lags_by_time;
            "charger notices and touches" >:: test_charger_notices_and_touches;
            "quiet noise preserves blob" >:: test_noise_quiet_preserves_blob;

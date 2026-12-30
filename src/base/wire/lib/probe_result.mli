@@ -40,6 +40,8 @@ type probe_result =
   | Upright_quads of Upright_quads.t
       (** [core.upright_quads@1]: the quads found, the palest level first. *)
   | Ocr of Ocr.t  (** [core.ocr@1]: the line of text read. *)
+  | Pixel_shifts of Pixel_shifts.t
+      (** [core.pixel_shifts@1]: how far each part of the picture moved. *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
 val probes_of_json :
