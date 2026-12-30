@@ -150,8 +150,8 @@ let led_by recent source =
   if List.length of_it < least_readings then None
   else median (List.map (fun (l : lead) -> l.heading) of_it)
 
-(* A wall that would turn the walk further to its own side than the river last
-   led. One that turns it back still leads. *)
+(* A wall that leads over 10 degrees further to its own side than the river last
+   did. One that swings on with the camera, just short of it, still leads. *)
 let draws_from_river t side heading =
   let beyond from = to_the side (wrap (heading -. from)) in
   let far led = beyond led > near_enough_deg in
