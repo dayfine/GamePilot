@@ -183,11 +183,11 @@ struct
 
   (* The metadata's "retries": attempts of a run after its first fails. *)
   let retries ~where = function
-    | None -> Ok 0
+    | None -> Ok Plan.default_retries
     | Some metadata -> (
         let* retries = optional ~where "retries" metadata F.int in
         match retries with
-        | None -> Ok 0
+        | None -> Ok Plan.default_retries
         | Some n when n >= 0 -> Ok n
         | Some n -> F.error "%sretries is %d, not 0 or more." where n)
 

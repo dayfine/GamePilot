@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "source": "no fork code: the fork's SV AutoStory starts after the choices (PokemonSV_AutoStory_Segment_00.cpp); shaped as PLZA's 00.00-new-game",
     "notes": "Starts on the Switch HOME with no Violet save (a first launch opens on the language list), Violet among the first 8 tiles of HOME. Ends as the opening movie starts after Ready!, 00.01-opening-movie's start."
   },

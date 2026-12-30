@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "notes": "Starts on Switch HOME with no Sword/Shield save (delete it first via gamepilot ctl delete-save shield && delete-save --confirm), Pokémon Shield on tile 1. Launches the game, picks language, look, and trainer name, confirms Yes, clears Chairman Rose's opening cutscene, and saves in Postwick Home."
   },
   "checkpoint": {

@@ -22,6 +22,7 @@
   },
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "notes": "Starts facing a Pokemon Center's PC and ends there, the box empty. The throwaway species are the ones surfing at Four Island's pond gives while an egg is made. An egg, a shiny, a held item, a nickname or any other species in the box stops the run, and nothing is saved. The time limit covers a full box, each Pokemon's summary read twice."
   }
 }

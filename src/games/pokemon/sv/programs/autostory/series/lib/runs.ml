@@ -95,7 +95,12 @@ let watch_run_of (progress : Series_runner.progress) = function
 let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
     inputs (plan : Sv_engine.Plan.t) (trial : Series_chain.trial) ~progress =
   let checkpoint = plan.checkpoint in
-  let retries = Option.value retries_override ~default:plan.retries in
+  (* A checkpoint starting from HOME precedes the first save, so it cannot
+     reload on retry. *)
+  let retries =
+    if New_game_event.starts_from_home checkpoint then 0
+    else Option.value retries_override ~default:plan.retries
+  in
   let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
   let reload = Switch_series.reload_game_save Sv_actions.Live_enter_save.run in
   let watch_run = watch_run_of progress in
@@ -149,6 +154,7 @@ let run_plans ~mode ~save_after_pass ~retries_override ~runs_dir ~policy inputs
   Series_runner.run ~mode ~policy ~now_ms:Run_record.now_ms ~log:print_endline
     hooks plans
 
+(* Only retries asked for on the command line: the opening's own are 0. *)
 let check_opening_reloads ~mode ~policy ~retries_override
     (plans : Sv_engine.Plan.t list) =
   let has_opening =
@@ -157,12 +163,7 @@ let check_opening_reloads ~mode ~policy ~retries_override
         New_game_event.starts_from_home p.checkpoint)
       plans
   in
-  let any_retry =
-    List.exists
-      (fun (p : Sv_engine.Plan.t) ->
-        Option.value retries_override ~default:p.retries > 0)
-      plans
-  in
+  let any_retry = Option.value retries_override ~default:0 > 0 in
   if
     has_opening
     && (mode = Trials.Verification || policy.Trials.runs > 1 || any_retry)

@@ -6,6 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.01.plan.json; the fork's StoryData). Its sections: new_game (Title screen to the bedroom): intro, options.",
     "postconditions": {
       "position": {

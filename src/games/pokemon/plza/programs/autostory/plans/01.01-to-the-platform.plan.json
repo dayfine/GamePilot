@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "source": "played from a new game; the fork's plza-01.00b.plan.json (plza/lean)"
   },
   "checkpoint": {

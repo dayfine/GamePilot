@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "source": "Switch System Settings > Data Management > Delete Save Data (Switch.Delete_save.delete); the target game comes from --options game=GAME"
   },
   "checkpoint": {

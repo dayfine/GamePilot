@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "source": "the moves gamepilot ctl bank-home plza made (PR #234); the gifts' slots and HOME boxes are the gift catalog's"
   },
   "checkpoint": {

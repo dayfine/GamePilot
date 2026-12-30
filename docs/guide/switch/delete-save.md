@@ -40,7 +40,7 @@ cd src && opam exec -- dune exec -- gamepilot run switch.delete-save --from 01-d
 |---|---|
 | 01-delete-save | Delete the game's save data from System Settings and return to HOME |
 
-<!-- plans: 37416bb57983 -->
+<!-- plans: ade846a6c71d -->
 <!-- /generated -->
 
 1. Closes any running game and navigates Switch HOME → System Settings → Data Management → Delete

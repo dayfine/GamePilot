@@ -41,7 +41,7 @@ cd src && opam exec -- dune build @games/pokemon/bdsp/overworld/test/runtest
 | 00.02 | Lake Verity: the starter and the Starly battle |
 | 00.03 | Back to Sandgem: Rowan, Dawn and the Pokedex |
 
-<!-- plans: b22a5791f4c2 -->
+<!-- plans: db54991d5bfa -->
 <!-- /generated -->
 
 ## When it stops

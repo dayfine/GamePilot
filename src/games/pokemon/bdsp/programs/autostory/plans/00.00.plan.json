@@ -4,6 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "notes": "Ported from the fork's AutoStory plan (Arduino-Source bdsp/lean, PokemonBDSP/Programs/AutoStory/StoryData/bdsp-00.00.plan.json) by dev/plans/port_bdsp_authored.py. The fork's execution: on_failure stop, saves in no place."
   },
   "checkpoint": {
