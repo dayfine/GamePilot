@@ -143,9 +143,10 @@ let lost =
     "a black fade with the lead's HP near empty: the lead fainted (before any \
      Pokémon Center, the heal and the rematch follow)"
 
-(* The lead's HP at or under this is evidence of a loss: about 10% of the
-   bar (1 HP of 19 reads 0.04; a bar over about 70% reads 0.89). *)
-let near_empty_hp = 0.1
+(* The lead's HP at or under this is evidence of a loss: about 15% of the
+   bar (1 HP of 19 reads 0.04, a lead one hit from fainting read 0.11; a bar
+   over about 70% reads 0.89). *)
+let near_empty_hp = 0.15
 
 let hp_text = function
   | Some hp -> Printf.sprintf "the lead's HP last read %.2f" hp
@@ -172,7 +173,7 @@ type seen = { hp : float option; faded : bool }
 (* Each round reads the screen; a dialogue box after an attack ends the
    battle. A black fade with the lead near empty is a loss; with it healthy or
    unread it is a cutscene, fought on as the fork does (a won battle can fade
-   into the trainer's line). A win that fades with the lead at 10% or less is
+   into the trainer's line). A win that fades with the lead at 15% or less is
    taken for a loss; a loss whose fade or HP the reads miss takes the heal's
    line for a win, and the next scene fails. Until the first attack, a dialogue
    box or a missed attack gets an A. *)

@@ -205,12 +205,12 @@ let rematch c =
    faints (3 s of its HP bar at 1 HP of 19 under the badge, as console B's
    frames 126 and 129 read; with [no_hp], nothing read), a black fade for
    [fade_ms], then Urbain's heal line for good. *)
-let starter_lost ?(no_hp = false) ~fade_ms c =
+let starter_lost ?(no_hp = false) ?(last_hp = one_hp) ~fade_ms c =
   let lost ~after =
     match C.nth_after c Wire.Y ~after 0 with
     | None -> battle c
     | Some y when since c y < 3000.0 ->
-        if no_hp then look c else { (look c) with lead_hp = Some one_hp }
+        if no_hp then look c else { (look c) with lead_hp = Some last_hp }
     | Some y when since c y < 3000.0 +. fade_ms -> black c
     | Some _ -> { (text c) with story_dialog = true }
   in
@@ -1227,6 +1227,13 @@ let cases =
       (logged "01.04-starter-and-andi"
          (starter_lost ~fade_ms:2000.0)
          "a black fade, the lead's HP last read 0.04: the battle is lost.")
+      "true";
+    case
+      "01.04-starter-and-andi lost: the last hit takes the lead from 0.11, as \
+       a Switch run read it: battle_lost"
+      (logged "01.04-starter-and-andi"
+         (starter_lost ~last_hp:0.11 ~fade_ms:2000.0)
+         "a black fade, the lead's HP last read 0.11: the battle is lost.")
       "true";
     (* With no HP read before it, a fade is no evidence of a loss: the fight
        goes on, the heal's line reads as the won battle's, and the next scene
