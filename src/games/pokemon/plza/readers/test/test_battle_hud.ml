@@ -127,12 +127,12 @@ let hp_cases =
   ]
 
 (* Whether the lead's HP reads at or under Battle's bound for a lost battle
-   (0.1), on every shifted frame as on the frame itself: the evidence of a
+   (0.15), on every shifted frame as on the frame itself: the evidence of a
    loss. (A bar read on a frame with none, as the main menu's frame 058 at
    brightness 1.1, is no evidence.) *)
 let near_empty m =
   match Battle_hud.lead_hp m with
-  | Some h when h <= 0.1 -> "near empty"
+  | Some h when h <= 0.15 -> "near empty"
   | Some _ | None -> "no loss evidence"
 
 let () =

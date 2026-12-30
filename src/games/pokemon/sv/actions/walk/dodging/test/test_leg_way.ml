@@ -19,6 +19,7 @@ let nothing : Shown.t =
     sights = [];
     walls = { on_left = None; on_right = None };
     riverbed = None;
+    near = None;
   }
 
 let sees name heading : Shown.sight =
@@ -104,6 +105,124 @@ let a_small_turn_waits _ =
   assert_that (turns_for 4.) is_empty;
   assert_that (turns_for 6.) (elements_are [ leads_to 6. ]);
   assert_that (turns_for 60.) (elements_are [ leads_to 60. ])
+
+(* Rock straight ahead with its right end near, and open ground on its right. *)
+let rock_ahead ~at_ms : Shown.near =
+  let way i : Sv_ground_shape.Ways_ahead.way =
+    let turn = (float_of_int i *. 5.) -. 60. in
+    if turn <= 10. then { turn; found = Blocked; at = 1.5 }
+    else { turn; found = Clear; at = 3.5 }
+  in
+  { at_ms; camera = 0.; ways = List.init 25 way; grass = 0. }
+
+(* Clear ground on every side. *)
+let open_ground ~at_ms : Shown.near =
+  let way turn : Sv_ground_shape.Ways_ahead.way =
+    { turn; found = Clear; at = 3.5 }
+  in
+  let ways = List.init 25 (fun i -> way ((float_of_int i *. 5.) -. 60.)) in
+  { at_ms; camera = 0.; ways; grass = 0. }
+
+let runs_nearer_its_wall _ =
+  let turns_by right =
+    let along = leg "along" ?right on_grass_again in
+    let t = lead (route [ along ]) in
+    let look t_ms =
+      let walls : Shown.walls = { on_left = None; on_right = Some 0. } in
+      let near = Some (open_ground ~at_ms:(t_ms -. 400.)) in
+      sees_at t t_ms { nothing with walls; near }
+    in
+    runs (List.map look (every_100_ms ~from_ms:1_000. ~to_ms:2_600.))
+  in
+  assert_that
+    (turns_by (Some Legs.Wall))
+    (elements_are [ leads_to 5.4; leads_to 9.4 ]);
+  assert_that (turns_by None) is_empty
+
+let runs_round_a_rock_and_on _ =
+  let t = lead two_legs in
+  let turns = runs (answers t [ 1_000.; 1_100.; 1_200. ] (tree_at 0.)) in
+  assert_that turns is_empty;
+  let beside t_ms =
+    { (tree_at 0.) with near = Some (rock_ahead ~at_ms:(t_ms -. 400.)) }
+  in
+  nothing_new (sees_at t 1_300. (beside 1_300.));
+  let turning, sent = taken t [ 1_500. ] (beside 1_500.) in
+  assert_that turning (elements_are [ leads_to 20. ]);
+  assert_that (sees_at ~batches:sent t 3_000. (tree_at 0.)) (leads_to 0.)
+
+(* Its course, which the log tells, and the run after a flee. *)
+let its_course_and_a_flee_are_round_the_rock _ =
+  let t = lead two_legs in
+  let beside t_ms =
+    { (tree_at 0.) with near = Some (rock_ahead ~at_ms:(t_ms -. 400.)) }
+  in
+  let look t_ms = ignore (sees_at t t_ms (beside t_ms) : Source.answer) in
+  List.iter look [ 1_000.; 1_200.; 1_400. ];
+  assert_that
+    (t.source.course !(t.estimate) ~t_ms:1_500.)
+    (is_some_and (float_equal ~epsilon:0.5 20.));
+  nothing_new (path_on t (Battle_began 1_600.));
+  assert_that (path_on t (Fled 5_000.)) (leads_to 20.)
+
+(* On open ground, its wall straight ahead. *)
+let strayed_from_its_wall ~t_ms : Shown.t =
+  {
+    nothing with
+    walls = { on_left = None; on_right = Some 0. };
+    near = Some (open_ground ~at_ms:(t_ms -. 400.));
+  }
+
+let leans_to_its_wall t =
+  let look t_ms =
+    ignore (sees_at t t_ms (strayed_from_its_wall ~t_ms) : Source.answer)
+  in
+  List.iter look (every_100_ms ~from_ms:1_000. ~to_ms:2_600.)
+
+let along_a_wall = leg "along" ~right:Legs.Wall on_grass_again
+
+let the_next_leg_starts_without_the_lean _ =
+  let t = lead (route [ along_a_wall; leg "on" (Scene Dialog) ]) in
+  leans_to_its_wall t;
+  let course t_ms = t.source.course !(t.estimate) ~t_ms in
+  let leaned = course 2_600. in
+  let look t_ms =
+    ignore
+      (sees_at t t_ms { (strayed_from_its_wall ~t_ms) with ground = Some Grass }
+        : Source.answer)
+  in
+  List.iter look (every_100_ms ~from_ms:2_700. ~to_ms:3_700.);
+  assert_that leaned (is_some_and (gt (module Float_ord) 5.));
+  assert_that (course 3_700.) (is_some_and (float_equal ~epsilon:0.01 0.))
+
+(* Rock ahead, open from 15 degrees on the left and from 20 on the right: the
+   left is nearer the leg's heading, the right nearer the one toward its wall. *)
+let goes_round_a_rock_on_its_walls_side _ =
+  let open_at turn = turn <= -15. || turn >= 20. in
+  let rock t_ms : Shown.near =
+    let way i : Sv_ground_shape.Ways_ahead.way =
+      let turn = (float_of_int i *. 5.) -. 60. in
+      if open_at turn then { turn; found = Clear; at = 3.5 }
+      else { turn; found = Blocked; at = 1.5 }
+    in
+    { at_ms = t_ms -. 400.; camera = 0.; ways = List.init 25 way; grass = 0. }
+  in
+  let course_after before =
+    let t = lead (route [ along_a_wall ]) in
+    before t;
+    let look t_ms =
+      ignore
+        (sees_at t t_ms { nothing with near = Some (rock t_ms) }
+          : Source.answer)
+    in
+    List.iter look [ 2_700.; 2_900. ];
+    t.source.course !(t.estimate) ~t_ms:2_900.
+  in
+  assert_that (course_after ignore)
+    (is_some_and (float_equal ~epsilon:0.5 (-20.)));
+  assert_that
+    (course_after leans_to_its_wall)
+    (is_some_and (float_equal ~epsilon:0.5 25.))
 
 (* Until the new sticks are under way a picture still shows the old ones. *)
 let one_turn_at_a_time _ =
@@ -207,6 +326,19 @@ let what_lies_beside_is_the_legs _ =
   ignore (answers t times (grass_and_huts_at 0.));
   assert_that before (equal_to named);
   assert_that t.source.beside (equal_to walled)
+
+let a_wall_that_is_not_close_is_left_out _ =
+  let named : Legs.beside = { left = Some River; right = Some Wall } in
+  let slope = { over_there with toward = None; beside = named } in
+  let t = lead (route [ slope ]) in
+  let goes_on i : Sv_ground_shape.Ways_ahead.way =
+    { turn = 30. +. (5. *. float_of_int i); found = Clear; at = 3. }
+  in
+  let ways = List.init 7 goes_on in
+  let near : Shown.near = { at_ms = 900.; camera = 0.; ways; grass = 1. } in
+  let look = { nothing with ground = Some Grass; near = Some near } in
+  ignore (sees_at t 1_000. look);
+  assert_that t.source.beside (equal_to { named with right = None })
 
 (* {1 Which leg} *)
 
@@ -365,6 +497,14 @@ let () =
            "it sets off to the leg's side" >:: sets_off_to_the_side;
            "it runs to what the leg names" >:: runs_to_what_the_leg_names;
            "a small turn waits" >:: a_small_turn_waits;
+           "runs round a rock and on" >:: runs_round_a_rock_and_on;
+           "runs nearer its wall" >:: runs_nearer_its_wall;
+           "its course and the run after a flee are round the rock"
+           >:: its_course_and_a_flee_are_round_the_rock;
+           "the next leg starts without the lean"
+           >:: the_next_leg_starts_without_the_lean;
+           "goes round a rock on its wall's side"
+           >:: goes_round_a_rock_on_its_walls_side;
            "a small turn across the back waits"
            >:: a_small_turn_across_the_back_waits;
            "its course is where the leg leads"
@@ -378,6 +518,8 @@ let () =
            "it is not said to be level once over"
            >:: is_not_said_to_be_level_once_over;
            "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
+           "a wall that is not close is left out"
+           >:: a_wall_that_is_not_close_is_left_out;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"

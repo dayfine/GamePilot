@@ -248,7 +248,5 @@ sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c
   fails when the lower stage is caught but no longer in the boxes (traded or released), or is already
   past the level that evolves it. The rest of that set is then not made: go on from the next set,
   and evolve what is left one at a time with [Dex Evolutions](dex_evolutions.md).
-- The search for a catch in the boxes gets stuck at a box with the Savanna wallpaper, Box 4's
-  default, and fails after seven minutes. Give that box another wallpaper before the evolutions.
 - Stages that need a trade (Gengar, Machamp, Golem, Steelix) are not made.
 - Wild Pokémon you already own are run from.

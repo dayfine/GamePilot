@@ -404,6 +404,21 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_pc_withdraw_savanna)
+ (modules test_pc_withdraw_savanna)
+ (deps ../../readers/test/fixtures/withdraw_box.mgba.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers
+  gamepilot.frlg_actions
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_bag_item_names)
  (modules test_bag_item_names)
  (libraries ounit2 matchers gamepilot.frlg_actions)
@@ -511,6 +526,20 @@
   gamepilot.json_field
   gamepilot.repo_io
   gamepilot.frlg_text
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
+ (name test_living_dex_tour)
+ (modules test_living_dex_tour)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
   gamepilot.pokemon_engine
   gamepilot.frlg_actions))
 

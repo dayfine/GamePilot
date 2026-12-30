@@ -61,9 +61,12 @@ let cases =
       (play ~fights:(fun n -> if n = 2 then fainted else over) 4)
       "await 1, fight, await 2, fight -> lost 2 (a member fainted and the \
        script sends in no more)";
-    case "the third battle never comes"
+    case "the first battle never comes"
+      (play ~comes:(fun _ -> false) 4)
+      "await 1 -> error no_battle";
+    case "four battles counted as two: quiet after them ends the row"
       (play ~comes:(fun n -> n < 3) 4)
-      "await 1, fight, await 2, fight, await 3 -> error no_battle";
+      "await 1, fight, await 2, fight, await 3 -> won 2";
     case "won passes" (failure_code (Won 4)) "ok";
     case "lost fails as battle_lost"
       (failure_code (Lost { battle = 2; why = "fainted" }))

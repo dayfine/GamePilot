@@ -83,6 +83,9 @@ type cause = Pokemon_engine.Failure.cause = {
 }
 [@@deriving test_matcher, show]
 
+type reading = Walked_tiles.reading = All | Short of int | Unclear
+[@@deriving show]
+
 type verdict = Walked_tiles.verdict =
   | Walked_all
   | At_wall
@@ -125,7 +128,7 @@ let on_still_screen (image : P.image) f =
 let walked_at_wall () =
   on_still_screen (at 0 0) (fun () ->
       Walked_tiles.walk_rest ~log:ignore ~may_be_blocked:false ~wild:false
-        ~hold:ignore
+        ~late_battle:false ~hold:ignore
         { spec = east_2_to_wall; before = Some (at 0 0); holds = 1 })
 
 let stopped_short = function Stopped_short c -> Some c | _ -> None
@@ -166,58 +169,73 @@ let () =
                (equal_to false) );
            ( "short where no one wanders: walk_short" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:1
-                  east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
+                  ~late_battle:false ~holds:1 east_2 (Short 1))
                (matching stopped_short
                   (match_cause ~code:(equal_to "walk_short") ~detail:__
                      ~repeats:__)) );
            ( "short where someone wanders: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false ~holds:1
-                  east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
+                  ~late_battle:false ~holds:1 east_2 (Short 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "short on a leg with wild battles: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true ~holds:1
-                  east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true
+                  ~late_battle:false ~holds:1 east_2 (Short 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "a south 8 that read 6, all the shots can count: no count"
            >:: fun _ ->
              assert_that
-               (Walked_tiles.short_by
+               (Walked_tiles.reading
                   { rest with direction = South; tiles = 8 }
                   (Some (at 0 0))
                   (Some (at 0 96)))
-               is_none );
+               (equal_to ~printer:show_reading Unclear) );
            ( "a south 4 that read 3: short by one" >:: fun _ ->
              assert_that
-               (Walked_tiles.short_by
+               (Walked_tiles.reading
                   { rest with direction = South; tiles = 4 }
                   (Some (at 0 0))
                   (Some (at 0 48)))
-               (reads 3) );
+               (equal_to ~printer:show_reading (Short 3)) );
+           ( "no clear count on an open leg: taken as walked" >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true
+                  ~late_battle:false ~holds:1 east_2 Unclear)
+               (equal_to ~printer:show_verdict Walked_all) );
+           ( "no clear count after a battle seen late: walk_uncounted"
+           >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true
+                  ~late_battle:true ~holds:1 east_2 Unclear)
+               (matching stopped_short
+                  (match_cause
+                     ~code:(equal_to "walk_uncounted")
+                     ~detail:__ ~repeats:__)) );
            ( "short of a wall: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:1
-                  east_2_to_wall ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
+                  ~late_battle:false ~holds:1 east_2_to_wall (Short 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "held again to a wall, nothing moved: at the wall" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:2
-                  east_2_to_wall ~short:(Some 0))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
+                  ~late_battle:false ~holds:2 east_2_to_wall (Short 0))
                (equal_to ~printer:show_verdict At_wall) );
            ( "held again to a wall where someone wanders: held once more"
            >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false ~holds:2
-                  east_2_to_wall ~short:(Some 0))
+               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
+                  ~late_battle:false ~holds:2 east_2_to_wall (Short 0))
                (equal_to ~printer:show_verdict (Hold_rest 0)) );
            ( "the last hold again where someone wanders: at the wall"
            >:: fun _ ->
              assert_that
                (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
+                  ~late_battle:false
                   ~holds:(Walked_tiles.max_retries + 1)
-                  east_2_to_wall ~short:(Some 0))
+                  east_2_to_wall (Short 0))
                (equal_to ~printer:show_verdict At_wall) );
            ( "a leg to the wall it stands at: walked" >:: fun _ ->
              assert_that (fst (walked_at_wall ())) is_ok );

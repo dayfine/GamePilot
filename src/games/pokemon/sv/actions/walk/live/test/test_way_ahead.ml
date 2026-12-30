@@ -230,6 +230,31 @@ let test_a_battle's_screen_is_not_read _ =
     (is_some_and (fun (seen : Shown.t) ->
          assert_that seen.at_ms (float_equal ~epsilon:0. 4_000.)))
 
+(* The picture moved, though nothing of the ground can be told from it. *)
+let moved t_ms =
+  let shift : Wire.Pixel_shifts.shift = { dx = 0.; dy = 0.; miss = 9. } in
+  ( "sv.ground_ahead.shifts",
+    Wire.Pixel_shifts
+      { seq = 0; t_ms; dt_ms = 200.; cols = 1; rows = 1; shifts = [| shift |] }
+  )
+
+let test_the_ground_close_ahead _ =
+  let run t_ms = shot t_ms (moved t_ms :: overworld) in
+  let battle t_ms = shot t_ms [ moved t_ms ] in
+  let near_at pictures =
+    Option.bind (after pictures) (fun (seen : Shown.t) -> seen.near)
+    |> Option.map (fun (near : Shown.near) -> near.at_ms)
+  in
+  let is_of ms = is_some_and (float_equal ~epsilon:0. ms) in
+  assert_that (near_at [ run 4_000. ]) is_none;
+  assert_that (near_at [ run 4_000.; run 4_200. ]) (is_of 4_200.);
+  assert_that
+    (near_at [ run 4_000.; run 4_200.; battle 4_400.; run 4_500. ])
+    (is_of 4_200.);
+  assert_that
+    (near_at [ run 4_000.; battle 4_400.; run 4_500.; run 4_700. ])
+    (is_of 4_700.)
+
 let test_landmarks_of_the_leg _ =
   let m =
     shot 5_000. (overworld @ List.map shows [ "tree_reader"; "huts_reader" ])
@@ -277,7 +302,11 @@ let asked leg =
   ignore (Ahead.newest t ~leg);
   let heard = race t in
   let always =
-    ids (Overworld.probes ~picture @ Floor_underfoot.probes ~picture)
+    ids
+      (Overworld.probes ~picture
+      @ Floor_underfoot.probes ~picture
+      @ Sv_walk_live.Ground_ahead.probes
+          (Sv_walk_live.Ground_ahead.start ~picture))
   in
   let all = ids (heard.probes ()) in
   assert_that (without all always) is_empty;
@@ -324,6 +353,7 @@ let () =
            "the ground" >:: test_the_ground;
            "a battle's screen is not read"
            >:: test_a_battle's_screen_is_not_read;
+           "the ground close ahead" >:: test_the_ground_close_ahead;
            "landmarks of the leg" >:: test_landmarks_of_the_leg;
            "a sight is of its picture" >:: test_a_sight_is_of_its_picture;
            "a reader remembers" >:: test_a_reader_remembers;

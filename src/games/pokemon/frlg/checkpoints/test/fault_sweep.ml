@@ -31,8 +31,8 @@
      steps up to, its flash seen only after the hold ended: the player
      stopped a tile short, and the walker must walk to the wall again before
      its next leg.
-   The last two run on a screen that shows the map (Overworld_sim's
-   [shows_map]), which the walker counts a hold's tiles by
+   The last two, and the missed flash, run on a screen that shows the map
+   (Overworld_sim's [shows_map]), which the walker counts a hold's tiles by
    (Walked_tiles); the others on one that shows nothing there.
 
    Where we differ: the fork's UNSEEN_STEP read a step tap as not moved by the
@@ -174,7 +174,8 @@ let every_warp name faults =
 let classes =
   [
     wild_battles "wild battle" Sim.Wild_battle;
-    wild_battles "wild battle, flash missed" Sim.Wild_battle_flash_missed;
+    wild_battles ~shows_map:true "wild battle, flash missed"
+      Sim.Wild_battle_flash_missed;
     every_warp "late warp fade" { Sim.no_faults with late_fade_ms };
     every_warp "slow fade-in after every warp"
       { Sim.no_faults with fade_in_ms = slow_fade_in_ms };

@@ -138,18 +138,20 @@ let retry_gap_ms n = first_gap_ms + (gap_step_ms * (n - 1))
 let pause ms =
   ignore (Effects.await ~timeout_ms:ms (fun _ -> false) : Effects.awaited)
 
+type reading = All | Short of int | Unclear
+
 (* A count of {!most_tiles} on a longer leg says only "at least that many":
    the shots cannot tell more, so it is no count. *)
-let short_by (spec : Grid_walker.Leg_spec.t) before after =
+let reading (spec : Grid_walker.Leg_spec.t) before after =
   match (before, after) with
   | Some before, Some after -> (
       match
         tiles_walked ~before ~after spec.direction ~max_tiles:spec.tiles
       with
-      | Some walked when walked = most_tiles spec.direction -> None
-      | Some walked when walked < spec.tiles -> Some walked
-      | Some _ | None -> None)
-  | _ -> None
+      | Some walked when walked >= spec.tiles -> All
+      | Some walked when walked < most_tiles spec.direction -> Short walked
+      | Some _ | None -> Unclear)
+  | _ -> Unclear
 
 let blocked_cause (spec : Grid_walker.Leg_spec.t) walked =
   Pokemon_engine.Failure.cause "walk_blocked"
@@ -200,6 +202,13 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
        (Grid_walker.Leg_spec.to_string spec)
        walked spec.tiles)
 
+let uncounted_cause (spec : Grid_walker.Leg_spec.t) =
+  Pokemon_engine.Failure.cause "walk_uncounted"
+    (Printf.sprintf
+       "%s: a battle seen late may have cut the leg short, and the screen does \
+        not tell how many tiles were walked."
+       (Grid_walker.Leg_spec.to_string spec))
+
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
@@ -208,14 +217,22 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
    again too: a battle mid-leg whose tiles [measured] cannot count is placed by
    its flash's timing, which the Switch's video lag (about 200 ms) puts a tile
    too far on a running leg. *)
-let verdict ~may_be_blocked ~wild ~holds (spec : Grid_walker.Leg_spec.t) ~short
-    =
+let short_verdict ~may_be_blocked ~wild ~holds (spec : Grid_walker.Leg_spec.t)
+    walked =
   let sure_after = if may_be_blocked then max_retries else 1 in
-  match short with
-  | None -> Walked_all
-  | Some 0 when spec.to_wall && holds > sure_after -> At_wall
-  | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
-  | Some walked -> Stopped_short (short_cause spec walked)
+  if walked = 0 && spec.to_wall && holds > sure_after then At_wall
+  else if may_be_blocked || wild || spec.to_wall then Hold_rest walked
+  else Stopped_short (short_cause spec walked)
+
+(* With no clear count a leg is taken as walked, but not an open one after a
+   battle seen late: that battle may have started on any of its tiles, or on
+   the turn before them. *)
+let verdict ~may_be_blocked ~wild ~late_battle ~holds
+    (spec : Grid_walker.Leg_spec.t) = function
+  | Unclear when late_battle && not spec.to_wall ->
+      Stopped_short (uncounted_cause spec)
+  | All | Unclear -> Walked_all
+  | Short walked -> short_verdict ~may_be_blocked ~wild ~holds spec walked
 
 (* How far a leg got, counted from the last still shot on it. *)
 type count = { from : Boulder_press.image option; walked : int }
@@ -253,10 +270,11 @@ let held_from count spec =
    steps a tile instead of turning (CheckMovementInputNotOnBike). *)
 let bump_ms = 550
 
-let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
+let count_hold ~log ~may_be_blocked ~wild ~late_battle ~hold
+    { spec; before; holds } =
   let after = Option.bind before (fun _ -> shot ()) in
-  let short = short_by spec before after in
-  match verdict ~may_be_blocked ~wild ~holds spec ~short with
+  let reading = reading spec before after in
+  match verdict ~may_be_blocked ~wild ~late_battle ~holds spec reading with
   | Walked_all -> Ok None
   | At_wall ->
       pause bump_ms;
@@ -271,9 +289,9 @@ let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
       hold rest;
       Ok (Some { spec = rest; before = after; holds = holds + 1 })
 
-let walk_rest ~log ~may_be_blocked ~wild ~hold held =
+let walk_rest ~log ~may_be_blocked ~wild ~late_battle ~hold held =
   let rec go held =
-    match count_hold ~log ~may_be_blocked ~wild ~hold held with
+    match count_hold ~log ~may_be_blocked ~wild ~late_battle ~hold held with
     | Ok None -> Ok ()
     | Ok (Some held) -> go held
     | Error cause -> Error cause

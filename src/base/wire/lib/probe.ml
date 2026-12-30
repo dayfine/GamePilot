@@ -1,20 +1,10 @@
 open Json_fields
 
 type json = Yojson.Safe.t
-type box = { x : float; y : float; w : float; h : float }
+type box = Probe_box.t = { x : float; y : float; w : float; h : float }
 
-(* Each decoder reads the last field first, as the record expression it
-   replaces did, so the first error is the same. *)
-let box_of_json j =
-  let f = float_field "box" in
-  let* h = f "h" j in
-  let* w = f "w" j in
-  let* y = f "y" j in
-  let+ x = f "x" j in
-  { x; y; w; h }
-
-let json_of_box { x; y; w; h } =
-  `Assoc [ ("x", `Float x); ("y", `Float y); ("w", `Float w); ("h", `Float h) ]
+let box_of_json = Probe_box.of_json
+let json_of_box = Probe_box.to_json
 
 type delivery = Every | Latest
 
@@ -43,6 +33,7 @@ type probe_spec = {
   camera_place : Camera_place.params option;
   upright_quads : Upright_quads.params option;
   ocr : Ocr.params option;
+  pixel_shifts : Pixel_shifts.params option;
   scale : float option;
 }
 
@@ -58,6 +49,7 @@ let keyframe_match_kind = "core.keyframe_match@1"
 let camera_place_kind = "core.camera_place@1"
 let upright_quads_kind = Upright_quads.kind
 let ocr_kind = Ocr.kind
+let pixel_shifts_kind = Pixel_shifts.kind
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -76,6 +68,7 @@ let bare ~id ~kind ~box ~delivery =
     camera_place = None;
     upright_quads = None;
     ocr = None;
+    pixel_shifts = None;
     scale = None;
   }
 
@@ -203,6 +196,10 @@ let upright_quads_probe ~id ~box ~delivery params =
 let ocr_probe ~id ~box ~delivery params =
   { (bare ~id ~kind:ocr_kind ~box ~delivery) with ocr = Some params }
 
+let pixel_shifts_probe ~id ~box ~delivery params =
+  let kind = pixel_shifts_kind in
+  { (bare ~id ~kind ~box ~delivery) with pixel_shifts = Some params }
+
 (* The settings only probes of [settings_kind] have. *)
 let if_kind settings_kind params_of_json kind j =
   if kind = settings_kind then Result.map Option.some (params_of_json "probe" j)
@@ -214,6 +211,7 @@ let keyframe_of_json = if_kind keyframe_match_kind Keyframe_match.params_of_json
 let camera_place_of_json = if_kind camera_place_kind Camera_place.params_of_json
 let quads_of_json = if_kind upright_quads_kind Upright_quads.params_of_json
 let ocr_of_json = if_kind ocr_kind Ocr.params_of_json
+let pixel_shifts_of_json = if_kind pixel_shifts_kind Pixel_shifts.params_of_json
 
 let scale_of_json what kind j =
   if kind = template_ncc_kind || kind = gray_pixels_kind then
@@ -241,6 +239,7 @@ let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
   let* scale = scale_of_json what kind j in
+  let* pixel_shifts = pixel_shifts_of_json kind j in
   let* ocr = ocr_of_json kind j in
   let* upright_quads = quads_of_json kind j in
   let* camera_place = camera_place_of_json kind j in
@@ -270,6 +269,7 @@ let probe_spec_of_json j =
     camera_place;
     upright_quads;
     ocr;
+    pixel_shifts;
     scale;
   }
 
@@ -295,4 +295,5 @@ let json_of_probe_spec p =
     @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe
     @ Option.fold ~none:[] ~some:Camera_place.params_fields p.camera_place
     @ Option.fold ~none:[] ~some:Upright_quads.params_fields p.upright_quads
-    @ Option.fold ~none:[] ~some:Ocr.params_fields p.ocr)
+    @ Option.fold ~none:[] ~some:Ocr.params_fields p.ocr
+    @ Option.fold ~none:[] ~some:Pixel_shifts.params_fields p.pixel_shifts)

@@ -1,4 +1,4 @@
-# Wire protocol v1.38
+# Wire protocol v1.39
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -71,6 +71,9 @@ v1.37 adds `core.upright_quads@1` (`87-subscribe.upright_quads.request.json`,
 v1.38 adds `core.ocr@1` (`89-subscribe.ocr.request.json`, `90-frame.ocr.notification.json`): the text
 of one line. `hello` lists it, also in a daemon started without a model, which refuses it with
 -32602; a v1.37 program never subscribes it.
+v1.39 adds `core.pixel_shifts@1` (`91-subscribe.pixel_shifts.request.json`,
+`92-frame.pixel_shifts.notification.json`): how far each part of the picture moved since an earlier
+picture. `hello` lists it; a v1.38 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -375,6 +378,7 @@ decodes it by kind, not by shape.
 | `core.line_shares@1` | `rows`, `columns`: the share of each row's and each column's pixels passing a test |
 | `core.gray_pixels@1` | `width`, `height`, `pixels`: the box's pixels in game pixels as 8-bit grayscale, row by row, base64 |
 | `core.motion_flow@1` | `dx`, `dy`, `speed`, `div`, `response`, `coherence`, `dt_ms`, optional `cells`: grid phase-correlation optical flow |
+| `core.pixel_shifts@1` | `seq`, `t_ms`, `dt_ms`, `cols`, `rows`, `dx`, `dy`, `miss`: how far each point of a grid moved between two pictures |
 | `core.find@1` | `blobs`: list of {`filter`, `x`, `y`, `w`, `h`, `fill`, and `stray`, `score`, `overlap`, `ground` when asked} |
 
 `core.template_match@1` takes the template in game pixels (a GBA tile is 8x8 whatever the capture).
@@ -534,6 +538,34 @@ whole picture at `scale` 1 with no limit on height and fit.
 - `over` (optional: a list of ranges as `core.find@1`'s `filters`, read by the optional `space` as
   there; an empty one is -32602): `over`, the share of those colours in the quad's own height right
   above its top (1e-6). What a figure hides is not above it: the ground above a wall says it is no wall.
+
+`core.pixel_shifts@1` (v1.39) finds how far each part of the picture moved between two pictures: a
+dense optical flow, read on a grid. GamePilot's own. `box` must be the whole picture (else -32602).
+Both pictures are taken in gray at `work_width` (integer 64..640, default 320) by the picture's
+aspect, and all lengths are in the pixels of that size. The grid has a point every `step` pixels
+(integer 2..32, default 4), the first at half a step, rounded down, from the left and from the top.
+A picture under 12 pixels high at that size, or too low for one row of the grid, is refused (-32602).
+
+Ground that passes close under the camera moves too far for the flow alone. `planes` (optional, up to
+8) names flat grounds it may be: `up`, the plane's normal towards the camera (a unit vector, within
+0.01), and `move_per_s`, the camera's way in its heights above the plane, both [x, y, z] in the
+camera's axes: `x` right, `y` down, `z` ahead. The flow is found again round the shift each plane
+would show, and the shift with the least `miss` is given. `focal` (required, > 0) is the focal length
+as a share of the picture's width.
+
+The daemon works on it beside the frame loop, on one pair of pictures at a time: a result comes with
+a later frame. Pictures that come meanwhile are not read, nor those less than `min_dt_ms` (default 0)
+after the last one taken, nor one of the same moment. Each picture taken is compared with the one taken before it, so the first
+gives no result, nor does the first after a loaded state.
+
+- `seq`, `t_ms`: the newer picture. `dt_ms`: from the older one to it.
+- `cols`, `rows`: the grid's size.
+- `dx`, `dy`: for each point of the newer picture, where it lay in the older one less where it is.
+  Row by row in 1/16 pixels, base64 of little-endian signed 16-bit integers.
+- `miss`: how far from the point the way there and back ends, in 1/16 pixels, base64 of unsigned
+  bytes: 255 for 15.94 pixels or more, and for a shift that leads out of the picture.
+
+It has no threshold: the program decides from `miss` which shifts to believe.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

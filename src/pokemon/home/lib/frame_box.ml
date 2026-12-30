@@ -26,6 +26,7 @@ let score m id =
       ( Wire.Color_stats _ | Wire.Template_ncc _ | Wire.Color_count _
       | Wire.Line_shares _ | Wire.Find _ | Wire.Gray_pixels _
       | Wire.Motion_flow _ | Wire.Keyframe_match _ | Wire.Camera_place _
-      | Wire.Upright_quads _ | Wire.Ocr _ | Wire.Other _ )
+      | Wire.Upright_quads _ | Wire.Ocr _ | Wire.Pixel_shifts _ | Wire.Other _
+        )
   | None ->
       None

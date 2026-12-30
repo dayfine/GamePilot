@@ -2,7 +2,8 @@
 
 Every case that a walk through Area Zero is tested on without a console: what it is made from, what
 it must show, and where it runs. A console walk that fails adds a case here before its fix is run
-on a console.
+on a console. What is counted over these cases, and the target of each count, is in
+[metrics.md](/docs/research/sv-walk-tests/metrics.md).
 
 ## Where pictures come from
 
@@ -28,9 +29,11 @@ on a console.
 | `walk/dodging/test/test_leg_way_walks` | a made-up land | legs lead a whole walk over a river, past a tree, to the huts |
 | `walk/live/test/test_live_leg_route` | a made-up meadow | the same through the live loop, with a battle and Pokémon in the way |
 | `walk/live/test/test_walks_*` | the made-up meadow | dodging, walls, battles and talks |
+| `walk/live/test/test_walk_on_ground` | where the kept Station 2 to 3 walks ran, and what their pictures showed there | the last two legs lead from past the river to the huts, also after a battle that turned the camera; a Pokémon ahead on the slope is dodged; running over an edge ends the walk; what is close by shows on its side |
 
-No recorded picture of Area Zero is walked through in CI: a reader is tested on stills, a walk on
-made-up land.
+No suite walks through recorded pictures: readers are tested on stills, and the walks take what a
+picture shows from numbers. The first two legs over recorded ground are not in CI: too many
+simulated walks from Station 2 still fall or stray from the route on them.
 
 ## Only on one machine
 
@@ -39,10 +42,13 @@ made-up land.
 | Clips T1, T6 | own Station 2 to 3 walks played to the real daemon as video | all four legs end, the talk opens |
 | Clip W1 | an own walk that did not arrive | goes on until the clip ends |
 | Six walks reread | `99.90-station-2-to-3-by-legs` 1-6 | which way each leg leads, picture by picture |
+| Recorded walks replayed | the kept pictures of 29 own Station 2 to 3 walks and the seven failed ones | the leg leads towards the way on, picture by picture |
+| Exact replay | the wire logs of the seven failed walks, each on the build that walked it | the same sticks as on the console; then, from 3 s before each sharp dodge, what the newer code does |
+| Many walks on recorded ground | the same ground as in CI, by `walks_on_ground.exe` in the same folder | how many of many walks arrive, fall or leave the known ground, for two versions of the code |
 | Picture simulation | the readings of 35 own Station 2 to 3 walks, on a map of where they ran | whole walks from start to huts, pushed off course at random |
 
-The clips can't react to the sticks. The simulation can, but only where one of the 35 walks has
-been: elsewhere its outcome is unknown.
+The clips can't react to the sticks. The last two can, but only where one of the recorded walks has
+been: elsewhere the outcome is unknown.
 
 ## The failed walks by legs, Station 2 to 3
 
@@ -59,6 +65,8 @@ been: elsewhere its outcome is unknown.
 ## Not covered
 
 - Pictures and sticks together, in CI.
+- The fall of failed walk 3 and the first boulder of walk 7: the walks on recorded ground run the
+  same way but have not repeated them.
 - Station 1 to 2 by legs: the first lawn is unsolved.
 - The other walks by legs: their landmarks have no reader.
 - A fall: nothing recovers from one.

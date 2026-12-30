@@ -186,6 +186,19 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
           spec.min_dt_ms == 250.0);
   }
 
+  const SubscribeParams moving = decode_subscribe(
+      decode_request(files.at("91-subscribe.pixel_shifts.request.json"))
+          .params);
+  CHECK(moving.probes.size() == 1);
+  if (moving.probes.size() == 1) {
+    const PixelShiftsProbeSpec& spec = moving.probes[0].pixel_shifts;
+    CHECK(moving.probes[0].kind == kPixelShiftsKind && spec.work_width == 320 &&
+          spec.min_dt_ms == 200.0 && spec.shifts.step == 4 &&
+          spec.shifts.focal == 0.65625 && spec.shifts.planes.size() == 1 &&
+          spec.shifts.planes[0].up == cv::Vec3d(0, -0.93969, -0.34202) &&
+          spec.shifts.planes[0].move_per_s == cv::Vec3d(0, -0.82941, 2.27877));
+  }
+
   const Request unsubscribe =
       decode_request(files.at("21-unsubscribe.request.json"));
   CHECK(unsubscribe.method == "unsubscribe");
@@ -512,6 +525,56 @@ void check_upright_quads_refusals() {
   }
 }
 
+// core.pixel_shifts@1 (v1.39) refuses a part of the picture, no focal length, a
+// plane without a unit normal, and each setting out of range.
+void check_pixel_shifts_refusals() {
+  const auto refused = [](const std::string& box, const std::string& fields) {
+    try {
+      decode_subscribe(
+          parse_message(R"({"probes":[{"id":"p","kind":"core.pixel_shifts@1",)"
+                        R"("delivery":"latest","box":)" +
+                        box + fields + "}]}")
+              .to_object_throw());
+    } catch (const RpcError& error) {
+      return error.code() == kInvalidParams;
+    }
+    return false;
+  };
+  const std::string whole = R"({"x":0,"y":0,"w":1,"h":1})";
+  const std::string focal = R"(,"focal":0.7)";
+  const auto planes = [&focal](int count, const std::string& plane) {
+    std::string list = plane;
+    for (int i = 1; i < count; ++i) {
+      list += "," + plane;
+    }
+    return focal + R"(,"planes":[)" + list + "]";
+  };
+  const std::string level = R"({"up":[0,-1,0],"move_per_s":[0,0,2]})";
+  for (const std::string& fields :
+       {focal, focal + R"(,"work_width":64)", focal + R"(,"work_width":640)",
+        focal + R"(,"step":2)", focal + R"(,"step":32)", planes(8, level),
+        focal + R"(,"planes":[])"}) {
+    CHECK(!refused(whole, fields));
+  }
+  for (const std::string& fields :
+       {std::string(), std::string(R"(,"focal":0)"),
+        focal + R"(,"work_width":63)", focal + R"(,"work_width":641)",
+        focal + R"(,"work_width":320.5)", focal + R"(,"step":1)",
+        focal + R"(,"step":33)", focal + R"(,"step":4.5)",
+        focal + R"(,"min_dt_ms":-1)", focal + R"(,"exclude":[])",
+        planes(9, level), planes(1, "5"), planes(1, R"({"up":[0,-1,0]})"),
+        planes(1, R"({"up":[0,-1.1,0],"move_per_s":[0,0,2]})"),
+        planes(1, R"({"up":[0,-1],"move_per_s":[0,0,2]})"),
+        planes(1, R"({"up":[0,-1,0],"move_per_s":[0,0,"2"]})")}) {
+    CHECK(refused(whole, fields));
+  }
+  for (const char* box :
+       {R"({"x":0.1,"y":0,"w":0.9,"h":1})", R"({"x":0,"y":0.1,"w":1,"h":0.9})",
+        R"({"x":0,"y":0,"w":0.9,"h":1})", R"({"x":0,"y":0,"w":1,"h":0.9})"}) {
+    CHECK(refused(box, focal));
+  }
+}
+
 // The probe on a frame twice as large as the 640x360 game picture in its
 // middle: the box is of the picture and the quads are in its game pixels.
 void check_upright_quads_on_a_frame() {
@@ -822,6 +885,19 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(5122, 0, 85420.6,
                            probe_results_json({{"huts.panels", panels}})) ==
         files.at("88-frame.upright_quads.notification.json"));
+  // The largest shifts and misses are held at the ends of their range.
+  const ProbeResult moved = PixelShiftsReading{
+      1805, 30083.3, 216.7,
+      PixelShifts{
+          3,
+          2,
+          {PixelShift{1, 0, 0}, PixelShift{-2.5F, 16, 0.0625F},
+           PixelShift{0, -16, 1.5F}, PixelShift{0.0625F, 0.5F, 15.9375F},
+           PixelShift{-0.0625F, -3000, kNoWayBack},
+           PixelShift{3000, 8, 0.5F}}}};
+  CHECK(frame_notification(1812, 0, 30200.0,
+                           probe_results_json({{"ground", moved}})) ==
+        files.at("92-frame.pixel_shifts.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -1164,7 +1240,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 90;
+  constexpr std::size_t kGoldenFiles = 92;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -1182,5 +1258,6 @@ int main() {
   check_camera_place_refusals();
   check_upright_quads_refusals();
   check_upright_quads_on_a_frame();
+  check_pixel_shifts_refusals();
   return TEST_RESULT();
 }

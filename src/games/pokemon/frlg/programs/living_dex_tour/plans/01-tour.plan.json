@@ -1,0 +1,25 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-tour",
+    "title": "Facing a Pokemon Center's PC: every living-dex Pokemon's summary shown in turn",
+    "events": [
+      {
+        "id": "tour_living_dex",
+        "time_limit_s": 2400,
+        "kind": "game_action",
+        "action": "tour_living_dex",
+        "args": {},
+        "why": "Opens the first Pokemon of each living-dex box and presses DOWN to the box's last; DOWN never leaves a box, so each box is opened on its own. When DOWN shows no other species, the next slot is opened from the box."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts facing a Pokemon Center's PC and ends there. Moves nothing. The time limit covers full boxes, 240 Pokemon with Unown's letters, at the longest page time."
+  }
+}

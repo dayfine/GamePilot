@@ -8,6 +8,7 @@ type t = {
   estimate : Estimate.t ref;
   mutable leg : Legs.leg;  (** the one asked about last *)
   mutable landmarks : Landmarks_ahead.t;
+  mutable ground_ahead : Ground_ahead.t;
   mutable newest : Shown.t option;
 }
 
@@ -18,6 +19,16 @@ let is_found readers (landmark : Legs.landmark) =
     readers
 
 let follows_a_wall_on_the_left (leg : Legs.leg) = leg.beside.left = Some Wall
+
+let start ~picture ~readers (route : Legs.t) estimate leg =
+  {
+    picture;
+    estimate;
+    leg;
+    landmarks = Landmarks_ahead.start readers route.landmarks;
+    ground_ahead = Ground_ahead.start ~picture;
+    newest = None;
+  }
 
 let make ~picture ~readers (route : Legs.t) estimate =
   let not_found l = not (is_found readers l) in
@@ -33,9 +44,7 @@ let make ~picture ~readers (route : Legs.t) estimate =
       Error
         (Printf.sprintf "the leg %S: no reader finds a wall on the left"
            leg.name)
-  | leg :: _, None, None ->
-      let landmarks = Landmarks_ahead.start readers route.landmarks in
-      Ok { picture; estimate; leg; landmarks; newest = None }
+  | leg :: _, None, None -> Ok (start ~picture ~readers route estimate leg)
 
 let newest t ~leg =
   t.leg <- leg;
@@ -46,6 +55,8 @@ let is_led_from_beside leg =
     (fun side -> Option.is_some (Legs.led_from leg side))
     [ Legs.Left; Right ]
 
+let held t = Ground_ahead.held t.ground_ahead
+
 let probes t () =
   let picture = t.picture in
   let beside =
@@ -53,6 +64,7 @@ let probes t () =
   in
   Overworld.probes ~picture
   @ Floor_underfoot.probes ~picture
+  @ Ground_ahead.probes t.ground_ahead
   @ beside
   @ Landmarks_ahead.probes t.landmarks ~named:(Legs.landmarks_of t.leg) ~picture
 
@@ -77,6 +89,7 @@ let read t (m : Effects.measurements) =
     |> Option.map (fun aside -> Sv_rules.Goal_route.wrap (camera +. aside))
   in
   t.landmarks <- landmarks;
+  t.ground_ahead <- Ground_ahead.look t.ground_ahead estimate m;
   t.newest <-
     Some
       {
@@ -87,10 +100,13 @@ let read t (m : Effects.measurements) =
         walls =
           { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
         riverbed = beyond Beyond_grass.riverbed;
+        near = Ground_ahead.near t.ground_ahead;
       }
 
 (* A battle's screen shows no way, though the sticks still run. *)
-let saw t m = if Overworld.shown m then read t m
+let saw t m =
+  if Overworld.shown m then read t m
+  else t.ground_ahead <- Ground_ahead.hidden t.ground_ahead
 
 let listener t : Sv_dodging.Frame_listener.t =
   {

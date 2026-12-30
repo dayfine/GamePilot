@@ -71,18 +71,6 @@ let asks walks =
     (fun (l : Sv_dodging.Frame_listener.t) -> l.probes () <> [])
     (Walks.listeners walks)
 
-(* With no maps, only the walk by legs has something to hear. *)
-let test_by_legs_reads_the_way legs _ =
-  let walks = walks_of [ ("legs", legs) ] in
-  let on_the_walk = ref [] in
-  let result =
-    Walks.with_way walks ~delays ~route:"legs" (fun _ ~estimate:_ _ ->
-        on_the_walk := asks walks;
-        Ok ())
-  in
-  assert_that result is_ok;
-  assert_that (!on_the_walk, asks walks) (equal_to ([ true ], [ false ]))
-
 let a_map : Sv_walk_live.Point_map_files.t =
   let player : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. } in
   {
@@ -132,6 +120,19 @@ let obliging () : Session.transport =
         Session.Idle
   in
   { send; recv; wall_ms = (fun () -> !wall_ms) }
+
+(* With no maps, only the walk by legs has something to hear. *)
+let test_by_legs_reads_the_way legs _ =
+  let walks = walks_of [ ("legs", legs) ] in
+  let on_the_walk = ref [] in
+  let result =
+    Session.run (obliging ()) @@ fun () ->
+    Walks.with_way walks ~delays ~route:"legs" (fun _ ~estimate:_ _ ->
+        on_the_walk := asks walks;
+        Ok ())
+  in
+  assert_that result is_ok;
+  assert_that (!on_the_walk, asks walks) (equal_to ([ true ], [ false ]))
 
 (* With maps, the walk by places is led by them, and its legs are heard. *)
 let test_by_places_with_maps _ =

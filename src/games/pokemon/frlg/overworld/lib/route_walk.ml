@@ -93,7 +93,8 @@ let wait_out_warp t ~hold_again fade
 (* A battle seen only after the hold may have cut the leg short, by more
    tiles than the screen can count (Walked_tiles.most_tiles): a warp leg, or
    one to a wall, which stops the player on its last tile however far they
-   got, is held again. *)
+   got, is held again. An open leg goes on from the screen's count, and fails
+   when that is unclear (Walked_tiles.verdict). *)
 let hold_after_late t (leg : Connected_maps.place Grid_planning.Leg.t)
     (spec : Grid_walker.Leg_spec.t) ~again =
   if leg.warps then (
@@ -103,20 +104,38 @@ let hold_after_late t (leg : Connected_maps.place Grid_planning.Leg.t)
     t.log "Route: a battle after the leg; walking to the wall again.";
     again ())
 
+(* [t], and whether it has fled a battle. *)
+let noting_flee t =
+  let fled = ref false in
+  let flee () =
+    fled := true;
+    t.flee ()
+  in
+  ({ t with flee }, fled)
+
+(* Watches for a battle once the hold is over; [fled] then says one came. *)
+let watch_late t still walker ~fled ~wild leg spec ~again =
+  let watch_ms = if wild then after_wild_leg_watch_ms else after_leg_watch_ms in
+  fled := false;
+  if Leg_end_still.clear_late still walker ~watch_ms > 0 then
+    hold_after_late t leg spec ~again
+
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
 let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     (spec : Grid_walker.Leg_spec.t) ~running ~wild ~turn_first ~count_later =
-  if turn_first then
-    ignore (Effects.submit (Route_legs.turn_tap spec.direction));
-  let walker = walker t ~beaten leg ~running ~wild in
-  let spec = { spec with stop_if_blocked = true } in
-  let still = Leg_end_still.create () in
   (* Counted from the screen (Walked_tiles.counts), a wild battle on the way
-     too: its flash's timing can be a tile off. *)
+     too: its flash's timing can be a tile off. Shot before the turn, which can
+     set a battle off itself: a shot in its flash lines up with nothing. *)
   let count =
     Walked_tiles.count_from (Walked_tiles.before_hold ~tiles:spec.tiles leg)
   in
+  if turn_first then
+    ignore (Effects.submit (Route_legs.turn_tap spec.direction));
+  let t, fled = noting_flee t in
+  let walker = walker t ~beaten leg ~running ~wild in
+  let spec = { spec with stop_if_blocked = true } in
+  let still = Leg_end_still.create () in
   let hold_spec ?measured spec =
     let fade = Grid_walker.Watch_along.create Warp_wait.faded in
     let hold_watchers =
@@ -133,25 +152,23 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     if leg.warps then
       wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
     if Option.is_none count_later then
-      let watch_ms =
-        if wild then after_wild_leg_watch_ms else after_leg_watch_ms
-      in
-      if Leg_end_still.clear_late still walker ~watch_ms > 0 then
-        hold_after_late t leg spec ~again:(fun () -> do_hold spec)
+      watch_late t still walker ~fled ~wild leg spec ~again:(fun () ->
+          do_hold spec)
   in
   do_hold spec;
   let held = Walked_tiles.held_from count spec in
   let may_be_blocked = Walked_tiles.may_be_blocked t.world leg in
   let hold rest = ignore (hold_spec rest : Grid_walker.Watch_along.t) in
+  let count_hold =
+    Walked_tiles.count_hold ~log:t.log ~may_be_blocked ~wild ~hold
+  in
   match count_later with
-  | Some later ->
-      later :=
-        Some
-          (held, Walked_tiles.count_hold ~log:t.log ~may_be_blocked ~wild ~hold)
+  | Some later -> later := Some (held, count_hold)
   | None ->
       Result.iter_error
         (fun c -> raise (Walk_failed c))
-        (Walked_tiles.walk_rest ~log:t.log ~may_be_blocked ~wild ~hold held)
+        (Walked_tiles.walk_rest ~log:t.log ~may_be_blocked ~wild
+           ~late_battle:!fled ~hold held)
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
   let on_w p = Frlg_steps.on_water t.world p in
@@ -187,26 +204,31 @@ type walked =
   | Walked of at
   | Stopped_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
 
-(* The piece's hold counted, or its rest held again and left to count. *)
-let count_piece later () =
+(* The piece's hold counted, or its rest held again and left to count; [fled]:
+   a wild battle was fled since the hold ended. *)
+let count_piece later ~fled () =
   match !later with
   | None -> Ok Trainer_crossing.Whole
   | Some (held, count) ->
+      let counted = count ~late_battle:!fled held in
+      fled := false;
       Result.map
         (fun rest ->
           later := Option.map (fun held -> (held, count)) rest;
           if Option.is_none rest then Trainer_crossing.Whole else Held_again)
-        (count held)
+        counted
 
 let crossing_steps t ~beaten now : Trainer_crossing.game_steps =
+  let t, fled = noting_flee t in
   let later = ref None in
   {
     walk_piece =
       (fun ~seen piece ->
         later := None;
         let count_later = if seen then Some later else None in
-        now := walk_plain t ~beaten ?count_later !now piece);
-    count_piece = count_piece later;
+        now := walk_plain t ~beaten ?count_later !now piece;
+        fled := false);
+    count_piece = count_piece later ~fled;
     await_trainer = Trainer_crossing.await_on_screen;
     flee = t.flee;
     answer_text =

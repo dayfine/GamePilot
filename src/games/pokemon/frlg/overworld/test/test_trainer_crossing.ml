@@ -65,7 +65,10 @@ let walk_with ?react ~from:(map, x, y, facing) goal () =
     {
       world = w;
       gait = Walking;
-      flee = (fun () -> Ok ());
+      flee =
+        (fun () ->
+          S.show screen ~at_ms:screen.S.clock_ms S.Overworld;
+          Ok ());
       fight_trainer =
         (fun () ->
           incr fought;
@@ -101,6 +104,11 @@ let speaks_after ~nth screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + p.hold_ms + 2000) S.Dialog
   else if p.buttons = [ Wire.B ] && S.screen_at screen p.at_ms = S.Dialog then
     S.show screen ~at_ms:(p.at_ms + 1) S.Battle
+
+(* A wild battle 2 s after the [nth] hold's end. *)
+let battle_after ~nth screen (p : S.press) =
+  if S.holds_dpad p && p.index = nth then
+    S.show screen ~at_ms:(p.at_ms + p.hold_ms + 2000) S.Battle
 
 let above_violet = ("ThreeIsland_BondBridge", 66, 8, Direction.East)
 let west_of_violet = goal "ThreeIsland_BondBridge" (60, 10) None
@@ -143,4 +151,15 @@ let () =
          Route: south 2\n\
          Route: no trainer spoke on (66, 10) in 3034ms.\n\
          Route: west 6";
+      case
+        "a wild battle on (66, 10) after the hold: fled, and with no screen to \
+         count the piece by the walk stops there"
+        (walk_with ~react:(battle_after ~nth:1) ~from:above_violet
+           west_of_violet)
+        "failed walk_uncounted: south 2: a battle seen late may have cut the \
+         leg short, and the screen does not tell how many tiles were walked.; \
+         fought 0; down, down 533\n\
+         Route: south 2\n\
+         Route: a wild battle on (66, 10), fled.\n\
+         Route: no trainer spoke on (66, 10) in 3034ms.";
     ]

@@ -32,6 +32,7 @@ type t = {
   due : Session.event Queue.t;
   mutable late : (float * (unit -> unit)) option;
   mutable read_from : float;
+  mutable shifts_from : float;
   search : t -> Wire.probe_spec -> Wire.probe_result;
   grass_ahead : t -> bool;
 }
@@ -50,10 +51,10 @@ let hazard { near; far; left; right } : World.hazard =
 let make ?(others = []) ?(swap_ms = delays.swap_ms)
     ?(lag_ms = delays.picture_lag_ms) ?rock ?tilt ?(falls_deg = 0.)
     ?(search = fun _ _ -> Wire.Other `Null) ?(grass_ahead = fun _ -> true)
-    each_frame =
+    ?surface each_frame =
   let hazards = List.map hazard (Option.to_list rock) in
   {
-    world = World.make ?tilt ~hazards others;
+    world = World.make ?tilt ~hazards ?surface others;
     swap_ms;
     lag_ms;
     falls_deg;
@@ -73,6 +74,7 @@ let make ?(others = []) ?(swap_ms = delays.swap_ms)
     due = Queue.create ();
     late = None;
     read_from = 0.;
+    shifts_from = 0.;
     search;
     grass_ahead;
   }
@@ -142,7 +144,9 @@ let let_go_ms ?(until = infinity) m =
 
 (* A wild battle's opening from [at] on: the overworld goes, the menu comes
    after [opening_ms]. Asked each frame. *)
-let opens_a_battle ?(opening_ms = 4_900.) ~at m =
+let battle_opening_ms = 4_900.
+
+let opens_a_battle ?(opening_ms = battle_opening_ms) ~at m =
   let now ms = m.world.t_ms >= ms && m.world.t_ms < ms +. frame_ms in
   if now at then m.gone <- true;
   if now (at +. opening_ms) then (
@@ -261,8 +265,17 @@ let result m (p : Wire.probe_spec) : Wire.probe_result =
   else if Option.is_some p.camera_place then m.search m p
   else Other `Null
 
+let is_shifts (p : Wire.probe_spec) = Option.is_some p.pixel_shifts
+
+(* As on a console: it needs two pictures 200 ms apart, and time to compare. *)
+let first_shifts_ms = 300.
+
 let pictures m =
-  List.map (fun (p : Wire.probe_spec) -> (p.id, result m p)) m.held
+  let is_due p =
+    (not (is_shifts p)) || m.world.t_ms -. m.shifts_from >= first_shifts_ms
+  in
+  List.filter is_due m.held
+  |> List.map (fun (p : Wire.probe_spec) -> (p.id, result m p))
 
 let hello =
   {|{"protocol":1,"daemon":"gamepilot-daemon/0.1","backend":{"kind":"switch","game_code":"","frame_rate":60,"width":1920,"height":1080,"viewport":{"x":0,"y":0,"w":1,"h":1},"game_size":{"width":1920,"height":1080}},"probe_kinds":[]}|}
@@ -298,6 +311,7 @@ let obey m = function
   | Wire.Subscribe specs ->
       let flows (p : Wire.probe_spec) = p.kind = "core.motion_flow@1" in
       if List.exists flows specs then m.read_from <- m.world.t_ms;
+      if List.exists is_shifts specs then m.shifts_from <- m.world.t_ms;
       let same (p : Wire.probe_spec) =
         List.exists (fun (q : Wire.probe_spec) -> q.id = p.id) specs
       in
@@ -492,20 +506,20 @@ let walks_by_legs by_legs m route =
   Session.run (transport m) @@ fun () ->
   plays_route ~listeners ~with_way m route
 
-let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
-    ask moves =
+let runs_by ?(from = Sv_motion.Walk_pose.origin) m source stretch =
   let estimate =
     let tilt = Sv_place.Walk_estimate.lowered_tilt in
     let on_foot = Sv_motion.Motion.on_foot in
-    ref
-      (Sv_place.Walk_estimate.start delays on_foot ~tilt
-         Sv_motion.Walk_pose.origin)
+    ref (Sv_place.Walk_estimate.start delays on_foot ~tilt from)
   in
-  let source = Scripted_source.source ~wish:camera ask in
   Session.run (transport m) (fun () ->
       Sv_walk.Timed_sticks_walk.asking (game_steps m) ~name:"w" ~until:None
-        ~wild:Flee_and_go source ~estimate (Moves moves)
+        ~wild:Flee_and_go source ~estimate stretch
       |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+
+let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
+    ask moves =
+  runs_by m (Scripted_source.source ~wish:camera ask) (Moves moves)
 
 let ahead hold_ms : Sv_rules.Walk_args.stick_move =
   {
@@ -519,3 +533,9 @@ let ahead hold_ms : Sv_rules.Walk_args.stick_move =
 
 let above = Matchers.gt (module Matchers.Float_ord)
 let below = Matchers.lt (module Matchers.Float_ord)
+
+let dodges m =
+  List.filter_map
+    (fun line ->
+      Scanf.sscanf_opt line "%_s@: Pokémon dodging: turning %d deg" Fun.id)
+    m.lines

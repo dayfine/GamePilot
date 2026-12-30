@@ -19,5 +19,9 @@ val newest : t -> leg:Sv_rules.Route_legs.leg -> Sv_ways.Way_shown.t option
 (** The newest picture read, the same one again until the next is read; it may
     be of an earlier leg. The next race asks for [leg]. *)
 
+val held : t -> Wire.probe_spec list
+(** What the caller holds for the whole walk ({!Ground_ahead.held}); the
+    listener's own probes are asked race by race. *)
+
 val listener : t -> Sv_dodging.Frame_listener.t
 (** What is to hear of the walk's races. *)
