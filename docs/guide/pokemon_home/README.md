@@ -1,6 +1,6 @@
 # Pokémon HOME
 
-Programs for Pokémon HOME on the Switch. See the [user guides index](../README.md) for all games.
+Programs for Pokémon HOME on the Switch. See the [user guides index](/docs/guide/README.md) for all games.
 
 <!-- generated:programs pokemon_home -->
 | Program | Id | Runs on | What it does |

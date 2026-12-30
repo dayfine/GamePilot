@@ -27,16 +27,30 @@ class TestLintDocLinks(unittest.TestCase):
             return list(lint_doc_links.problems(root, ["docs/a.md"]))
 
     def _code(self, name):
-        return self._problems(f"[`{name}`](../src/walk_interrupt.mli)")
+        return self._problems(f"[`{name}`](/src/walk_interrupt.mli)")
 
     def test_what_exists_passes(self):
-        for link in ("../src/walk_interrupt.mli", "../src", "a.md", "a.md#a", "#a",
-                     "https://example.com/none", "mailto:none"):
+        for link in ("/src/walk_interrupt.mli", "/src", "/docs/a.md#a", "a.md", "a.md#a", "#a",
+                     "https://example.com/none", "//example.com/none", "mailto:none"):
             self.assertEqual(self._problems(f"See [it]({link})."), [], link)
 
     def test_a_missing_file_is_named_with_its_line(self):
         self.assertEqual(self._problems("[a](a.md) and [b](b.md)"),
                          ["docs/a.md:3: b.md: no such file"])
+
+    def test_a_missing_file_from_the_root_is_named(self):
+        self.assertEqual(self._problems("[a](/docs/gone.md)"),
+                         ["docs/a.md:3: /docs/gone.md: no such file"])
+
+    def test_a_link_that_climbs_is_told_its_path_from_the_root(self):
+        self.assertEqual(self._problems("[it](../src/plan.ml#L1)"),
+                         ["docs/a.md:3: ../src/plan.ml#L1: "
+                          "write it from the repo root: /src/plan.ml"])
+
+    def test_a_link_out_of_the_repo_fails(self):
+        for link in ("../..", "/.."):
+            self.assertEqual(self._problems(f"[it]({link})"),
+                             [f"docs/a.md:3: {link}: leads outside the repo"])
 
     def test_every_form_of_link_is_checked(self):
         for link, line in (("[a wrapped\ntext](gone.md)", 4), ('[a](gone.md "A title")', 3),
@@ -50,13 +64,13 @@ class TestLintDocLinks(unittest.TestCase):
 
     def test_a_names_every_part_is_checked(self):
         self.assertEqual(self._code("Walk_interrupt.Battle_over.lost"),
-                         ["docs/a.md:3: ../src/walk_interrupt.mli: "
+                         ["docs/a.md:3: /src/walk_interrupt.mli: "
                           "walk_interrupt.mli has no `lost`"])
 
     def test_an_ml_file_is_checked_too(self):
-        self.assertEqual(self._problems("[`Plan.steps`](../src/plan.ml)"), [])
-        self.assertEqual(self._problems("[`Plan.stops`](../src/plan.ml)"),
-                         ["docs/a.md:3: ../src/plan.ml: plan.ml has no `stops`"])
+        self.assertEqual(self._problems("[`Plan.steps`](/src/plan.ml)"), [])
+        self.assertEqual(self._problems("[`Plan.stops`](/src/plan.ml)"),
+                         ["docs/a.md:3: /src/plan.ml: plan.ml has no `stops`"])
 
     def test_names_the_file_holds_pass(self):
         for name in ("Walk_interrupt", "Walk_interrupt.Battle_over", "Walk_interrupt.answer",
@@ -67,17 +81,17 @@ class TestLintDocLinks(unittest.TestCase):
         for name in ("Battle", "answers", "Gone", "Nested", "Later"):
             self.assertEqual(
                 self._code("Walk_interrupt." + name),
-                ["docs/a.md:3: ../src/walk_interrupt.mli: "
+                ["docs/a.md:3: /src/walk_interrupt.mli: "
                  f"walk_interrupt.mli has no `{name}`"])
 
     def test_another_modules_name_fails(self):
         self.assertEqual(
             self._code("Map_walk.Battle_over"),
-            ["docs/a.md:3: ../src/walk_interrupt.mli: "
+            ["docs/a.md:3: /src/walk_interrupt.mli: "
              "`Map_walk.Battle_over` is not in module Walk_interrupt"])
 
     def test_plain_text_may_link_code(self):
-        self.assertEqual(self._problems("[what it answers](../src/walk_interrupt.mli)"), [])
+        self.assertEqual(self._problems("[what it answers](/src/walk_interrupt.mli)"), [])
 
     def _main(self, found):
         with mock.patch.object(lint_doc_links, "problems", return_value=iter(found)) as problems:

@@ -1017,6 +1017,18 @@ construction goes through one function. Adding an optional field with a default 
               print(f"{f}:{line}: type {m.group(1)} ({len(fields)} fields)")'
   ```
 
+### R42 A doc links another folder's file from the repo root
+
+A link in a `.md` to a file of another folder starts with `/`, the repo root, and never climbs with
+`../`. A page of the same folder or below may be linked by its name alone.
+
+- Why: a `../../..` link breaks when its page moves, and does not say where it leads. The user on
+  the Scarlet/Violet walk skill: "can we use absolute links in docs?" (2026-12-29, in session,
+  about [#2327](https://github.com/dayfine/GamePilot/pull/2327)).
+- Bad: a link to `../../../docs/design/sv/SV-Route-Legs.md`.
+- Good: a link to `/docs/design/sv/SV-Route-Legs.md`.
+- Find: `python3 dev/lint/lint_doc_links.py`, which CI runs.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

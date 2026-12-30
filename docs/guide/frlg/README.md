@@ -1,7 +1,7 @@
 # Pokémon FireRed/LeafGreen
 
 Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app). See the
-[user guides index](../README.md) for all games.
+[user guides index](/docs/guide/README.md) for all games.
 
 <!-- generated:programs frlg -->
 | Program | Id | Runs on | What it does |

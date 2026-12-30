@@ -98,7 +98,7 @@ set a save up by hand.
 - The controller's HOME button opens the Mac's Games app instead: use the page's HOME button.
 
 For real holds, several buttons at once or recording a route played by hand, use
-[padbridge](../../dev/padbridge/README.md), a small Mac program that drives the console's daemon
+[padbridge](/dev/padbridge/README.md), a small Mac program that drives the console's daemon
 straight from the controller.
 
 ## For contributors

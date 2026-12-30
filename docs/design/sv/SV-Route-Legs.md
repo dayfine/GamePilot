@@ -1,7 +1,7 @@
 # SV: a long walk is a few legs, as a person would say them
 
 This page is the design. How much of it is built stands in the
-[roadmap](../../roadmap/sv-wild-pokemon-avoidance.md), rows P9 to P11.
+[roadmap](/docs/roadmap/sv-wild-pokemon-avoidance.md), rows P9 to P11.
 
 ## Why
 

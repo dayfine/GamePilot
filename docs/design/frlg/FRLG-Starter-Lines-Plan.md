@@ -81,7 +81,7 @@ Notes on single steps:
 ## Trade prerequisites
 
 - **Cable Club open on both saves**: A has the Pokédex (step 4). FireRed's link trade is the
-  Pokémon Center 2F Cable Club ([Multi-Console-Programs.md](../Multi-Console-Programs.md),
+  Pokémon Center 2F Cable Club ([Multi-Console-Programs.md](/docs/design/Multi-Console-Programs.md),
   "Program 1").
 - **National Dex for #152+**: `trade.c` refuses a species past #151 unless the save has the National
   Dex (`CANT_TRADE_NATIONAL`, living-dex doc section 8). Steps 5 and 9 trade a Kanto starter and
@@ -132,8 +132,8 @@ Per new game, expect about two console-days on A and one to two on B, mostly egg
 - **AutoStory on the Switch.** `frlg.autostory` is registered for mGBA only
   (`frlg_autostory_options.ml`); its plans need a Switch run, and the Bulbasaur and Charmander
   route manifests are planned for a normally levelled starter
-  ([frlg-autostory-bulbasaur.md](../../roadmap/frlg-autostory-bulbasaur.md),
-  [frlg-autostory-charmander.md](../../roadmap/frlg-autostory-charmander.md)). With a Lv 100 starter
+  ([frlg-autostory-bulbasaur.md](/docs/roadmap/frlg-autostory-bulbasaur.md),
+  [frlg-autostory-charmander.md](/docs/roadmap/frlg-autostory-charmander.md)). With a Lv 100 starter
   most grinds should skip; that needs checking route by route.
 - **Ditto's IVs.** The egg program predicts child IVs from both parents. Ditto's row in the Squirtle
   plans must be verified as exact (from its RNG frame or a stats check), not a guess; a wrong row

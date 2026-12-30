@@ -4,7 +4,7 @@ Goal: an SV walk on foot through open ground with wild Pokémon on it (first Are
 floor, AutoStory plans 20.03 onward) that sees them, passes them wide, runs from a "!", never
 stops, and comes out of a battle that still happens knowing where to go. Issue
 [#1719](https://github.com/dayfine/GamePilot/issues/1719). Design:
-[SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
+[SV-Wild-Pokemon-Avoidance.md](/docs/design/sv/SV-Wild-Pokemon-Avoidance.md).
 
 ## Source plan
 
@@ -56,8 +56,8 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | violet-white flyers by colour (P5's rule: 44 of 55 pale and lilac flying boxes); dark flyers 2 of 9, their colour is the companions' clothes; shadows not tried |
 | P8 | Companions masked out of the near readings | false sightings near the player in E2 | todo; P5's rule leaves 3 on companions (hair, a shoe) in 160 frames, a dark-violet filter 36 |
 | P9 | Landmark readers for a leg's goal (a station's huts by their walls) | real frames as tests | main (`Station_huts`), a walk only logs what it finds; aim step merged ([#1711](https://github.com/dayfine/GamePilot/pull/1711)) |
-| P10 | Which described leg a walk is on ([design](../design/sv/SV-Route-Legs.md)) | the log beside walks the places steer | the log tells it by the ground and the heading; a landmark or sight does not end a leg, and nothing tells that a leg has failed |
-| P11 | The legs are the whole plan and steer the walk, with no places ([design](../design/sv/SV-Route-Legs.md)) | headings graded on recorded walks, then three console passes in a row per walk | todo |
+| P10 | Which described leg a walk is on ([design](/docs/design/sv/SV-Route-Legs.md)) | the log beside walks the places steer | the log tells it by the ground and the heading; a landmark or sight does not end a leg, and nothing tells that a leg has failed |
+| P11 | The legs are the whole plan and steer the walk, with no places ([design](/docs/design/sv/SV-Route-Legs.md)) | headings graded on recorded walks, then three console passes in a row per walk | todo |
 
 ### W. World model and prediction
 

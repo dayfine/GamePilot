@@ -67,7 +67,7 @@ pre-1.0 iteration.
 
 ### `.github/release.yml` categories
 
-[`.github/release.yml`](../../.github/release.yml) groups by the existing labels (one `game:<game>`
+[`.github/release.yml`](/.github/release.yml) groups by the existing labels (one `game:<game>`
 per game, `bug`, `documentation`; `rule-audit` is left out) plus three lightweight area labels
 (`area:ui`, `area:daemon`, `area:engine`). It is the only list of the game labels: the PR label
 gate (`dev/review/pr_labels.py`) reads it, so a new game adds one line there.

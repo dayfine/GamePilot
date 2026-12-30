@@ -67,7 +67,7 @@ nothing. The steps:
 
 1. `sv.box_transfer` 04-team-into-box in the giving game: the five after the lead into box 32, the
    game's own lead out and made the lead, the travelling lead into box 32, the own two out, saved.
-2. [`pokemon_home.dex-sync-sv`](../pokemon_home/dex-sync-sv.md) with the giving game and
+2. [`pokemon_home.dex-sync-sv`](/docs/guide/pokemon_home/dex-sync-sv.md) with the giving game and
    `home_boxes=91`: box 32 into the HOME box.
 3. The same with the taking game and `keep_in_game=true`: the HOME box into its box 32.
 4. `gamepilot ctl reload-game 3`: the taking game started from the Switch's HOME menu and its save

@@ -141,9 +141,9 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
   Lugia (the island has no PC, so both stay in the party), sail home and store both at
   Vermilion's Center. `46-restock`
   buys the medicine one trip uses at Indigo Plateau
-  ([design notes](../../roadmap/frlg-navel-rock.md)).
+  ([design notes](/docs/roadmap/frlg-navel-rock.md)).
 - `50-to-birth-island` to `53-leave-birth-island` sail to Birth Island, solve the triangle puzzle,
-  catch Deoxys and sail home to store it at Vermilion's Center ([design notes](../../roadmap/frlg-birth-island-deoxys.md)).
+  catch Deoxys and sail home to store it at Vermilion's Center ([design notes](/docs/roadmap/frlg-birth-island-deoxys.md)).
 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |

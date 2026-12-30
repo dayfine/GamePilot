@@ -7,7 +7,7 @@ SwSh-specific traps that cost the most test runs in 03.xx–04.xx.
 ## Before the first leg
 
 - **Map first.** Read or build the area's waypoint map
-  ([`src/games/pokemon/swsh/maps/README.md`](../../../src/games/pokemon/swsh/maps/README.md)).
+  ([`src/games/pokemon/swsh/maps/README.md`](/src/games/pokemon/swsh/maps/README.md)).
   Even when the legs stay timed `walk_clearing_battles` (`walk_route` can't cross grass or
   fight yet), the map shows which way the roads go and where the loops and dead ends are.
   Without it, 04.03 took 24 test runs and 04.05's lookout loop took 17.
@@ -49,7 +49,7 @@ It can't be combined with `end: wall`, since only the stall check sees a wall.
 ## Routes from a hand recording (Wild Area)
 
 Where a route can't be mapped (the open Wild Area), the user plays it once under
-[padbridge](../../../dev/padbridge/README.md) and the plan is built from the recording.
+[padbridge](/dev/padbridge/README.md) and the plan is built from the recording.
 
 - **One checkpoint per landmark.** Cut and save at each den, rock or gate. Combine the
   checkpoints only once each one passes on its own.

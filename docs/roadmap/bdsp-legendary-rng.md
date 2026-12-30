@@ -2,7 +2,7 @@
 
 GamePilot will build shiny static legendary RNG as the rest of slice S2, tracked in
 [issue #18](https://github.com/dayfine/GamePilot/issues/18). The
-[static legendary design](../design/bdsp/BDSP-Static-Legendary-RNG.md) is the reference for the method
+[static legendary design](/docs/design/bdsp/BDSP-Static-Legendary-RNG.md) is the reference for the method
 and the per-target facts (save spots, timeline settings, delays), and
 [issue #406](https://github.com/dayfine/GamePilot/issues/406) tracks making the code match it.
 GamePilot goes first, following the closure of
@@ -10,8 +10,8 @@ GamePilot goes first, following the closure of
 
 ## Current foundation
 
-The [starter RNG design](../design/bdsp/BDSP-RNG.md) defines the shared Switch capture, replay, and
-timing work (W1–W10). Main has the pure OCaml [BDSP RNG library](../../src/games/pokemon/bdsp/rng)
+The [starter RNG design](/docs/design/bdsp/BDSP-RNG.md) defines the shared Switch capture, replay, and
+timing work (W1–W10). Main has the pure OCaml [BDSP RNG library](/src/games/pokemon/bdsp/rng)
 and its C++ golden fixtures. The starter attempt loop and a registered BDSP program are still ahead.
 
 | Landed | Reuse for statics |
@@ -22,9 +22,9 @@ and its C++ golden fixtures. The starter attempt loop and a registered BDSP prog
 
 ## Shared Switch work
 
-The [Switch backend](../switch-bring-up.md) timestamps frames after each read and buffers eight
+The [Switch backend](/docs/switch-bring-up.md) timestamps frames after each read and buffers eight
 full frames. The protocol exposes sequence numbers and
-[ring gap counters](../../protocol/v1/README.md#methods).
+[ring gap counters](/protocol/v1/README.md#methods).
 W3 still needs the cropped ring and BDSP timestamp and latency measurements. W4 adds the
 `core.template_ncc@1` eye probe. The current `every` subscription reports full fidelity in
 `status`. Per-gap notifications and fidelity-based thread priority are W5 work. Absolute-time
@@ -54,7 +54,7 @@ and have its BDSP actions call the game effects. Add BDSP to `Program_registry` 
 Express player settings through `Run_options` and per-user files under `Repo_io.Repo_files.data_dir`
 (using `One_of`/`Text` + per-user JSON config, or extending `Run_options` for toggles and target
 filter tables). Use the engine's
-[`Roll` and `Console_start` contracts](../design/Engine-Boundary.md#3-new-engine-concepts)
+[`Roll` and `Console_start` contracts](/docs/design/Engine-Boundary.md#3-new-engine-concepts)
 for observed misses and retries from a verified in-game save. Wiring those planned contracts or
 equivalent shared runner support is part of the integration work. Unreadable screens, failed
 recovery, and input faults follow the runner's fault path. Any post-v1 standalone seed finder would run as a single-checkpoint
@@ -62,13 +62,13 @@ program under `engine/run` or as a `gamepilot ctl` command (one-shot runners wer
 
 ## Encounter method
 
-Decided 2026-11-29 ([design, section 3](../design/bdsp/BDSP-Static-Legendary-RNG.md#3-method)): recover
+Decided 2026-11-29 ([design, section 3](/docs/design/bdsp/BDSP-Static-Legendary-RNG.md#3-method)): recover
 the state from player blinks (`0PK`) at a quiet spot before each encounter, then run the Project_Xs
 timeline into the room, where the legendary's first blink interval is drawn from the RNG rather than
 observed. For Ramanas Park the quiet spot is the slate room before the slate is inserted. `1PK`
 re-identification in front of the legendary is a short-range fallback (Heatran, Regigigas, Darkrai).
 Rotom uses a direct trigger. Today's code still seeds in front of the legendary for the non-Ramanas
-targets ([design, section 7](../design/bdsp/BDSP-Static-Legendary-RNG.md#7-how-the-code-differs-today)).
+targets ([design, section 7](/docs/design/bdsp/BDSP-Static-Legendary-RNG.md#7-how-the-code-differs-today)).
 
 V1 covers static battles. Shaymin's Flower Paradise particle effects consume about 279 advances per
 second, and Mesprit and Cresselia need a separate release flow. V1 excludes those three encounters.
