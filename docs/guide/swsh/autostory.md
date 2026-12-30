@@ -146,7 +146,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 08.03-ballonlea-gym-mission | Opal's auditions |
 | 08.04-ballonlea-opal | Opal's gym battle |
 
-<!-- plans: 5cd2771d0e5e -->
+<!-- plans: 5d1ea2ffa3f3 -->
 <!-- /generated -->
 
 ## When it stops

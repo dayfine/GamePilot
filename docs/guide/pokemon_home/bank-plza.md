@@ -49,7 +49,7 @@ the box number and HOME's box, moving nothing (close HOME by hand afterwards, wi
 |---|---|
 | 01-bank-gifts | The gifts from the game's box into their HOME boxes, saved |
 
-<!-- plans: 94e184961282 -->
+<!-- plans: 289954c174dc -->
 <!-- /generated -->
 
 ## When it stops

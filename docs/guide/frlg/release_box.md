@@ -49,7 +49,7 @@ sh run/run_checkpoints_on_switch.sh frlg.release_box --from 01-release-box --to 
 |---|---|
 | 01-release-box | Facing a Pokemon Center's PC: every throwaway Pokemon in one box released |
 
-<!-- plans: e84ec891ce79 -->
+<!-- plans: 42f505be7af7 -->
 <!-- /generated -->
 
 1. It opens the box and looks at every Pokemon: its species, its held item, and its summary for the shiny star.

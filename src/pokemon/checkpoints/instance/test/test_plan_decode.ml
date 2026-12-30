@@ -480,9 +480,7 @@ let retries_cases : Table_test.case list =
     case "no retries field: three"
       (fun () -> retries_of {|{"phase": "testing"}|})
       "3";
-    case "none asked for: none"
-      (fun () -> retries_of {|{"retries": 0}|})
-      "0";
+    case "none asked for: none" (fun () -> retries_of {|{"retries": 0}|}) "0";
     case "negative retries are refused"
       (fun () -> retries_of {|{"retries": -1}|})
       (at ^ "metadata.retries is -1, not 0 or more.");
