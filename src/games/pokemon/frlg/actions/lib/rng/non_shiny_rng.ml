@@ -51,6 +51,7 @@ let read_wild ~options ~where args =
       {
         target = Species species;
         catches = 1;
+        fewest = 1;
         max_encounters;
         max_balls;
         ball;

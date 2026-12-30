@@ -18,6 +18,9 @@ type target =
 type t = {
   target : target;
   catches : int;  (** how many to catch: of the species, or new species *)
+  fewest : int;
+      (** the catches that still pass when the encounters run out: [catches]
+          unless named; 0 for a stop that takes what it meets *)
   max_encounters : int;  (** wild battles, of any species, before giving up *)
   max_balls : int;  (** balls thrown before giving up *)
   ball : string;  (** the ball's slug: one of {!balls} *)
@@ -54,9 +57,10 @@ val read_hunt : where:string -> Json_field.obj -> (t, string) result
 
 val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** ["species"] or ["uncaught"] (a list of slugs, maybe empty), not both;
-    ["catches"] (1, 1..999), ["encounters"] (20, 1..9999), ["balls"] (99,
-    1..999), ["ball"] (["poke-ball"]), ["pace"] (east), ["sweet_scent_slot"]
-    (1..6; none: pacing). *)
+    ["catches"] (1, 1..999), ["fewest"] (["catches"], 0..["catches"]),
+    ["encounters"] (20, 1..9999), ["balls"] (99, 1..999), ["ball"]
+    (["poke-ball"]), ["pace"] (east), ["sweet_scent_slot"] (1..6; none: pacing).
+*)
 
 val decode_hunt :
   action:string -> Json_field.obj -> (t, Pokemon_engine.Failure.cause) result

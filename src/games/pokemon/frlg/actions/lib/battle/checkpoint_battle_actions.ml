@@ -66,9 +66,8 @@ let run_capture t (plan : Capture_plan.t) () =
   after_capture t plan !spot result;
   let message = Capture.message plan result in
   log message;
-  match result.end_ with
-  | All_caught -> ()
-  | end_ -> Menu_input.fail ("capture_" ^ Capture.end_name end_) message
+  if not (Capture.passes plan result) then
+    Menu_input.fail ("capture_" ^ Capture.end_name result.end_) message
 
 let capture t (_ : Pokemon_engine.Plan.event) args =
   Result.bind (Capture_plan.decode args) (fun plan ->

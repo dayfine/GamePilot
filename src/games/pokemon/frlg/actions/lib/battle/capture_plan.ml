@@ -5,6 +5,7 @@ type target = Species of string | Uncaught of string list
 type t = {
   target : target;
   catches : int;
+  fewest : int;
   max_encounters : int;
   max_balls : int;
   ball : string;
@@ -86,6 +87,14 @@ let sweet_scent_slot ~where args =
       (bounded ~where "sweet_scent_slot" ~default:1 ~max:party_slots args)
   else Ok None
 
+let fewest ~where ~catches args =
+  if not (J.has "fewest" args) then Ok catches
+  else
+    let* n = J.int ~where "fewest" args in
+    if n < 0 || n > catches then
+      J.error "%sfewest is %d, not 0..%d" where n catches
+    else Ok n
+
 (* The fields are read last first, the order in which the decoder that raised
    read them, so args with two bad fields report the same one. *)
 let read_with ~default ~where args =
@@ -106,10 +115,12 @@ let read_with ~default ~where args =
   let* catches =
     bounded ~where "catches" ~default:default_catches ~max:max_catches args
   in
+  let* fewest = fewest ~where ~catches args in
   let+ target = target ~where args in
   {
     target;
     catches;
+    fewest;
     max_encounters;
     max_balls;
     ball;

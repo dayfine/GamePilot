@@ -147,6 +147,12 @@ let run game_steps (plan : Capture_plan.t) ~party =
   let end_ = match catches r with Ok () -> All_caught | Error end_ -> end_ in
   { end_; encounters = r.encounters; balls_thrown = r.balls; caught = r.caught }
 
+let passes (plan : Capture_plan.t) (result : result) =
+  match result.end_ with
+  | All_caught -> true
+  | Out_of_encounters -> List.length result.caught >= plan.fewest
+  | Out_of_balls _ | No_encounter | Player_fainted | Failed _ -> false
+
 let end_name = function
   | All_caught -> "caught"
   | Out_of_encounters -> "out_of_encounters"

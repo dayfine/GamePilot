@@ -62,6 +62,9 @@ let decoding =
     case "a Sweet Scent slot no party has"
       (decode {|{"species": "oddish", "sweet_scent_slot": 7}|})
       "bad_args: capture: sweet_scent_slot is 7, not 1..6";
+    case "more catches to pass than to make"
+      (decode {|{"uncaught": ["onix"], "catches": 2, "fewest": 3}|})
+      "bad_args: capture: fewest is 3, not 0..2";
     case "a weakening move, not ported"
       (decode {|{"species": "rattata", "move": 1}|})
       "bad_args: capture: move: the weakening move is not ported";
@@ -135,6 +138,7 @@ let rattata =
   {
     Capture_plan.target = Species "rattata";
     catches = 1;
+    fewest = 1;
     max_encounters = 20;
     max_balls = 5;
     ball = "poke-ball";
@@ -148,6 +152,7 @@ let new_species =
     rattata with
     target = Uncaught [ "voltorb"; "spearow"; "ekans" ];
     catches = 2;
+    fewest = 2;
     ball = "ultra-ball";
   }
 
@@ -243,6 +248,38 @@ let decisions =
       "Capture: caught 1 rattata (party): 2 encounters, 3 balls thrown, 1 of 1 \
        caught.: find, see rattata, ball: free, ball: fled, find, see rattata, \
        ball: caught, to party";
+  ]
+
+(* Whether the plan's args pass a capture that met [seen]. *)
+let passes args seen throws () =
+  let plan = Result.get_ok (Capture_plan.decode (obj args)) in
+  let g =
+    { seen = List.map encounter seen; throws; trace = []; flees = true }
+  in
+  let result = Capture.run (fake_game_steps g) plan ~party:2 in
+  if Capture.passes plan result then "passed" else Capture.end_name result.end_
+
+let one_of_two =
+  {|{"uncaught": ["onix"], "catches": 2, "fewest": 1, "encounters": 2}|}
+
+let passing =
+  [
+    case "the encounters ran out with the fewest caught"
+      (passes one_of_two [ Some "onix"; Some "onix*" ] [ Caught ])
+      "passed";
+    case "the encounters ran out with fewer"
+      (passes one_of_two [ Some "onix*"; Some "onix*" ] [])
+      "out_of_encounters";
+    case "no fewest: every catch is needed"
+      (passes {|{"uncaught": ["onix"], "catches": 2, "encounters": 2}|}
+         [ Some "onix"; Some "onix*" ]
+         [ Caught ])
+      "out_of_encounters";
+    case "a faint fails even with the fewest caught"
+      (passes one_of_two
+         [ Some "onix"; Some "onix" ]
+         [ Caught; Player_fainted ])
+      "player_fainted";
   ]
 
 let names =
@@ -358,4 +395,6 @@ let throw_looks =
       "MR. MIME fainted (frame 445899); Use next POKEMON (frame 446100)";
   ]
 
-let () = Table_test.run "capture" (decoding @ decisions @ reading @ throw_looks)
+let () =
+  Table_test.run "capture"
+    (decoding @ decisions @ passing @ reading @ throw_looks)

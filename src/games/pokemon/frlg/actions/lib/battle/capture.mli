@@ -74,6 +74,9 @@ val party_size : int
 val run : game_steps -> Capture_plan.t -> party:int -> result
 (** From the overworld in the patch, with [party] members. *)
 
+val passes : Capture_plan.t -> result -> bool
+(** All caught, or out of encounters with at least the plan's [fewest]. *)
+
 val end_name : end_ -> string
 (** The failure code's tail: ["caught"], ["out_of_encounters"], ... *)
 
