@@ -50,7 +50,7 @@ let test_another_reading_begins_the_wait_anew read _ =
   let t = after ~at:0. ~pictures:(long_enough + 6) reads in
   assert_that (Settled.floor t) (floor_is Cave_stone)
 
-(* A battle between two pictures of the same rock's shade. *)
+(* A battle between two pictures that read as stone. *)
 let test_a_time_without_pictures_begins_the_wait_anew _ =
   let before = after ~at:0. (always stone) in
   let later n = after ~from:before ~at:30_000. ~pictures:n (always stone) in

@@ -52,8 +52,8 @@ let mixed =
     "none-station-hall";
   ]
 
-(* As blue underfoot as the cave, with next to no grass in view, but light
-   overhead: a river's and a rock's shade in the open, and a prompt over a
+(* As blue underfoot as the cave, with next to no grass in view, but little
+   near black overhead: a river's and a rock's shade in the open, and a prompt over a
    station's floor. *)
 let open_shade =
   [
@@ -105,9 +105,14 @@ let partly_grass =
     "rock-in-shade-penny-near";
   ]
 
-(* The shoes are on the last of the grass, below the probe's box; the gravel
-   ahead fills it. *)
-let misread_as_bare = [ "station-doorstep-in-shade" ]
+(* The shoes are on the last of the grass; gravel or rock ahead fills most of the
+   probe's box. *)
+let misread_as_bare =
+  [
+    "station-doorstep-in-shade";
+    "rock-in-shade-beam-and-arven";
+    "rock-half-in-shade";
+  ]
 
 let bare =
   List.map fst expected
@@ -187,6 +192,11 @@ let test_missing_probe _ =
           [
             field (fun p -> read (measured p)) (floor (Some Cave_stone));
             field (fun p -> read (measured (List.tl p))) (floor None);
+            field
+              (fun p ->
+                read
+                  (measured (List.remove_assoc "sv.floor_underfoot.overhead" p)))
+              (floor None);
             field (fun p -> read (measured [ List.hd p ])) (floor None);
           ]))
 
