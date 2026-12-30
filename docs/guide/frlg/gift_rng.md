@@ -1,12 +1,12 @@
 # Gift RNG
 
 Claims a shiny gift Pokémon by timing the game's random numbers: a Celadon Game Corner prize
-(Abra, Clefairy, Dratini, Scyther, Porygon), Hitmonchan or Hitmonlee at the Saffron Dojo, a fossil
-revived at the Cinnabar Lab (Omanyte, Kabuto, Aerodactyl), Lapras, Eevee, or your starter
+(Abra, Clefairy, Dratini, Porygon; Scyther on FireRed, Pinsir on LeafGreen), Hitmonchan or
+Hitmonlee at the Saffron Dojo, a fossil revived at the Cinnabar Lab (Omanyte, Kabuto, Aerodactyl), Lapras, Eevee, or your starter
 (Bulbasaur, Squirtle, Charmander) in Professor Oak's lab.
 
 `--options target=<species>` picks which; the options table below lists every gift. Without it,
-the plan's species is claimed: Hitmonchan.
+the plan's species is claimed: Hitmonchan. On LeafGreen, add `--options game=leafgreen`.
 
 On each attempt, it resets the game, presses A on the title screen to land on a known initial
 seed, loads the save, goes through the gift's dialog and times its last A, the one the game makes
@@ -27,16 +27,18 @@ Save with at least one free party slot and your game options set to **Mono** sou
 button mode, standing where the gift needs you. A gift needs no Poké Balls.
 
 - **A Game Corner prize** (Celadon Game Corner prize room, the clerk on the right who trades
-  Pokémon): facing the clerk with enough coins in the Coin Case for the prize. FireRed's list,
-  top to bottom:
+  Pokémon): facing the clerk with enough coins in the Coin Case for the prize. Each game's
+  list, top to bottom:
 
-  | Prize | Coins |
-  |---|---|
-  | Abra | 180 |
-  | Clefairy | 500 |
-  | Dratini | 2,800 |
-  | Scyther | 5,500 |
-  | Porygon | 9,999 |
+  | FireRed prize | Coins | LeafGreen prize | Coins |
+  |---|---|---|---|
+  | Abra | 180 | Abra | 120 |
+  | Clefairy | 500 | Clefairy | 750 |
+  | Dratini | 2,800 | Pinsir | 2,500 |
+  | Scyther | 5,500 | Dratini | 4,600 |
+  | Porygon | 9,999 | Porygon | 6,500 |
+
+  A prize the game doesn't sell is refused before any button is pressed.
 
   Each attempt is reset before the prize is saved, so the coins are spent only once, on the shiny.
 - **Hitmonchan or Hitmonlee** (Saffron City Dojo, after beating the Karate Master): directly facing
@@ -84,7 +86,8 @@ every state the miss matches counts toward the calibration, and later misses set
 
 ## Running it
 
-On the Switch (console B, FireRed in the GBA app), from the save above:
+On the Switch, with the game in the GBA app, from the save above (FireRed; for LeafGreen add
+`--options game=leafgreen` to each command):
 
 ```sh
 # Hitmonchan, facing its ball in the Saffron Dojo
@@ -95,7 +98,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte --preflight-only
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte
 
-# a Game Corner prize, e.g. Porygon, facing the prize clerk with 9,999 coins
+# a Game Corner prize, e.g. Porygon, facing the prize clerk with 9,999 coins (LeafGreen: 6,500)
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=porygon
 ```
 
@@ -106,7 +109,8 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
+| `target` | abra \| clefairy \| dratini \| scyther \| pinsir \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 25) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -217,7 +221,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   both; the bag is read to pick the right row.
 - The pre-flight does not count the Coin Case, but a prize claim reads it from the bag before the
   first reset and stops as `prize_too_few_coins` when it can't pay. The coins clerk sells no
-  more once the Coin Case holds 9,950, so Porygon's 9,999 needs a slot machine win on top.
+  more once the Coin Case holds 9,950, so Porygon's 9,999 on FireRed needs a slot
+  machine win on top.
 - On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button.
@@ -234,7 +239,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   menu's top row.
 - Lapras's count of dialog pages is the one for every language but French.
 - Plan-level parameters (`ingame_offset`, `advances`) are configured in the plan;
-  `--options` sets `target`, `attempts`, `tid`, `sid` and `fly_slot`.
+  `--options` sets `game`, `target`, `attempts`, `tid`, `sid` and `fly_slot`.
 
 ## How it works
 
@@ -243,8 +248,8 @@ dialog of `gift_dialog.ml`, ported from the fork's gift collections in
 `PokemonFRLG_BlindNavigation.cpp`.
 
 `gift_targets.ml` holds the gifts table: each species, where it
-is, and how it is received (a prize's row and price, or its dialog). The plan names
-`"species_option": "target"`, which makes its action read the species from the option.
+is, and the dialog it is received through; a prize's row and price are in `game_corner.ml`, by
+game. The plan names `"species_option": "target"`, which makes its action read the species from the option.
 
 A fossil target runs two more events first, both with `"skip_if": ["target_not_fossil"]`, so any
 other target skips them: `revive_fossil` (`fossil_revival.ml`, its walk in

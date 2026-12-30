@@ -88,14 +88,26 @@ let test_decode () =
         (Pokemon_engine.Failure.cause_to_string c)
 
 (* With no [prize_row], the species's row in the run's game. *)
+let decoded_row options args =
+  Gift_rng.decode_non_shiny ~options (obj args)
+  |> Result.map (fun (_, _, row) -> row)
+
 let row game species =
   let options =
     Result.get_ok
       (Run_options.check [ Census_ledger.game_declared ] [ ("game", game) ])
   in
-  Gift_rng.decode_non_shiny ~options
-    (obj (Printf.sprintf {|{"species": %S}|} species))
-  |> Result.map (fun (_, _, row) -> row)
+  decoded_row options (Printf.sprintf {|{"species": %S}|} species)
+
+(* The program's plan: Hitmonchan unless the [target] option names another. *)
+let target_row game target =
+  let options =
+    Result.get_ok
+      (Run_options.check
+         [ Census_ledger.game_declared; Gift_targets.target_declared ]
+         [ ("game", game); ("target", target) ])
+  in
+  decoded_row options {|{"species": "hitmonchan", "species_option": "target"}|}
 
 let row_of_species =
   let open OUnit2 in
@@ -115,6 +127,20 @@ let row_of_species =
                 (equal_to ~printer:Pokemon_engine.Failure.cause_to_string
                    (Pokemon_engine.Failure.cause ~repeats:true "bad_args"
                       "gift_rng: pinsir is no Game Corner prize in firered")))
+         );
+         ( "target Dratini on FireRed" >:: fun _ ->
+           assert_that (target_row "firered" "dratini") (row_is 2) );
+         ( "target Dratini on LeafGreen" >:: fun _ ->
+           assert_that (target_row "leafgreen" "dratini") (row_is 3) );
+         ( "target Lapras reads no row" >:: fun _ ->
+           assert_that (target_row "leafgreen" "lapras") (row_is 0) );
+         ( "target Scyther on LeafGreen is no prize" >:: fun _ ->
+           assert_that
+             (target_row "leafgreen" "scyther")
+             (is_error_and_holds
+                (equal_to ~printer:Pokemon_engine.Failure.cause_to_string
+                   (Pokemon_engine.Failure.cause ~repeats:true "bad_args"
+                      "gift_rng: scyther is no Game Corner prize in leafgreen")))
          );
        ]
 
