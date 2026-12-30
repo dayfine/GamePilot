@@ -59,7 +59,7 @@ let one_at rng name at =
 
 let rec open_place ground rng (start : start) =
   let beside = Random.State.float rng 4. -. 2. in
-  let ran : World.vec = Ground.(taken_at (random_look ground rng)) in
+  let ran : World.vec = Ground.random_place ground rng in
   let at = { ran with x = ran.x +. beside } in
   if Ground.surface ground at = World.Open && World.distance at start.at >= 2.
   then at

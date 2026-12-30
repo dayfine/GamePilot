@@ -12,7 +12,10 @@ val read : string -> t
     runs ([12.3#5D]: 12 open, 3 of rock, 5 over an edge), then the huts' place,
     how far battles turned the camera, and [walks], each with the console [run]
     it came from (not read) and its pictures one by one, the [sights] as
-    picture, left end, right end. *)
+    picture, left end, right end, and [close_ahead] the ground's shape in 25
+    ways from left to right, each its first letter ([c]lear, [B]locked, [D]rop,
+    [E]dge, [u]nseen) and how far in tenths of a second, counted from ["0"] on
+    in ASCII; empty when nothing was read. *)
 
 val surface : t -> World.vec -> World.surface
 (** Rock and edges are kept only where the walks' pictures showed them; the rest
@@ -31,9 +34,8 @@ val look :
   t -> Random.State.t -> after:look option -> World.vec -> camera:float -> look
 (** What a player here sees, the camera at this heading: mostly the picture that
     followed [after] in its walk while it still fits, or else one of the six
-    taken nearest to here. *)
-
-val taken_at : look -> World.vec
+    taken nearest to here. The ground close ahead is another picture's: one
+    taken where rock and edges lay about as they do here. *)
 
 val fits : look -> World.vec -> camera:float -> bool
 (** Whether it was taken near enough to tell what a player here sees. *)
@@ -42,4 +44,5 @@ val shows : look -> turned:float -> at_ms:float -> Sv_ways.Way_shown.t
 (** What it shows, as if taken then, to a walk whose own headings are off by
     [turned] degrees: battles turned the camera so far, which no walk sees. *)
 
-val random_look : t -> Random.State.t -> look
+val random_place : t -> Random.State.t -> World.vec
+(** Where one of the pictures was taken. *)

@@ -5,6 +5,8 @@ open OUnit2
 open Matchers
 module World = Sv_overworld_sim.Sim_world
 module Ground = Recorded_ground
+module Shown = Sv_ways.Way_shown
+module Ways = Sv_ground_shape.Ways_ahead
 module Walk = Walk_on_ground
 
 let ground = lazy (Ground.read "station_2_to_3_ground.json")
@@ -43,6 +45,31 @@ let test_to_the_huts _ =
   assert_that w.battles is_empty;
   assert_that w.dodges is_empty
 
+(* How many ways to the left and to the right of the camera end so, in 20
+   pictures seen from one place. *)
+let ways_shown at ~camera found =
+  let ground = Lazy.force ground in
+  let rng = Random.State.make [| 1 |] in
+  let ways _ =
+    let look = Ground.look ground rng ~after:None at ~camera in
+    let shown = Ground.shows look ~turned:0. ~at_ms:0. in
+    Option.fold ~none:[] ~some:(fun near -> near.Shown.ways) shown.near
+  in
+  let so (way : Ways.way) = way.found = found && way.turn <> 0. in
+  let left, right =
+    List.concat (List.init 20 ways)
+    |> List.filter so
+    |> List.partition (fun (way : Ways.way) -> way.turn < 0.)
+  in
+  (List.length left, List.length right)
+
+(* On the slope the edge is to the left; further on the rock is to the right. *)
+let test_shows_what_is_close_by _ =
+  let left, right = ways_shown { x = 10.; y = 2.5 } ~camera:100. Drop in
+  assert_that left (gt (module Int_ord) right);
+  let left, right = ways_shown { x = 25.; y = 2.5 } ~camera:60. Blocked in
+  assert_that right (gt (module Int_ord) (2 * left))
+
 (* It stands on the way, 4 s ahead. *)
 let test_dodges _ =
   let wild = [ World.thing "wild" Herd { x = 6.; y = 1.9 } ] in
@@ -71,6 +98,7 @@ let () =
     ("walk on recorded ground"
     >::: [
            "to the huts" >:: test_to_the_huts;
+           "shows what is close by" >:: test_shows_what_is_close_by;
            "dodges a Pokemon ahead" >:: test_dodges;
            "on after a battle" >:: on_after_a_battle 0.;
            "on after a battle that turned the camera right"
