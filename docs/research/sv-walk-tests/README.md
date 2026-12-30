@@ -2,7 +2,8 @@
 
 Every case that a walk through Area Zero is tested on without a console: what it is made from, what
 it must show, and where it runs. A console walk that fails adds a case here before its fix is run
-on a console.
+on a console. What is counted over these cases, and the target of each count, is in
+[metrics.md](/docs/research/sv-walk-tests/metrics.md).
 
 ## Where pictures come from
 
@@ -39,6 +40,8 @@ made-up land.
 | Clips T1, T6 | own Station 2 to 3 walks played to the real daemon as video | all four legs end, the talk opens |
 | Clip W1 | an own walk that did not arrive | goes on until the clip ends |
 | Six walks reread | `99.90-station-2-to-3-by-legs` 1-6 | which way each leg leads, picture by picture |
+| Recorded walks replayed | the kept pictures of 29 own Station 2 to 3 walks and the seven failed ones | the leg leads towards the way on, picture by picture |
+| Exact replay | the wire logs of the seven failed walks, each on the build that walked it | the same sticks as on the console; then, from 3 s before each sharp dodge, what the newer code does |
 | Picture simulation | the readings of 35 own Station 2 to 3 walks, on a map of where they ran | whole walks from start to huts, pushed off course at random |
 
 The clips can't react to the sticks. The simulation can, but only where one of the 35 walks has
