@@ -3,6 +3,7 @@ module Lead = Sv_ways.Leg_lead
 module Legs = Sv_rules.Route_legs
 module Limits = Sv_motion.Loop_limits
 module Shown = Sv_ways.Way_shown
+module Open = Sv_ways.Open_beside
 module Path = Sv_ways.Planned_path
 module Walked = Sv_ways.Legs_walked
 
@@ -13,6 +14,7 @@ type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 type t = {
   read : read;
   walked : Walked.t;
+  opened : Open.t;
   on_leg : on_leg option;  (** [None] after the last leg's end *)
   ended : on_leg list;  (** the last first *)
   times_back : int;
@@ -45,6 +47,7 @@ let make (route : Legs.t) ~read ~heading =
   {
     read;
     walked;
+    opened = Open.start;
     on_leg = on walked ~came:heading;
     ended = [];
     times_back = 0;
@@ -95,7 +98,8 @@ let next_leg t (look : Shown.t) =
       { t with walked; ended; on_leg = on walked ~came:look.camera }
 
 let take_in t (look : Shown.t) =
-  { (next_leg t look) with shown_ms = look.at_ms }
+  let opened = Open.look t.opened look in
+  { (next_leg t look) with opened; shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =
@@ -172,7 +176,8 @@ let downhill t =
 
 let beside t =
   Option.fold ~none:Legs.nothing_beside
-    ~some:(fun { leg; _ } -> leg.Legs.beside)
+    ~some:(fun { leg; _ } ->
+      Open.without t.opened ~at_ms:t.shown_ms leg.Legs.beside)
     t.on_leg
 
 let hears t estimate (event : Way_source.event) : Way_source.answer * t =
