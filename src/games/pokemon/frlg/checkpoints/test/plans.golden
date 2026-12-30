@@ -2435,7 +2435,7 @@ ferry.east_on_row_8: [run] route to VermilionCity (27, 8) east
 ferry.south_past_woman: [run] route to VermilionCity (27, 14) south
 ferry.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 ferry.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
@@ -2484,7 +2484,7 @@ ferry.east_on_row_8: [run] route to VermilionCity (27, 8) east
 ferry.south_past_woman: [run] route to VermilionCity (27, 14) south
 ferry.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 ferry.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 below_warehouse_door: [run] route to FiveIsland_Meadow (12, 22) north fighting trainers
@@ -4528,7 +4528,7 @@ none
 no repeat
 == legendaries/plans/31-mewtwo-front.plan.json
 frlg 31-mewtwo-front from CeruleanCave_1F (33, 21) north: 7 game_action, 4 route
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 onto_1f_bank: [run] route to CeruleanCave_1F (36, 13) north
@@ -4836,7 +4836,7 @@ face_route8_leppa_berry: [run] route to Route8 (42, 14) south
 pick_up_leppa_berry: [pick_up_item] game_action {"item":"leppa-berry"} skip_if bag_has_item:leppa-berry:1
 clear_leppa_text: scene => Route8 (42, 14) south skip_if bag_has_item:leppa-berry:1
 return_to_route8_grass: [run] route to Route8 (45, 12) west
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 use_up_blizzard_pp: [prepare_berry_pp] game_action {"species":"blastoise","move":"blizzard","backup_move":"surf","pace":"west"} => Route8 (45, 12) west
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 to_route16_wall: [run] route to Route16 (33, 14) west
@@ -5020,7 +5020,7 @@ item meteorite at least 1
 no repeat
 == sevii_story/plans/04-three-island-bikers.plan.json
 frlg 04-three-island-bikers from ThreeIsland_Harbor (8, 5) south: 1 game_action, 1 route, 2 step, 1 scene, 1 answer, 1 train
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 below_bikers: [run] route to ThreeIsland (8, 28) north
 onto_boss_intro: step north => ThreeIsland (8, 27) north
 boss_intro_scene: scene
@@ -5081,7 +5081,7 @@ item tri-pass at least 1
 no repeat
 == sevii_story/plans/08-mt-ember-rockets.plan.json
 frlg 08-mt-ember-rockets from OneIsland_PokemonCenter_1F (15, 7) north: 4 game_action, 10 route, 1 step, 3 scene, 2 talk, 2 battle
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
 repel: [use_item] game_action {"item":"super-repel","if_held":true}
 surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
@@ -5157,7 +5157,7 @@ position FourIsland_Harbor (8, 5) south
 no repeat
 == sevii_story/plans/12-icefall-hm07.plan.json
 frlg 12-icefall-hm07 from FourIsland_Harbor (8, 5) south: 8 game_action, 6 route, 1 scene
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 onto_four_island: [run] route to FourIsland (10, 28) north
 rival_scene: scene => FourIsland (9, 28) east
 to_east_shore: [run] route to FourIsland (39, 23) north
@@ -5186,7 +5186,7 @@ blastoise knows waterfall
 no repeat
 == sevii_story/plans/14-icefall-lorelei.plan.json
 frlg 14-icefall-lorelei from FourIsland_IcefallCave_1F (13, 16) west: 5 game_action, 4 route, 1 step, 1 train
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 slide_to_west_wall: [run] route to FourIsland_IcefallCave_1F (2, 17) west
@@ -5214,7 +5214,7 @@ position SixIsland_Harbor (8, 5) south
 no repeat
 == sevii_story/plans/15b-water-path.plan.json
 frlg 15b-water-path from SixIsland_Harbor (8, 5) south: 3 game_action, 1 route
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 to_water_path_end: [run] route to SixIsland_WaterPath (3, 91) west fighting trainers
@@ -5224,7 +5224,7 @@ position SixIsland_WaterPath (3, 91) west
 no repeat
 == sevii_story/plans/15c-ruin-valley-door.plan.json
 frlg 15c-ruin-valley-door from SixIsland_WaterPath (3, 91) west: 4 game_action, 8 route
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 to_ruin_valley_east_wall: [run] route to SixIsland_RuinValley (37, 11) west fighting trainers
@@ -5263,7 +5263,7 @@ position FiveIsland_PokemonCenter_1F (7, 4) north
 no repeat
 == sevii_story/plans/16b-meadow-warehouse-door.plan.json
 frlg 16b-meadow-warehouse-door from FiveIsland_PokemonCenter_1F (7, 4) north: 4 game_action, 2 route, 1 talk
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 below_warehouse_door: [run] route to FiveIsland_Meadow (12, 22) north fighting trainers
@@ -5350,7 +5350,7 @@ position CeruleanCave_1F (33, 21) north
 no repeat
 == sevii_story/plans/18b-mewtwo-front.plan.json
 frlg 18b-mewtwo-front from CeruleanCave_1F (33, 21) north: 7 game_action, 4 route
-lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
 super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
 onto_1f_bank: [run] route to CeruleanCave_1F (36, 13) north
