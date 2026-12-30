@@ -7,12 +7,14 @@ on:
       - "daemon/**"
       - "protocol/**"
       - "third_party/Arduino-Source"
+      - "dev/ci/install_opencv_macos.sh"
       - ".github/workflows/daemon.yml"
   pull_request:
     paths:
       - "daemon/**"
       - "protocol/**"
       - "third_party/Arduino-Source"
+      - "dev/ci/install_opencv_macos.sh"
       - ".github/workflows/daemon.yml"
   workflow_dispatch:
 
@@ -44,25 +46,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libopencv-dev ninja-build
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
-        # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
-        # Its bottle runs only with the libraries it was built against (dyld:
-        # Library not loaded, or Symbol not found, at test time). The runner
-        # image's Homebrew does not auto-update, so brew update first. Homebrew may
-        # have moved a library on without rebuilding the bottle, and the installed
-        # receipt does not show it, so load every part of OpenCV: if one fails,
-        # build opencv@4 here, against the versions installed.
-        run: |
-          brew update --quiet
-          brew install opencv@4 ninja
-          prefix=$(brew --prefix opencv@4)
-          loads() {
-            python3 -c 'import ctypes, sys; [ctypes.CDLL(part) for part in sys.argv[1:]]' "$prefix"/lib/libopencv_*.dylib
-          }
-          if ! loads; then
-            brew reinstall --build-from-source opencv@4
-            loads
-          fi
-          echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
+        run: sh dev/ci/install_opencv_macos.sh
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'
         shell: bash
