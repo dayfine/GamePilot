@@ -24,8 +24,10 @@ let cave =
     "cave-party-list";
     "gible-pack-dark-passage";
     "none-boulders";
-    "none-hut-door";
   ]
+
+(* In the cave, with a lit hut over the top of the picture. *)
+let lit_overhead = [ "none-hut-door" ]
 
 (* As blue underfoot as the cave, but with grass in view. *)
 let shaded_gravel =
@@ -50,10 +52,19 @@ let mixed =
     "none-station-hall";
   ]
 
-(* No cave: a river's and a wall's shade with next to no grass in view, and a
-   prompt over a station's floor, which is no overworld. *)
-let misread_as_cave =
-  [ "none-river"; "station-doorstep-in-shade"; "station-counter-prompt" ]
+(* As blue underfoot as the cave, with next to no grass in view, but light
+   overhead: a river's and a rock's shade in the open, and a prompt over a
+   station's floor. *)
+let open_shade =
+  [
+    "none-river";
+    "station-doorstep-in-shade";
+    "station-counter-prompt";
+    "rock-in-shade-by-river";
+    "rock-in-shade-beam-and-arven";
+    "rock-half-in-shade";
+    "rock-in-shade-penny-near";
+  ]
 
 (* A pale boulder's face, with dark cracks, fills the ground round the feet. *)
 let rock_face =
@@ -82,12 +93,17 @@ let river_bed =
 
 let expected =
   let all floor = List.map (fun name -> (name, floor)) in
-  all (Some Grass) grass
-  @ all (Some Cave_stone) (cave @ misread_as_cave)
-  @ all None (shaded_gravel @ mixed @ rock_face @ river_bed)
+  all (Some Grass) grass @ all (Some Cave_stone) cave
+  @ all None
+      (lit_overhead @ shaded_gravel @ open_shade @ mixed @ rock_face @ river_bed)
 
 (* On grass, but in deep shade or with other ground beside it. *)
-let partly_grass = [ "none-grass-before-cave-mouth"; "girafarig-shade-alert" ]
+let partly_grass =
+  [
+    "none-grass-before-cave-mouth";
+    "girafarig-shade-alert";
+    "rock-in-shade-penny-near";
+  ]
 
 (* The shoes are on the last of the grass, below the probe's box; the gravel
    ahead fills it. *)
@@ -199,13 +215,16 @@ let print_headroom label pictures =
     "floor-underfoot, %s: grass leads by %.2f at least on grass (0.40 needed) \
      and by %.2f at most in the cave (-0.40 needed); of the view %.3f is grass \
      at most in the cave (under 0.030 needed) and %.3f at least on shaded \
-     gravel\n\
+     gravel; of the top of the picture %.3f is near black at least in the cave \
+     (0.450 needed) and %.3f at most in open shade\n\
      %!"
     label
     (least (values grass lead))
     (most (values cave lead))
     (most (values cave grass_in_view))
     (least (values shaded_gravel grass_in_view))
+    (least (values cave dark_overhead))
+    (most (values open_shade dark_overhead))
 
 let print_rock_headroom label pictures =
   let shares names =
@@ -256,6 +275,8 @@ let () =
            >::: List.map (test_never_answers true rock_face) shifted;
            "shifted grass is no cave"
            >::: List.map (test_never_the_other grass Cave_stone) shifted;
+           "shifted shade in the open is no cave"
+           >::: List.map (test_never_the_other open_shade Cave_stone) shifted;
            "shifted shaded gravel is no cave"
            >::: List.map (test_never_the_other shaded_gravel Cave_stone) shifted;
            "shifted cave is no grass"

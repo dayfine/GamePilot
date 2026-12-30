@@ -13,8 +13,14 @@ let feet : Switch.Native_box.t = { x = 480; y = 670; w = 960; h = 334 }
 let view : Switch.Native_box.t =
   { x = 0; y = 0; w = Switch.Native_box.frame_width; h = 670 }
 
+(* The top of the picture, where the cave's roof and walls are near black. *)
+let overhead : Switch.Native_box.t =
+  { x = 0; y = 0; w = Switch.Native_box.frame_width; h = 180 }
+
+let near_black = Switch.Find_probe.filter { min = 0xff000000; max = 0xffffff37 }
 let feet_id = "sv.floor_underfoot.feet"
 let view_id = "sv.floor_underfoot.view"
+let overhead_id = "sv.floor_underfoot.overhead"
 
 let probe ~picture id box filters =
   Switch.Find_probe.probe ~picture ~id box
@@ -28,6 +34,7 @@ let round_the_feet =
 let probes ~picture =
   probe ~picture feet_id feet round_the_feet
   @ probe ~picture view_id view [ grass ]
+  @ probe ~picture overhead_id overhead [ near_black ]
 
 let share m id (box : Switch.Native_box.t) filter =
   match Effects.probe m id with
@@ -39,6 +46,7 @@ let share m id (box : Switch.Native_box.t) filter =
   | _ -> None
 
 let grass_in_view m = share m view_id view 0
+let dark_overhead m = share m overhead_id overhead 0
 
 let lead m =
   match (share m feet_id feet 0, share m feet_id feet 1) with
@@ -71,11 +79,16 @@ let on_grass m =
 
 let least_lead = 0.4
 let most_grass_in_cave = 0.03
+let least_dark_overhead = 0.45
+
+let in_cave m =
+  match (grass_in_view m, dark_overhead m) with
+  | Some grass, Some dark ->
+      grass < most_grass_in_cave && dark >= least_dark_overhead
+  | _ -> false
 
 let read m =
-  match (lead m, grass_in_view m) with
-  | Some lead, Some _ when lead >= least_lead -> Some Grass
-  | Some lead, Some view when lead <= -.least_lead && view < most_grass_in_cave
-    ->
-      Some Cave_stone
-  | _ -> None
+  Option.bind (lead m) (fun lead ->
+      if lead >= least_lead then Some Grass
+      else if lead <= -.least_lead && in_cave m then Some Cave_stone
+      else None)
