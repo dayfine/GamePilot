@@ -1,6 +1,13 @@
 type sight = { landmark : string; left : float; right : float }
 type walls = { on_left : float option; on_right : float option }
 
+type near = {
+  at_ms : float;
+  camera : float;
+  ways : Sv_ground_shape.Ways_ahead.way list;
+  grass : float;
+}
+
 type t = {
   at_ms : float;
   camera : float;
@@ -8,6 +15,7 @@ type t = {
   sights : sight list;
   walls : walls;
   riverbed : float option;
+  near : near option;
 }
 
 let sight_of t landmark =

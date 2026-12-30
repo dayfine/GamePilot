@@ -85,6 +85,21 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
 
 (tests
- (names test_legs_walked test_leg_lead)
- (modules test_legs_walked test_leg_lead made_up_legs)
- (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
+ (names test_legs_walked test_leg_lead test_slow_lean test_wall_beside)
+ (modules
+  test_legs_walked
+  test_leg_lead
+  test_slow_lean
+  test_wall_beside
+  made_up_legs)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_ground_shape
+  gamepilot.sv_rules
+  gamepilot.sv_ways))
+
+(test
+ (name test_round_rock)
+ (modules test_round_rock)
+ (libraries ounit2 matchers gamepilot.sv_ground_shape gamepilot.sv_ways))

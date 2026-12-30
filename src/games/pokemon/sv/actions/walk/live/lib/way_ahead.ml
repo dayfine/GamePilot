@@ -87,6 +87,7 @@ let read t (m : Effects.measurements) =
         walls =
           { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
         riverbed = beyond Beyond_grass.riverbed;
+        near = None;
       }
 
 (* A battle's screen shows no way, though the sticks still run. *)
