@@ -127,6 +127,7 @@ let minimap_overlaps =
          (area_zero_without_minimap
          @ [
              "girafarig-by-arven";
+             "masquerain-beside-companion";
              "none-nemona-far-sun";
              "none-nemona-near-shoes";
              "none-penny-far-sun";

@@ -1,7 +1,7 @@
 (* Sv_readers.Standout_lawn over real frames of Area Zero's open ground:
-   console A's runs of 2026-12-22 to 26, with wild Pokémon in shade and sun, or
+   console A's runs of 2026-12-22 to 29, with wild Pokémon in shade and sun, or
    with companions, trees, flowers, sparkles, water, station walls or the
-   player's own Pokémon; and seven of the hand drives of 2026-12-14 (640 wide,
+   player's own Pokémon; and some of the hand drives of 2026-12-14 (640 wide,
    enlarged) with companions on sunlit grass. What it misses in them is listed
    too, and counted in a printed line. Each frame also comes with its colours
    shifted nine ways as another capture card might show them; in the shade a
@@ -87,6 +87,8 @@ let expected =
     ("raichu-far-shade", [ (Standout.Warm, (531., 542.)) ]);
     ("golduck-cut-off-and-arven-vest", []);
     ("none-station-hall", []);
+    (* The grey of her hood is violet enough, with her red hair on it. *)
+    ("none-pennys-hood-in-station", []);
     (* Of a yellow close to the walls'. *)
     ("girafarig-shade-near", [ (Standout.Warm, (1113., 285.)) ]);
     ("girafarig-shade-right", [ (Standout.Warm, (1640., 168.)) ]);
@@ -186,12 +188,12 @@ let expected =
         (Standout.Violet, (1653., 191.));
       ] );
     ("sparkles-and-girafarig", []);
-    (* The player's hair in the sun, and companions' faces and arms. *)
+    (* The player's hair in the sun, and companions' faces. *)
     ("players-hair-and-venomoth-far", []);
     ("players-hair-and-masquerain-far", []);
     ("nemona-and-golduck-far", []);
     ("arven-and-golduck-far", []);
-    (* Orange as skin with no grass behind it, and violet with red as the
+    (* Orange as skin with little grass behind it, and violet with red as the
        player's pack. *)
     ( "farigiraf-before-rock",
       [
@@ -214,9 +216,11 @@ let missed =
   [
     ("arven-and-golduck-far", "Golduck, far", 1);
     ("braviary-by-fence", "Braviary", 4);
+    ("braviary-flying-off", "a flier, cut off by the edge", 1);
     ("buizel-on-gravel", "Buizel, at the edge", 2);
     ("corviknight-wings", "Corviknight, in the air", 1);
-    ("farigiraf-on-a-ridge", "Girafarig, far", 2);
+    ("farigiraf-before-rock", "Girafarig, cut off by the edge", 1);
+    ("farigiraf-on-a-ridge", "Girafarig, far", 3);
     ("flamigo-shade", "Golduck, its tail makes it too thin", 1);
     ("flamigo-shade-far", "the same Golduck", 1);
     ("girafarig-at-players-arm", "Girafarig, beside the pack", 1);
@@ -354,10 +358,10 @@ let the_players_hair_is_no_pokemon _ =
 
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 819. *)
-let min_shifted_right = 469
+(* Of 828. *)
+let min_shifted_right = 480
 
-(* Of the 234 shifted frames of the pictures without a Pokémon. *)
+(* Of the 243 shifted frames of the pictures without a Pokémon. *)
 let max_shifted_false = 69
 
 let shifted_floor _ =
