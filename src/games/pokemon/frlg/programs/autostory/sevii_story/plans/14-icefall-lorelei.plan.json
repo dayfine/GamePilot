@@ -38,38 +38,8 @@
     },
     "events": [
       {
-        "id": "sweeper_first",
-        "kind": "game_action",
-        "action": "party_swap",
-        "args": {
-          "species": "blastoise",
-          "role": "sweeper",
-          "target_slot": 1
-        },
-        "why": "The sweeper leads: the repel goes by the lead's level, and the Grunt's battle opens on it."
-      },
-      {
-        "id": "max_repel",
-        "kind": "game_action",
-        "action": "use_item",
-        "args": {
-          "item": "max-repel",
-          "if_held": true
-        },
-        "skip_if": [
-          "bag_has_item:super-repel:1"
-        ],
-        "why": "A Max Repel when no Super Repel is held: no wild battles on the Entrance's water or in the Back. If 12's still lingers, the game keeps this one and says so."
-      },
-      {
-        "id": "super_repel",
-        "kind": "game_action",
-        "action": "use_item",
-        "args": {
-          "item": "super-repel",
-          "if_held": true
-        },
-        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+        "fragment": "lead_with_sweeper_under_repel",
+        "args": {}
       },
       {
         "id": "slide_to_west_wall",
