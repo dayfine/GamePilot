@@ -104,6 +104,12 @@ type hazard_kind =
 type hazard = { id : string; what : hazard_kind; points : vec list }
 (** A hazard of the plane file. *)
 
+(** What a point of the ground is. *)
+type surface =
+  | Open  (** run on *)
+  | Solid  (** slid along, whichever way its side faces *)
+  | Over_an_edge  (** fallen from *)
+
 type t = {
   mutable t_ms : float;
   mutable player : vec;
@@ -119,6 +125,7 @@ type t = {
   speed : float;
   things : thing list;
   hazards : hazard list;
+  surface : vec -> surface;
   rng : Random.State.t;
 }
 (** The overworld at a moment. *)
@@ -128,11 +135,13 @@ val make :
   ?tilt:float ->
   ?rng:Random.State.t ->
   ?hazards:hazard list ->
+  ?surface:(vec -> surface) ->
   thing list ->
   t
 (** The player at the plane's origin among these things, the camera looking
     along y and [tilt] down (24 degrees, as on most walks, if not given). The
-    things are the world's own from here on: they move. *)
+    ground is open but for the hazards, unless told. The things are the world's
+    own from here on: they move. *)
 
 val still : float
 (** A stick this small does not move the player. *)
