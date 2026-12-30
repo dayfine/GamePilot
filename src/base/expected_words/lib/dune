@@ -1,0 +1,4 @@
+(library
+ (name expected_words)
+ (public_name gamepilot.expected_words)
+ (libraries gamepilot.strings))
