@@ -1,5 +1,12 @@
 type point = float * float
-type segment = { a : point; b : point; from : float; len : float }
+
+type segment = {
+  a : point;
+  b : point;
+  from : float;
+  len : float;
+  heading : float;
+}
 
 type t = {
   points : point array;  (** at least one *)
@@ -32,7 +39,7 @@ let rec chain from = function
   | [] -> []
   | (a, b) :: rest ->
       let len = gap a b in
-      { a; b; from; len } :: chain (from +. len) rest
+      { a; b; from; len; heading = bearing a b } :: chain (from +. len) rest
 
 let parts_of ?(heading = 0.) points =
   let x, y = points.(0) and dx, dy = dir heading in
@@ -80,7 +87,7 @@ let against ~first ~last s (px, py) =
     {
       along = s.from +. on;
       across = side *. Float.hypot cx cy;
-      heading = bearing s.a s.b;
+      heading = s.heading;
     } )
 
 let place t p =
@@ -100,6 +107,6 @@ let point_at t along =
     if along <= s.from +. s.len || i = n - 1 then s else find (i + 1)
   in
   let s = find 0 in
-  let ax, ay = s.a and dx, dy = dir (bearing s.a s.b) in
+  let ax, ay = s.a and dx, dy = dir s.heading in
   let k = along -. s.from in
   (ax +. (k *. dx), ay +. (k *. dy))
