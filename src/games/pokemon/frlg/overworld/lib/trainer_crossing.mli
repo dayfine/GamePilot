@@ -18,7 +18,9 @@ type sighting =
 
 (** What counting a piece from the screen found. *)
 type piece_end =
-  | Whole  (** All its tiles walked, or no clear count. *)
+  | Whole
+      (** All its tiles walked, or no clear count: of an open piece only when no
+          wild battle was fled since its hold. *)
   | Held_again
       (** Someone stood in the way: its last tiles were held again, to be
           watched and counted in turn. *)
@@ -35,7 +37,8 @@ type game_steps = {
           tiles are left to [count_piece]. *)
   count_piece : unit -> (piece_end, Pokemon_engine.Failure.cause) result;
       (** Counts the last [seen] piece's tiles, no text on the screen
-          ({!Walked_tiles.count_hold}). *)
+          ({!Walked_tiles.count_hold}, a battle [flee] ran from since the hold
+          its [late_battle]). *)
   await_trainer : watch_ms:int -> sighting;
       (** Watches for [watch_ms] for what a trainer's sight sets off. *)
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
