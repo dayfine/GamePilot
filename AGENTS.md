@@ -190,9 +190,9 @@ the user to spot check.
 - **Tier 0 PRs skip qc-structural** (CI is still required):
   1. **Docs-only** (every file `.md` or under `docs/`, excluding `docs/design/` and `gate/policy`
      files). A PR of prose only (every file a `.md` added or changed in place, outside
-     `docs/guide/` and `.agents/`) needs only the `review-tools` check: no build reads such a
-     file's text (user, 2026-11-25). A guide page waits for the builds (`gamepilot guide --check`),
-     an agent's rules for Harness Check, and a deleted or renamed page for the builds (the
+     `docs/guide/`) needs only the `review-tools` check, and Harness Check when a file is under
+     `.agents/`: no build reads such a file's text (user, 2026-11-25 and 2026-12-29). A guide page
+     waits for the builds (`gamepilot guide --check`), and so does a deleted or renamed page (the
      registry's docs must exist).
   2. **`.ml` comment-only** (every file modified `.ml`, `<= 20` files, `<= 400` changed lines,
      verified identical outside comments by `dev/lint/lib/comment_only.ml` via

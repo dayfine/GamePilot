@@ -67,42 +67,10 @@ pre-1.0 iteration.
 
 ### `.github/release.yml` categories
 
-Aligns with existing labels (`game:frlg`, `game:bdsp`, `game:plza`, `game:sv`, `game:swsh`, `bug`,
-`documentation`, `rule-audit`) plus three lightweight area labels (`area:ui`, `area:daemon`,
-`area:engine`):
-
-```yaml
-changelog:
-  exclude:
-    labels:
-      - rule-audit
-  categories:
-    - title: Games
-      labels:
-        - "game:frlg"
-        - "game:bdsp"
-        - "game:plza"
-        - "game:sv"
-        - "game:swsh"
-    - title: Hub UI
-      labels:
-        - "area:ui"
-    - title: Daemon
-      labels:
-        - "area:daemon"
-    - title: Engine & CLI
-      labels:
-        - "area:engine"
-    - title: Bug Fixes
-      labels:
-        - bug
-    - title: Documentation
-      labels:
-        - documentation
-    - title: Other Changes
-      labels:
-        - "*"
-```
+[`.github/release.yml`](/.github/release.yml) groups by the existing labels (one `game:<game>`
+per game, `bug`, `documentation`; `rule-audit` is left out) plus three lightweight area labels
+(`area:ui`, `area:daemon`, `area:engine`). It is the only list of the game labels: the PR label
+gate (`dev/review/pr_labels.py`) reads it, so a new game adds one line there.
 
 Prereleases (`nightly-*`, `v*-rc.*`) publish immediately with auto-generated notes; stable `v0.x.y`
 releases are created with `--draft` so the maintainer can prepend 2–3 highlight bullets before

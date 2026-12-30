@@ -78,7 +78,11 @@ check "a prose PR with review-tools red fails" fail \
 check "a guide page still waits for the builds" pending \
     "$(pr '{"path": "docs/guide/a.md"}' "$(named review-tools "$green"), $(named build "$running")" "" | column 2)"
 check "an agent's rules wait for Harness Check" pending \
-    "$(pr '{"path": ".agents/agents/qc-structural.md"}' "$(named review-tools "$green"), $(named harness-check "$running")" "" | column 2)"
+    "$(pr '{"path": ".agents/agents/qc-structural.md"}' "$(named review-tools "$green"), $(named check-harness "$running")" "" | column 2)"
+check "an agent's rules do not wait for the builds" pass \
+    "$(pr '{"path": ".agents/agents/qc-structural.md"}' "$(named review-tools "$green"), $(named check-harness "$green"), $(named build "$running")" "" | column 2)"
+check "an agent's rules wait for all until Harness Check is there" pending \
+    "$(pr '{"path": ".agents/agents/qc-structural.md"}' "$(named review-tools "$green"), $(named build "$running")" "" | column 2)"
 check "a deleted page waits for the builds" pending \
     "$(pr '{"path": "docs/programs/a.md", "changeType": "DELETED"}' "$(named review-tools "$green"), $(named build "$running")" "" | column 2)"
 check "a renamed page waits for the builds" pending \

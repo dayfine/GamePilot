@@ -310,9 +310,8 @@ Add closed-loop corrections only where that drifts.
   the game already has five open PRs (drafts count). At five, merge, finish or close one first.
   Set the scope label at creation (`gh pr create --repo dayfine/GamePilot --draft --label game:sv`)
   and keep the labels current:
-  - exactly one scope label: `game:<game>` (`game:frlg`, `game:bdsp`, `game:sv`, `game:plza`,
-    `game:swsh`) for game code, plans or maps, or `core` for the engine, base, core and tooling
-    (no single game; no cap).
+  - exactly one scope label: `game:<game>` (one of those `.github/release.yml` lists) for game code,
+    plans or maps, or `core` for the engine, base, core and tooling (no single game; no cap).
   - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
     change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
     the user has answered.

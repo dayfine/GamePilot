@@ -27,15 +27,18 @@ let whole box px =
   && px /. (w *. h) >= least_solid
   && Standout_place.possible box
 
-let body pieces =
+let body ~reds pieces =
   let px = pixels_of_all pieces in
   match pieces with
   | [] -> None
   | first :: rest ->
       let box = box_around first rest in
-      if whole box px then Some box else None
+      if whole box px && not (Player_parts.is_pack ~reds box) then Some box
+      else None
 
-let seen blobs = light_violets blobs |> List.filter_map body
+let seen blobs =
+  let reds = List.filter Standout_colours.(among [ Red; Pink ]) blobs in
+  light_violets blobs |> List.filter_map (body ~reds)
 
 (* Nothing is measured round it. *)
 let sighting b : Overworld_pokemon.sighting =

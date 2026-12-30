@@ -47,6 +47,11 @@ class TestLintDocLinks(unittest.TestCase):
                          ["docs/a.md:3: ../src/plan.ml#L1: "
                           "write it from the repo root: /src/plan.ml"])
 
+    def test_a_link_out_of_the_repo_fails(self):
+        for link in ("../..", "/.."):
+            self.assertEqual(self._problems(f"[it]({link})"),
+                             [f"docs/a.md:3: {link}: leads outside the repo"])
+
     def test_every_form_of_link_is_checked(self):
         for link, line in (("[a wrapped\ntext](gone.md)", 4), ('[a](gone.md "A title")', 3),
                            ("[a]: gone.md", 3), ("[see [x]](gone.md)", 3),

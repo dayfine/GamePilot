@@ -6,8 +6,8 @@ deletions, commentOnly, codeRenameOnly}` object per line (pr_gate_status.sh page
 `--json files` stops at 100); it replaces any `files` on stdin.
 
 CI is pass / fail / pending / none, over the checks at the PR's tip; for a PR of prose only (every
-file a .md added or modified outside docs/guide/ and .agents/), over the review-tools check alone
-when it ran. STRUCT is the qc-structural verdict at the tip: ok (APPROVED), rework (NEEDS_REWORK),
+file a .md added or modified outside docs/guide/), over the review-tools check alone, and over
+check-harness too when a file is under .agents/, when they ran. STRUCT is the qc-structural verdict at the tip: ok (APPROVED), rework (NEEDS_REWORK),
 stale(<sha>) when the latest verdict was given at an older commit, none, or skip for a Tier 0 PR
 (docs-only, unless it has a design doc marked codeRenameOnly; .ml comment-only within <= 20 files /
 <= 400 lines; or waiver-shrink-only).
@@ -240,9 +240,13 @@ def check_state(check):
 # text of no .md outside docs/guide/ (user, 2026-11-25).
 PROSE_CHECK = "review-tools"
 
-# Prose that other checks read: `gamepilot guide --check` reads docs/guide/, and Harness Check
-# reads .agents/ (an agent's standing-rules block).
-READ_BY_CHECKS = ("docs/guide/", ".agents/")
+# Harness Check's job reads .agents/ (an agent's standing-rules block), so prose there needs it too;
+# the builds do not read it (user, 2026-12-29).
+HARNESS_PROSE = ".agents/"
+HARNESS_CHECK = "check-harness"
+
+# Prose the builds read: `gamepilot guide --check`.
+READ_BY_BUILDS = "docs/guide/"
 
 # The OCaml tests check that every registered program's doc page exists, so a .md the PR deletes
 # or renames waits for the builds.
@@ -250,15 +254,21 @@ MOVED_PROSE = {"DELETED", "RENAMED"}
 
 
 def prose(f):
-    """A .md added or changed in place, whose text no build or harness check reads."""
+    """A .md added or changed in place, whose text no build reads."""
     path = f["path"]
-    return (path.endswith(".md") and not path.startswith(READ_BY_CHECKS)
+    return (path.endswith(".md") and not path.startswith(READ_BY_BUILDS)
             and f.get("changeType", "MODIFIED") not in MOVED_PROSE)
 
 
 def prose_only(files):
-    """Every file prose ({!prose}): the PR needs only the review-tools check."""
+    """Every file prose ({!prose}): the PR needs only the checks of {!prose_checks}."""
     return bool(files) and all(prose(f) for f in files)
+
+
+def prose_checks(files):
+    """The checks a PR of these prose files needs."""
+    harness = any(f["path"].startswith(HARNESS_PROSE) for f in files)
+    return {PROSE_CHECK, HARNESS_CHECK} if harness else {PROSE_CHECK}
 
 
 def check_name(check):
@@ -281,9 +291,10 @@ def latest_checks(checks):
 
 def ci_state(pr):
     checks = latest_checks(pr.get("statusCheckRollup") or [])
-    prose = [c for c in checks if check_name(c) == PROSE_CHECK]
-    if prose and prose_only(pr.get("files") or []):
-        checks = prose
+    files = pr.get("files") or []
+    needed = prose_checks(files)
+    if prose_only(files) and needed <= {check_name(c) for c in checks}:
+        checks = [c for c in checks if check_name(c) in needed]
     states = {check_state(c) for c in checks}
     for state in ("fail", "pending", "pass"):
         if state in states:

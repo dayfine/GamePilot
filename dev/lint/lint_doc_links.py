@@ -62,6 +62,8 @@ def link_problem(root, doc, text, link):
     if not target.exists():
         return "no such file"
     if ".." in path.split("/"):
+        if not target.resolve().is_relative_to(root.resolve()):
+            return "leads outside the repo"
         from_root = target.resolve().relative_to(root.resolve()).as_posix()
         return f"write it from the repo root: /{from_root}"
     name = CODE_NAME.fullmatch(text)
