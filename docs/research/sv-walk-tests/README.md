@@ -15,7 +15,7 @@ on a console.
 |---|---|---|
 | Entrance to Station 1 | 13:30-15:40 | `99.92-entrance-to-station-1-maps` |
 | Station 1 to 2 | 19:30-21:20 | `99.97-area-zero-station-1-to-2` |
-| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-6 |
+| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-7 |
 | Station 3 to the cavern | 35:50-36:26 | `20.10-station-3-to-cavern` |
 | Cavern to Station 4 | 37:59-39:52 | `20.11-cavern-to-station-4` |
 
@@ -54,6 +54,7 @@ been: elsewhere its outcome is unknown.
 | 4 | the wall rule led too far right | the `wall-*` stills in `beyond-grass` |
 | 5 | a shaded rock was taken for bare ground | the `boulder-face*` stills in `floor-underfoot` |
 | 6 | pinned in a pocket between a boulder and the wall | `test_turn_from_wall` and `test_planned_turn`, on made-up readings; the pocket itself only in the picture simulation |
+| 7 | ran into a boulder at the wall after a battle, took its shaded face for the riverbed, and followed the later legs in the wrong place | none |
 
 ## Not covered
 
