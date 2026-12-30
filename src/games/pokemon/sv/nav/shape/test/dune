@@ -4,8 +4,18 @@
  (libraries gamepilot.sv_ground_shape))
 
 (tests
- (names test_camera_move test_linear_equations)
- (modules test_camera_move test_linear_equations)
+ (names
+  test_camera_move
+  test_ways_ahead
+  test_linear_equations
+  test_shared_rise
+  test_last_second)
+ (modules
+  test_camera_move
+  test_ways_ahead
+  test_linear_equations
+  test_shared_rise
+  test_last_second)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers made_up_scene gamepilot.sv_ground_shape))
