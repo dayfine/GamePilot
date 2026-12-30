@@ -61,7 +61,7 @@ let bad_plans () =
           let plan_error =
             match p.rules with
             | Plza_story | Pokemon_home | Plza_gifts -> plza_plan_error
-            | Switch_delete_save -> (
+            | Switch_delete_save | Octopath0 -> (
                 fun file ->
                   match Repo_io.Json_file.read file with
                   | Ok _ -> None

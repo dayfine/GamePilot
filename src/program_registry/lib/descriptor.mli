@@ -51,6 +51,7 @@ type rules =
       (** BDSP AutoStory's plans, over the Pokémon grid rules (Pokemon_engine)
           for game bdsp. Walked on BDSP's maps in tests (Bdsp_overworld); no
           console runner yet. *)
+  | Octopath0  (** Octopath Traveler 0's programs: no plans or runner yet. *)
 
 (** Shared program grouping across games, shown by [gamepilot programs] and
     recorded in [run.json]. *)

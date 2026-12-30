@@ -193,20 +193,20 @@ let swsh =
       Ctl_script.game_readers ~game:"swsh" Swsh_ctl_readers.Ctl_readers.all;
   }
 
-let bdsp_underground =
-  switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
-    ~run_series:Bdsp_underground_series.Underground_runs.run_series ()
+let bdsp run_series =
+  switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title ~run_series ()
 
-let bdsp_static_rng =
-  switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
-    ~run_series:Bdsp_static_rng_series.Static_rng_runs.run_series ()
+let bdsp_underground = bdsp Bdsp_underground_series.Underground_runs.run_series
+let bdsp_static_rng = bdsp Bdsp_static_rng_series.Static_rng_runs.run_series
 
 let bdsp_battle_catch =
-  switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
-    ~run_series:Bdsp_battle_catch_series.Battle_catch_runs.run_series ()
+  bdsp Bdsp_battle_catch_series.Battle_catch_runs.run_series
 
-(* BDSP AutoStory's plans are Pokémon grid plans for bdsp; nothing runs them
-   on the console yet, so a run stops before the console moves. *)
+(* The run of a program nothing can run on the console yet: refused. *)
+let no_runner why ~program:_ ~options:_ ~viewport:_ _ _ =
+  Error (why ^ " Nothing was pressed.")
+
+(* BDSP AutoStory's plans are Pokémon grid plans for bdsp. *)
 let bdsp_story_title ~plan_dir id =
   let path = Filename.concat plan_dir (id ^ ".plan.json") in
   Result.map
@@ -215,24 +215,26 @@ let bdsp_story_title ~plan_dir id =
     (Pokemon_engine.Plan_decode.load path)
 
 let bdsp_story_commands _ ~args:_ =
-  String.concat "\n"
-    [
-      "# no console runner yet: the plans' walks, planned on BDSP's maps";
-      "cd src && opam exec -- dune build \
-       @games/pokemon/bdsp/overworld/test/runtest";
-    ]
+  "# no console runner yet: the plans' walks, planned on BDSP's maps\n"
+  ^ "cd src && opam exec -- dune build \
+     @games/pokemon/bdsp/overworld/test/runtest"
 
 let bdsp_story =
   let family =
     switch_only_family ~game:"BDSP" ~load_title:bdsp_story_title
-      ~run_series:(fun ~program:_ ~options:_ ~viewport:_ _ _ ->
-        Error
-          "bdsp.autostory cannot run yet: GamePilot has no BDSP story runner \
-           to drive its walks, scenes and actions (its plans are only planned \
-           on BDSP's maps, in tests). Nothing was pressed.")
+      ~run_series:
+        (no_runner
+           "bdsp.autostory cannot run yet: GamePilot has no BDSP story runner \
+            to drive its walks, scenes and actions (its plans are only planned \
+            on BDSP's maps, in tests).")
       ()
   in
   { family with guide = { family.guide with commands = bdsp_story_commands } }
+
+let octopath0 =
+  switch_only_family ~game:"Octopath 0"
+    ~load_title:Octopath0_money_farm_series.Money_farm_runs.load_title
+    ~run_series:Octopath0_money_farm_series.Money_farm_runs.run_series ()
 
 let all =
   [
@@ -250,6 +252,7 @@ let all =
     bdsp_static_rng;
     bdsp_battle_catch;
     bdsp_story;
+    octopath0;
   ]
 
 let of_rules = function
@@ -267,6 +270,7 @@ let of_rules = function
   | R.Bdsp_static_rng -> bdsp_static_rng
   | R.Bdsp_battle_catch -> bdsp_battle_catch
   | R.Bdsp_story -> bdsp_story
+  | R.Octopath0 -> octopath0
 
 let of_program (p : R.t option) =
   of_rules (match p with Some p -> p.rules | None -> R.Pokemon_grid)

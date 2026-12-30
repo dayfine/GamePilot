@@ -1,0 +1,9 @@
+(library
+ (name octopath0_actions)
+ (public_name gamepilot.octopath0_actions)
+ (libraries
+  gamepilot.effects
+  gamepilot.octopath0_readers
+  gamepilot.repo_io
+  gamepilot.switch
+  gamepilot.wire))

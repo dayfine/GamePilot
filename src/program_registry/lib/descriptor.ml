@@ -16,6 +16,7 @@ type rules =
   | Bdsp_static_rng
   | Bdsp_battle_catch
   | Bdsp_story
+  | Octopath0
 
 type category =
   | Testing

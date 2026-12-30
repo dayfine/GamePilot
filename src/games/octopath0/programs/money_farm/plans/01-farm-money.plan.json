@@ -1,0 +1,21 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "octopath0",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "Hand-driven rounds of the farm on the console; the number of rounds comes from --options rounds=N"
+  },
+  "checkpoint": {
+    "id": "01-farm-money",
+    "title": "From the ship south of the octopus's island: take its money again and again, ending on the ship",
+    "events": [
+      {
+        "id": "farm_money",
+        "kind": "game_action",
+        "action": "farm_money",
+        "why": "Heal in the ship's menu, land, let the octopus pay, escape and walk back, until enough rounds have paid"
+      }
+    ]
+  }
+}

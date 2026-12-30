@@ -1,0 +1,12 @@
+(tests
+ (names test_money_farm test_octopus_battle)
+ (modules test_money_farm test_octopus_battle scripted_battle)
+ (libraries
+  gamepilot.octopath0_actions
+  gamepilot.octopath0_money_farm
+  gamepilot.octopath0_readers
+  matchers
+  ounit2
+  gamepilot.wire)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
