@@ -86,9 +86,13 @@ let move_from k : D.press =
   else if k / columns mod 2 = 0 then Right
   else Left
 
-(* A box screen with a Pokémon's data can read as the overworld (Pc_box). *)
+(* A box screen with a Pokémon's data can read as the overworld (Pc_box), and
+   one with the yellow Savanna wallpaper (Box 4's default) as the box chooser,
+   which only DEPOSIT opens. *)
 let on_box_screen (l : look) =
-  match l.view.screen with Box_grid | Overworld -> true | _ -> false
+  match l.view.screen with
+  | Box_grid | Overworld | Box_chooser -> true
+  | _ -> false
 
 (* From the walk's last slot to the next box's first: START to the box title
    (from a slot or the buttons alike, [HandleInput_InBox_Normal]), LEFT or
