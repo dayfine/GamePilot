@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-tour",
-    "title": "Facing a Pokemon Center's PC: every living-dex Pokemon's summary shown in turn",
+    "title": "Facing a Pokemon Center's PC: each box's page, then every living-dex Pokemon and Unown letter shown in turn",
     "events": [
       {
         "id": "tour_living_dex",
@@ -11,7 +11,7 @@
         "kind": "game_action",
         "action": "tour_living_dex",
         "args": {},
-        "why": "Opens the first Pokemon of each living-dex box and presses DOWN to the box's last; DOWN never leaves a box, so each box is opened on its own. When DOWN shows no other species, the next slot is opened from the box."
+        "why": "Shows the pages of the boxes option, then opens the first Pokemon of each box in per_slot_view and presses DOWN to the box's last; DOWN never leaves a box, so each box is opened on its own. When DOWN shows no other species, the next slot is opened from the box; the Unown letters share a name, so DOWN is trusted there."
       }
     ]
   },
@@ -20,6 +20,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts facing a Pokemon Center's PC and ends there. Moves nothing. The time limit covers full boxes, 240 Pokemon with Unown's letters, at the longest page time."
+    "notes": "Starts facing a Pokemon Center's PC and ends there. Moves nothing. The time limit covers full boxes, 243 Pokemon with Unown's letters, at the longest page time; a longer per_slot_view needs shorter pages."
   }
 }
