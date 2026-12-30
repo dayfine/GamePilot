@@ -197,7 +197,7 @@ sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c
 | 85b-store-catches | Store the Victory Road catches still in the party |
 | 85c-evolve-victory-road | Evolve the Victory Road catches (repeats, at most 1 rounds) |
 
-<!-- plans: 85a3fc00a25b -->
+<!-- plans: b54e570c64aa -->
 <!-- /generated -->
 
 ## When it stops

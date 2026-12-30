@@ -93,7 +93,7 @@ let bad_plans () =
 let plan_count () =
   match
     Repo_io.Repo_files.locate
-      "src/games/pokemon/frlg/programs/mail_glitch/plans"
+      "src/games/pokemon/frlg/programs/glitch/mail_glitch/plans"
   with
   | Some dir -> string_of_bool (plans_in dir <> [])
   | None -> "no folder"
@@ -222,19 +222,20 @@ let () =
       case "plan dir: relative, trailing slash"
         (fun () ->
           id_of
-            (R.of_plan_dir "src/games/pokemon/frlg/programs/mail_glitch/plans/"))
+            (R.of_plan_dir
+               "src/games/pokemon/frlg/programs/glitch/mail_glitch/plans/"))
         "frlg.mail_glitch";
       case "plan dir: absolute, ./ inside"
         (fun () ->
           id_of
             (R.of_plan_dir
-               "/x/GamePilot/./src/games/pokemon/frlg/programs/mail_glitch/plans"))
+               "/x/GamePilot/./src/games/pokemon/frlg/programs/glitch/mail_glitch/plans"))
         "frlg.mail_glitch";
       case "plan dir: Windows backslash separators"
         (fun () ->
           id_of
             (R.of_plan_dir
-               {|C:\GamePilot\src\games\pokemon\frlg\programs\mail_glitch\plans\|}))
+               {|C:\GamePilot\src\games\pokemon\frlg\programs\glitch\mail_glitch\plans\|}))
         "frlg.mail_glitch";
       case "plan dir: a scratch copy is no program"
         (fun () -> id_of (R.of_plan_dir "/tmp/mail_glitch/plans"))

@@ -11,14 +11,16 @@
 type t
 (** A leg being run. *)
 
-val start : Sv_rules.Route_legs.leg -> came:float -> t
-(** From where the player ran with this heading before. *)
+val start : ?seen:float -> Sv_rules.Route_legs.leg -> came:float -> t
+(** From where the player ran with this heading before. [seen]: where its
+    landmark led already ({!Seen_early}), to run to at once. One to be passed is
+    then searched for as well if it is not read again. *)
 
 val look : t -> Way_shown.t -> t
 (** After this picture, the next in time. A heading is the middle one of at
     least three readings within a second. What is beside the way counts once the
-    camera is half round to the leg's side; within 10 degrees of the camera, it
-    leads as the camera looks. A river cut off by a turned one is left out. *)
+    camera is half round to the leg's side, or to what was [seen]; within 10
+    degrees of it, it leads as the camera looks. A river cut off is left out. *)
 
 val in_vain : t -> bool
 (** Its landmark never led, and the search for it has ended: first to the side

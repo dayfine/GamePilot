@@ -35,6 +35,6 @@ let program make ~fly_slot =
     ~description:
       "Makes a spare shiny Tyrogue a Hitmontop with Rare Candies, Protein and \
        Iron."
-    ~dir:"tyrogue_evolution" ~backends:[ Mgba; Switch ]
+    ~dir:"dex/tyrogue_evolution" ~backends:[ Mgba; Switch ]
     ?options:(Some (options @ [ fly_slot ]))
     ()

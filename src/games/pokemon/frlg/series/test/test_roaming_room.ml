@@ -12,7 +12,7 @@ module Pr = Frlg_checkpoints.Party_room
 let plan_dir =
   Result.get_ok
     (Repo_io.Repo_files.require
-       "src/games/pokemon/frlg/programs/roaming_rng/plans")
+       "src/games/pokemon/frlg/programs/rng/roaming/plans")
 
 let room ?to_id from_id =
   match

@@ -136,9 +136,9 @@ let own_plans =
     assert_that limit (equal_to ~printer (Ok [ (event, Some want) ]))
   in
   [
-    hunt "roaming_rng" "01-roaming-rng" "roaming_rng" 18900;
-    hunt "egg_rng" "02-egg-held" "egg_held" 20700;
-    hunt "egg_rng" "03-egg-pickup" "egg_pickup" 29500;
+    hunt "rng/roaming" "01-roaming-rng" "roaming_rng" 18900;
+    hunt "rng/egg" "02-egg-held" "egg_held" 20700;
+    hunt "rng/egg" "03-egg-pickup" "egg_pickup" 29500;
   ]
 
 (* Held phases as slow as the console has been, by their resets: one that

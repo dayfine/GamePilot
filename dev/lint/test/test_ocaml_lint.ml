@@ -789,7 +789,7 @@ let () =
     ~expect:[ "true"; "true"; "true"; "false"; "false" ]
     (List.map string_of_bool
        [
-         Direct_io.in_scope "src/games/pokemon/frlg/programs/ace/lib/a.ml";
+         Direct_io.in_scope "src/games/pokemon/frlg/programs/glitch/ace/run/lib/a.ml";
          Direct_io.in_scope "src/games/pokemon/plza/actions/story/lib/a.ml";
          Direct_io.in_scope "src/games/other/programs/p/lib/a.ml";
          Direct_io.in_scope "src/core/live/lib/a.ml";

@@ -525,7 +525,7 @@ Sources: pret pokefirered (`ce6406d` locally, map files from `master`): `src/pok
 files of Sevault Canyon, Memorial Pillar, Water Path and the Rocket Warehouse. Evolution chains are
 from PokeAPI (`/pokemon-species/<name>` then `/evolution-chain/<id>`), fetched for all 215 species
 the file lists (its lines and their `also` stages). The catch checkpoints are the files in
-`src/games/pokemon/frlg/programs/dex_collection/plans/`.
+`src/games/pokemon/frlg/programs/dex/collection/plans/`.
 
 
 FireRed and LeafGreen have 10 trade evolutions: the 4 Kanto ones and 6 Gen II ones with a held

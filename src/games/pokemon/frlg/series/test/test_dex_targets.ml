@@ -132,7 +132,7 @@ let test_counts_and_filtering () =
 let plan_dir =
   Result.get_ok
     (Repo_io.Repo_files.require
-       "src/games/pokemon/frlg/programs/dex_collection/plans")
+       "src/games/pokemon/frlg/programs/dex/collection/plans")
 
 let show_filter = function
   | Ok (kept, skipped) ->

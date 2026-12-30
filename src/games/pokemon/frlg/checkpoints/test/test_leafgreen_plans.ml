@@ -7,7 +7,7 @@ open OUnit2
 open Matchers
 open Frlg_checkpoints
 
-let plans = "../../programs/dex_collection/plans/"
+let plans = "../../programs/dex/collection/plans/"
 let load id = Result.get_ok (Plan_file.load (plans ^ id ^ ".plan.json"))
 let stocks = Result.get_ok (Frlg_actions.Mart_plan.load ())
 

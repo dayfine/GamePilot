@@ -158,19 +158,21 @@ let test_grass_before_the_player _ =
     (Ahead.near (run_to 1.5))
     (is_some_and (field share (float_equal 0.)))
 
-(* The camera looks 20 degrees down on ground that comes toward it. *)
+(* The camera looks down on ground that comes toward it, as the player runs
+   straight on or across its view. *)
 let test_what_is_asked_for _ =
   let shifts (p : Wire.probe_spec) =
     Option.to_list p.pixel_shifts
     |> List.map (fun (s : Wire.Pixel_shifts.params) ->
            (s.step, s.min_dt_ms, s.planes))
   in
-  let up_and_nearer =
+  let nearer ~across =
     matching ~msg:"a floor that comes nearer"
       (fun (plane : Wire.Pixel_shifts.plane) ->
-        let _, up, back = plane.up and _, rises, comes = plane.move_per_s in
-        if up < 0. && back < 0. then Some (rises, comes) else None)
-      (pair (lt (module Float_ord) 0.) (gt (module Float_ord) 0.))
+        let _, up, back = plane.up and right, rises, comes = plane.move_per_s in
+        if up < 0. && back < 0. && rises < 0. && comes > 0. then Some right
+        else None)
+      across
   in
   assert_that
     (List.concat_map shifts (Ahead.held start))
@@ -182,7 +184,12 @@ let test_what_is_asked_for _ =
              field (fun (_, ms, _) -> ms) (float_equal dt_ms);
              field
                (fun (_, _, planes) -> planes)
-               (elements_are [ up_and_nearer ]);
+               (elements_are
+                  [
+                    nearer ~across:(float_equal 0.);
+                    nearer ~across:(lt (module Float_ord) 0.);
+                    nearer ~across:(gt (module Float_ord) 0.);
+                  ]);
            ];
        ])
 
