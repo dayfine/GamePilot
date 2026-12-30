@@ -18,7 +18,7 @@ type read =
   Sv_ways.Way_shown.t option
 (** What the newest picture that was read shows, its headings the estimate's;
     [None] before the first. It may give the same one again. The walk is on this
-    leg: only what the leg names need be looked for. *)
+    leg: only what it and the leg after it name need be looked for. *)
 
 val make : Sv_rules.Route_legs.t -> read:read -> heading:float -> t
 (** Before the first step of the first leg, the camera at this heading. *)

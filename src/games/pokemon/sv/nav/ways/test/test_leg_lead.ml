@@ -291,6 +291,29 @@ let test_what_led_once_ends_the_search _ =
        [ (4, wall); (30, turned (-50.)) ])
     (is (-20.))
 
+(* Its landmark led to 30 degrees on the left before it began. *)
+let test_seen_before_it_began _ =
+  let after pictures =
+    Lead.start ~seen:(-30.) to_huts_on_the_left ~came:0. |> fun start ->
+    Lead.heading (watch Lead.look ~step_ms:200. start pictures)
+  in
+  assert_that (after []) (is (-30.));
+  assert_that (after [ (20, turned (-30.)) ]) (is (-30.));
+  assert_that (after [ (3, shows [ sight "huts" 20. 30. ]) ]) (is 25.)
+
+(* A wall read before the camera is round is one beside the way before. *)
+let test_seen_before_it_began_with_a_wall_beside _ =
+  let after ~seen pictures =
+    let leg = { to_huts_on_the_left with beside = along_wall.beside } in
+    let start = Lead.start ~seen leg ~came:0. in
+    Lead.heading (watch Lead.look ~step_ms:200. start pictures)
+  in
+  let turning = (5, wall 8.) in
+  assert_that (after ~seen:(-60.) [ turning ]) (is (-60.));
+  assert_that (after ~seen:(-30.) [ turning ]) (is (-30.));
+  let round = (3, wall ~camera:(-30.) 5.) in
+  assert_that (after ~seen:(-30.) [ turning; round ]) (is 5.)
+
 let test_the_middle_reading_across_the_cut _ =
   assert_that
     (after along_wall [ (1, wall 170.); (1, wall (-178.)); (1, wall (-170.)) ])
@@ -509,6 +532,9 @@ let () =
            "looking goes on after a gap" >:: test_looking_goes_on_after_a_gap;
            "what led once ends the search"
            >:: test_what_led_once_ends_the_search;
+           "seen before it began" >:: test_seen_before_it_began;
+           "seen before it began, with a wall beside"
+           >:: test_seen_before_it_began_with_a_wall_beside;
            "the middle reading across the cut"
            >:: test_the_middle_reading_across_the_cut;
            "on by the last" >:: test_on_by_the_last;
