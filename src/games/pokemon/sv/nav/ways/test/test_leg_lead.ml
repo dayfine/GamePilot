@@ -108,6 +108,18 @@ let test_a_wall_alone_leads_nobody_to_it_after_the_river _ =
   assert_that (after_the_river mirrored (wall_on_left (-40.))) (is 20.);
   assert_that (after_the_river mirrored (wall_on_left 60.)) (is 60.)
 
+let test_a_wall_near_where_the_river_led_leads _ =
+  let after_the_river leg wall = after leg (river_then_none @ [ (3, wall) ]) in
+  assert_that (after_the_river slope_leg (wall 29.)) (is 29.);
+  assert_that (after_the_river slope_leg (wall 31.)) (is 20.);
+  let mirrored = leg ~left:Wall ~right:River to_bare in
+  assert_that (after_the_river mirrored (wall_on_left 11.)) (is 11.);
+  assert_that (after_the_river mirrored (wall_on_left 9.)) (is 20.)
+
+let test_small_turns_to_a_wall_do_not_add_up _ =
+  let further = List.map (fun at -> (6, wall at)) [ 29.; 38.; 47.; 56. ] in
+  assert_that (after slope_leg (river_then_none @ further)) (is 29.)
+
 (* The camera swings to the wall in steps too small to leave the heading. *)
 let test_nor_with_the_camera_that_swings_to_it _ =
   let swing = List.init 8 (fun i -> 28. +. (8. *. float_of_int i)) in
@@ -453,7 +465,11 @@ let () =
            >:: test_between_the_wall_and_the_river;
            "a wall alone leads nobody to it after the river"
            >:: test_a_wall_alone_leads_nobody_to_it_after_the_river;
-           "nor with the camera that swings to it"
+           "a wall near where the river led leads"
+           >:: test_a_wall_near_where_the_river_led_leads;
+           "small turns to a wall do not add up"
+           >:: test_small_turns_to_a_wall_do_not_add_up;
+           "nobody to it with the camera that swings to it"
            >:: test_nor_with_the_camera_that_swings_to_it;
            "nor does it end a search" >:: test_nor_does_it_end_a_search;
            "a river cut off by the picture does not lead"
