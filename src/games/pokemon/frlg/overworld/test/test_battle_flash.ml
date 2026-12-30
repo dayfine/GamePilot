@@ -1,7 +1,7 @@
-(* Battle_flash on the fade probe of real mGBA frames, one per game frame from
-   a pacing step's first press (fixtures/*.fade.jsonl, cut from run wire logs):
-   the first sign it sees, and on which frame. A turn and step take 36 frames
-   to walk, so a flash before then is the turn's. *)
+(* Battle_flash on the fade probe of real frames from a pacing step's first
+   press (fixtures/*.fade.jsonl): the first sign it sees, and on which frame.
+   mGBA fixtures hold one frame per game frame, where a flash before frame 36
+   is the turn's; Switch ones hold capture frames about 33 ms apart. *)
 
 open Frlg_overworld
 
