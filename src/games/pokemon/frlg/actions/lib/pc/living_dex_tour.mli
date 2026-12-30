@@ -24,31 +24,43 @@ type part =
 val whole : int -> stop
 (** Every slot of a box. *)
 
-val choices : string list
-(** What the [show] option takes: [all], [pages], [kanto], [later], [unown]. *)
+val parts :
+  boxes:int list -> per_slot:Living_dex_tour_args.entry list -> part list
+(** These boxes' pages, then these boxes' Pokémon, each list in its order. A
+    box's Unown letters come last in it, or only with the other letters where
+    [Letters] is asked for; Box 5's A is the species' own and shows in both. *)
 
-val default_choice : string
-(** [all]. *)
+val seconds_choices : string list
+(** What [box_seconds] and [pokemon_seconds] take. *)
 
-val parts_of : string -> part list
-(** A choice's parts: [pages] is all 14 boxes, [kanto] #1 to #150, [later] the
-    species past #151, [unown] the letters A to Z, ! and ? ({!Unown_slots}),
-    [all] the four in that order; [[]] for no choice. *)
+val box_seconds_key : string
+(** ["box_seconds"]: how long a box's page stays up. *)
 
-val max_seconds : int
-(** The longest a page may stay up: 5. *)
+val default_box_seconds : string
+(** 2. *)
 
-val default_seconds : int
-(** How long a page stays up: 2. *)
+val pokemon_seconds_key : string
+(** ["pokemon_seconds"]: how long a Pokémon's page stays up. *)
+
+val default_pokemon_seconds : string
+(** 1.5. *)
+
+type pace = {
+  now : unit -> float;  (** In ms. *)
+  show_box : unit -> unit;  (** Waits on a box's page. *)
+  show_pokemon : since:float -> unit;
+      (** Waits out the page asked for at [since]: reading it counts. *)
+}
+(** How long pages stay up. *)
 
 val run :
   log:(string -> unit) ->
-  dwell:(unit -> unit) ->
+  pace:pace ->
   Release_check.game_steps ->
   part list ->
   (int, Pokemon_engine.Failure.cause) result
-(** The parts in this order, [dwell] on each page, the PC closed: how many
-    summaries showed. Fails as [box_one_unread], {!Release_box.to_title}'s,
+(** The parts in this order, at this pace, the PC closed: how many summaries
+    showed. Fails as [box_one_unread], {!Release_box.to_title}'s,
     {!Release_box.occupied}'s and {!Release_box.hand_onto}'s causes, or
     [tour_no_summary]. *)
 
@@ -56,4 +68,6 @@ val handlers :
   log:(string -> unit) ->
   options:Run_options.t ->
   (string * Pokemon_engine.Game.game_action) list
-(** [tour_living_dex], no args; [show] and [seconds] come from the options. *)
+(** [tour_living_dex], no args: the boxes ({!Living_dex_tour_args}) and seconds
+    come from the options. A list it cannot read fails as [tour_boxes_unread]
+    before the PC is opened. *)

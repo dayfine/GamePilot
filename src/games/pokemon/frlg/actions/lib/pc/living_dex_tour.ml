@@ -1,13 +1,11 @@
 module C = Release_check
 module M = Move_pokemon
-module P = Living_dex_plan
+module A = Living_dex_tour_args
 
 let ( let* ) = Result.bind
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 let action = "tour_living_dex"
-let default_choice = "all"
 let last_pos = 29
-let a_box = 5
 
 type stop = { box : int; slots : int list; one_species : bool }
 type part = Pages of int list | Pokemon of stop list
@@ -15,11 +13,23 @@ type part = Pages of int list | Pokemon of stop list
 let slots_from first last = List.init (last - first + 1) (( + ) first)
 let whole box = { box; slots = slots_from 0 last_pos; one_species = false }
 
-(* Box 7's last slots are Unown B to Z, which have their own part. *)
-let later_stop box =
-  let stop = whole box in
-  let lettered pos = box <> a_box && Unown_slots.letter_at ~box ~pos <> None in
-  { stop with slots = List.filter (fun pos -> not (lettered pos)) stop.slots }
+type pace = {
+  now : unit -> float;
+  show_box : unit -> unit;
+  show_pokemon : since:float -> unit;
+}
+
+(* The living dex's own Unown is the letter A, alone in its box. *)
+let lettered box pos =
+  Living_dex_later.slot Unown_slots.unown <> Some (box, pos)
+  && Unown_slots.letter_at ~box ~pos <> None
+
+(* A box's letters come last in it, as a stop of their own. *)
+let box_stops ~letters box =
+  let mine, others = List.partition (lettered box) (whole box).slots in
+  let stop one_species slots = { box; slots; one_species } in
+  let own = if letters && mine <> [] then [ stop true mine ] else [] in
+  stop false others :: own
 
 (* The letters in order, those side by side in one box as one stop. *)
 let unown_stops =
@@ -32,31 +42,27 @@ let unown_stops =
   List.filter_map Unown_slots.slot Frlg_rng.Unown_letter.all
   |> List.fold_left add [] |> List.rev
 
-let pages = Pages (slots_from 1 Pc_box_walk.total_boxes)
-let kanto = Pokemon (List.map whole P.dex_boxes)
-let later = Pokemon (List.map later_stop P.later_boxes)
-let unown = Pokemon unown_stops
+let parts ~boxes ~per_slot =
+  let letters = not (List.mem A.Letters per_slot) in
+  let stops = function
+    | A.Box box -> box_stops ~letters box
+    | A.Letters -> unown_stops
+  in
+  [ Pages boxes; Pokemon (List.concat_map stops per_slot) ]
 
-let by_choice =
-  [
-    (default_choice, [ pages; kanto; later; unown ]);
-    ("pages", [ pages ]);
-    ("kanto", [ kanto ]);
-    ("later", [ later ]);
-    ("unown", [ unown ]);
-  ]
-
-let choices = List.map fst by_choice
-let parts_of choice = Option.value (List.assoc_opt choice by_choice) ~default:[]
-let max_seconds = 5
-let default_seconds = 2
+let seconds_choices = [ "1"; "1.5"; "2"; "3"; "5" ]
+let box_seconds_key = "box_seconds"
+let default_box_seconds = "2"
+let pokemon_seconds_key = "pokemon_seconds"
+let default_pokemon_seconds = "1.5"
 let page_looks = 16
 let when_ holds = if holds then Some () else None
 
-(* The page showing a species other than [last]; the star is read a look after
-   the name, once the page is drawn. *)
+(* The page showing a species other than [last]. The game draws the star a frame
+   after the name, so a page without one is read again. *)
 let page_after (steps : C.game_steps) last () =
   match steps.read_summary () with
+  | Some { species = Some s; shiny = true } when Some s <> last -> Some (s, true)
   | Some { species = Some s; _ } when Some s <> last ->
       steps.wait ();
       Option.map (fun (p : C.summary) -> (s, p.shiny)) (steps.read_summary ())
@@ -102,7 +108,6 @@ let open_at steps ~box pos =
 let next_of_one_species (steps : C.game_steps) =
   steps.box.move.press Wire.Down;
   steps.wait ();
-  steps.wait ();
   match C.until steps ~looks:page_looks steps.read_summary with
   | Some p -> Ok (Option.value p.species ~default:"unread", p.shiny)
   | None -> fail "tour_no_summary" "the summary closed on DOWN"
@@ -118,24 +123,25 @@ let next_page (steps : C.game_steps) ~box ~last pos =
       let* () = leave_summary steps in
       open_at steps ~box pos
 
-(* This page, then one for each of the slots [rest]. *)
-let rec page_through ~log ~dwell steps ~stop ~rest (species, shiny) =
+(* This page, up [since], then one for each of the slots [rest]. *)
+let rec page_through ~log ~pace steps ~stop ~rest ~since (species, shiny) =
   let box = stop.box in
   log
     (Printf.sprintf "Tour: Box %d: %s%s." box species
        (if shiny then ", shiny" else ""));
-  dwell ();
+  pace.show_pokemon ~since;
   match rest with
   | [] -> leave_summary steps
   | pos :: rest ->
+      let since = pace.now () in
       let* page =
         if stop.one_species then next_of_one_species steps
         else next_page steps ~box ~last:species pos
       in
-      page_through ~log ~dwell steps ~stop ~rest page
+      page_through ~log ~pace steps ~stop ~rest ~since page
 
 (* With the hand on the title before and after. *)
-let tour_stop ~log ~dwell (steps : C.game_steps) ~from stop =
+let tour_stop ~log ~pace (steps : C.game_steps) ~from stop =
   let box = stop.box in
   M.scroll_title steps.box.move ~from ~to_:box;
   let* () = Release_box.to_title steps box in
@@ -146,13 +152,15 @@ let tour_stop ~log ~dwell (steps : C.game_steps) ~from stop =
       Ok 0
   | first :: rest as shown ->
       let* page = open_at steps ~box first in
-      let* () = page_through ~log ~dwell steps ~stop ~rest page in
+      let* () =
+        page_through ~log ~pace steps ~stop ~rest ~since:(pace.now ()) page
+      in
       let* () = Release_box.to_title steps box in
       Ok (List.length shown)
 
 (* The box's page with the hand on its title. Any name will do, and a grid that
    does not read only leaves the count out. *)
-let show_page ~log ~dwell (steps : C.game_steps) ~from box =
+let show_page ~log ~pace (steps : C.game_steps) ~from box =
   M.scroll_title steps.box.move ~from ~to_:box;
   let count =
     match Release_box.occupied steps box with
@@ -160,7 +168,7 @@ let show_page ~log ~dwell (steps : C.game_steps) ~from box =
     | Error _ -> "count unread"
   in
   log (Printf.sprintf "Tour: Box %d: %s." box count);
-  dwell ();
+  pace.show_box ();
   Ok 0
 
 (* [visit] on each item in turn, [box_of] saying which box it leaves shown. *)
@@ -170,26 +178,26 @@ let rec each ~from ~seen ~box_of visit = function
       let* more = visit ~from item in
       each ~from:(box_of item) ~seen:(seen + more) ~box_of visit rest
 
-let tour_part ~log ~dwell steps ~from ~seen = function
+let tour_part ~log ~pace steps ~from ~seen = function
   | Pages boxes ->
-      each ~from ~seen ~box_of:Fun.id (show_page ~log ~dwell steps) boxes
+      each ~from ~seen ~box_of:Fun.id (show_page ~log ~pace steps) boxes
   | Pokemon stops ->
       let box_of stop = stop.box in
-      each ~from ~seen ~box_of (tour_stop ~log ~dwell steps) stops
+      each ~from ~seen ~box_of (tour_stop ~log ~pace steps) stops
 
-let rec tour_parts ~log ~dwell steps ~from ~seen = function
+let rec tour_parts ~log ~pace steps ~from ~seen = function
   | [] -> Ok seen
   | part :: rest ->
-      let* from, seen = tour_part ~log ~dwell steps ~from ~seen part in
-      tour_parts ~log ~dwell steps ~from ~seen rest
+      let* from, seen = tour_part ~log ~pace steps ~from ~seen part in
+      tour_parts ~log ~pace steps ~from ~seen rest
 
-let run ~log ~dwell (steps : C.game_steps) parts =
+let run ~log ~pace (steps : C.game_steps) parts =
   let move = steps.box.move in
   move.open_move_pokemon ();
   move.press Wire.Up;
   let result =
     let* () = M.find_box1 move (Pc_box_walk.total_boxes - 1) in
-    tour_parts ~log ~dwell steps ~from:1 ~seen:0 parts
+    tour_parts ~log ~pace steps ~from:1 ~seen:0 parts
   in
   (match result with
   | Ok seen -> log (Printf.sprintf "Tour: %d Pokémon shown." seen)
@@ -197,20 +205,39 @@ let run ~log ~dwell (steps : C.game_steps) parts =
   Release_box.close steps;
   result
 
-let ms_per_second = 1000
+let ms_per_second = 1000.
+
+let pace_of options =
+  let wait ms = if ms > 0. then Switch.Switch_presses.wait (int_of_float ms) in
+  let ms key =
+    Option.bind (Run_options.find options key) float_of_string_opt
+    |> Option.value ~default:0. |> ( *. ) ms_per_second
+  in
+  let pokemon = ms pokemon_seconds_key in
+  {
+    now = Effects.now;
+    show_box = (fun () -> wait (ms box_seconds_key));
+    show_pokemon = (fun ~since -> wait (since +. pokemon -. Effects.now ()));
+  }
+
+let parts_of options =
+  let read key default parse =
+    Option.value (Run_options.find options key) ~default
+    |> parse
+    |> Result.map_error (fun why ->
+           Pokemon_engine.Failure.cause "tour_boxes_unread" (key ^ ": " ^ why))
+  in
+  let* boxes = read A.boxes_key A.default_boxes A.boxes in
+  let* per_slot = read A.per_slot_key A.default_per_slot A.per_slot in
+  Ok (parts ~boxes ~per_slot)
 
 let tour ~log ~options (_ : Pokemon_engine.Plan.event) _ =
-  let choice =
-    Option.value (Run_options.find options "show") ~default:default_choice
-  in
-  let seconds =
-    Option.bind (Run_options.find options "seconds") int_of_string_opt
-    |> Option.value ~default:default_seconds
-  in
-  let dwell () = Switch.Switch_presses.wait (seconds * ms_per_second) in
+  let pace = pace_of options in
   Menu_input.run (fun () ->
-      ignore
-        (Menu_input.raise_error
-           (run ~log ~dwell (Release_box_steps.make ~log) (parts_of choice))))
+      let result =
+        let* parts = parts_of options in
+        run ~log ~pace (Release_box_steps.make ~log) parts
+      in
+      ignore (Menu_input.raise_error result))
 
 let handlers ~log ~options = [ (action, tour ~log ~options) ]
