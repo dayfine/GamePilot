@@ -111,6 +111,12 @@ let cases =
       assert_that entries
         (entries_equal [ entry ~shiny:false 2 4 (Some "egg"); entry 2 5 None ])
     );
+    ( "an egg in a Savanna box, read as the box chooser: its summary opened"
+    >:: fun _ ->
+      let pc = Fake_pc.make ~savanna:true [ (2, 4, Fake_pc.Egg) ] in
+      let _, entries, _ = Fake_pc.census pc in
+      assert_that entries
+        (entries_equal [ entry ~shiny:false 2 4 (Some "egg") ]) );
     ( "a slot the grid misreads: visited, PKMN DATA empty, no entry" >:: fun _ ->
       let pc = Fake_pc.make ~ghosts:[ (5, 14) ] [] in
       let presses, entries, _ = Fake_pc.census pc in
