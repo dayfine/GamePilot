@@ -11,7 +11,7 @@ val look : t -> Way_shown.t -> t
 (** After this picture, the next in time. *)
 
 val heading : t -> Sv_rules.Route_legs.beside -> lead:float -> float
-(** Where to run on a leg that leads to [lead]: at most 35 degrees to the open
-    side of the leg's wall or, with none in three seconds of running and [lead]
-    not turning to it, 30 degrees more to its side. [lead] itself with walls on
-    both sides or none, a drop before the wall, or no wall and little seen. *)
+(** At most 35 degrees to the open side of the leg's near wall. With none near,
+    30 degrees more to its side unless [lead] turns there, and no less than to
+    the wall as seen far ahead. [lead] itself with walls on both sides or none,
+    a drop close by before the wall, or no wall and little seen. *)

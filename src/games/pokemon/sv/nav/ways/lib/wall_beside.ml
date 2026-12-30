@@ -1,10 +1,12 @@
 module Ways = Sv_ground_shape.Ways_ahead
 module Legs = Sv_rules.Route_legs
 
+type wall = { heading : float; at_ms : float }
+
 type t = {
   nears : Way_shown.near list;  (** the last grounds, newest first *)
-  left_ms : float;  (** when a wall was last read on the left *)
-  right_ms : float;
+  on_left : wall option;  (** the last read on the left *)
+  on_right : wall option;
   now_ms : float;
   camera : float;
 }
@@ -12,7 +14,7 @@ type t = {
 let never = Float.neg_infinity
 
 let start =
-  { nears = []; left_ms = never; right_ms = never; now_ms = never; camera = 0. }
+  { nears = []; on_left = None; on_right = None; now_ms = never; camera = 0. }
 
 let grounds = 5
 let recent_ms = 2_600.
@@ -25,6 +27,9 @@ let wall_ms = 1_000.
 let astray = 3.
 let turn_deg = 30.
 
+(* A long gentle way down also reads as a drop, two or three seconds off. *)
+let drop_near = 1.
+
 (* Of the wall's near end, by where the player runs. *)
 let off_wall_deg = 35.
 
@@ -32,7 +37,10 @@ let off_wall_deg = 35.
 let across_deg = 30.
 
 let look t (look : Way_shown.t) =
-  let read at_ms = function Some _ -> look.at_ms | None -> at_ms in
+  let read before = function
+    | Some heading -> Some { heading; at_ms = look.at_ms }
+    | None -> before
+  in
   let nears =
     match (look.near, t.nears) with
     | Some near, last :: _ when near.at_ms <= last.at_ms -> t.nears
@@ -41,8 +49,8 @@ let look t (look : Way_shown.t) =
   in
   {
     nears = List.filteri (fun i _ -> i < grounds) nears;
-    left_ms = read t.left_ms look.walls.on_left;
-    right_ms = read t.right_ms look.walls.on_right;
+    on_left = read t.on_left look.walls.on_left;
+    on_right = read t.on_right look.walls.on_right;
     now_ms = look.at_ms;
     camera = look.camera;
   }
@@ -51,20 +59,20 @@ let wrap = Sv_rules.Goal_route.wrap
 let to_side = function Legs.Left -> -1. | Right -> 1.
 
 (* How far to the side the wall begins, from where the camera looked: infinity
-   if it is astray. [None] if the ground falls away before it, or if that side
-   shows no wall and was mostly not seen. *)
+   if it is astray. [None] if the ground falls away close by before it, or if
+   that side shows no wall and was mostly not seen. *)
 let wall_begins side (near : Way_shown.near) =
   let aside (w : Ways.way) = to_side side *. w.turn in
-  let close found (w : Ways.way) = w.found = found && w.at <= astray in
+  let within limit found (w : Ways.way) = w.found = found && w.at <= limit in
   let ways = List.filter (fun w -> aside w >= -.across_deg) near.ways in
   let beside = List.filter (fun w -> aside w > 0.) ways in
   let seen = List.filter (fun (w : Ways.way) -> w.found <> Unseen) beside in
   let begins =
-    List.filter (close Blocked) ways
+    List.filter (within astray Blocked) ways
     |> List.map aside
     |> List.fold_left Float.min Float.infinity
   in
-  let falls_before_it w = close Drop w && aside w < begins in
+  let falls_before_it w = within drop_near Drop w && aside w < begins in
   if List.exists falls_before_it beside then None
   else if begins < Float.infinity then Some begins
   else if 2 * List.length seen <= List.length beside then None
@@ -76,7 +84,7 @@ let middle readings =
   List.nth_opt sorted (List.length sorted / 2)
 
 (* The side the wall is on counts as positive in here. *)
-let kept t side ~lead =
+let kept t side wall ~lead =
   let from_camera heading = to_side side *. wrap (heading -. t.camera) in
   let is_recent (near : Way_shown.near) = t.now_ms -. near.at_ms <= recent_ms in
   let begins (near : Way_shown.near) =
@@ -90,16 +98,16 @@ let kept t side ~lead =
     | None -> lead
     | Some _ when List.length begins < least_grounds -> lead
     | Some begins when begins = Float.infinity ->
-        if lead > 0. then lead else lead +. turn_deg
+        let turned = if lead > 0. then lead else lead +. turn_deg in
+        Float.max turned (from_camera wall.heading)
     | Some begins -> Float.max lead (begins -. off_wall_deg)
   in
   wrap (t.camera +. (to_side side *. kept))
 
-let is_read t side =
-  let read_ms =
-    match side with Legs.Left -> t.left_ms | Right -> t.right_ms
-  in
-  t.now_ms -. read_ms <= wall_ms
+let last_read t side =
+  let wall = match side with Legs.Left -> t.on_left | Right -> t.on_right in
+  Option.bind wall (fun wall ->
+      if t.now_ms -. wall.at_ms <= wall_ms then Some wall else None)
 
 let wall_side (beside : Legs.beside) =
   match (beside.left, beside.right) with
@@ -109,6 +117,7 @@ let wall_side (beside : Legs.beside) =
   | _ -> None
 
 let heading t beside ~lead =
-  match wall_side beside with
-  | Some side when is_read t side -> kept t side ~lead
-  | Some _ | None -> lead
+  let on side = Option.map (fun wall -> (side, wall)) (last_read t side) in
+  match Option.bind (wall_side beside) on with
+  | Some (side, wall) -> kept t side wall ~lead
+  | None -> lead

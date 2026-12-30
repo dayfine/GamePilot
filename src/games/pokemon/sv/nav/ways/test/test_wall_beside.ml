@@ -48,6 +48,17 @@ let test_back_to_the_wall _ =
   assert_that (Beside.heading t on_the_right ~lead:(-170.)) (is (-140.));
   assert_that (Beside.heading t on_the_left ~lead:(-170.)) (is 160.)
 
+(* The wall seen far ahead is further to its side than the turn. *)
+let test_to_the_wall_far_ahead _ =
+  let walls : Shown.walls = { on_left = Some (-50.); on_right = Some 40. } in
+  let t = after ~walls strayed in
+  assert_that (Beside.heading t on_the_right ~lead:0.) (is 40.);
+  assert_that (Beside.heading t on_the_right ~lead:5.) (is 40.);
+  assert_that (Beside.heading t on_the_right ~lead:45.) (is 45.);
+  assert_that (Beside.heading t on_the_left ~lead:0.) (is (-50.));
+  let t = after ~walls (times 5 near_by) in
+  assert_that (Beside.heading t on_the_right ~lead:0.) (is 0.)
+
 let goes_on ?(beside = on_the_right) ?(lead = 0.) t _ =
   assert_that (Beside.heading t beside ~lead) (is lead)
 
@@ -72,10 +83,19 @@ let test_not_toward_a_drop _ =
   let heading found wall =
     Beside.heading (after ~found (times 5 (Some wall))) on_the_right ~lead:0.
   in
-  assert_that (heading Drop (30., 60., 2.9)) (is 0.);
-  assert_that (heading Drop (30., 60., 3.1)) (is 30.);
-  assert_that (heading Drop (-60., -30., 2.9)) (is 30.);
+  assert_that (heading Drop (30., 60., 0.9)) (is 0.);
+  assert_that (heading Drop (30., 60., 1.1)) (is 30.);
+  assert_that (heading Drop (-60., -30., 0.9)) (is 30.);
   assert_that (heading Edge (30., 60., 2.9)) (is 30.)
+
+(* A leg down a long slope: every way there ends as a drop, further off. *)
+let test_down_a_slope _ =
+  let heading ?wall () =
+    let drop = (-60., 60., 2.2) in
+    Beside.heading (after ~drop (times 5 wall)) on_the_right ~lead:0.
+  in
+  assert_that (heading ()) (is 30.);
+  assert_that (heading ~wall:(50., 60., 2.9) ()) (is 15.)
 
 (* The wall in view beyond the drop, or before it. *)
 let test_a_drop_before_the_wall _ =
@@ -130,7 +150,9 @@ let suite =
   "the wall beside"
   >::: [
          "back to the wall" >:: test_back_to_the_wall;
+         "to the wall far ahead" >:: test_to_the_wall_far_ahead;
          "not toward ground that falls away" >:: test_not_toward_a_drop;
+         "down a long slope" >:: test_down_a_slope;
          "a drop before the wall" >:: test_a_drop_before_the_wall;
          "ground that was not seen" >:: test_not_seen;
          "only the wall of that side" >:: test_the_wall_of_that_side;
@@ -151,7 +173,7 @@ let suite =
                (after strayed);
          "no wall read"
          >:: goes_on (after ~walls:{ on_left = None; on_right = None } strayed);
-         "the leg turns there by itself" >:: goes_on ~lead:5. (after strayed);
+         "the leg turns there by itself" >:: goes_on ~lead:25. (after strayed);
          "too few grounds" >:: goes_on (after (times 2 None));
          "most of the last grounds" >:: test_most_of_the_last;
          "the same ground again" >:: test_the_same_ground_again;
