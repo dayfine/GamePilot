@@ -21,6 +21,11 @@ let expected =
     ("wall-over-slope", { rock = Some (-2.2); bed = Some (-11.8) });
     (* The river in view on the left does not count. *)
     ("wall-behind-braviaries", { rock = Some (-8.7); bed = None });
+    (* A Venomoth hovers before the wall, over its foot or the lawn below it; the
+       wall goes on left of it. Wrong: its pale violet wings read as a river. *)
+    ("wall-behind-venomoth", { rock = Some (-14.9); bed = Some 11.8 });
+    ("wall-behind-venomoth-near", { rock = Some (-12.9); bed = Some 5.4 });
+    ("wall-behind-venomoth-at-hand", { rock = Some (-12.9); bed = Some 9.7 });
     ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-1.1) });
     ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-1.1) });
     (* The river is left of the player; the waterfall reads as its bed. *)
@@ -96,8 +101,8 @@ let kept wanted seen =
 
 let rock_kept = kept (fun s -> s.rock) rock
 let bed_kept = kept (fun s -> s.bed) bed
-let least_rock_kept = 80
-let least_bed_kept = 125
+let least_rock_kept = 100
+let least_bed_kept = 140
 
 let test_steady _ =
   assert_that (fst rock_kept) (ge (module Int_ord) least_rock_kept);
@@ -156,6 +161,33 @@ let test_rock_followed _ =
   ends (from_to 0 30 rock_strip) None;
   ends (from_to 25 39 bed_strip) None
 
+(* A Pokémon's feet are this much lower than the grass's end behind it. *)
+let hidden = [ blob 0 (grass_top +. 80.) 380. ]
+let rock_down_to top = [ blob 0 top (760. -. top); blob 1 0. top ]
+
+let test_rock_behind_a_pokemon _ =
+  let ends ?(past = rock_strip) ?(hides = hidden) at =
+    let given =
+      from_to 15 20 past @ from_to 21 30 hides @ from_to 31 39 rock_strip
+    in
+    assert_that (rock (made_up given)) (is_at (side at))
+  in
+  ends 15.;
+  ends 15. ~past:(rock_down_to (grass_top +. 25.));
+  ends 15. ~past:(rock_down_to (grass_top -. 25.));
+  (* Past it the grass ends elsewhere, or shows no rock. *)
+  ends 31. ~past:(rock_down_to (grass_top +. 35.));
+  ends 31. ~past:(rock_down_to (grass_top -. 35.));
+  ends 31. ~past:[];
+  ends 31. ~past:bed_strip;
+  (* Near rock at the edge hides the grass: there is no height to go by. *)
+  let near = from_to 15 20 [] @ from_to 21 30 hidden @ from_to 31 39 [] in
+  assert_that (rock (made_up near)) (is_at (side 31.));
+  let far_rock = from_to 2 4 (rock_down_to 20.) @ from_to 31 39 [] in
+  assert_that (rock (made_up far_rock)) (is_at (side 31.));
+  (* Not low enough for a Pokémon's feet. *)
+  ends 31. ~hides:[ blob 0 (grass_top +. 55.) 405. ]
+
 let test_bed_middle _ =
   let middle given at = assert_that (bed (made_up given)) (is_at at) in
   middle (from_to 10 14 bed_strip) (side 12.5);
@@ -210,6 +242,7 @@ let () =
            "most readings stay in shifted colours" >:: test_steady;
            "columns to degrees" >:: test_degrees;
            "rock is followed from the right edge" >:: test_rock_followed;
+           "rock is followed behind a Pokémon" >:: test_rock_behind_a_pokemon;
            "the riverbed's middle" >:: test_bed_middle;
            "what stands right above the grass" >:: test_right_above_the_grass;
            "every strip is needed" >:: test_missing_strip;
