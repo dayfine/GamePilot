@@ -37,21 +37,36 @@ let min_dt_ms = 200.
 (* How far the camera moves in a second of running, in its heights. *)
 let heights_a_second = 2.43
 
-(* The daemon only starts its search from these. *)
-let usual_dip_deg = 20.
-let usual_dip = Sv_ground_shape.Space.radians usual_dip_deg
+type guess = {
+  dip_deg : float;  (** how far the camera looks down *)
+  way_deg : float;  (** which way the player runs, to the right of its view *)
+}
 
-let level_ground : Wire.Pixel_shifts.plane =
-  let c = cos usual_dip and s = sin usual_dip in
+(* The daemon starts its search from each of these and keeps, point by point,
+   what fits best: a run away from the camera, and a dodge or a turn across its
+   view, which it follows only when started near it. *)
+let guesses =
+  [
+    { dip_deg = 20.; way_deg = 0. };
+    { dip_deg = 8.; way_deg = -45. };
+    { dip_deg = 8.; way_deg = 45. };
+  ]
+
+let level_ground { dip_deg; way_deg } : Wire.Pixel_shifts.plane =
+  let dip = Sv_ground_shape.Space.radians dip_deg in
+  let way = Sv_ground_shape.Space.radians way_deg in
+  let along = heights_a_second *. cos way in
   {
-    up = (0., -.c, -.s);
-    move_per_s = (0., -.s *. heights_a_second, c *. heights_a_second);
+    up = (0., -.cos dip, -.sin dip);
+    move_per_s =
+      (heights_a_second *. sin way, -.sin dip *. along, cos dip *. along);
   }
 
 let held { picture; _ } =
   match
-    Wire.Pixel_shifts.params ~step ~planes:[ level_ground ] ~min_dt_ms
-      ~focal:Sv_rules.Camera_focal.widths ()
+    Wire.Pixel_shifts.params ~step
+      ~planes:(List.map level_ground guesses)
+      ~min_dt_ms ~focal:Sv_rules.Camera_focal.widths ()
   with
   | Error _ -> []
   | Ok params ->
