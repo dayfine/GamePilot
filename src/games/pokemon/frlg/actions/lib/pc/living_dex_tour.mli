@@ -2,9 +2,9 @@
     facing a PC, over MOVE POKéMON, the first Pokémon of each living-dex box is
     opened and DOWN goes to the next. DOWN stays in the box it was opened on and
     does nothing on its last Pokémon (pret pokefirered,
-    src/pokemon_storage_system.c, [SeekToNextMonInBox]), so each box is opened on
-    its own. When DOWN shows no other species, the next slot is opened from the
-    box. Moves and saves nothing. New: the fork has no such walk. *)
+    src/pokemon_storage_system.c, [SeekToNextMonInBox]), so each box is opened
+    on its own. When DOWN shows no other species, the next slot is opened from
+    the box. Moves and saves nothing. New: the fork has no such walk. *)
 
 val action : string
 (** ["tour_living_dex"]. *)

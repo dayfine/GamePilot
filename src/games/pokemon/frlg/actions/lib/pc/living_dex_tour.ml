@@ -19,7 +19,6 @@ let boxes_of choice = Option.value (List.assoc_opt choice by_choice) ~default:[]
 let max_seconds = 5
 let default_seconds = 2
 let page_looks = 16
-
 let when_ holds = if holds then Some () else None
 
 (* The page showing a species other than [last]; the star is read a look after

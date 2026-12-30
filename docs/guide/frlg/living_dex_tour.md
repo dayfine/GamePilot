@@ -45,7 +45,7 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex_tour --from 01-tour --to 01-
 |---|---|
 | 01-tour | Facing a Pokemon Center's PC: every living-dex Pokemon's summary shown in turn |
 
-<!-- plans: 20b73b391893 -->
+<!-- plans: 93a15fe21db6 -->
 <!-- /generated -->
 
 1. It opens MOVE POKeMON and goes to the first box.
