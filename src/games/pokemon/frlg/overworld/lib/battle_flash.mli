@@ -3,8 +3,9 @@
     wipe and screen. Ported from the fork's
     Inference/PokemonFRLG_BattleFlashWatcher, on the fade probe
     ({!Frlg_readers.Screen_facts.fade_id}); a warp's fade only darkens, so it
-    does not count. Where it differs: the dip is an eighth, not a fifth, since
-    Viridian Forest's flash is shallower. *)
+    does not count. Where it differs: the dip is an eighth, not a fifth, and a
+    twentieth back up is enough, not a tenth, since Viridian Forest's flash is
+    shallower. *)
 
 type t
 (** A watcher: the brightness of the last {!window_ms} of frames it saw. *)
