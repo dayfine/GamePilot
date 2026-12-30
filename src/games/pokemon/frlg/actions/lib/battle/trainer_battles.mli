@@ -54,10 +54,9 @@ val run :
   battles:int ->
   (outcome, Pokemon_engine.Failure.cause) result
 (** [battles] battles fought with [script] ({!script} by default), then the
-    settle. [Error] when the first battle never came or the settle failed; a
-    battle not won is [Ok (Lost _)]. A battle that leaves the screen counts as
-    won. A quiet overworld after at least one ends the row: two battles close
-    together can count as one. *)
+    settle. A battle that leaves the screen counts as won; one not won is
+    [Ok (Lost _)]. Quiet after at least one ends the row, as two close together
+    can count as one; [Error] when the first never came or the settle failed. *)
 
 val failure : outcome -> (unit, Pokemon_engine.Failure.cause) result
 (** [Won] passes; [Lost] fails as [battle_lost], naming the battle and why. *)
