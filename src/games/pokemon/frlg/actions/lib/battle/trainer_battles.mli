@@ -8,7 +8,7 @@
     turn cap (the plan knows no trainer's team). *)
 
 type outcome =
-  | Won of int  (** this many battles, each to its end *)
+  | Won of int  (** this many battles counted, each to its end *)
   | Lost of { battle : int; why : string }
       (** battle [battle] (from 1) failed: the lead fainted, or the script had
           no answer; the game is left in that battle *)
@@ -54,8 +54,10 @@ val run :
   battles:int ->
   (outcome, Pokemon_engine.Failure.cause) result
 (** [battles] battles fought with [script] ({!script} by default), then the
-    settle. [Error] when a battle never came or the settle failed; a battle not
-    won is [Ok (Lost _)]. A battle that leaves the screen counts as won. *)
+    settle. [Error] when the first battle never came or the settle failed; a
+    battle not won is [Ok (Lost _)]. A battle that leaves the screen counts as
+    won. A quiet overworld after at least one ends the row: two battles close
+    together can count as one. *)
 
 val failure : outcome -> (unit, Pokemon_engine.Failure.cause) result
 (** [Won] passes; [Lost] fails as [battle_lost], naming the battle and why. *)

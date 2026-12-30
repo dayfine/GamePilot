@@ -139,6 +139,14 @@ let fight_one (g : game_steps) ~script ~battle ~battles =
       outcome)
     (g.await_battle ())
 
+(* The gap between two battles in a scene can pass unseen, and both count as
+   one. The game quiet after a battle means the scene is over all the same. *)
+let merged ~counted ~battles =
+  Printf.sprintf
+    "Trainer battles: the overworld is quiet after %d counted of %d; the scene \
+     is over."
+    counted battles
+
 (* A battle that leaves the screen is won: a lost one shows the party list
    first, which fails the script. A whiteout with no member left would count
    as won; the checkpoint's money and position catch it. *)
@@ -146,6 +154,9 @@ let rec from (g : game_steps) ~script ~battle ~battles =
   if battle > battles then Result.map (fun () -> Won battles) (g.settle ())
   else
     match fight_one g ~script ~battle ~battles with
+    | Error { code = "no_battle"; _ } when battle > 1 ->
+        g.log (merged ~counted:(battle - 1) ~battles);
+        Ok (Won (battle - 1))
     | Error e -> Error e
     | Ok (Failed { why; _ }) -> Ok (Lost { battle; why })
     | Ok (Over _) -> from g ~script ~battle:(battle + 1) ~battles
