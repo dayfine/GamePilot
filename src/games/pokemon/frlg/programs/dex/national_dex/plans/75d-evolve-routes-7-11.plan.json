@@ -14,53 +14,12 @@
     "events": [
       {
         "id": "persian",
-        "kind": "branch",
-        "when": "pokedex_caught:meowth",
-        "then": [
-          {
-            "id": "persian.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["meowth"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:persian"],
-            "why": "The meowth to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "persian.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "meowth",
-              "evolve": true,
-              "target_level": 28,
-              "expect_species": "persian"
-            },
-            "skip_if": ["pokedex_caught:persian"]
-          },
-          {
-            "id": "persian.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["persian"]
-            },
-            "skip_if": ["pokedex_caught:persian"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "persian.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:persian"],
-            "why": "Keep persian if a later evolution fails."
-          }
-        ],
-        "why": "Only with a meowth caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "meowth",
+          "level": 28,
+          "into": "persian"
+        }
       },
       {
         "id": "victreebel-or-vileplume",
@@ -69,274 +28,57 @@
         "then": [
           {
             "id": "victreebel",
-            "kind": "branch",
-            "when": "pokedex_caught:bellsprout",
-            "then": [
-              {
-                "id": "victreebel.withdraw",
-                "kind": "game_action",
-                "action": "pc_withdraw",
-                "args": {
-                  "species": ["bellsprout"],
-                  "holding": "anything"
-                },
-                "skip_if": ["pokedex_caught:weepinbell", "pokedex_caught:victreebel"],
-                "why": "The bellsprout to evolve; one in its own living-dex slot stays."
-              },
-              {
-                "id": "victreebel.candy",
-                "kind": "game_action",
-                "action": "candy_level",
-                "time_limit_s": 3600,
-                "args": {
-                  "species": "bellsprout",
-                  "evolve": true,
-                  "target_level": 23,
-                  "expect_species": "weepinbell"
-                },
-                "skip_if": ["pokedex_caught:weepinbell", "pokedex_caught:victreebel"]
-              },
-              {
-                "id": "victreebel.stone",
-                "kind": "game_action",
-                "action": "use_evolution_stone",
-                "time_limit_s": 1800,
-                "args": {
-                  "item": "leaf-stone",
-                  "species": "weepinbell",
-                  "expect_species": "victreebel"
-                },
-                "skip_if": ["pokedex_caught:weepinbell", "pokedex_caught:victreebel"]
-              },
-              {
-                "id": "victreebel.store",
-                "kind": "game_action",
-                "action": "pc_deposit",
-                "args": {
-                  "species": ["victreebel"]
-                },
-                "skip_if": ["pokedex_caught:weepinbell", "pokedex_caught:victreebel"],
-                "why": "Its party slot is free again for the next one."
-              },
-              {
-                "id": "victreebel.save",
-                "kind": "game_action",
-                "action": "save_game",
-                "args": {},
-                "skip_if": ["pokedex_caught:weepinbell", "pokedex_caught:victreebel"],
-                "why": "Keep victreebel if a later evolution fails."
-              }
-            ],
-            "why": "Only with a bellsprout caught."
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "bellsprout",
+              "level": 23,
+              "middle": "weepinbell",
+              "item": "leaf-stone",
+              "into": "victreebel"
+            }
           }
         ],
         "else": [
           {
             "id": "vileplume",
-            "kind": "branch",
-            "when": "pokedex_caught:oddish",
-            "then": [
-              {
-                "id": "vileplume.withdraw",
-                "kind": "game_action",
-                "action": "pc_withdraw",
-                "args": {
-                  "species": ["oddish"],
-                  "holding": "anything"
-                },
-                "skip_if": ["pokedex_caught:gloom", "pokedex_caught:vileplume"],
-                "why": "The oddish to evolve; one in its own living-dex slot stays."
-              },
-              {
-                "id": "vileplume.candy",
-                "kind": "game_action",
-                "action": "candy_level",
-                "time_limit_s": 3600,
-                "args": {
-                  "species": "oddish",
-                  "evolve": true,
-                  "target_level": 23,
-                  "expect_species": "gloom"
-                },
-                "skip_if": ["pokedex_caught:gloom", "pokedex_caught:vileplume"]
-              },
-              {
-                "id": "vileplume.stone",
-                "kind": "game_action",
-                "action": "use_evolution_stone",
-                "time_limit_s": 1800,
-                "args": {
-                  "item": "leaf-stone",
-                  "species": "gloom",
-                  "expect_species": "vileplume"
-                },
-                "skip_if": ["pokedex_caught:gloom", "pokedex_caught:vileplume"]
-              },
-              {
-                "id": "vileplume.store",
-                "kind": "game_action",
-                "action": "pc_deposit",
-                "args": {
-                  "species": ["vileplume"]
-                },
-                "skip_if": ["pokedex_caught:gloom", "pokedex_caught:vileplume"],
-                "why": "Its party slot is free again for the next one."
-              },
-              {
-                "id": "vileplume.save",
-                "kind": "game_action",
-                "action": "save_game",
-                "args": {},
-                "skip_if": ["pokedex_caught:gloom", "pokedex_caught:vileplume"],
-                "why": "Keep vileplume if a later evolution fails."
-              }
-            ],
-            "why": "Only with a oddish caught."
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "oddish",
+              "level": 23,
+              "middle": "gloom",
+              "item": "leaf-stone",
+              "into": "vileplume"
+            }
           }
         ],
         "why": "bellsprout is LeafGreen's catch, oddish FireRed's: one of the two needs its stone."
       },
       {
         "id": "sandslash",
-        "kind": "branch",
-        "when": "pokedex_caught:sandshrew",
-        "then": [
-          {
-            "id": "sandslash.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["sandshrew"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:sandslash"],
-            "why": "The sandshrew to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "sandslash.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "sandshrew",
-              "evolve": true,
-              "target_level": 22,
-              "expect_species": "sandslash"
-            },
-            "skip_if": ["pokedex_caught:sandslash"]
-          },
-          {
-            "id": "sandslash.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["sandslash"]
-            },
-            "skip_if": ["pokedex_caught:sandslash"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "sandslash.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:sandslash"],
-            "why": "Keep sandslash if a later evolution fails."
-          }
-        ],
-        "why": "Only with a sandshrew caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "sandshrew",
+          "level": 22,
+          "into": "sandslash"
+        }
       },
       {
         "id": "arbok",
-        "kind": "branch",
-        "when": "pokedex_caught:ekans",
-        "then": [
-          {
-            "id": "arbok.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["ekans"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:arbok"],
-            "why": "The ekans to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "arbok.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "ekans",
-              "evolve": true,
-              "target_level": 22,
-              "expect_species": "arbok"
-            },
-            "skip_if": ["pokedex_caught:arbok"]
-          },
-          {
-            "id": "arbok.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["arbok"]
-            },
-            "skip_if": ["pokedex_caught:arbok"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "arbok.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:arbok"],
-            "why": "Keep arbok if a later evolution fails."
-          }
-        ],
-        "why": "Only with a ekans caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "ekans",
+          "level": 22,
+          "into": "arbok"
+        }
       },
       {
         "id": "hypno",
-        "kind": "branch",
-        "when": "pokedex_caught:drowzee",
-        "then": [
-          {
-            "id": "hypno.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["drowzee"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:hypno"],
-            "why": "The drowzee to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "hypno.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "drowzee",
-              "evolve": true,
-              "target_level": 26,
-              "expect_species": "hypno"
-            },
-            "skip_if": ["pokedex_caught:hypno"]
-          },
-          {
-            "id": "hypno.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["hypno"]
-            },
-            "skip_if": ["pokedex_caught:hypno"],
-            "why": "Its party slot is free again for the next one."
-          }
-        ],
-        "why": "Only with a drowzee caught."
+        "fragment": "evolve_last_by_candy",
+        "args": {
+          "species": "drowzee",
+          "level": 26,
+          "into": "hypno"
+        }
       }
     ]
   },

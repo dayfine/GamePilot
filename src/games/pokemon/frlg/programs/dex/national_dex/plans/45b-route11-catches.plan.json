@@ -14,106 +14,18 @@
     "events": [
       {
         "id": "heal_lead",
-        "kind": "game_action",
-        "action": "heal_party",
-        "args": {
-          "slots": [1],
-          "hp_item": "full-restore",
-          "status_item": "full-restore",
-          "hp_threshold": 0.5
-        },
-        "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+        "fragment": "heal_lead_between_rounds",
+        "args": {}
       },
       {
         "id": "has_drowzee",
-        "kind": "branch",
-        "when": "pokedex_caught:drowzee",
-        "then": [
-          {
-            "id": "game",
-            "kind": "branch",
-            "when": "option:game=leafgreen",
-            "then": [
-              {
-                "id": "catch_sandshrew",
-                "kind": "game_action",
-                "action": "capture",
-                "time_limit_s": 2400,
-                "args": {
-                  "uncaught": ["sandshrew"],
-                  "catches": 1,
-                  "encounters": 25
-                },
-                "skip_if": ["pokedex_caught:sandshrew"],
-                "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-              },
-              {
-                "id": "back_from_sandshrew",
-                "kind": "route",
-                "action": "run",
-                "args": {
-                  "target": {
-                    "place": "route11_west_grass"
-                  }
-                },
-                "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-              }
-            ],
-            "else": [
-              {
-                "id": "catch_ekans",
-                "kind": "game_action",
-                "action": "capture",
-                "time_limit_s": 2400,
-                "args": {
-                  "uncaught": ["ekans"],
-                  "catches": 1,
-                  "encounters": 25
-                },
-                "skip_if": ["pokedex_caught:ekans"],
-                "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-              },
-              {
-                "id": "back_from_ekans",
-                "kind": "route",
-                "action": "run",
-                "args": {
-                  "target": {
-                    "place": "route11_west_grass"
-                  }
-                },
-                "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-              }
-            ],
-            "why": "The two games have different species here."
-          }
-        ],
-        "else": [
-          {
-            "id": "catch_drowzee",
-            "kind": "game_action",
-            "action": "capture",
-            "time_limit_s": 2400,
-            "args": {
-              "uncaught": ["drowzee", "sandshrew", "ekans"],
-              "catches": 1,
-              "encounters": 25
-            },
-            "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-          },
-          {
-            "id": "back_from_drowzee",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "place": "route11_west_grass"
-              }
-            },
-            "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-          }
-        ],
-        "why": "With drowzee caught, look at the next one."
+        "fragment": "catch_shared_or_version_species",
+        "args": {
+          "shared": "drowzee",
+          "leafgreen": "sandshrew",
+          "firered": "ekans",
+          "spot": "route11_west_grass"
+        }
       }
     ]
   },

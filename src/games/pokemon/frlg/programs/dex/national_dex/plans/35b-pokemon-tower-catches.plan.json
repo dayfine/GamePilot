@@ -14,72 +14,17 @@
     "events": [
       {
         "id": "heal_lead",
-        "kind": "game_action",
-        "action": "heal_party",
-        "args": {
-          "slots": [1],
-          "hp_item": "full-restore",
-          "status_item": "full-restore",
-          "hp_threshold": 0.5
-        },
-        "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+        "fragment": "heal_lead_between_rounds",
+        "args": {}
       },
       {
         "id": "has_gastly",
-        "kind": "branch",
-        "when": "pokedex_caught:gastly",
-        "then": [
-          {
-            "id": "catch_cubone",
-            "kind": "game_action",
-            "action": "capture",
-            "time_limit_s": 2400,
-            "args": {
-              "uncaught": ["cubone"],
-              "catches": 1,
-              "encounters": 25
-            },
-            "skip_if": ["pokedex_caught:cubone"],
-            "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-          },
-          {
-            "id": "back_from_cubone",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "place": "pokemon_tower_7f_floor"
-              }
-            },
-            "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-          }
-        ],
-        "else": [
-          {
-            "id": "catch_gastly",
-            "kind": "game_action",
-            "action": "capture",
-            "time_limit_s": 2400,
-            "args": {
-              "uncaught": ["gastly", "cubone"],
-              "catches": 1,
-              "encounters": 25
-            },
-            "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-          },
-          {
-            "id": "back_from_gastly",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "place": "pokemon_tower_7f_floor"
-              }
-            },
-            "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-          }
-        ],
-        "why": "With gastly caught, look at the next one."
+        "fragment": "catch_one_of_two_species",
+        "args": {
+          "first": "gastly",
+          "second": "cubone",
+          "spot": "pokemon_tower_7f_floor"
+        }
       }
     ]
   },

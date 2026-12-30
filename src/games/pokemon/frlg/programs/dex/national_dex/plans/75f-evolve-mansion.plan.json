@@ -42,95 +42,21 @@
       },
       {
         "id": "muk",
-        "kind": "branch",
-        "when": "pokedex_caught:grimer",
-        "then": [
-          {
-            "id": "muk.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["grimer"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:muk"],
-            "why": "The grimer to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "muk.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "grimer",
-              "evolve": true,
-              "target_level": 38,
-              "expect_species": "muk"
-            },
-            "skip_if": ["pokedex_caught:muk"]
-          },
-          {
-            "id": "muk.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["muk"]
-            },
-            "skip_if": ["pokedex_caught:muk"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "muk.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:muk"],
-            "why": "Keep muk if a later evolution fails."
-          }
-        ],
-        "why": "Only with a grimer caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "grimer",
+          "level": 38,
+          "into": "muk"
+        }
       },
       {
         "id": "weezing",
-        "kind": "branch",
-        "when": "pokedex_caught:koffing",
-        "then": [
-          {
-            "id": "weezing.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["koffing"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:weezing"],
-            "why": "The koffing to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "weezing.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "koffing",
-              "evolve": true,
-              "target_level": 35,
-              "expect_species": "weezing"
-            },
-            "skip_if": ["pokedex_caught:weezing"]
-          },
-          {
-            "id": "weezing.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["weezing"]
-            },
-            "skip_if": ["pokedex_caught:weezing"],
-            "why": "Its party slot is free again for the next one."
-          }
-        ],
-        "why": "Only with a koffing caught."
+        "fragment": "evolve_last_by_candy",
+        "args": {
+          "species": "koffing",
+          "level": 35,
+          "into": "weezing"
+        }
       }
     ]
   },

@@ -14,103 +14,21 @@
     "events": [
       {
         "id": "electrode",
-        "kind": "branch",
-        "when": "pokedex_caught:voltorb",
-        "then": [
-          {
-            "id": "electrode.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["voltorb"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:electrode"],
-            "why": "The voltorb to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "electrode.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "voltorb",
-              "evolve": true,
-              "target_level": 30,
-              "expect_species": "electrode"
-            },
-            "skip_if": ["pokedex_caught:electrode"]
-          },
-          {
-            "id": "electrode.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["electrode"]
-            },
-            "skip_if": ["pokedex_caught:electrode"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "electrode.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:electrode"],
-            "why": "Keep electrode if a later evolution fails."
-          }
-        ],
-        "why": "Only with a voltorb caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "voltorb",
+          "level": 30,
+          "into": "electrode"
+        }
       },
       {
         "id": "magneton",
-        "kind": "branch",
-        "when": "pokedex_caught:magnemite",
-        "then": [
-          {
-            "id": "magneton.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["magnemite"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:magneton"],
-            "why": "The magnemite to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "magneton.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "magnemite",
-              "evolve": true,
-              "target_level": 30,
-              "expect_species": "magneton"
-            },
-            "skip_if": ["pokedex_caught:magneton"]
-          },
-          {
-            "id": "magneton.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["magneton"]
-            },
-            "skip_if": ["pokedex_caught:magneton"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "magneton.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:magneton"],
-            "why": "Keep magneton if a later evolution fails."
-          }
-        ],
-        "why": "Only with a magnemite caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "magnemite",
+          "level": 30,
+          "into": "magneton"
+        }
       },
       {
         "id": "raichu",
@@ -123,145 +41,30 @@
       },
       {
         "id": "haunter",
-        "kind": "branch",
-        "when": "pokedex_caught:gastly",
-        "then": [
-          {
-            "id": "haunter.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["gastly"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:haunter"],
-            "why": "The gastly to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "haunter.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "gastly",
-              "evolve": true,
-              "target_level": 25,
-              "expect_species": "haunter"
-            },
-            "skip_if": ["pokedex_caught:haunter"]
-          },
-          {
-            "id": "haunter.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["haunter"]
-            },
-            "skip_if": ["pokedex_caught:haunter"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "haunter.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:haunter"],
-            "why": "Keep haunter if a later evolution fails."
-          }
-        ],
-        "why": "Only with a gastly caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "gastly",
+          "level": 25,
+          "into": "haunter"
+        }
       },
       {
         "id": "marowak",
-        "kind": "branch",
-        "when": "pokedex_caught:cubone",
-        "then": [
-          {
-            "id": "marowak.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["cubone"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:marowak"],
-            "why": "The cubone to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "marowak.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "cubone",
-              "evolve": true,
-              "target_level": 28,
-              "expect_species": "marowak"
-            },
-            "skip_if": ["pokedex_caught:marowak"]
-          },
-          {
-            "id": "marowak.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["marowak"]
-            },
-            "skip_if": ["pokedex_caught:marowak"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "marowak.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:marowak"],
-            "why": "Keep marowak if a later evolution fails."
-          }
-        ],
-        "why": "Only with a cubone caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "cubone",
+          "level": 28,
+          "into": "marowak"
+        }
       },
       {
         "id": "dugtrio",
-        "kind": "branch",
-        "when": "pokedex_caught:diglett",
-        "then": [
-          {
-            "id": "dugtrio.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["diglett"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:dugtrio"],
-            "why": "The diglett to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "dugtrio.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "diglett",
-              "evolve": true,
-              "target_level": 26,
-              "expect_species": "dugtrio"
-            },
-            "skip_if": ["pokedex_caught:dugtrio"]
-          },
-          {
-            "id": "dugtrio.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["dugtrio"]
-            },
-            "skip_if": ["pokedex_caught:dugtrio"],
-            "why": "Its party slot is free again for the next one."
-          }
-        ],
-        "why": "Only with a diglett caught."
+        "fragment": "evolve_last_by_candy",
+        "args": {
+          "species": "diglett",
+          "level": 26,
+          "into": "dugtrio"
+        }
       }
     ]
   },

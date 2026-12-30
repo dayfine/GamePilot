@@ -14,145 +14,30 @@
     "events": [
       {
         "id": "machoke",
-        "kind": "branch",
-        "when": "pokedex_caught:machop",
-        "then": [
-          {
-            "id": "machoke.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["machop"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:machoke"],
-            "why": "The machop to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "machoke.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "machop",
-              "evolve": true,
-              "target_level": 35,
-              "expect_species": "machoke"
-            },
-            "skip_if": ["pokedex_caught:machoke"]
-          },
-          {
-            "id": "machoke.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["machoke"]
-            },
-            "skip_if": ["pokedex_caught:machoke"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "machoke.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:machoke"],
-            "why": "Keep machoke if a later evolution fails."
-          }
-        ],
-        "why": "Only with a machop caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "machop",
+          "level": 35,
+          "into": "machoke"
+        }
       },
       {
         "id": "graveler",
-        "kind": "branch",
-        "when": "pokedex_caught:geodude",
-        "then": [
-          {
-            "id": "graveler.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["geodude"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:graveler"],
-            "why": "The geodude to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "graveler.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "geodude",
-              "evolve": true,
-              "target_level": 35,
-              "expect_species": "graveler"
-            },
-            "skip_if": ["pokedex_caught:graveler"]
-          },
-          {
-            "id": "graveler.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["graveler"]
-            },
-            "skip_if": ["pokedex_caught:graveler"],
-            "why": "Its party slot is free again for the next one."
-          },
-          {
-            "id": "graveler.save",
-            "kind": "game_action",
-            "action": "save_game",
-            "args": {},
-            "skip_if": ["pokedex_caught:graveler"],
-            "why": "Keep graveler if a later evolution fails."
-          }
-        ],
-        "why": "Only with a geodude caught."
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "geodude",
+          "level": 35,
+          "into": "graveler"
+        }
       },
       {
         "id": "golbat",
-        "kind": "branch",
-        "when": "pokedex_caught:zubat",
-        "then": [
-          {
-            "id": "golbat.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
-            "args": {
-              "species": ["zubat"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:golbat"],
-            "why": "The zubat to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "golbat.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "zubat",
-              "evolve": true,
-              "target_level": 35,
-              "expect_species": "golbat"
-            },
-            "skip_if": ["pokedex_caught:golbat"]
-          },
-          {
-            "id": "golbat.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["golbat"]
-            },
-            "skip_if": ["pokedex_caught:golbat"],
-            "why": "Its party slot is free again for the next one."
-          }
-        ],
-        "why": "Only with a zubat caught."
+        "fragment": "evolve_last_by_candy",
+        "args": {
+          "species": "zubat",
+          "level": 35,
+          "into": "golbat"
+        }
       }
     ]
   },

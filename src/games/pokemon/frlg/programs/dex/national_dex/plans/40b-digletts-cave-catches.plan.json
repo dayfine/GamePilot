@@ -14,15 +14,8 @@
     "events": [
       {
         "id": "heal_lead",
-        "kind": "game_action",
-        "action": "heal_party",
-        "args": {
-          "slots": [1],
-          "hp_item": "full-restore",
-          "status_item": "full-restore",
-          "hp_threshold": 0.5
-        },
-        "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+        "fragment": "heal_lead_between_rounds",
+        "args": {}
       },
       {
         "id": "catch_diglett",

@@ -209,6 +209,303 @@
         }
       ]
     },
+    "evolve_by_candy": {
+      "notes": "At a Pokemon Center's PC: take a {species} from the boxes, feed it Rare Candies to {level}, where it evolves, store {into} and save. Nothing when no {species} is caught, or {into} already is. Needs a free party slot.",
+      "params": {"species": "string", "level": "number", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.candy",
+              "kind": "game_action",
+              "action": "candy_level",
+              "time_limit_s": 3600,
+              "args": {
+                "species": "{species}",
+                "evolve": true,
+                "target_level": "{level}",
+                "expect_species": "{into}"
+              },
+              "skip_if": ["pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "evolve_last_by_candy": {
+      "notes": "evolve_by_candy without its save, for a plan's last event: the series runner saves after the plan passes.",
+      "params": {"species": "string", "level": "number", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.candy",
+              "kind": "game_action",
+              "action": "candy_level",
+              "time_limit_s": 3600,
+              "args": {
+                "species": "{species}",
+                "evolve": true,
+                "target_level": "{level}",
+                "expect_species": "{into}"
+              },
+              "skip_if": ["pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "evolve_by_candy_then_stone": {
+      "notes": "As evolve_by_candy for a line of three: Rare Candies to {level} make {middle}, then the {item} makes {into}. Nothing when {middle} or {into} is already caught.",
+      "params": {
+        "species": "string",
+        "level": "number",
+        "middle": "string",
+        "item": "string",
+        "into": "string"
+      },
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.candy",
+              "kind": "game_action",
+              "action": "candy_level",
+              "time_limit_s": 3600,
+              "args": {
+                "species": "{species}",
+                "evolve": true,
+                "target_level": "{level}",
+                "expect_species": "{middle}"
+              },
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.stone",
+              "kind": "game_action",
+              "action": "use_evolution_stone",
+              "time_limit_s": 1800,
+              "args": {"item": "{item}", "species": "{middle}", "expect_species": "{into}"},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "heal_lead_between_rounds": {
+      "notes": "The start of each round of a catching plan.",
+      "params": {},
+      "events": [
+        {
+          "id": "",
+          "kind": "game_action",
+          "action": "heal_party",
+          "args": {
+            "slots": [1],
+            "hp_item": "full-restore",
+            "status_item": "full-restore",
+            "hp_threshold": 0.5
+          },
+          "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+        }
+      ]
+    },
+    "catch_one_of_two_species": {
+      "notes": "One round at {spot}: catch {first} or {second}, whichever the Pokedex lacks and appears, then step back to {spot}. With both caught, only the step back.",
+      "params": {"first": "string", "second": "string", "spot": "place"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{first}",
+          "then": [
+            {
+              "id": "catch_{second}",
+              "kind": "game_action",
+              "action": "capture",
+              "time_limit_s": 2400,
+              "args": {"uncaught": ["{second}"], "catches": 1, "encounters": 25},
+              "skip_if": ["pokedex_caught:{second}"],
+              "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+            },
+            {
+              "id": "back_from_{second}",
+              "kind": "route",
+              "action": "run",
+              "args": {"target": {"place": "{spot}"}},
+              "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+            }
+          ],
+          "else": [
+            {
+              "id": "catch_{first}",
+              "kind": "game_action",
+              "action": "capture",
+              "time_limit_s": 2400,
+              "args": {"uncaught": ["{first}", "{second}"], "catches": 1, "encounters": 25},
+              "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+            },
+            {
+              "id": "back_from_{first}",
+              "kind": "route",
+              "action": "run",
+              "args": {"target": {"place": "{spot}"}},
+              "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+            }
+          ],
+          "why": "With {first} caught, look at the next one."
+        }
+      ]
+    },
+    "catch_shared_or_version_species": {
+      "notes": "One round at {spot}: catch {shared}, found in both games, or the one only this game has, {leafgreen} or {firered}; then step back to {spot}. With both caught, only the step back.",
+      "params": {"shared": "string", "leafgreen": "string", "firered": "string", "spot": "place"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{shared}",
+          "then": [
+            {
+              "id": "game",
+              "kind": "branch",
+              "when": "option:game=leafgreen",
+              "then": [
+                {
+                  "id": "catch_{leafgreen}",
+                  "kind": "game_action",
+                  "action": "capture",
+                  "time_limit_s": 2400,
+                  "args": {"uncaught": ["{leafgreen}"], "catches": 1, "encounters": 25},
+                  "skip_if": ["pokedex_caught:{leafgreen}"],
+                  "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+                },
+                {
+                  "id": "back_from_{leafgreen}",
+                  "kind": "route",
+                  "action": "run",
+                  "args": {"target": {"place": "{spot}"}},
+                  "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+                }
+              ],
+              "else": [
+                {
+                  "id": "catch_{firered}",
+                  "kind": "game_action",
+                  "action": "capture",
+                  "time_limit_s": 2400,
+                  "args": {"uncaught": ["{firered}"], "catches": 1, "encounters": 25},
+                  "skip_if": ["pokedex_caught:{firered}"],
+                  "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+                },
+                {
+                  "id": "back_from_{firered}",
+                  "kind": "route",
+                  "action": "run",
+                  "args": {"target": {"place": "{spot}"}},
+                  "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+                }
+              ],
+              "why": "The two games have different species here."
+            }
+          ],
+          "else": [
+            {
+              "id": "catch_{shared}",
+              "kind": "game_action",
+              "action": "capture",
+              "time_limit_s": 2400,
+              "args": {"uncaught": ["{shared}", "{leafgreen}", "{firered}"], "catches": 1, "encounters": 25},
+              "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+            },
+            {
+              "id": "back_from_{shared}",
+              "kind": "route",
+              "action": "run",
+              "args": {"target": {"place": "{spot}"}},
+              "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+            }
+          ],
+          "why": "With {shared} caught, look at the next one."
+        }
+      ]
+    },
     "wild_rng_grass_catch": {
       "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
       "params": {
