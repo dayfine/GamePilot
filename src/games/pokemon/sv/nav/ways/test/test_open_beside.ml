@@ -43,6 +43,7 @@ let stays =
     ("no ground", [ None ]);
     ("two ways", [ Some (ground (55., 60.) 0.) ]);
     ("open ahead", [ Some (ground (-60., 25.) 0.) ]);
+    ("two ways and one nearer ahead", [ Some (ground (25., 35.) 0.) ]);
     ("open on the other side", [ Some (ground (-60., -30.) 0.) ]);
     ("rock a little further off", [ Some (ground ~at:1.9 (30., 60.) 0.) ]);
     ("not seen", [ Some (ground ~found:Unseen ~at:0. (30., 60.) 0.) ]);
@@ -69,7 +70,8 @@ let turned ?camera ~now seen =
 let test_the_camera_turned _ =
   assert_that (turned ~now:(-90.) (-60., -30.)) (is_as no_wall);
   assert_that (turned ~now:(-90.) (30., 60.)) (is_as river_and_wall);
-  assert_that (turned ~now:(-15.) (50., 60.)) (is_as river_and_wall)
+  assert_that (turned ~now:(-15.) (50., 60.)) (is_as river_and_wall);
+  assert_that (turned ~now:(-5.) (50., 60.)) (is_as river_and_wall)
 
 (* From 170 to -170 it turned 20 degrees right. *)
 let test_the_camera_turned_past_180 _ =

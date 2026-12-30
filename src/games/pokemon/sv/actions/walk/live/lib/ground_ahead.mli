@@ -1,0 +1,27 @@
+(** The shape of the ground close ahead, by how the picture moves as the player
+    runs ({!Sv_ground_shape}). GamePilot's own. *)
+
+type t
+(** What the last second of pictures showed. *)
+
+val start : picture:Wire.box -> t
+(** Before the first, of a game shown in this box, which must be the whole
+    picture: the daemon reads movement in no other. *)
+
+val held : t -> Wire.probe_spec list
+(** The picture's movement, which {!look} reads. Its first result comes only
+    after two pictures: hold it for the whole walk, not race by race, or each
+    change of sticks waits for it. *)
+
+val probes : t -> Wire.probe_spec list
+(** What else {!look} reads. *)
+
+val look : t -> Sv_place.Walk_estimate.t -> Effects.measurements -> t
+(** After this picture of the overworld. Movement counts only between two
+    pictures no older than the first since the start or since {!hidden}. *)
+
+val hidden : t -> t
+(** After a picture that shows no overworld, as in a battle. *)
+
+val near : t -> Sv_ways.Way_shown.near option
+(** The ground of the newest movement read. *)
