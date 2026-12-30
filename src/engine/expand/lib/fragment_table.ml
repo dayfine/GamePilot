@@ -5,6 +5,7 @@ type fragment = { name : string; params : param list; events : J.fields list }
 type t = fragment list
 
 let format = "gamepilot-fragments/1"
+let number_kind = "number"
 let ( let* ) = Result.bind
 
 module D = Table_decode

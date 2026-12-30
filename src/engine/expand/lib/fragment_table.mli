@@ -24,6 +24,11 @@ type t
 val format : string
 (** ["gamepilot-fragments/1"]. *)
 
+val number_kind : string
+(** ["number"], the engine's own parameter kind: a whole number. A string that
+    is only its placeholder (["target_level": "{level}"]) becomes the JSON
+    number. *)
+
 val parse : source:string -> Yojson.Safe.t -> (t, string) result
 (** The table in the JSON. An error names [source] and the fragment: a field
     missing or of the wrong type, an event without a string [id], or a
