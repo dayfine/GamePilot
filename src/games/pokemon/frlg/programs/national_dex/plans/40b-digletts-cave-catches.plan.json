@@ -32,7 +32,8 @@
         "args": {
           "uncaught": ["diglett"],
           "catches": 1,
-          "encounters": 25
+          "encounters": 25,
+          "pace": "west"
         },
         "skip_if": ["pokedex_caught:diglett"],
         "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
