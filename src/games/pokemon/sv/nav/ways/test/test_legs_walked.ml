@@ -55,9 +55,11 @@ let test_the_ground_it_comes_after_is_run_on_first _ =
 
 (* Bare ground, with this much grass just ahead and one way of this kind, seen
    this many seconds of running far. *)
-let bare_with ?(at = 2.) grass found =
+let bare_with ?(at = 2.) ?(age_ms = 0.) grass found =
   let way = { Sv_ground_shape.Ways_ahead.turn = 0.; found; at } in
-  let near : Shown.near = { at_ms = 0.; camera = 0.; ways = [ way ]; grass } in
+  let near : Shown.near =
+    { at_ms = -.age_ms; camera = 0.; ways = [ way ]; grass }
+  in
   { bare with near = Some near }
 
 let test_bare_ground_is_run_onto _ =
@@ -81,6 +83,11 @@ let test_most_ways_are_clear _ =
   assert_that (ends [ clear; clear; way Blocked 0.8 ]) (is "river");
   assert_that (ends [ clear; way Clear 0.2; way Unseen 0. ]) (is "slope")
 
+let test_ground_seen_long_before_says_nothing _ =
+  let ends picture = after river [ (1, grass); (9, picture) ] in
+  assert_that (ends (bare_with ~age_ms:600. 0. Clear)) (is "river");
+  assert_that (ends (bare_with ~age_ms:601. 0. Clear)) (is "slope")
+
 let test_only_grass_ahead_starts_bare_ground_over _ =
   let clear = bare_with 0. Clear in
   let broken_by it =
@@ -88,7 +95,8 @@ let test_only_grass_ahead_starts_bare_ground_over _ =
   in
   assert_that (broken_by (bare_with 0. Unseen)) (is "river");
   assert_that (broken_by (bare_with 0. Blocked)) (is "river");
-  assert_that (broken_by (bare_with 0.15 Clear)) (is "slope")
+  assert_that (broken_by (bare_with 0.15 Clear)) (is "slope");
+  assert_that (broken_by (bare_with ~age_ms:601. 0.15 Clear)) (is "river")
 
 let test_grass_needs_no_ground_ahead _ =
   let still_grass = { (bare_with 0.15 Unseen) with ground = Some Grass } in
@@ -299,6 +307,8 @@ let () =
            >:: test_the_ground_it_comes_after_is_run_on_first;
            "bare ground is run onto" >:: test_bare_ground_is_run_onto;
            "most ways are clear" >:: test_most_ways_are_clear;
+           "ground seen long before says nothing"
+           >:: test_ground_seen_long_before_says_nothing;
            "only grass ahead starts bare ground over"
            >:: test_only_grass_ahead_starts_bare_ground_over;
            "grass needs no ground ahead" >:: test_grass_needs_no_ground_ahead;

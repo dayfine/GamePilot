@@ -1,0 +1,110 @@
+module Estimate = Sv_place.Walk_estimate
+module Last_second = Sv_ground_shape.Last_second
+module Seen_points = Sv_ground_shape.Seen_points
+open Sv_readers
+
+type t = {
+  picture : Wire.box;
+  read_ms : float;
+  looks : Last_second.t;
+  near : Sv_ways.Way_shown.near option;
+}
+
+let start ~picture =
+  {
+    picture;
+    read_ms = Float.neg_infinity;
+    looks = Last_second.nothing;
+    near = None;
+  }
+
+let shifts_id = "sv.ground_ahead.shifts"
+let grass_id = "sv.ground_ahead.grass"
+let grass = Switch.Find_probe.filter { min = 0xff235a00; max = 0xff55ffff }
+
+(* The ground the player runs on to next. *)
+let next : Switch.Native_box.t = { x = 600; y = 420; w = 720; h = 240 }
+let least_area = 50.
+let step = 4
+
+(* Far enough apart that the ground close by has moved well. *)
+let min_dt_ms = 200.
+
+(* How far the camera moves in a second of running, in its heights. *)
+let heights_a_second = 2.43
+let usual_dip_deg = 20.
+let usual_dip = Sv_ground_shape.Space.radians usual_dip_deg
+
+let level_ground : Wire.Pixel_shifts.plane =
+  let c = cos usual_dip and s = sin usual_dip in
+  {
+    up = (0., -.c, -.s);
+    move_per_s = (0., -.s *. heights_a_second, c *. heights_a_second);
+  }
+
+let focal =
+  Sv_rules.Camera_focal.full_hd_px /. Sv_rules.Camera_focal.full_hd_width_px
+
+let shifts_probe picture =
+  match
+    Wire.Pixel_shifts.params ~step ~planes:[ level_ground ] ~min_dt_ms ~focal ()
+  with
+  | Error _ -> []
+  | Ok params ->
+      [
+        Wire.pixel_shifts_probe ~id:shifts_id ~box:picture ~delivery:Every
+          params;
+      ]
+
+let probes t =
+  shifts_probe t.picture
+  @ Switch.Find_probe.probe ~picture:t.picture ~id:grass_id next
+      (Wire.Blob_find.params ~hsv:true ~filters:[ grass ] ~min_area:least_area
+         ())
+
+let grass_share m =
+  Standout_shapes.pixels_of_all (Switch.Find_probe.read m grass_id)
+  /. float_of_int (next.w * next.h)
+
+let camera_at tilt =
+  let view = Tilted_camera.view ~tilt in
+  { Sv_ground_shape.Ground_points.behind = view.behind; height = view.height }
+
+let same_shift (s : Wire.Pixel_shifts.shift) : Seen_points.shift =
+  { dx = s.dx; dy = s.dy; miss = s.miss }
+
+let seen (s : Wire.Pixel_shifts.t) =
+  Seen_points.read
+    {
+      taken_ms = s.t_ms;
+      since_ms = s.dt_ms;
+      step;
+      cols = s.cols;
+      shifts = Array.map same_shift s.shifts;
+    }
+
+let ground estimate m ~taken_ms looks : Sv_ways.Way_shown.near =
+  let shown_ms = Estimate.shown_ms estimate taken_ms in
+  {
+    at_ms = taken_ms;
+    camera = (Estimate.at estimate ~t_ms:shown_ms).heading;
+    ways = Sv_ground_shape.Ways_ahead.read (Last_second.points looks);
+    grass = grass_share m;
+  }
+
+let read t estimate m (shifts : Wire.Pixel_shifts.t) =
+  let looks =
+    match seen shifts with
+    | None -> Last_second.nothing
+    | Some seen -> Last_second.add ~camera_at t.looks seen
+  in
+  let near = Some (ground estimate m ~taken_ms:shifts.t_ms looks) in
+  { t with read_ms = shifts.t_ms; looks; near }
+
+let look t estimate m =
+  match Effects.probe m shifts_id with
+  | Some (Wire.Pixel_shifts shifts) when shifts.t_ms > t.read_ms ->
+      read t estimate m shifts
+  | _ -> t
+
+let near t = t.near

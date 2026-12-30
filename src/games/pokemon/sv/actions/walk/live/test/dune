@@ -320,3 +320,18 @@
   walk_on_ground
   gamepilot.sv_plan_format
   gamepilot.sv_overworld_sim))
+
+(test
+ (name test_ground_ahead)
+ (modules test_ground_ahead)
+ (libraries
+  ounit2
+  matchers
+  made_up_scene
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_motion
+  gamepilot.sv_place
+  gamepilot.sv_ground_shape
+  gamepilot.sv_ways
+  gamepilot.sv_walk_live))

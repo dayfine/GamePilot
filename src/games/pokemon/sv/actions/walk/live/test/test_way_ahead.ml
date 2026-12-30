@@ -277,7 +277,11 @@ let asked leg =
   ignore (Ahead.newest t ~leg);
   let heard = race t in
   let always =
-    ids (Overworld.probes ~picture @ Floor_underfoot.probes ~picture)
+    ids
+      (Overworld.probes ~picture
+      @ Floor_underfoot.probes ~picture
+      @ Sv_walk_live.Ground_ahead.probes
+          (Sv_walk_live.Ground_ahead.start ~picture))
   in
   let all = ids (heard.probes ()) in
   assert_that (without all always) is_empty;

@@ -13,6 +13,7 @@
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways
+  gamepilot.sv_ground_shape
   gamepilot.sv_place
   gamepilot.sv_avoid
   gamepilot.sv_dodging

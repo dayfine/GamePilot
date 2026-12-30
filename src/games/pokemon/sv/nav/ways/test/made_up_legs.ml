@@ -29,9 +29,13 @@ let nothing : Shown.t =
 let sight landmark left right : Shown.sight = { landmark; left; right }
 let shows sights = { nothing with sights }
 
+(* Ground ahead seen at -300. was seen 300 ms before the picture. *)
+let shown_at at_ms (picture : Shown.t) =
+  let seen (near : Shown.near) = { near with at_ms = at_ms +. near.at_ms } in
+  { picture with at_ms; near = Option.map seen picture.near }
+
 (* The state after so many pictures of each kind, in order, [step_ms] apart. *)
 let watch look ~step_ms start pictures =
   List.concat_map (fun (n, picture) -> List.init n (fun _ -> picture)) pictures
-  |> List.mapi (fun i (picture : Shown.t) ->
-         { picture with at_ms = float_of_int i *. step_ms })
+  |> List.mapi (fun i -> shown_at (float_of_int i *. step_ms))
   |> List.fold_left look start

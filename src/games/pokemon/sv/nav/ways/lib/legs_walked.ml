@@ -125,10 +125,11 @@ let least_clear_s = 1.2
 
 (* A rock's shaded face reads as bare ground to a player who stands against it.
    Grass still lies ahead then, or most ways on are not clear for long: past the
-   rock's side some may be. *)
+   rock's side some may be. Ground seen too long before says nothing. *)
 let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
   match (ground, look.near) with
   | Grass, _ | Bare, None -> Some true
+  | Bare, Some near when look.at_ms -. near.at_ms > longest_gap_ms -> None
   | Bare, Some near ->
       let leads_on (w : Sv_ground_shape.Ways_ahead.way) =
         w.found = Clear && w.at >= least_clear_s
