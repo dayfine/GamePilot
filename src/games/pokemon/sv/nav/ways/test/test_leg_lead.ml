@@ -473,7 +473,7 @@ let () =
            "down to the river" >:: test_down_to_the_river;
            "between the wall and the river"
            >:: test_between_the_wall_and_the_river;
-           "a wall alone leads nobody to it after the river"
+           "a wall far past the river leads nobody to it"
            >:: test_a_wall_alone_leads_nobody_to_it_after_the_river;
            "a wall near where the river led leads"
            >:: test_a_wall_near_where_the_river_led_leads;
