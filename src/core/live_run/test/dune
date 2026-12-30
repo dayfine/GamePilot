@@ -147,6 +147,11 @@
  (modules test_daemon_process)
  (flags
   (:standard -open Live_run))
+ (action
+  (setenv
+   GAMEPILOT_OCR_MODEL
+   /models/chinese
+   (run %{test})))
  (libraries unix ounit2 matchers gamepilot.live_run))
 
 (test

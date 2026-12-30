@@ -50,6 +50,7 @@ type probe_spec = {
   camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
   upright_quads : Upright_quads.params option;
       (** [core.upright_quads@1] only *)
+  ocr : Ocr.params option;  (** [core.ocr@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -92,6 +93,9 @@ val camera_place_kind : string
 
 val upright_quads_kind : string
 (** ["core.upright_quads@1"], the kind {!upright_quads_probe} subscribes. *)
+
+val ocr_kind : string
+(** ["core.ocr@1"], the kind {!ocr_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -199,6 +203,10 @@ val upright_quads_probe :
   probe_spec
 (** A [core.upright_quads@1] probe: pale four-sided figures near the params'
     line, inside [box]. *)
+
+val ocr_probe :
+  id:string -> box:box -> delivery:delivery -> Ocr.params -> probe_spec
+(** [core.ocr@1]: the text of the one line in [box]. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or

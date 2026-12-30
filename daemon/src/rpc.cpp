@@ -570,6 +570,17 @@ void decode_camera_place(const pa::JsonObject& probe, ProbeSpec& spec) {
   }
 }
 
+void decode_ocr(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind, {"invert", "min_dt_ms"});
+  if (const pa::JsonValue* invert = probe.get_value("invert")) {
+    if (!invert->is_boolean()) {
+      throw RpcError(kInvalidParams, "invert must be a boolean: " + spec.id);
+    }
+    spec.ocr.invert = invert->to_boolean_default();
+  }
+  spec.ocr.min_dt_ms = optional_ms(probe, "min_dt_ms");
+}
+
 // Points [x, y] at `key`, x ascending.
 std::vector<cv::Point2d> require_line(const pa::JsonObject& probe,
                                       const char* key,
@@ -663,6 +674,8 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_camera_place(probe, spec);
   } else if (spec.kind == kUprightQuadsKind) {
     decode_upright_quads(probe, spec);
+  } else if (spec.kind == kOcrKind) {
+    decode_ocr(probe, spec);
   } else if (spec.kind == kColorStatsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
@@ -839,6 +852,12 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
             quads.push_back(quad_json(quad));
           }
           json["quads"] = std::move(quads);
+        } else if constexpr (std::is_same_v<T, OcrText>) {
+          json["kind"] = std::string(kOcrKind);
+          json["seq"] = value.seq;
+          json["t_ms"] = round_to(value.t_ms, 10);  // as the frame's
+          json["text"] = value.text;
+          json["confidence"] = round_to(value.confidence, 1e4);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);

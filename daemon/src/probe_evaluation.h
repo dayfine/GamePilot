@@ -7,10 +7,11 @@
 #include <opencv2/core.hpp>
 #include <optional>
 
-#include "camera_place_probe.h"
+#include "ocr.h"
 #include "point_map_store.h"
 #include "probes.h"
 #include "rpc.h"
+#include "slow_probe.h"
 #include "template_store.h"
 #include "viewport.h"
 
@@ -44,7 +45,9 @@ struct FrameProbe {
   // core.keyframe_match@1 only: its work mask and its references' features.
   std::optional<KeyframeState> keyframe;
   // core.camera_place@1 only.
-  std::optional<CameraPlaceProbe> camera_place;
+  std::optional<SlowProbe<CameraPlace>> camera_place;
+  // core.ocr@1 only.
+  std::optional<SlowProbe<OcrText>> ocr;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)
@@ -54,10 +57,12 @@ struct FrameProbe {
 // has no whole pixel), for a find probe whose template or shape is not in
 // `templates`, and for a motion_flow probe whose scaled grid cell is smaller
 // than 16x16 pixels, for a keyframe_match probe whose reference is not in
-// `templates` and for a camera_place probe whose map is not in `point_maps`.
+// `templates`, for a camera_place probe whose map is not in `point_maps` and
+// for an ocr probe when `ocr_model` has no model.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height,
-                     const PointMapStore& point_maps = {});
+                     const PointMapStore& point_maps = {},
+                     const OcrModelFolder& ocr_model = {});
 
 // Remaps `probe` when `frame` dimensions differ from what it was mapped for
 // (e.g. ViewBackend --crop auto or window resize). Returns false if remapping
@@ -65,7 +70,8 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
 // slicing out of bounds).
 bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
                          const Viewport& viewport, const cv::Mat& frame,
-                         const PointMapStore& point_maps = {});
+                         const PointMapStore& point_maps = {},
+                         const OcrModelFolder& ocr_model = {});
 
 // Clears any temporal state on `probe` (called on load_state / reset).
 void reset_probe_state(FrameProbe& probe);
@@ -78,12 +84,12 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
                                           const cv::Mat& frame,
                                           double t_ms = 0.0);
 
-// A core.camera_place@1 probe's result in the frame loop: that of an earlier
-// frame, once `thread` has read it (CameraPlaceProbe::exchange). `frame` is
-// `seq`.
-std::optional<ProbeResult> exchange_camera_place(FrameProbe& probe,
-                                                 const cv::Mat& frame,
-                                                 std::int64_t seq, double t_ms,
-                                                 ReadThread& thread);
+// The probe's result in the frame loop, where `frame` is `seq`: that of a slow
+// probe (core.camera_place@1, core.ocr@1) is of an earlier frame, once `thread`
+// has read it (SlowProbe::exchange); any other is evaluate_probe's.
+std::optional<ProbeResult> exchange_probe(FrameProbe& probe,
+                                          const cv::Mat& frame,
+                                          std::int64_t seq, double t_ms,
+                                          ReadThread& thread);
 
 }  // namespace gamepilot

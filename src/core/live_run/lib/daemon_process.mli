@@ -70,6 +70,11 @@ val viewport_args : backend -> string option -> string list
 (** The Switch daemon's --viewport, when there is one; mGBA's frame is the
     picture. *)
 
+val ocr_args : unit -> string list
+(** [--ocr-model DIR], the model of the daemon's [core.ocr@1] probe:
+    [$GAMEPILOT_OCR_MODEL]; none when it is unset or empty, and the daemon then
+    refuses that probe. *)
+
 val session_folder : log_dir:string -> string -> string
 (** [log_dir/gamepilot-NAME], made if missing: a session's own folder for its
     wire log and daemon output, so its run folder (the output's folder) is its

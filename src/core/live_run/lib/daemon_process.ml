@@ -83,6 +83,12 @@ let watch_args ~checkpoint watch =
 (* The daemon ends itself once this process does (Console-Watch-Session.md,
    "Orphans and crashes"). *)
 let holder_args () = [ "--holder-pid"; string_of_int (Unix.getpid ()) ]
+
+let ocr_args () =
+  match Sys.getenv_opt "GAMEPILOT_OCR_MODEL" with
+  | Some dir when dir <> "" -> [ "--ocr-model"; dir ]
+  | Some _ | None -> []
+
 let ready_line = "daemon: listening on"
 let bind_line = "daemon: cannot bind "
 let watch_line = "daemon: watch page on http://"
@@ -219,7 +225,7 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
       @ [ "--port"; string_of_int port; "--log"; wire_log ]
       @ [ "--run-folder"; Filename.dirname out_file ]
       @ watch_args ~checkpoint watch
-      @ holder_args () @ flags)
+      @ holder_args () @ ocr_args () @ flags)
   in
   let out =
     Unix.openfile out_file

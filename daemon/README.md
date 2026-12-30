@@ -21,7 +21,7 @@ the backend's rate (59.7275 fps on the GBA); `--speed S` paces them at S times t
 waits are whole frames, and a `frame`'s or `batch_done`'s `t_ms` is game time (contracts v1.10), so a program's
 timing means the same at any speed. Everything
 runs on one thread (the client is served between frames) except the watch page's stream encoder
-and the reads of `core.camera_place@1`.
+and the reads of `core.camera_place@1` and `core.ocr@1`.
 
 ## The Switch backend
 
@@ -148,7 +148,9 @@ runs frames` uses it to show a run's recorded frames.
 | `src/viewport.*` | where the game picture sits in the frame: picture boxes to frame pixels, template scale |
 | `src/work_picture.*` | the gray, resized picture and feature mask that `core.keyframe_match@1` and `core.camera_place@1` share |
 | `src/camera_place.*` | `core.camera_place@1`: SIFT features matched to a point map's points, a camera fitted to them |
-| `src/camera_place_probe.*` | one `core.camera_place@1` probe: its pictures to `src/read_thread.*`, their places to the frame loop |
+| `src/slow_probe.h` | one probe too slow for the frame loop (`core.camera_place@1`, `core.ocr@1`): its pictures to `src/read_thread.*`, their readings to the frame loop |
+| `src/onnx_input_shape.*` | an ONNX model with its input's shape written in, for OpenCV 4 |
+| `src/ocr.*` | `core.ocr@1`: a line of text read by a PaddleOCR model (`--ocr-model`) |
 | `src/upright_quads.*` | `core.upright_quads@1`: pale four-sided figures with upright sides near a line |
 | `src/read_thread.*` | the thread slow probe reads run on, one after the other |
 | `src/pixel_shifts.*` | how far each part of the picture moved since an earlier one: optical flow on a grid, found there and back |

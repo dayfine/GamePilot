@@ -1,0 +1,18 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 2408,
+    "load": 0,
+    "t_ms": 40133.3,
+    "probes": {
+      "skill": {
+        "kind": "core.ocr@1",
+        "seq": 2401,
+        "t_ms": 40016.7,
+        "text": "\u706b\u7130\u9b54\u6cd5 Lv.3",
+        "confidence": 0.9877
+      }
+    }
+  }
+}

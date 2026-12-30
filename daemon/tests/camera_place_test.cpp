@@ -23,7 +23,6 @@
 #include <variant>
 #include <vector>
 
-#include "camera_place_probe.h"
 #include "check.h"
 #include "comes_true.h"
 #include "fake_console.h"
@@ -328,7 +327,7 @@ std::optional<CameraPlace> next_place(FrameProbe& probe, const cv::Mat& picture,
   constexpr int kFrames = 6000;
   constexpr int kFrameMs = 10;
   for (int i = 0; i < kFrames; i++) {
-    const auto result = exchange_camera_place(
+    const auto result = exchange_probe(
         probe, picture, seq, static_cast<double>(seq * kFrameMs), thread);
     seq++;
     if (result) {
@@ -353,7 +352,7 @@ void check_thread(const PointMapStore& maps, ProbeSpec spec,
   // The picture is copied: the frame changes under the read, as a backend's
   // does.
   cv::Mat frame = picture.clone();
-  CHECK(!exchange_camera_place(probe, frame, 1, 10, thread).has_value());
+  CHECK(!exchange_probe(probe, frame, 1, 10, thread).has_value());
   frame.setTo(cv::Scalar(0, 0, 0));
   std::int64_t seq = 2;
   const std::optional<CameraPlace> first =
@@ -368,11 +367,11 @@ void check_thread(const PointMapStore& maps, ProbeSpec spec,
 
   // A reset forgets the picture with the thread; two probes share the thread.
   reset_probe_state(probe);
-  CHECK(!exchange_camera_place(probe, picture, 100, 1000, thread));
+  CHECK(!exchange_probe(probe, picture, 100, 1000, thread));
   reset_probe_state(probe);
   seq = 200;
   std::int64_t twin_seq = 300;
-  CHECK(!exchange_camera_place(twin, picture, 299, 2990, thread));
+  CHECK(!exchange_probe(twin, picture, 299, 2990, thread));
   const std::optional<CameraPlace> after =
       next_place(probe, picture, thread, seq);
   const std::optional<CameraPlace> beside =

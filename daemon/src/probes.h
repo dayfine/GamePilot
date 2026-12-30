@@ -238,10 +238,25 @@ struct UprightQuads {
   std::vector<UprightQuad> quads;  // the palest level first
 };
 
+// Settings for core.ocr@1.
+struct OcrSpec {
+  bool invert = false;   // read the negative: light text on a coloured ground
+  double min_dt_ms = 0;  // pictures closer than this to the last are skipped
+};
+
+// core.ocr@1: the line of text in the box.
+struct OcrText {
+  // The picture read, which an earlier frame may have brought.
+  std::int64_t seq = 0;
+  double t_ms = 0;
+  std::string text;       // UTF-8, empty when the model sees none
+  double confidence = 0;  // the characters' mean probability, 0 for no text
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
                  FindResult, GrayPixels, MotionFlowResult, KeyframeMatch,
-                 CameraPlace, UprightQuads>;
+                 CameraPlace, UprightQuads, OcrText>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -254,6 +269,7 @@ inline constexpr std::string_view kMotionFlowKind = "core.motion_flow@1";
 inline constexpr std::string_view kKeyframeMatchKind = "core.keyframe_match@1";
 inline constexpr std::string_view kCameraPlaceKind = "core.camera_place@1";
 inline constexpr std::string_view kUprightQuadsKind = "core.upright_quads@1";
+inline constexpr std::string_view kOcrKind = "core.ocr@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();

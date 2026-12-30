@@ -577,6 +577,34 @@ void check_camera_place_refusals() {
   }
 }
 
+// core.ocr@1 (v1.38): its request, and the settings it refuses.
+void check_ocr_subscribe(const std::map<std::string, pa::JsonValue>& files) {
+  const SubscribeParams asked = decode_subscribe(
+      decode_request(files.at("89-subscribe.ocr.request.json")).params);
+  CHECK(asked.probes.size() == 1);
+  if (asked.probes.size() == 1) {
+    CHECK(asked.probes[0].kind == kOcrKind && asked.probes[0].ocr.invert &&
+          asked.probes[0].ocr.min_dt_ms == 250.0);
+  }
+  const auto refused = [](const std::string& setting) {
+    try {
+      decode_subscribe(
+          parse_message(
+              R"({"probes":[{"id":"p","kind":"core.ocr@1",)"
+              R"("box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest",)" +
+              setting + "}]}")
+              .to_object_throw());
+    } catch (const RpcError& error) {
+      return error.code() == kInvalidParams;
+    }
+    return false;
+  };
+  CHECK(!refused(R"("invert":false)"));
+  CHECK(refused(R"("invert":1)"));
+  CHECK(refused(R"("min_dt_ms":-1.0)"));
+  CHECK(refused(R"("words":[])"));
+}
+
 // core.keyframe_match@1 (v1.31) refuses no references, a non-hash
 // reference, a ratio of 1, a fractional work width and an unknown key.
 void check_keyframe_refusals() {
@@ -773,6 +801,10 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(1812, 0, 30200.0,
                            probe_results_json({{"place", place}})) ==
         files.at("83-frame.camera_place.notification.json"));
+  const ProbeResult name = OcrText{2401, 40016.7, "火焰魔法 Lv.3", 0.98765};
+  CHECK(frame_notification(2408, 0, 40133.3,
+                           probe_results_json({{"skill", name}})) ==
+        files.at("90-frame.ocr.notification.json"));
   const ProbeResult panels = UprightQuads{{UprightQuad{.left = 870,
                                                        .right = 918,
                                                        .top = {438.5, 436.25},
@@ -824,7 +856,7 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
         files.at("10-batch_done.notification.json"));
 
   pa::JsonObject data;
-  data["kind"] = "core.ocr@1";
+  data["kind"] = "core.barcode@1";
   const RpcError unknown(kUnknownProbeKind, "unknown probe kind",
                          std::move(data));
   CHECK(error_message(pa::JsonValue(std::int64_t{5}), unknown) ==
@@ -1132,7 +1164,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 88;
+  constexpr std::size_t kGoldenFiles = 90;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -1142,6 +1174,7 @@ int main() {
     check_upload(files);
     check_point_map_upload(files);
     check_encoders(files);
+    check_ocr_subscribe(files);
     check_changed_results(files);
   }
   check_errors();
