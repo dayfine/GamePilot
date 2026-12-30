@@ -95,6 +95,29 @@ let test_between_the_wall_and_the_river _ =
   assert_that (after slope [ (3, wall 90.) ]) (is 90.);
   assert_that (after slope [ (3, bed 40.) ]) (is 40.)
 
+let turned camera look = { look with Shown.camera }
+
+let test_a_wall_alone_draws_nobody_to_it_after_the_river _ =
+  let slope = leg ~left:River ~right:Wall to_bare in
+  let river = (3, bed 20.) and gone = (6, nothing) in
+  assert_that (after slope [ river; gone; (3, wall 90.) ]) (is 20.);
+  assert_that (after slope [ river; gone; (3, wall (-40.)) ]) (is (-40.));
+  assert_that (after slope [ (3, wall 90.) ]) (is 90.);
+  let mirrored = leg ~left:Wall ~right:River to_bare in
+  assert_that
+    (after mirrored [ river; gone; (3, wall_on_left (-40.)) ])
+    (is 20.)
+
+(* As after a dodge: the camera is turned away from where the walk leads. *)
+let test_a_river_cut_off_by_the_picture_does_not_lead _ =
+  let slope = leg ~left:River to_bare in
+  let after_a_dodge river =
+    after slope [ (3, bed 20.); (6, nothing); (3, turned 70. (bed river)) ]
+  in
+  assert_that (after_a_dodge 44.) (is 20.);
+  assert_that (after_a_dodge 46.) (is 46.);
+  assert_that (after slope [ (3, bed 40.) ]) (is 40.)
+
 let test_a_landmark_leads_before_a_wall _ =
   let both = { (wall 60.) with sights = [ sight "huts" 20. 30. ] } in
   assert_that
@@ -412,6 +435,10 @@ let () =
            "down to the river" >:: test_down_to_the_river;
            "between the wall and the river"
            >:: test_between_the_wall_and_the_river;
+           "a wall alone draws nobody to it after the river"
+           >:: test_a_wall_alone_draws_nobody_to_it_after_the_river;
+           "a river cut off by the picture does not lead"
+           >:: test_a_river_cut_off_by_the_picture_does_not_lead;
            "a landmark leads before a wall"
            >:: test_a_landmark_leads_before_a_wall;
            "between two walls" >:: test_between_two_walls;
