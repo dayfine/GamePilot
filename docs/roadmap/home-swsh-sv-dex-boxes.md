@@ -268,7 +268,9 @@ The dated records below, except the December 29 one, count the original
 Species introduced in the game itself (SV 906–1025, SwSh-only 810–898) no
 longer have a slot here: each game takes them from living-dex boxes 73–89.
 The other SV-only and SwSh-only Pokémon moved up, so the layout is boxes
-261–284, and boxes 285–289 hold only spares.
+261–284. The 65 Gen 8 and Gen 9 spares left in boxes 286–289 then moved to
+the even boxes beside their living-dex boxes (78, 82, 84, 86 and 88), each in
+its own slot where that was free, so boxes 285–294 are empty.
 
 26 odd-box copies that their game refuses (most came from Legends: Z-A)
 were swapped for copies it takes, and four absent species were filled:
