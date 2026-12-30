@@ -88,7 +88,7 @@ let move_from k : D.press =
 
 (* A box screen with a Pokémon's data can read as the overworld (Pc_box), and
    one with the yellow Savanna wallpaper (Box 4's default) as the box chooser,
-   which only DEPOSIT opens. *)
+   which this walk never opens. *)
 let on_box_screen (l : look) =
   match l.view.screen with
   | Box_grid | Overworld | Box_chooser -> true
