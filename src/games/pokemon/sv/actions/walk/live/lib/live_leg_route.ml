@@ -103,6 +103,7 @@ let walk t (route : Legs.t) ahead estimate play =
   in
   t.walk <- Some walk;
   let result =
+    Effects.with_probes (Way_ahead.held ahead) @@ fun () ->
     play (Way.source way ~camera) ~estimate
       (Sv_dodging.Way_source.Path (Way.opening way from))
   in

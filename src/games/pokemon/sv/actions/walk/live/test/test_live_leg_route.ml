@@ -181,6 +181,23 @@ let test_after_a_battle _ =
 (* One that stands a little right of the way straight ahead. *)
 let in_the_way () = [ attacker ~from:{ x = 0.15; y = 5. } ~speed:0. () ]
 
+(* Its first result comes late: asked for again with each change of sticks, it
+   would hold up every one. *)
+let test_the_movement_is_asked_for_once _ =
+  let m, _ =
+    tracked ~others:(in_the_way ()) (fun m ->
+        opens_a_battle ~at:9_000. m;
+        talks_at_the_huts m)
+  in
+  assert_that (walks m) is_ok;
+  let is_shifts (p : Wire.probe_spec) = Option.is_some p.pixel_shifts in
+  let asks = function
+    | _, Wire.Subscribe specs -> List.exists is_shifts specs
+    | _ -> false
+  in
+  assert_that (List.filter asks m.calls) (size_is 1);
+  assert_that (List.filter is_shifts m.held) is_empty
+
 (* The way is laid again before the player is past it. *)
 let test_a_small_dodge_stays_small _ =
   let m, _ = tracked ~tilt:lowered ~others:(in_the_way ()) talks_at_the_huts in
@@ -265,6 +282,8 @@ let () =
            "past the tree and left to the huts" >:: test_to_the_huts;
            "told in the log" >:: test_told_in_the_log;
            "on by the leg after a battle" >:: test_after_a_battle;
+           "the movement is asked for once"
+           >:: test_the_movement_is_asked_for_once;
            "a small dodge stays small" >:: test_a_small_dodge_stays_small;
            "a slope leaves the camera down"
            >:: test_a_slope_leaves_the_camera_down;

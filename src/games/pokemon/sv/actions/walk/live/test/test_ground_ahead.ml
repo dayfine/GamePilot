@@ -34,7 +34,9 @@ let wall_at ?miss ahead t_ms =
   shown ~t_ms [ ("sv.ground_ahead.shifts", movement ?miss t_ms [ wall ]) ]
 
 let look t m = Ahead.look t (facing 30.) m
-let start = Ahead.start ~picture
+
+(* The overworld has shown for a while. *)
+let start = look (Ahead.start ~picture) (shown ~t_ms:0. [])
 
 (* Four pictures of a run that ends this far from what [scene] shows. *)
 let run scene ahead =
@@ -88,6 +90,20 @@ let test_uncertain_shifts_are_left_out _ =
 let test_nothing_kept_past_an_unread_picture _ =
   let unread = look (run_to 1.5) (wall_at ~miss:3. 1.3 1800.) in
   assert_that (Ahead.near unread) (is_some_and (field ways_seen (equal_to 0)))
+
+(* In a battle the picture moves too. The first two readings after it began in
+   it. *)
+let test_a_battle's_pictures_tell_nothing _ =
+  let taken t = Option.map (fun (n : Shown.near) -> n.at_ms) (Ahead.near t) in
+  let is_of ms = is_some_and (float_equal ms) in
+  let battle = Ahead.hidden (run_to 1.5) in
+  assert_that (taken battle) (is_of 1600.);
+  let first = look battle (wall_at 1.5 9_000.) in
+  assert_that (taken first) (is_of 1600.);
+  let second = look first (wall_at 1.5 (9_000. +. dt_ms -. 1.)) in
+  assert_that (taken second) (is_of 1600.);
+  let third = look second (wall_at 1.5 (9_000. +. dt_ms)) in
+  assert_that (taken third) (is_of (9_000. +. dt_ms))
 
 (* A rock on the right that has just left the picture. *)
 let test_looks_are_joined _ =
@@ -157,7 +173,7 @@ let test_what_is_asked_for _ =
       (pair (lt (module Float_ord) 0.) (gt (module Float_ord) 0.))
   in
   assert_that
-    (List.concat_map shifts (Ahead.probes start))
+    (List.concat_map shifts (Ahead.held start))
     (elements_are
        [
          all_of
@@ -192,6 +208,8 @@ let () =
            >:: test_uncertain_shifts_are_left_out;
            "nothing kept past an unread picture"
            >:: test_nothing_kept_past_an_unread_picture;
+           "a battle's pictures tell nothing"
+           >:: test_a_battle's_pictures_tell_nothing;
            "looks are joined" >:: test_looks_are_joined;
            "grass before the player" >:: test_grass_before_the_player;
            "what is asked for" >:: test_what_is_asked_for;

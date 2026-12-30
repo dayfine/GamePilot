@@ -20,7 +20,9 @@ type near = {
   camera : float;  (** where the camera looked then *)
   ways : Sv_ground_shape.Ways_ahead.way list;
       (** how far the ground goes on, by its turn from the camera *)
-  grass : float;  (** how much of the ground just ahead is grass, 0 to 1 *)
+  grass : float;
+      (** how much of the ground just ahead is grass, 0 to 1, in the picture the
+          movement came with, a little newer *)
 }
 (** The ground close ahead, by how the picture moved. *)
 

@@ -55,6 +55,8 @@ let is_led_from_beside leg =
     (fun side -> Option.is_some (Legs.led_from leg side))
     [ Legs.Left; Right ]
 
+let held t = Ground_ahead.held t.ground_ahead
+
 let probes t () =
   let picture = t.picture in
   let beside =
@@ -102,7 +104,9 @@ let read t (m : Effects.measurements) =
       }
 
 (* A battle's screen shows no way, though the sticks still run. *)
-let saw t m = if Overworld.shown m then read t m
+let saw t m =
+  if Overworld.shown m then read t m
+  else t.ground_ahead <- Ground_ahead.hidden t.ground_ahead
 
 let listener t : Sv_dodging.Frame_listener.t =
   {

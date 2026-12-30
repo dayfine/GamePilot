@@ -43,6 +43,8 @@ type t = {
   mutable late : (float * (unit -> unit)) option;
       (** an answer the daemon gives only from then on *)
   mutable read_from : float;  (** when the ground's motion was turned on *)
+  mutable shifts_from : float;
+      (** and the picture's movement, whose first result comes late *)
   search : t -> Wire.probe_spec -> Wire.probe_result;
       (** a map search's answer; a map's hash is its points *)
   grass_ahead : t -> bool;  (** whether the ground ahead shows as grass *)

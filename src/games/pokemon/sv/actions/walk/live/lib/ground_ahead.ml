@@ -5,6 +5,7 @@ open Sv_readers
 
 type t = {
   picture : Wire.box;
+  shown_since : float option;
   read_ms : float;
   looks : Last_second.t;
   near : Sv_ways.Way_shown.near option;
@@ -13,6 +14,7 @@ type t = {
 let start ~picture =
   {
     picture;
+    shown_since = None;
     read_ms = Float.neg_infinity;
     looks = Last_second.nothing;
     near = None;
@@ -20,6 +22,8 @@ let start ~picture =
 
 let shifts_id = "sv.ground_ahead.shifts"
 let grass_id = "sv.ground_ahead.grass"
+
+(* Of a stronger colour than {!Floor_underfoot} asks for, and however dark. *)
 let grass = Switch.Find_probe.filter { min = 0xff235a00; max = 0xff55ffff }
 
 (* The ground the player runs on to next. *)
@@ -32,6 +36,8 @@ let min_dt_ms = 200.
 
 (* How far the camera moves in a second of running, in its heights. *)
 let heights_a_second = 2.43
+
+(* The daemon only starts its search from these. *)
 let usual_dip_deg = 20.
 let usual_dip = Sv_ground_shape.Space.radians usual_dip_deg
 
@@ -42,12 +48,10 @@ let level_ground : Wire.Pixel_shifts.plane =
     move_per_s = (0., -.s *. heights_a_second, c *. heights_a_second);
   }
 
-let focal =
-  Sv_rules.Camera_focal.full_hd_px /. Sv_rules.Camera_focal.full_hd_width_px
-
-let shifts_probe picture =
+let held { picture; _ } =
   match
-    Wire.Pixel_shifts.params ~step ~planes:[ level_ground ] ~min_dt_ms ~focal ()
+    Wire.Pixel_shifts.params ~step ~planes:[ level_ground ] ~min_dt_ms
+      ~focal:Sv_rules.Camera_focal.widths ()
   with
   | Error _ -> []
   | Ok params ->
@@ -57,10 +61,8 @@ let shifts_probe picture =
       ]
 
 let probes t =
-  shifts_probe t.picture
-  @ Switch.Find_probe.probe ~picture:t.picture ~id:grass_id next
-      (Wire.Blob_find.params ~hsv:true ~filters:[ grass ] ~min_area:least_area
-         ())
+  Switch.Find_probe.probe ~picture:t.picture ~id:grass_id next
+    (Wire.Blob_find.params ~hsv:true ~filters:[ grass ] ~min_area:least_area ())
 
 let grass_share m =
   Standout_shapes.pixels_of_all (Switch.Find_probe.read m grass_id)
@@ -101,10 +103,18 @@ let read t estimate m (shifts : Wire.Pixel_shifts.t) =
   let near = Some (ground estimate m ~taken_ms:shifts.t_ms looks) in
   { t with read_ms = shifts.t_ms; looks; near }
 
-let look t estimate m =
+(* Between two pictures of the overworld, with nothing else shown meanwhile. *)
+let is_of_the_run (shifts : Wire.Pixel_shifts.t) ~since =
+  shifts.t_ms -. shifts.dt_ms >= since
+
+let look t estimate (m : Effects.measurements) =
+  let since = Option.value t.shown_since ~default:m.t_ms in
+  let t = { t with shown_since = Some since } in
   match Effects.probe m shifts_id with
-  | Some (Wire.Pixel_shifts shifts) when shifts.t_ms > t.read_ms ->
+  | Some (Wire.Pixel_shifts shifts)
+    when shifts.t_ms > t.read_ms && is_of_the_run shifts ~since ->
       read t estimate m shifts
   | _ -> t
 
+let hidden t = { t with shown_since = None }
 let near t = t.near
