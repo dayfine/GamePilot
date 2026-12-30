@@ -109,12 +109,16 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
     postconditions : T.Postconditions.t option;
         (** The metadata's postconditions, read; [None] when it states none. *)
     retries : int;
-        (** The metadata's ["retries"] (default 0): how many more attempts a run
+        (** The metadata's ["retries"] (default
+            {!default_retries}): how many more attempts a run
             of the checkpoint makes from its start after a failed one
             ([Engine_run.Checkpoint_trials.attempts]). *)
     repeat : repeat option;  (** The metadata's [repeat], if any. *)
   }
   (** A plan file, read. *)
+
+  val default_retries : int
+  (** 3. A checkpoint that must not run twice on its own states 0. *)
 
   val make :
     ?metadata:Raw.t ->

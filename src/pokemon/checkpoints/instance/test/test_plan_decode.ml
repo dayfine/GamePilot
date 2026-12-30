@@ -477,8 +477,11 @@ let retries_cases : Table_test.case list =
     { name; input; expectation }
   in
   [
-    case "no retries field: none"
+    case "no retries field: three"
       (fun () -> retries_of {|{"phase": "testing"}|})
+      "3";
+    case "none asked for: none"
+      (fun () -> retries_of {|{"retries": 0}|})
       "0";
     case "negative retries are refused"
       (fun () -> retries_of {|{"retries": -1}|})

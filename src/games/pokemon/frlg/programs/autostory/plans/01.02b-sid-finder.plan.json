@@ -6,6 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
+    "retries": 0,
     "notes": "With --options sid_finder=true (Switch): the game 01.01 and 01.02 saved, started again as a NEW GAME over that save so FAST text carries over (the SID Finder's blind presses need it), up to the player's keyboard and the name typed (--options player_name), then the SID Finder. Its end save overwrites the first file. Without the option no event runs.",
     "postconditions": {
       "position": {
