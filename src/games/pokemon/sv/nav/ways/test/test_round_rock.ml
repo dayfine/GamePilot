@@ -43,10 +43,22 @@ let test_round_it _ =
     (heading (twice (near ~camera:170. [ ahead ])) ~wanted:170.)
     (sets_off_to (-170.))
 
+let test_three_ways_of_the_five _ =
+  assert_that (heading (twice (near [ rock (-20.) 0. 1.5 ]))) (sets_off_to 20.)
+
 let test_nearest_to_the_leg _ =
   let wide = near [ rock (-15.) 15. 1.5 ] in
-  assert_that (heading (twice wide) ~wanted:30.) (sets_off_to 35.);
-  assert_that (heading (twice wide) ~wanted:(-30.)) (sets_off_to (-35.))
+  assert_that (heading (twice wide) ~wanted:30.) (sets_off_to 30.);
+  assert_that (heading (twice wide) ~wanted:(-30.)) (sets_off_to (-30.))
+
+(* One way in from the opening's far side, not into the rock beyond it. *)
+let test_not_past_the_opening _ =
+  let right = near [ rock (-60.) 10. 1.5; rock 35. 60. 1.5 ] in
+  let left = near [ rock (-60.) (-35.) 1.5; rock (-10.) 60. 1.5 ] in
+  assert_that (heading (twice right) ~wanted:60.) (sets_off_to 25.);
+  assert_that (heading (twice left) ~wanted:(-60.)) (sets_off_to (-25.));
+  let furthest = near [ rock (-60.) 10. 1.5 ] in
+  assert_that (heading (twice furthest) ~wanted:90.) (sets_off_to 40.)
 
 let goes_on nears _ = assert_that (heading nears) is_none
 
@@ -56,6 +68,16 @@ let goes_on_past =
     ("not in a row", [ near [ ahead ]; near []; near [ ahead ] ]);
     ("further off", twice (near [ rock (-20.) 10. 2.1 ]));
     ("two ways of the five", twice (near [ rock (-20.) (-5.) 1.5 ]));
+    ( "every other way",
+      twice
+        (near
+           [
+             rock (-60.) 10. 1.5;
+             rock 20. 20. 1.5;
+             rock 30. 30. 1.5;
+             rock 40. 60. 1.5;
+           ]) );
+    ("not far enough on", twice (near [ ahead; rock (-60.) 60. 2.9 ]));
     ("grass", twice (near ~grass:0.5 [ ahead ]));
     ("no open side", twice (near [ rock (-60.) 60. 1.5 ]));
     ("a narrow gap", twice (near [ rock (-60.) 20. 1.5; rock 35. 60. 1.5 ]));
@@ -69,6 +91,18 @@ let test_until_it_is_passed _ =
   assert_that (heading nears ~at_ms:1_690.) (sets_off_to 20.);
   assert_that (heading nears ~at_ms:1_710.) is_none
 
+(* As far as the furthest rock ahead. *)
+let test_until_the_furthest _ =
+  let nears = twice (near [ rock (-20.) 0. 1.2; rock 5. 10. 1.8 ]) in
+  assert_that (heading nears ~at_ms:1_990.) (sets_off_to 20.);
+  assert_that (heading nears ~at_ms:2_010.) is_none
+
+let test_long_apart _ =
+  let look t at_ms = Rock.look t (near ~at_ms [ ahead ]) ~wanted:0. in
+  let heading at_ms = Rock.heading (look (look Rock.start 0.) at_ms) ~at_ms in
+  assert_that (heading 900.) (sets_off_to 20.);
+  assert_that (heading 1_100.) is_none
+
 let test_the_same_ground_again _ =
   let one = near [ ahead ] in
   let t = Rock.look Rock.start one ~wanted:0. in
@@ -79,7 +113,11 @@ let suite =
   "round a rock"
   >::: [
          "round it" >:: test_round_it;
+         "three ways of the five" >:: test_three_ways_of_the_five;
          "the side nearest to the leg" >:: test_nearest_to_the_leg;
+         "not past the opening" >:: test_not_past_the_opening;
+         "until the furthest is passed" >:: test_until_the_furthest;
+         "two grounds long apart" >:: test_long_apart;
          "goes on"
          >::: List.map (fun (why, nears) -> why >:: goes_on nears) goes_on_past;
          "until it is passed" >:: test_until_it_is_passed;

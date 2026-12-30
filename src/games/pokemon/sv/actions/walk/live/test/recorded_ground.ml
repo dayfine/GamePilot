@@ -73,6 +73,7 @@ let looks_of ~first json =
           List.filter_map (fun (p, s) -> if p = i then Some s else None) sights;
         walls = { on_left = None; on_right = on_right.(i) };
         riverbed = riverbed.(i);
+        near = None;
       }
     in
     let next = if i + 1 < Array.length x then Some (first + i + 1) else None in
@@ -160,6 +161,7 @@ let shows { shown; _ } ~turned ~at_ms : Shown.t =
         on_right = Option.map from_there on_right;
       };
     riverbed = Option.map from_there shown.riverbed;
+    near = None;
   }
 
 let random_look t rng = one_of rng t.looks

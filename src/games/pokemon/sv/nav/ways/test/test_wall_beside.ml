@@ -13,12 +13,14 @@ let on_the_left : Sv_rules.Route_legs.beside =
   { left = Some Wall; right = None }
 
 (* Clear ground all round, but for a wall from one turn to another. *)
-let ground ?(found = Ways.Blocked) ?wall at_ms : Shown.near =
+let ground ?(found = Ways.Blocked) ?wall ?drop at_ms : Shown.near =
   let way turn : Ways.way =
-    match wall with
-    | Some (from, until, at) when turn >= from && turn <= until ->
+    match (wall, drop) with
+    | Some (from, until, at), _ when turn >= from && turn <= until ->
         { turn; found; at }
-    | Some _ | None -> { turn; found = Clear; at = 3.5 }
+    | _, Some (from, until, at) when turn >= from && turn <= until ->
+        { turn; found = Drop; at }
+    | _ -> { turn; found = Clear; at = 3.5 }
   in
   let ways = List.init 25 (fun i -> way ((float_of_int i *. 5.) -. 60.)) in
   { at_ms; camera = 0.; ways; grass = 0. }
@@ -26,10 +28,10 @@ let ground ?(found = Ways.Blocked) ?wall at_ms : Shown.near =
 let walls : Shown.walls = { on_left = Some (-20.); on_right = Some 20. }
 
 (* After grounds with these walls, 400 ms apart, the wall's end in view. *)
-let after ?(walls = walls) ?(camera = 0.) ?found grounds =
+let after ?(walls = walls) ?(camera = 0.) ?found ?drop grounds =
   let look t (i, wall) =
     let at_ms = 400. *. float_of_int i in
-    let near = Some (ground ?found ?wall at_ms) in
+    let near = Some (ground ?found ?wall ?drop at_ms) in
     Beside.look t { nothing with at_ms; camera; walls; near }
   in
   List.fold_left look Beside.start (List.mapi (fun i wall -> (i, wall)) grounds)
@@ -66,9 +68,38 @@ let test_the_camera_turned _ =
   let t = Beside.look t { nothing with at_ms = 1_700.; camera = 30.; walls } in
   assert_that (Beside.heading t on_the_right ~lead:0.) (is 15.)
 
-let test_only_a_wall _ =
-  let t = after ~found:Drop (times 5 near_by) in
-  assert_that (Beside.heading t on_the_right ~lead:0.) (is 30.)
+let test_not_toward_a_drop _ =
+  let heading found wall =
+    Beside.heading (after ~found (times 5 (Some wall))) on_the_right ~lead:0.
+  in
+  assert_that (heading Drop (30., 60., 2.9)) (is 0.);
+  assert_that (heading Drop (30., 60., 3.1)) (is 30.);
+  assert_that (heading Drop (-60., -30., 2.9)) (is 30.);
+  assert_that (heading Edge (30., 60., 2.9)) (is 30.)
+
+(* The wall in view beyond the drop, or before it. *)
+let test_a_drop_before_the_wall _ =
+  let heading wall drop =
+    Beside.heading (after ~drop (times 5 (Some wall))) on_the_right ~lead:0.
+  in
+  assert_that (heading (55., 60., 2.9) (15., 50., 0.5)) (is 0.);
+  assert_that (heading (45., 50., 2.9) (55., 60., 0.5)) (is 10.)
+
+let test_not_seen _ =
+  let heading wall =
+    let t = after ~found:Unseen (times 5 (Some wall)) in
+    Beside.heading t on_the_right ~lead:0.
+  in
+  assert_that (heading (-60., 60., 0.)) (is 0.);
+  assert_that (heading (20., 60., 0.)) (is 0.);
+  assert_that (heading (45., 60., 0.)) (is 30.);
+  assert_that (heading (-60., 0., 0.)) (is 30.)
+
+let test_the_wall_of_that_side _ =
+  let walls : Shown.walls = { on_left = Some (-20.); on_right = None } in
+  let t = after ~walls strayed in
+  assert_that (Beside.heading t on_the_right ~lead:0.) (is 0.);
+  assert_that (Beside.heading t on_the_left ~lead:0.) (is (-30.))
 
 let test_most_of_the_last _ =
   let heading grounds = Beside.heading (after grounds) on_the_right ~lead:0. in
@@ -99,7 +130,10 @@ let suite =
   "the wall beside"
   >::: [
          "back to the wall" >:: test_back_to_the_wall;
-         "ground that falls away is no wall" >:: test_only_a_wall;
+         "not toward ground that falls away" >:: test_not_toward_a_drop;
+         "a drop before the wall" >:: test_a_drop_before_the_wall;
+         "ground that was not seen" >:: test_not_seen;
+         "only the wall of that side" >:: test_the_wall_of_that_side;
          "beside the wall" >:: test_beside_the_wall;
          "the camera turned" >:: test_the_camera_turned;
          "a wall close by" >:: goes_on (after (times 5 near_by));

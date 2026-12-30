@@ -9,7 +9,7 @@ let part = 0.75
 (* One reading may be 30 degrees off the next. *)
 let eased_ms = 4_000.
 
-(* Without pictures for longer, as in a battle, nothing was learned. *)
+(* Time without pictures, as in a battle, counts for no more than this. *)
 let longest_gap_ms = 500.
 
 let look t ~at_ms ~lead ~wanted =

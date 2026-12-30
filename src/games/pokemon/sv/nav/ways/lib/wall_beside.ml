@@ -14,7 +14,6 @@ let never = Float.neg_infinity
 let start =
   { nears = []; left_ms = never; right_ms = never; now_ms = never; camera = 0. }
 
-(* The ground is measured about three times a second. *)
 let grounds = 5
 let recent_ms = 2_600.
 let least_grounds = 3
@@ -51,14 +50,27 @@ let look t (look : Way_shown.t) =
 let wrap = Sv_rules.Goal_route.wrap
 let to_side = function Legs.Left -> -1. | Right -> 1.
 
-(* How far to the side the wall begins, from where the camera looked. *)
+(* How far to the side the wall begins, from where the camera looked: infinity
+   if it is astray. [None] if the ground falls away before it, or if that side
+   shows no wall and was mostly not seen. *)
 let wall_begins side (near : Way_shown.near) =
-  let is_wall (w : Ways.way) = w.found = Blocked && w.at <= astray in
-  List.filter is_wall near.ways
-  |> List.map (fun (w : Ways.way) -> to_side side *. w.turn)
-  |> List.filter (fun aside -> aside >= -.across_deg)
-  |> List.fold_left (fun least aside -> Float.min least aside) Float.infinity
+  let aside (w : Ways.way) = to_side side *. w.turn in
+  let close found (w : Ways.way) = w.found = found && w.at <= astray in
+  let ways = List.filter (fun w -> aside w >= -.across_deg) near.ways in
+  let beside = List.filter (fun w -> aside w > 0.) ways in
+  let seen = List.filter (fun (w : Ways.way) -> w.found <> Unseen) beside in
+  let begins =
+    List.filter (close Blocked) ways
+    |> List.map aside
+    |> List.fold_left Float.min Float.infinity
+  in
+  let falls_before_it w = close Drop w && aside w < begins in
+  if List.exists falls_before_it beside then None
+  else if begins < Float.infinity then Some begins
+  else if 2 * List.length seen <= List.length beside then None
+  else Some Float.infinity
 
+(* One of the readings: between two, infinity would not give a number. *)
 let middle readings =
   let sorted = List.sort Float.compare readings in
   List.nth_opt sorted (List.length sorted / 2)
@@ -68,9 +80,10 @@ let kept t side ~lead =
   let from_camera heading = to_side side *. wrap (heading -. t.camera) in
   let is_recent (near : Way_shown.near) = t.now_ms -. near.at_ms <= recent_ms in
   let begins (near : Way_shown.near) =
-    wall_begins side near +. from_camera near.camera
+    wall_begins side near
+    |> Option.map (fun aside -> aside +. from_camera near.camera)
   in
-  let begins = List.filter is_recent t.nears |> List.map begins in
+  let begins = List.filter is_recent t.nears |> List.filter_map begins in
   let lead = from_camera lead in
   let kept =
     match middle begins with
