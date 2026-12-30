@@ -55,6 +55,19 @@ let test_ground_lies_flat _ =
           (fun (s : Seen_points.t) -> List.map (fun (p, _) -> below p) s.points)
           (all_of [ not_ is_empty; each (about height) ])))
 
+(* Down a slope under a camera that looks level: what moves is all low in the
+   picture, and the rest too far to tell the way by. *)
+let test_down_an_open_slope _ =
+  let tilt = radians (-6.) in
+  assert_that
+    (Seen_points.read (shifts ~older:{ straight with tilt } ~tilt []))
+    (is_some_and
+       (all_of
+          [
+            field (fun (s : Seen_points.t) -> s.move.dip) (about tilt);
+            field (fun (s : Seen_points.t) -> snd s.ran) (about ran);
+          ]))
+
 let suite =
   "camera move"
   >::: [
@@ -67,6 +80,7 @@ let suite =
          "ran to its left" >:: finds (ran_towards (-0.3));
          "turned right, running to the left"
          >:: finds { (ran_towards (-0.3)) with heading = -0.1 };
+         "down an open slope" >:: test_down_an_open_slope;
          "level ground lies the camera's height below it"
          >:: test_ground_lies_flat;
        ]
