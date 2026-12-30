@@ -1097,6 +1097,247 @@
           "why": "North over the upper channel and ashore at (11, 19)."
         }
       ]
+    },
+    "catch_in_safari_zone": {
+      "notes": "From anywhere outdoors to a shiny caught in the Safari Zone's grass; ends at Fuchsia City's Pokemon Center PC, before store_catch_at_center (same call id). The call's why says which area {location} is.",
+      "params": {"species": "string", "location": "string"},
+      "events": [
+        {
+          "id": "fly",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "FuchsiaCity"},
+          "skip_if": ["on_map:FuchsiaCity"],
+          "declared_after": {"place": "fuchsia_center_outside"},
+          "why": "Fly to Fuchsia City."
+        },
+        {
+          "id": "to_gate",
+          "kind": "route",
+          "action": "run",
+          "args": {
+            "target": {
+              "map": "FuchsiaCity_SafariZone_Entrance",
+              "tiles": [
+                [4, 4]
+              ],
+              "facing": "north"
+            }
+          },
+          "why": "Walk into the Safari Zone gate, one tile south of the attendant's middle trigger, facing it."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save in the gate: the Safari Zone cannot be saved in, so each RNG reset boots here, pays and walks in blind."
+        },
+        {
+          "id": "catch",
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {
+            "method": "grass",
+            "species": "{species}",
+            "location": "{location}",
+            "ball": "safari-ball",
+            "skip_other_shinies": true,
+            "balls": 30
+          }
+        },
+        {
+          "id": "retire",
+          "kind": "game_action",
+          "action": "safari_retire",
+          "args": {},
+          "why": "RETIRE back to the gate (FireRed cannot save inside the Safari Zone); the warp in lands on the gate's north tile (4, 1) and the scene steps the player down one, to be confirmed on mGBA.",
+          "declared_after": {"map": "FuchsiaCity_SafariZone_Entrance", "tiles": [[4, 2]], "facing": "south"}
+        },
+        {
+          "id": "save_catch",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species}."
+        },
+        {
+          "id": "to_pc",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "fuchsia_center_pc"}},
+          "why": "Walk out of the gate to Fuchsia's Pokemon Center PC."
+        }
+      ]
+    },
+    "use_best_repel": {
+      "notes": "One Repel for the walk ahead: a Super Repel when held, else a Max Repel, else none.",
+      "params": {},
+      "events": [
+        {
+          "id": "max_repel",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "max-repel", "if_held": true},
+          "skip_if": ["bag_has_item:super-repel:1"],
+          "why": "A Max Repel when no Super Repel is held. If one still lingers, the game keeps it and says so."
+        },
+        {
+          "id": "super_repel",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "super-repel", "if_held": true},
+          "why": "A Super Repel when held (with none, the Max Repel before is on)."
+        }
+      ]
+    },
+    "lead_with_sweeper_under_repel": {
+      "notes": "Before a walk past trainers: the sweeper leads, then one Repel as in use_best_repel (a fragment cannot call another).",
+      "params": {},
+      "events": [
+        {
+          "id": "sweeper_first",
+          "kind": "game_action",
+          "action": "party_swap",
+          "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
+          "why": "The sweeper (--options sweeper=...) leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+        },
+        {
+          "id": "max_repel",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "max-repel", "if_held": true},
+          "skip_if": ["bag_has_item:super-repel:1"],
+          "why": "A Max Repel when no Super Repel is held. If one still lingers, the game keeps it and says so."
+        },
+        {
+          "id": "super_repel",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "super-repel", "if_held": true},
+          "why": "A Super Repel when held (with none, the Max Repel before is on)."
+        }
+      ]
+    },
+    "walk_to_mewtwo": {
+      "notes": "From Cerulean Cave's entrance to below Mewtwo, after lead_with_sweeper_under_repel.",
+      "params": {},
+      "events": [
+        {
+          "id": "onto_1f_bank",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCave_1F", "tiles": [[36, 13]], "facing": "north"}},
+          "why": "North up column 33 and east to the bank (36, 13) below 1F's east water."
+        },
+        {
+          "id": "surf_1f",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "CeruleanCave_1F", "tiles": [[36, 12]], "facing": "north"},
+          "why": "Surf north onto the water."
+        },
+        {
+          "id": "to_b1f_stairs",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCave_B1F", "tiles": [[13, 5]], "facing": "south"}},
+          "why": "North on the water to (36, 7), west ashore at (34, 8), down and west to the ladder (24, 11) up to 2F (23, 10); west, round by rows 12 to 18 and up column 31, and west along row 8 to the ladder (5, 6) down to 1F (2, 4); down to the ladder (1, 7) to B1F (5, 7); up to row 3, east to (13, 3) and down the stairs to (13, 5). The Super Repel's 200 steps run out at (13, 3) (its message comes on row 3's east leg), so the next repel goes on here."
+        },
+        {
+          "id": "max_repel_b1f",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "max-repel", "if_held": true},
+          "skip_if": ["bag_has_item:super-repel:1"],
+          "why": "B1F's wild Pokémon are Lv 52-67: a repel keeps off every wild Pokémon below the lead's level, so the cave's lowest floor is walked under one. A Max Repel when no Super Repel is held."
+        },
+        {
+          "id": "super_repel_b1f",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "super-repel", "if_held": true},
+          "why": "A Super Repel when held (with none, the Max Repel before is on). About 95 steps are left to Mewtwo, inside either repel."
+        },
+        {
+          "id": "to_b1f_bank",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCave_B1F", "tiles": [[17, 19]], "facing": "south"}},
+          "why": "From the stairs' foot (13, 5): east along row 5, round to row 7, down column 16 and 18 to (17, 19), above B1F's south water."
+        },
+        {
+          "id": "surf_b1f",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "CeruleanCave_B1F", "tiles": [[17, 20]], "facing": "south"},
+          "why": "Surf south onto the water."
+        },
+        {
+          "id": "below_mewtwo",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCave_B1F", "tiles": [[7, 13]], "facing": "north"}},
+          "why": "West on the water to (7, 16), ashore at (7, 15) and north to (7, 13), below Mewtwo (7, 12), facing it. The walk must not press A."
+        }
+      ]
+    },
+    "heal_and_enter_cerulean_cave": {
+      "notes": "From anywhere outdoors in Kanto: heal in Cerulean City and surf round to the cave's entrance.",
+      "params": {},
+      "events": [
+        {
+          "id": "fly_cerulean",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "CeruleanCity"},
+          "declared_after": {"place": "cerulean_center_outside"},
+          "why": "Fly to Cerulean City, below its Pokemon Center's door."
+        },
+        {
+          "id": "to_nurse",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "cerulean_nurse"}},
+          "why": "Into the Center, to its nurse."
+        },
+        {
+          "id": "heal",
+          "kind": "heal",
+          "why": "Full HP and PP before the cave."
+        },
+        {
+          "id": "route24_bank",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "Route24", "tiles": [[8, 15]], "facing": "south"}},
+          "why": "Out, north through Cerulean onto Route 24 up column 10, west to the bank (8, 15) above the river (8, 16). The bridge's trainers are beaten since the main story."
+        },
+        {
+          "id": "surf_river",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "Route24", "tiles": [[8, 16]], "facing": "south"},
+          "why": "Surf south onto the river."
+        },
+        {
+          "id": "beside_guard_tile",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCity", "tiles": [[2, 13]], "facing": "west"}},
+          "why": "South down the river into Cerulean City (20, 0), west along row 4, south down column 6 and ashore at (3, 13), to (2, 13), beside the tile (1, 13) below the cave's mouth."
+        },
+        {
+          "id": "into_cave_mouth",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "CeruleanCave_1F", "tiles": [[33, 21]], "facing": "north"}},
+          "why": "West onto the tile below the mouth (1, 13), where the guard stood until Celio's link hid him, then north into the mouth (1, 12), onto 1F's mat (33, 21). A route, not a blind step: it waits out the warp's fade, so the save after it finds the Start menu: a blind step's Start presses can land mid-fade."
+        }
+      ]
     }
   }
 }

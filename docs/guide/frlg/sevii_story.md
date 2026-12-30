@@ -114,7 +114,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 18a-to-cerulean-cave | The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
 | 18b-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 
-<!-- plans: bbfbbd86a1d7 -->
+<!-- plans: 58ac8ba8a17a -->
 <!-- /generated -->
 
 ## When it stops
