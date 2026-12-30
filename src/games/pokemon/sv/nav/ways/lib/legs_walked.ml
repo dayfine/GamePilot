@@ -29,6 +29,9 @@ let to_the_side_deg = 15.
 (* Readings of one landmark can lie this far clear of each other. *)
 let same_within_deg = 5.
 
+(* Of the ground just ahead, once the player is off the grass. *)
+let most_grass_ahead = 0.1
+
 (* From the picture's middle to its edge. *)
 let half_view_deg = Sv_rules.Camera_focal.(degrees_right full_hd_width_px)
 
@@ -117,11 +120,32 @@ let is_passed t side look name =
       in
       is_gone && (beside || gone_from_view)
 
+(* In seconds of running. *)
+let least_clear_s = 1.2
+
+(* A rock's shaded face reads as bare ground to a player who stands against it.
+   Grass still lies ahead then, or most ways on are not clear for long: past the
+   rock's side some may be. *)
+let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
+  match (ground, look.near) with
+  | Grass, _ | Bare, None -> Some true
+  | Bare, Some near ->
+      let leads_on (w : Sv_ground_shape.Ways_ahead.way) =
+        w.found = Clear && w.at >= least_clear_s
+      in
+      if near.grass > most_grass_ahead then Some false
+      else if
+        2 * List.length (List.filter leads_on near.ways) > List.length near.ways
+      then Some true
+      else None
+
 (* Whether the picture shows the leg's end; [None] when it cannot be told. *)
 let shows_end t (leg : Legs.leg) (look : Way_shown.t) =
   match (leg.until, leg.toward) with
   | On_ground { ground; _ }, _ ->
-      Option.map (fun g -> t.came_from && g = ground) look.ground
+      Option.bind look.ground (fun g ->
+          if t.came_from && g = ground then is_run_onto look ground
+          else Some false)
   | In_sight name, _ ->
       (* A reader misses a landmark in some pictures. *)
       Option.map (fun _ -> true) (Way_shown.sight_of look name)
