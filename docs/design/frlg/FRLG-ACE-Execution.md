@@ -133,7 +133,7 @@ appear in one memory-written run; not chased, since the item code is what the pr
 ## The program
 
 `frlg.ace`, registered in `program_registry` with backends mGBA and the Switch, plans in
-`src/games/pokemon/frlg/programs/ace/plans/`.
+`src/games/pokemon/frlg/programs/glitch/ace/run/plans/`.
 
 Decided in the user's review of this note (2026-11-25):
 

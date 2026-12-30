@@ -13,8 +13,8 @@ let checked program attempts =
     [ ("attempts", attempts) ]
 
 let plan_dir name =
-  Printf.sprintf "src/games/pokemon/frlg/programs/%s/plans" name
-  |> Repo_io.Repo_files.require |> Result.get_ok
+  let program = Option.get (Program_registry.find ("frlg." ^ name)) in
+  Option.get program.checkpoints |> Repo_io.Repo_files.require |> Result.get_ok
 
 let limit options ~program ~checkpoint ~hunt =
   let plan_dir = plan_dir program in

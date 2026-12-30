@@ -349,6 +349,44 @@ let the_next_leg_leads_on _ =
   assert_that turns (not_ is_empty);
   assert_that (List.rev turns |> List.hd) (leads_to (-30.))
 
+(* The huts show for so long on the first leg, at 30 degrees to the left, and are
+   out of view from its end on: where the leg to them, on the left, begins. *)
+let to_huts_seen_early ~gone_ms =
+  let to_the_left = { to_the_huts with go = To_the Left } in
+  let t =
+    lead (route ~landmarks:[ "tree"; "huts" ] [ over_there; to_the_left ])
+  in
+  let early = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
+  ignore (answers t early { nothing with sights = [ sees "huts" (-30.) ] });
+  let from_ms = 2_100. +. gone_ms in
+  let over = every_100_ms ~from_ms ~to_ms:(from_ms +. 1_000.) in
+  let turns = runs (answers t over { nothing with ground = Some Grass }) in
+  assert_that turns (not_ is_empty);
+  List.hd (List.rev turns)
+
+let begins_to_what_was_seen_early _ =
+  assert_that (to_huts_seen_early ~gone_ms:0.) (leads_to (-30.));
+  assert_that (to_huts_seen_early ~gone_ms:7_000.) (leads_to (-30.))
+
+(* The huts of the second leg are not the tree of the third. *)
+let what_was_seen_is_of_one_leg _ =
+  let to_the_left leg = { leg with Legs.go = To_the Left } in
+  let huts = { to_the_huts with until = over_there.until } in
+  let tree = leg "the tree again" ~toward:(To "tree") (Scene Dialog) in
+  let legs = [ over_there; huts; to_the_left tree ] in
+  let t = lead (route ~landmarks:[ "tree"; "huts" ] legs) in
+  let view from_ms to_ms = answers t (every_100_ms ~from_ms ~to_ms) in
+  let grass = { nothing with ground = Some Grass } in
+  ignore (view 1_000. 2_000. { nothing with sights = [ sees "huts" (-30.) ] });
+  ignore (view 2_100. 3_100. grass);
+  ignore (view 3_200. 4_200. nothing);
+  let turns = runs (view 4_300. 6_300. grass) in
+  assert_that turns (not_ is_empty);
+  assert_that (List.hd (List.rev turns)) (leads_to (-50.))
+
+let seen_long_ago_does_not_count _ =
+  assert_that (to_huts_seen_early ~gone_ms:12_000.) (leads_to (-50.))
+
 (* The camera is at 40 degrees as the first leg ends. *)
 let left_is_from_where_the_camera_is _ =
   let to_the_left = leg "left" ~go:(To_the Left) (Scene Dialog) in
@@ -528,6 +566,9 @@ let () =
            "the next leg leads on" >:: the_next_leg_leads_on;
            "left is from where the camera is"
            >:: left_is_from_where_the_camera_is;
+           "it begins to what was seen early" >:: begins_to_what_was_seen_early;
+           "what was seen is of one leg" >:: what_was_seen_is_of_one_leg;
+           "seen long ago does not count" >:: seen_long_ago_does_not_count;
            "it asks for the leg it is on" >:: asks_for_the_leg_it_is_on;
            "the same picture counts once" >:: the_same_picture_counts_once;
            "after the last leg it is at its end"

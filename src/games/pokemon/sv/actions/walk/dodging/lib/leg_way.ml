@@ -1,3 +1,4 @@
+module Early = Sv_ways.Seen_early
 module Estimate = Sv_place.Walk_estimate
 module Lead = Sv_ways.Leg_lead
 module Lean = Sv_ways.Slow_lean
@@ -28,6 +29,7 @@ type t = {
   wall : Wall.t;
   opened : Open.t;
   walked : Walked.t;
+  early : Early.t;  (** of the leg after the one it is on *)
   on_leg : on_leg option;  (** [None] after the last leg's end *)
   ended : on_leg list;  (** the last first *)
   times_back : int;
@@ -50,10 +52,17 @@ let most_times_back = 3
 (* A smaller turn waits for the next stretch. *)
 let least_turn_deg = 5.
 
-let begin_leg ~came leg =
-  { leg; came; lead = Lead.start leg ~came; lean = Lean.none; run_ms = 0. }
+let begin_leg ?seen ~came leg =
+  {
+    leg;
+    came;
+    lead = Lead.start ?seen leg ~came;
+    lean = Lean.none;
+    run_ms = 0.;
+  }
 
-let on walked ~came = Option.map (begin_leg ~came) (Walked.leg walked)
+let on ?seen walked ~came =
+  Option.map (begin_leg ?seen ~came) (Walked.leg walked)
 
 let make (route : Legs.t) ~read ~heading =
   let walked = Walked.start route.legs in
@@ -63,6 +72,7 @@ let make (route : Legs.t) ~read ~heading =
     wall = Wall.start;
     opened = Open.start;
     walked;
+    early = Early.nothing;
     on_leg = on walked ~came:heading;
     ended = [];
     times_back = 0;
@@ -104,6 +114,7 @@ let back t =
         {
           t with
           walked;
+          early = Early.nothing;
           times_back;
           ended;
           on_leg = on walked ~came:first.came;
@@ -118,11 +129,14 @@ let next_leg t (look : Shown.t) =
   match t.on_leg with
   | Some on_leg when Walked.leg walked = Some on_leg.leg ->
       let lead = Lead.look on_leg.lead look in
-      let t = { t with walked; on_leg = Some { on_leg with lead } } in
+      let early = Early.look t.early ~next:(Walked.next walked) look in
+      let t = { t with walked; early; on_leg = Some { on_leg with lead } } in
       if Lead.in_vain lead && t.times_back < most_times_back then back t else t
   | Some _ | None ->
       let ended = Option.to_list t.on_leg @ t.ended in
-      { t with walked; ended; on_leg = on walked ~came:look.camera }
+      let seen = Early.heading t.early ~at_ms:look.at_ms in
+      let on_leg = on ?seen walked ~came:look.camera in
+      { t with walked; early = Early.nothing; ended; on_leg }
 
 let take_in t (look : Shown.t) =
   let opened = Open.look t.opened look and wall = Wall.look t.wall look in

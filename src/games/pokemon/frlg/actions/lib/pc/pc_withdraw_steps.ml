@@ -158,7 +158,7 @@ let withdrawn_from t { species; pick; box; slot } : t * D.press =
 let withdrawing t taking (l : look) : t * D.press =
   match l.view.screen with
   | Text -> (t, Fail "a message after WITHDRAW (the party is full?)")
-  | (Box_grid | Overworld) when l.species = None && l.panel_empty = Some true ->
+  | _ when W.on_box_screen l && l.species = None && l.panel_empty = Some true ->
       withdrawn_from t taking
   | _ -> (t, Wait)
 

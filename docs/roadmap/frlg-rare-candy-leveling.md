@@ -5,7 +5,7 @@ a chosen Pokemon until a target level, learns the moves the plan names and handl
 
 ## What exists
 
-- **Duplication.** 08-activate-and-verify's `duplicate_item` (`src/games/pokemon/frlg/programs/mail_glitch/plans/08-activate-and-verify.plan.json`)
+- **Duplication.** 08-activate-and-verify's `duplicate_item` (`src/games/pokemon/frlg/programs/glitch/mail_glitch/plans/08-activate-and-verify.plan.json`)
   runs one round of the C++ `ItemDuplication` loop: the held item +1 in the bag, one Retro Mail used.
   The fork's FRLG story design (`docs/design/AutoStory-FRLG-FutureEvents.md`, fork PR #130, section
   "Item duplication") already names Rare Candies and Nuggets as the reason to have it. Retro Mail is

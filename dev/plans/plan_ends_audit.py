@@ -11,6 +11,8 @@ that is outdoors.
 
     python3 dev/plans/plan_ends_audit.py [PROGRAM ...] [--stranded]
 
+PROGRAM is a folder under programs/, its group first (dex/collection).
+
 Exit 0 always: an audit, not a check.
 """
 
@@ -96,6 +98,17 @@ def outdoors(map_name):
         "_" not in map_name or map_name.endswith("_Exterior"))
 
 
+def program_folders():
+    """Every folder under programs/ that holds a plans/ folder, grouped ones by group/program."""
+    top = os.path.join(FRLG, "programs")
+    found = []
+    for folder, below, _ in os.walk(top):
+        if "plans" in below:
+            below.remove("plans")
+            found.append(os.path.relpath(folder, top).replace(os.sep, "/"))
+    return sorted(found)
+
+
 def audit(program):
     plans = os.path.join(FRLG, "programs", program, "plans")
     rows = []
@@ -125,8 +138,7 @@ def audit(program):
 
 def main(argv):
     only_bad = "--stranded" in argv
-    programs = [a for a in argv if not a.startswith("--")] or sorted(
-        os.listdir(os.path.join(FRLG, "programs")))
+    programs = [a for a in argv if not a.startswith("--")] or program_folders()
     counts = {"yes": 0, "link": 0, "NO": 0}
     print("| program | checkpoint | start | last event | ends at | outdoors |")
     print("|---|---|---|---|---|---|")

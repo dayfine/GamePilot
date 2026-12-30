@@ -16,7 +16,7 @@ on a console. What is counted over these cases, and the target of each count, is
 |---|---|---|
 | Entrance to Station 1 | 13:30-15:40 | `99.92-entrance-to-station-1-maps` |
 | Station 1 to 2 | 19:30-21:20 | `99.97-area-zero-station-1-to-2` |
-| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-7 |
+| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-8 |
 | Station 3 to the cavern | 35:50-36:26 | `20.10-station-3-to-cavern` |
 | Cavern to Station 4 | 37:59-39:52 | `20.11-cavern-to-station-4` |
 
@@ -61,6 +61,7 @@ been: elsewhere the outcome is unknown.
 | 5 | a shaded rock was taken for bare ground | the `boulder-face*` stills in `floor-underfoot` |
 | 6 | pinned in a pocket between a boulder and the wall | `test_turn_from_wall` and `test_planned_turn`, on made-up readings; the pocket itself only in the picture simulation |
 | 7 | ran into a boulder at the wall after a battle, took its shaded face for the riverbed, and followed the later legs in the wrong place | none |
+| 8 | the huts were in view before the leg to them began, but it began with a turn away from them, into a corner of rock | "it begins to what was seen early" in `test_leg_way`, on made-up readings |
 
 ## Not covered
 

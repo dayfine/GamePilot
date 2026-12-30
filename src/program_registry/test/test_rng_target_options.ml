@@ -166,7 +166,7 @@ let static_tests =
 (* 01-static-rng's own hunt, as a run on [frame_model]'s backend reads it. *)
 let static_plan_seeds frame_model =
   let open Yojson.Safe.Util in
-  "src/games/pokemon/frlg/programs/static_rng/plans/01-static-rng.plan.json"
+  "src/games/pokemon/frlg/programs/rng/static/plans/01-static-rng.plan.json"
   |> Repo_io.Repo_files.read_json |> Result.get_ok |> member "checkpoint"
   |> member "events" |> to_list
   |> List.find (fun e -> member "id" e = `String "static_rng")

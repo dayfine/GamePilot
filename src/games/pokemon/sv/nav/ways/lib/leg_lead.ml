@@ -5,8 +5,8 @@ let wrap = Sv_rules.Goal_route.wrap
 type source = Landmark | Beside of Legs.side
 type lead = { source : source; heading : float; at_ms : float }
 
-(* How the player ran before, and the side to turn to. *)
-type turn = { came : float; side : Legs.side }
+(* How the player ran before, the side to turn to, and how far round shows it. *)
+type turn = { came : float; side : Legs.side; by_deg : float }
 
 (* Looking for a landmark: one heading after the other, then on another way. *)
 type search = {
@@ -25,7 +25,7 @@ type last_lead = {
 
 type t = {
   leg : Legs.leg;
-  turning : turn option;  (** on the way round to the leg's side *)
+  turning : turn option;  (** on the way round to where the leg leads *)
   search : search option;
   seen_ms : float;  (** the last picture's time *)
   recent : lead list;  (** newest first *)
@@ -74,10 +74,12 @@ let turned_deg = 45.
 let to_the (side : Legs.side) deg =
   match side with Right -> deg | Left -> -.deg
 
-let start (leg : Legs.leg) ~came =
+let setting_off (leg : Legs.leg) ~came =
   let turned side deg = wrap (came +. to_the side deg) in
   let turning =
-    match leg.go with Ahead -> None | To_the side -> Some { came; side }
+    match leg.go with
+    | Ahead -> None
+    | To_the side -> Some { came; side; by_deg = turned_deg }
   in
   let heading, search =
     match (leg.go, leg.toward) with
@@ -103,19 +105,19 @@ let start (leg : Legs.leg) ~came =
     river_led = None;
   }
 
-let landmark (leg : Legs.leg) look =
-  let ( let* ) = Option.bind in
-  let* toward = leg.toward in
-  match toward with
-  | To name -> Option.map Way_shown.middle (Way_shown.sight_of look name)
-  | Pass { landmark; on = Right } ->
-      Option.map
-        (fun (s : Way_shown.sight) -> s.left)
-        (Way_shown.sight_of look landmark)
-  | Pass { landmark; on = Left } ->
-      Option.map
-        (fun (s : Way_shown.sight) -> s.right)
-        (Way_shown.sight_of look landmark)
+(* Seen before the leg began: it turns there, not to its side, and does not look
+   round. *)
+let start ?seen leg ~came =
+  let t = setting_off leg ~came in
+  match seen with
+  | None -> t
+  | Some toward ->
+      let off = wrap (toward -. came) in
+      let on : Legs.side = if off < 0. then Left else Right in
+      let by_deg = Float.min turned_deg (Float.abs off -. near_enough_deg) in
+      let turning = Some { came; side = on; by_deg } in
+      let last_lead = Some { toward; on; gone_by = false } in
+      { t with turning; search = None; heading = toward; last_lead }
 
 (* Where the way beside this neighbour leads. *)
 let beside (leg : Legs.leg) (look : Way_shown.t) (side : Legs.side) =
@@ -130,25 +132,16 @@ let leads t (look : Way_shown.t) =
   let sides =
     if Option.is_some t.turning then [] else [ of_side Left; of_side Right ]
   in
-  (Landmark, landmark t.leg look) :: sides
+  (Landmark, Landmark_lead.in_picture t.leg look) :: sides
   |> List.filter_map (fun (source, heading) ->
          Option.map
            (fun heading -> { source; heading; at_ms = look.at_ms })
            heading)
 
-(* The middle one of these headings, wherever the circle is cut. *)
-let median = function
-  | [] -> None
-  | first :: _ as headings ->
-      let off = List.map (fun h -> wrap (h -. first)) headings in
-      let sorted = List.sort Float.compare off in
-      List.nth_opt sorted (List.length sorted / 2)
-      |> Option.map (fun off -> wrap (first +. off))
-
 let led_by recent source =
   let of_it = List.filter (fun (l : lead) -> l.source = source) recent in
   if List.length of_it < least_readings then None
-  else median (List.map (fun (l : lead) -> l.heading) of_it)
+  else Landmark_lead.middle (List.map (fun (l : lead) -> l.heading) of_it)
 
 (* A wall over 10 degrees past the river's last lead that would turn the walk
    further. One that turns it back, or is just short of the camera, leads. *)
@@ -183,8 +176,8 @@ let has_river_shown (leg : Legs.leg) recent =
   by Left || by Right
 
 (* A camera turned to the other side has all of the turn before it. *)
-let still_turning (look : Way_shown.t) { came; side } =
-  to_the side (wrap (look.camera -. came)) < turned_deg
+let still_turning (look : Way_shown.t) { came; side; by_deg } =
+  to_the side (wrap (look.camera -. came)) < by_deg
 
 (* How long the player looked on for since the picture before. *)
 let looked_ms t (look : Way_shown.t) =
@@ -255,7 +248,7 @@ let searched t (look : Way_shown.t) search =
 
 (* Read where it led last, if too seldom to lead. *)
 let still_there t look =
-  match (landmark t.leg look, t.last_lead) with
+  match (Landmark_lead.in_picture t.leg look, t.last_lead) with
   | Some at, Some { toward; _ } ->
       Float.abs (wrap (at -. toward)) <= near_enough_deg
   | Some _, None | None, _ -> false

@@ -95,18 +95,13 @@ let turn_of_far size matches =
     List.map (fun m -> (m.old_x -. m.x) /. size.focal) far
     |> Middle_value.median |> Option.value ~default:0.
 
-(* The move is fitted to the upper part of the picture alone. *)
-let fitted_above = 0.6
 let least_matches = 40
 
 let camera_move size matches =
-  let above =
-    List.filter (fun m -> m.y < fitted_above *. size.height) matches
-  in
-  if List.length above < least_matches then None
+  if List.length matches < least_matches then None
   else
-    Camera_move.find ~focal:size.focal ~turn:(turn_of_far size above)
-      (Array.of_list (List.map (seen size) above))
+    Camera_move.find ~focal:size.focal ~turn:(turn_of_far size matches)
+      (Array.of_list (List.map (seen size) matches))
 
 let pace_per_ms = 0.00097
 

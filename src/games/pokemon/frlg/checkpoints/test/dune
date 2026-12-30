@@ -1,46 +1,46 @@
 (rule
  (copy
-  ../../programs/mail_glitch/plans/01-celadon-setup.plan.json
+  ../../programs/glitch/mail_glitch/plans/01-celadon-setup.plan.json
   01-celadon-setup.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/01b-coins-and-abra.plan.json
+  ../../programs/glitch/mail_glitch/plans/01b-coins-and-abra.plan.json
   01b-coins-and-abra.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/02-trade-farfetchd.plan.json
+  ../../programs/glitch/mail_glitch/plans/02-trade-farfetchd.plan.json
   02-trade-farfetchd.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/03-trade-mr-mime.plan.json
+  ../../programs/glitch/mail_glitch/plans/03-trade-mr-mime.plan.json
   03-trade-mr-mime.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/04-grind-farfetchd.plan.json
+  ../../programs/glitch/mail_glitch/plans/04-grind-farfetchd.plan.json
   04-grind-farfetchd.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/05-grind-mr-mime.plan.json
+  ../../programs/glitch/mail_glitch/plans/05-grind-mr-mime.plan.json
   05-grind-mr-mime.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/06-grind-return.plan.json
+  ../../programs/glitch/mail_glitch/plans/06-grind-return.plan.json
   06-grind-return.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/07-glitch-prep.plan.json
+  ../../programs/glitch/mail_glitch/plans/07-glitch-prep.plan.json
   07-glitch-prep.plan.json))
 
 (rule
  (copy
-  ../../programs/mail_glitch/plans/08-activate-and-verify.plan.json
+  ../../programs/glitch/mail_glitch/plans/08-activate-and-verify.plan.json
   08-activate-and-verify.plan.json))
 
 (rule
@@ -60,27 +60,27 @@
 
 (rule
  (copy
-  ../../programs/catcher_prep/plans/01-catch-paras.plan.json
+  ../../programs/dex/catcher_prep/plans/01-catch-paras.plan.json
   01-catch-paras.plan.json))
 
 (rule
  (copy
-  ../../programs/catcher_prep/plans/02-train-catchers.plan.json
+  ../../programs/dex/catcher_prep/plans/02-train-catchers.plan.json
   02-train-catchers.plan.json))
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/16-magnemite.plan.json
+  ../../programs/dex/collection/plans/16-magnemite.plan.json
   16-magnemite.plan.json))
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/17-pikachu.plan.json
+  ../../programs/dex/collection/plans/17-pikachu.plan.json
   17-pikachu.plan.json))
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/18-magneton.plan.json
+  ../../programs/dex/collection/plans/18-magneton.plan.json
   18-magneton.plan.json))
 
 (rule
@@ -289,7 +289,7 @@
  (name test_leafgreen_plans)
  (modules test_leafgreen_plans)
  (deps
-  (glob_files ../../programs/dex_collection/plans/*.plan.json))
+  (glob_files ../../programs/dex/collection/plans/*.plan.json))
  (libraries
   ounit2
   matchers

@@ -1,8 +1,5 @@
 open Frlg_readers
 
-let box_screen (v : Pc_screen.view) =
-  match v.screen with Box_grid | Overworld -> true | _ -> false
-
 let nothing : Pc_box_walk.look =
   {
     view = { screen = Other; cursor = None };
@@ -26,7 +23,7 @@ let panel m : Pc_box_walk.look -> Pc_box_walk.look =
 let look_at m : Pc_box_walk.look =
   let view = Pc_screen.read m in
   let l = { nothing with view; label = Pc_deposit.label view } in
-  if box_screen view then panel m l else l
+  if Pc_box_walk.on_box_screen l then panel m l else l
 
 let look () = Option.fold ~none:nothing ~some:look_at (Effects.read ())
 

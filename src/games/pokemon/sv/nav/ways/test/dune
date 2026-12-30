@@ -88,12 +88,14 @@
  (names
   test_legs_walked
   test_leg_lead
+  test_seen_early
   test_slow_lean
   test_open_beside
   test_wall_beside)
  (modules
   test_legs_walked
   test_leg_lead
+  test_seen_early
   test_slow_lean
   test_open_beside
   test_wall_beside

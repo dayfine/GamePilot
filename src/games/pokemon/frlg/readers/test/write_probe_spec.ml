@@ -66,6 +66,7 @@ let () =
     | [| _; "naming" |] -> Naming_screen.probes @ Pc_box_screen.probes
     | [| _; "trigger" |] ->
         Pc_box_screen.probes @ Item_pc_screen.probes @ Pc_screen.probes
+    | [| _; "withdraw_box" |] -> Pc_box_screen.probes @ Pc_screen.probes
     | [| _; "wallpaper" |] -> Box_wallpaper.probes
     | [| _; "occupancy" |] -> Pc_box_occupancy.probes
     | [| _; "party_health" |] -> Party_menu.probes @ Party_health.probes

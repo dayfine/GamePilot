@@ -100,7 +100,8 @@ val next_slot :
     title from the [box]th box walked; [None]: no more boxes). *)
 
 val on_box_screen : look -> bool
-(** A box screen (one showing a Pokémon's data can read as the overworld). *)
+(** A box screen (one showing a Pokémon's data can read as the overworld, one
+    with the Savanna wallpaper as DEPOSIT's box chooser). *)
 
 val read_slot : box:int -> slot:int -> blank_looks:int -> look -> slot_read
 (** What the hand's slot shows on this look. *)

@@ -10,7 +10,7 @@ module E = Frlg_actions.Box_census_steps
 let plan_dir =
   Result.get_ok
     (Repo_io.Repo_files.require
-       "src/games/pokemon/frlg/programs/dex_collection/plans")
+       "src/games/pokemon/frlg/programs/dex/collection/plans")
 
 let options pairs =
   Result.get_ok

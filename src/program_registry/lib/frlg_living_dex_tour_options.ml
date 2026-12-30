@@ -36,4 +36,5 @@ let program make =
     ~description:
       "Shows each PC box, then every living-dex Pokemon and Unown letter in \
        turn."
-    ~dir:"living_dex_tour" ~backends:[ Mgba; Switch ] ?options:(Some options) ()
+    ~dir:"dex/living_dex_tour" ~backends:[ Mgba; Switch ]
+    ?options:(Some options) ()

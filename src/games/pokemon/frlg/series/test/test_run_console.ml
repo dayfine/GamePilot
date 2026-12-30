@@ -38,8 +38,10 @@ let consoles_file () =
 
 (* The wild RNG program runs one (02-shiny-ekans); mail_glitch's
    first checkpoints, up to 02-trade-farfetchd, run none. *)
-let rng_range = ("wild_rng", "01-route10-grass", "02-shiny-ekans")
-let plain_range = ("mail_glitch", "01-celadon-setup", "02-trade-farfetchd")
+let rng_range = ("rng/wild", "01-route10-grass", "02-shiny-ekans")
+
+let plain_range =
+  ("glitch/mail_glitch", "01-celadon-setup", "02-trade-farfetchd")
 
 (* The flags as gamepilot run hands them on (--console expanded), their
    backend, and the console the series from [from_id] to [to_id] drives. *)
@@ -65,7 +67,7 @@ let check_letter ?log ?(id = "100-unown") options =
       Run_options.none options
   in
   Run_command.check_letter ?log ~options
-    ~plan_dir:(plan_dir "dex_collection")
+    ~plan_dir:(plan_dir "dex/collection")
     ~from_id:id ~to_id:id ()
 
 let console_is id = is_ok_and_holds (is_some_and (equal_to ~printer:Fun.id id))
