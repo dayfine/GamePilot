@@ -1,9 +1,9 @@
-module Early = Sv_ways.Seen_early
 module Estimate = Sv_place.Walk_estimate
 module Lead = Sv_ways.Leg_lead
 module Lean = Sv_ways.Slow_lean
 module Legs = Sv_rules.Route_legs
 module Limits = Sv_motion.Loop_limits
+module Seen = Sv_ways.Landmarks_seen
 module Shown = Sv_ways.Way_shown
 module Rock = Sv_ways.Round_rock
 module Wall = Sv_ways.Wall_beside
@@ -29,10 +29,12 @@ type t = {
   wall : Wall.t;
   opened : Open.t;
   walked : Walked.t;
-  early : Early.t;  (** of the leg after the one it is on *)
+  seen : Seen.t;
   on_leg : on_leg option;  (** [None] after the last leg's end *)
   ended : on_leg list;  (** the last first *)
   times_back : int;
+  lost : Walked.t option;
+      (** at the leg it went back from, until it is on that leg again *)
   shown_ms : float;  (** when the newest picture read was taken *)
   counted_ms : float option;
       (** until when the leg's time is counted; [None] before the first picture
@@ -72,10 +74,11 @@ let make (route : Legs.t) ~read ~heading =
     wall = Wall.start;
     opened = Open.start;
     walked;
-    early = Early.nothing;
+    seen = Seen.nothing;
     on_leg = on walked ~came:heading;
     ended = [];
     times_back = 0;
+    lost = None;
     shown_ms = Float.neg_infinity;
     counted_ms = None;
     laid = None;
@@ -114,8 +117,8 @@ let back t =
         {
           t with
           walked;
-          early = Early.nothing;
           times_back;
+          lost = Some (Option.value t.lost ~default:t.walked);
           ended;
           on_leg = on walked ~came:first.came;
         }
@@ -124,19 +127,36 @@ let back t =
   in
   again begun
 
+let begin_next t (look : Shown.t) walked =
+  let seen =
+    Option.bind (Walked.leg walked) (Seen.lead t.seen ~at_ms:look.at_ms)
+  in
+  let ended = Option.to_list t.on_leg @ t.ended in
+  { t with walked; ended; on_leg = on ?seen walked ~came:look.camera }
+
+(* The leg it went back from, once what that one leads to shows after all. *)
+let found_again t (look : Shown.t) =
+  let shows leg = Seen.shows t.seen leg ~at_ms:look.at_ms in
+  match t.lost with
+  | Some lost when Option.fold ~none:false ~some:shows (Walked.leg lost) ->
+      Some (Walked.back lost ~by:0)
+  | Some _ | None -> None
+
+let on_lost_leg t =
+  match t.lost with Some lost -> Walked.leg lost = leg t | None -> false
+
 let next_leg t (look : Shown.t) =
+  let t = { t with seen = Seen.look t.seen look } in
   let walked = Walked.look t.walked look in
-  match t.on_leg with
-  | Some on_leg when Walked.leg walked = Some on_leg.leg ->
+  match (found_again t look, t.on_leg) with
+  | Some lost, _ -> { (begin_next t look lost) with lost = None }
+  | None, Some on_leg when Walked.leg walked = Some on_leg.leg ->
       let lead = Lead.look on_leg.lead look in
-      let early = Early.look t.early ~next:(Walked.next walked) look in
-      let t = { t with walked; early; on_leg = Some { on_leg with lead } } in
+      let t = { t with walked; on_leg = Some { on_leg with lead } } in
       if Lead.in_vain lead && t.times_back < most_times_back then back t else t
-  | Some _ | None ->
-      let ended = Option.to_list t.on_leg @ t.ended in
-      let seen = Early.heading t.early ~at_ms:look.at_ms in
-      let on_leg = on ?seen walked ~came:look.camera in
-      { t with walked; early = Early.nothing; ended; on_leg }
+  | None, (Some _ | None) ->
+      let t = begin_next t look walked in
+      if on_lost_leg t then { t with lost = None } else t
 
 let take_in t (look : Shown.t) =
   let opened = Open.look t.opened look and wall = Wall.look t.wall look in

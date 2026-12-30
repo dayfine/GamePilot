@@ -509,6 +509,20 @@ let runs_the_leg_again_from_its_heading _ =
   in
   assert_that (List.hd (List.rev runs)) (leads_to (-90.))
 
+(* The huts show for a second on the leg it went back to. *)
+let goes_on_to_what_it_lost_once_it_shows _ =
+  let asked, legs = asked_for () in
+  let t = ends_too_early ~asked in
+  let view from_ms to_ms = answers_ahead t (every_100_ms ~from_ms ~to_ms) in
+  let grass = { nothing with ground = Some Grass } in
+  ignore (view 1_000. 11_000. nothing);
+  ignore (view 11_100. 20_000. grass);
+  assert_that (List.hd (List.rev (legs ()))) (equal_to "over");
+  let huts = { grass with sights = [ sees "huts" (-30.) ] } in
+  let turns = runs (view 20_100. 21_000. huts) in
+  assert_that (List.hd (List.rev (legs ()))) (equal_to "to the huts");
+  assert_that (List.hd (List.rev turns)) (leads_to (-30.))
+
 let gives_up_after_three_times_back _ =
   let t = ends_too_early ~asked:ignore in
   let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
@@ -567,6 +581,8 @@ let () =
            "left is from where the camera is"
            >:: left_is_from_where_the_camera_is;
            "it begins to what was seen early" >:: begins_to_what_was_seen_early;
+           "it goes on to what it lost once it shows"
+           >:: goes_on_to_what_it_lost_once_it_shows;
            "what was seen is of one leg" >:: what_was_seen_is_of_one_leg;
            "seen long ago does not count" >:: seen_long_ago_does_not_count;
            "it asks for the leg it is on" >:: asks_for_the_leg_it_is_on;

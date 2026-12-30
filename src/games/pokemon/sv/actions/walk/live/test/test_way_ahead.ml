@@ -255,7 +255,7 @@ let test_the_ground_close_ahead _ =
     (near_at [ run 4_000.; battle 4_400.; run 4_500.; run 4_700. ])
     (is_of 4_700.)
 
-let test_landmarks_of_the_leg _ =
+let test_landmarks_on_any_leg _ =
   let m =
     shot 5_000. (overworld @ List.map shows [ "tree_reader"; "huts_reader" ])
   in
@@ -269,9 +269,9 @@ let test_landmarks_of_the_leg _ =
     assert_that s.left (near 30.);
     assert_that s.right (near 40.)
   in
-  assert_that (seen plain) is_empty;
-  assert_that (seen past_the_tree) (elements_are [ sight "tree"; sight "huts" ]);
-  assert_that (seen to_the_huts) (elements_are [ sight "huts" ])
+  let both = elements_are [ sight "tree"; sight "huts" ] in
+  assert_that (seen plain) both;
+  assert_that (seen to_the_huts) both
 
 (* A landmark out of view is not where it was seen before. *)
 let test_a_sight_is_of_its_picture _ =
@@ -307,6 +307,7 @@ let asked leg =
       @ Floor_underfoot.probes ~picture
       @ Sv_walk_live.Ground_ahead.probes
           (Sv_walk_live.Ground_ahead.start ~picture))
+    @ [ "tree_reader"; "huts_reader"; "rock_reader" ]
   in
   let all = ids (heard.probes ()) in
   assert_that (without all always) is_empty;
@@ -318,13 +319,12 @@ let test_what_a_leg_asks _ =
   in
   let strips = are (ids (Beyond_grass.probes ~picture)) in
   assert_that (asked plain) is_empty;
-  assert_that (asked by_a_drop) (are [ "tree_reader"; "huts_reader" ]);
+  assert_that (asked by_a_drop) is_empty;
   assert_that (asked by_the_wall) strips;
   assert_that (asked down_to_the_river) strips;
   assert_that (asked down_on_the_right) strips;
   assert_that (asked along_the_river) is_empty;
-  assert_that (asked past_the_tree) (are [ "tree_reader"; "huts_reader" ]);
-  assert_that (asked to_the_huts) (are [ "huts_reader"; "rock_reader" ])
+  assert_that (asked to_the_huts) is_empty
 
 let test_the_first_leg_is_asked_for_at_first _ =
   let t = ahead (route ~landmarks:[] [ by_the_wall; plain ]) in
@@ -354,7 +354,7 @@ let () =
            "a battle's screen is not read"
            >:: test_a_battle's_screen_is_not_read;
            "the ground close ahead" >:: test_the_ground_close_ahead;
-           "landmarks of the leg" >:: test_landmarks_of_the_leg;
+           "landmarks on any leg" >:: test_landmarks_on_any_leg;
            "a sight is of its picture" >:: test_a_sight_is_of_its_picture;
            "a reader remembers" >:: test_a_reader_remembers;
            "what a leg asks" >:: test_what_a_leg_asks;
