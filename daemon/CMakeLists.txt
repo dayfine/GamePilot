@@ -32,19 +32,21 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 # OpenCV 4.10 is the oldest Arduino-Source builds against (its Linux CI, Ubuntu
 # 26.04's libopencv-dev); its Windows and macOS builds use 4.12.0 and Homebrew's
-# opencv@4. Keep this floor and the versions in .github/workflows/daemon.yml and
-# release.yml in line with the Arduino-Source we pin: check it again whenever
-# either side bumps (docs/getting-started.md, "OpenCV version").
+# opencv@4. Keep this floor and the versions in .github/workflows/daemon.yml,
+# release.yml and dev/ci/install_opencv_macos.sh in line with the Arduino-Source we
+# pin: check it again whenever either side bumps (docs/getting-started.md, "OpenCV
+# version").
 find_package(OpenCV 4.10 REQUIRED COMPONENTS core imgproc imgcodecs videoio dnn)
 # core.keyframe_match@1 uses SIFT and estimateAffinePartial2D: features2d and
 # calib3d in OpenCV 4, renamed features and geometry in OpenCV 5 (whose
-# features2d.hpp and calib3d.hpp headers still include them).
+# features2d.hpp and calib3d.hpp headers still include them). pixel_shifts uses
+# video's optical flow.
 if(OpenCV_VERSION_MAJOR GREATER_EQUAL 5)
   find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
-                                          features geometry dnn)
+                                          video features geometry dnn)
 else()
   find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
-                                          features2d calib3d dnn)
+                                          video features2d calib3d dnn)
 endif()
 
 # CoreLib, through Arduino-Source's own cmake files. SourceFiles.cmake globs paths
@@ -137,6 +139,7 @@ add_library(gamepilot_core STATIC
   src/onnx_input_shape.cpp
   src/point_map_store.cpp
   src/press_latency.cpp
+  src/pixel_shifts.cpp
   src/probe_evaluation.cpp
   src/probes.cpp
   src/read_thread.cpp
@@ -232,7 +235,7 @@ foreach(test blob_find_test board_session_test camera_place_test
              input_lease_test input_record_test keep_awake_test
              keyframe_match_test
              mask_patches_test
-             lockstep_speed_test ocr_test probes_test
+             lockstep_speed_test ocr_test pixel_shifts_test probes_test
              read_thread_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test

@@ -120,10 +120,7 @@ jobs:
 
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
-        # opencv@4 as Arduino-Source's macOS CI.
-        run: |
-          prefix=$(sh dev/ci/install_brew_opencv.sh)
-          echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
+        run: sh dev/ci/install_opencv_macos.sh
 
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'

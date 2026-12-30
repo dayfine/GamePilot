@@ -42,7 +42,9 @@ ranges took 463 s (about 83 s for a one-box range, 15 s per further box in a ran
 
 The copy and catch counts are from the 318-row missing tracker (12-09). The tracker has 301 rows
 after the 12-12 spare pass: 88 blocked, 13 absent and 1 unaudited, so both columns shrink (B to
-about 102), and the difference between A and B stays.
+about 102), and the difference between A and B stays. Since the
+December 29 re-pack it has 125 rows, and the species each game introduced are already synced
+from the odd boxes, as both designs assume.
 
 ## Decision
 

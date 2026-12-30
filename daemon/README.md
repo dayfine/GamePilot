@@ -153,6 +153,7 @@ runs frames` uses it to show a run's recorded frames.
 | `src/ocr.*` | `core.ocr@1`: a line of text read by a PaddleOCR model (`--ocr-model`) |
 | `src/upright_quads.*` | `core.upright_quads@1`: pale four-sided figures with upright sides near a line |
 | `src/read_thread.*` | the thread slow probe reads run on, one after the other |
+| `src/pixel_shifts.*` | how far each part of the picture moved since an earlier one: optical flow on a grid, found there and back |
 | `src/probe_evaluation.*` | maps a subscribed probe onto the frame and runs it (daemon and `probe_images`) |
 | `src/probe_images.cpp` | the offline `probe_images` tool |
 | `src/contact_sheet.cpp` | the `contact_sheet` tool: images in one labelled grid |

@@ -15,11 +15,14 @@ type verdict =
           frame does not tell: it was not read, or the camera turns. A stall
           goes on after such a frame. *)
   | Stalled of int
-      (** Milliseconds since the first frame on which it stood still, those that
-          do not tell in between counted too. *)
+      (** Milliseconds since the first of the frames that tell of the stall, all
+          those in between counted too. *)
 
 val stall_ms : int
-(** 1000 ms of sustained near-zero ground flow counts as stalled. *)
+(** 1000 ms of sustained near-zero ground flow counts as stalled. So do frames
+    with both bands locked, each within a second of the one before, whatever
+    those in between read: a camera that swings to and fro over a pinned player.
+*)
 
 val one_band_ms : int
 (** 2000 ms of one band locked, whatever the other reads, counts as stalled too:
@@ -44,8 +47,18 @@ val unread : bands
 val text : bands -> string
 (** Both, for a log line. *)
 
+val count_anew : t -> t
+(** The same watch, its frames with both bands locked forgotten: the sticks go
+    another way, or the player is not running, and they say nothing of now. *)
+
+val only_locked : t -> t
+(** The same watch with nothing but its frames with both bands locked: in a
+    dodge the ground beside a running player can look still, but not locked on
+    both sides. *)
+
 val judge : t -> t_ms:float -> camera_turns:bool -> bands -> t * verdict
-(** Advance the stall watch with one frame's readings. A turning camera, and up
-    to 0.6 s without a reading, as after new sticks, are {!Moving} themselves
-    but do not end a stall, unless more than a second passes without a reading
-    by a still camera. *)
+(** Advance the stall watch with one frame's readings. With both bands locked
+    the camera is taken to be still. A turning camera, and up to 0.6 s without a
+    reading, as after new sticks, are {!Moving} themselves but do not end a
+    stall, unless more than a second passes without a reading by a still camera.
+*)

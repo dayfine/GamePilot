@@ -3,9 +3,10 @@ module Legs = Sv_rules.Route_legs
 (* [deg]: plus {!Sv_motion.Walk_pose.restarted} when it was made. *)
 type turn = { deg : float; until_ms : float }
 
-(* [pushed_ms]: when the turn began, or the walk last got its own sticks back;
-   none while something else steers. [tried]: how many turns at this wall;
-   [last_ms]: when the last one ends or was cut short; [right]: it went right. *)
+(* [pushed_ms]: when the turn began, or the walk or its dodge last got the
+   sticks; none while something else has them. [tried]: how many turns at this
+   wall; [last_ms]: when the last one ends or was cut short; [right]: it went
+   right. *)
 type t = {
   pushed_ms : float option;
   turn : turn option;
@@ -14,7 +15,7 @@ type t = {
   right : bool;
 }
 
-type steering = Own | Elsewhere
+type steering = Own | Dodge | Elsewhere
 
 let start =
   { pushed_ms = None; turn = None; tried = 0; last_ms = 0.; right = true }
@@ -78,12 +79,16 @@ let cut_short t ~t_ms =
 let look t beside ~restarted ~t_ms steering verdict =
   match (steering, t.pushed_ms) with
   | Elsewhere, _ -> cut_short t ~t_ms
+  | Dodge, Some _ when Option.is_none t.turn -> t
+  | Dodge, _ -> { (cut_short t ~t_ms) with pushed_ms = Some t_ms }
   | Own, None -> { t with pushed_ms = Some t_ms }
   | Own, Some since ->
       if held_up ~since ~t_ms verdict then next t beside ~restarted ~t_ms
       else if Option.fold ~none:false ~some:(over ~t_ms) t.turn then
         { t with turn = None; pushed_ms = Some t_ms }
       else t
+
+let same_turn a b = Option.equal ( = ) a.turn b.turn
 
 let turned_deg t ~restarted =
   Option.map

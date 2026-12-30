@@ -90,8 +90,9 @@ let species_and_dialog ~options ~where args =
   else
     let* species, gift = Gift_targets.arg ~options ~where args in
     match gift with
-    | Some gift ->
-        Ok (species, Gift_targets.dialog gift, Gift_targets.prize_row gift)
+    | Some { dialog = Prize_counter; _ } ->
+        prize_counter ~options ~where args (Ok species)
+    | Some gift -> Ok (species, gift.dialog, 0)
     | None -> plan_dialog ~options ~where args
 
 (* The record's fields are read last field first, the order in which the

@@ -337,7 +337,8 @@ let gift_rng =
       "Claims a shiny gift Pokemon by timing the game's random numbers."
     ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
     ~options:
-      (Frlg_actions.Gift_targets.target_declared :: attempts_option Gift
+      (Frlg_autostory_options.game_option
+       :: Frlg_actions.Gift_targets.target_declared :: attempts_option Gift
        :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
       @ [ fly_slot_option ])
     ()

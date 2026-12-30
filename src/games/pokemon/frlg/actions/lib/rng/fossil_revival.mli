@@ -40,7 +40,7 @@ type game_steps = {
   to_doctor : unit -> unit;
       (** From the mat, to the tile west of the doctor's desk, facing it. *)
   doctor_talks : unit -> bool;
-      (** A: whether the doctor's first page shows (he was at his desk). *)
+      (** A on each side he can stand on: whether his first page shows. *)
   hand_over : row:int -> unit;
       (** Through his pages to his list, the fossil's row, YES to reviving it,
           and his text settled. *)
