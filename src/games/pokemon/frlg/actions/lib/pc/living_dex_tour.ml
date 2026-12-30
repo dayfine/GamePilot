@@ -20,8 +20,6 @@ let max_seconds = 5
 let default_seconds = 2
 let page_looks = 16
 
-(* The letters of Unown follow each other under one name. *)
-let one_name_in_a_row = "unown"
 let when_ holds = if holds then Some () else None
 
 (* The page showing a species other than [last]; the star is read a look after
@@ -55,31 +53,6 @@ let open_summary (steps : C.game_steps) ~where =
   | Some page -> Ok page
   | None -> fail "tour_no_summary" (where ^ ": its summary did not show")
 
-let next_page (steps : C.game_steps) last =
-  if last = one_name_in_a_row then (
-    steps.box.move.press Wire.Down;
-    steps.wait ();
-    C.until steps ~looks:page_looks (page_after steps None))
-  else
-    C.press_to steps Wire.Down ~looks:C.menu_looks
-      ~still:(fun () -> steps.read_summary () <> None)
-      (page_after steps (Some last))
-
-(* [left] more pages by DOWN, or fewer when the page stops changing; how many
-   showed. *)
-let rec page_through ~log ~dwell steps ~box ~left ~seen (species, shiny) =
-  log
-    (Printf.sprintf "Tour: Box %d: %s%s." box species
-       (if shiny then ", shiny" else ""));
-  dwell ();
-  if left = 0 then seen
-  else
-    match next_page steps species with
-    | None -> seen
-    | Some page ->
-        page_through ~log ~dwell steps ~box ~left:(left - 1) ~seen:(seen + 1)
-          page
-
 let leave_summary (steps : C.game_steps) =
   let still () = steps.read_summary () <> None in
   let on_box () =
@@ -89,18 +62,32 @@ let leave_summary (steps : C.game_steps) =
   | Some () -> Ok ()
   | None -> fail "tour_no_summary" "the summary did not close"
 
-let tour_slots ~log ~dwell steps ~box first count =
-  let* () = Release_box.hand_onto steps ~box first in
-  let where = Printf.sprintf "Box %d pos %d" box (first + 1) in
-  let* page = open_summary steps ~where in
-  let seen =
-    page_through ~log ~dwell steps ~box ~left:(count - 1) ~seen:1 page
-  in
-  let* () = leave_summary steps in
-  if seen = count then Ok seen
-  else
-    fail "tour_cut_short"
-      (Printf.sprintf "Box %d: %d of its %d Pokémon showed" box seen count)
+let open_at steps ~box pos =
+  let* () = Release_box.hand_onto steps ~box pos in
+  open_summary steps ~where:(Printf.sprintf "Box %d pos %d" box (pos + 1))
+
+(* DOWN once. A page naming the same species is a missed press or two of one
+   species in a row (Unown's letters, a shiny kept in its evolution's slot), and
+   a second DOWN could pass one by: [pos] is then opened from the box. *)
+let next_page (steps : C.game_steps) ~box ~last pos =
+  steps.box.move.press Wire.Down;
+  match C.until steps ~looks:page_looks (page_after steps (Some last)) with
+  | Some page -> Ok page
+  | None ->
+      let* () = leave_summary steps in
+      open_at steps ~box pos
+
+(* This page, then one for each of the slots [rest]. *)
+let rec page_through ~log ~dwell steps ~box ~rest (species, shiny) =
+  log
+    (Printf.sprintf "Tour: Box %d: %s%s." box species
+       (if shiny then ", shiny" else ""));
+  dwell ();
+  match rest with
+  | [] -> leave_summary steps
+  | pos :: rest ->
+      let* page = next_page steps ~box ~last:species pos in
+      page_through ~log ~dwell steps ~box ~rest page
 
 (* With the hand on the title before and after. *)
 let tour_box ~log ~dwell (steps : C.game_steps) ~from box =
@@ -111,10 +98,11 @@ let tour_box ~log ~dwell (steps : C.game_steps) ~from box =
   | [] ->
       log (Printf.sprintf "Tour: Box %d is empty." box);
       Ok 0
-  | first :: _ ->
-      let* seen = tour_slots ~log ~dwell steps ~box first (List.length slots) in
+  | first :: rest ->
+      let* page = open_at steps ~box first in
+      let* () = page_through ~log ~dwell steps ~box ~rest page in
       let* () = Release_box.to_title steps box in
-      Ok seen
+      Ok (List.length slots)
 
 let rec tour_boxes ~log ~dwell steps ~from ~seen = function
   | [] -> Ok seen

@@ -49,7 +49,8 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex_tour --from 01-tour --to 01-
 <!-- /generated -->
 
 1. It opens MOVE POKeMON and goes to the first box.
-2. It opens the box's first Pokemon and presses Down for each one after it. In the game, Down stays in one box and does nothing on its last Pokemon.
+2. It opens the box's first Pokemon and presses Down for each one after it. In the game, Down stays in one box and does nothing on its last Pokemon. When the page still names the same species (Unown's letters, or
+   two of one kind side by side), it closes the page and opens the next slot from the box.
 3. It closes the summary, goes to the next box, and does the same. It skips empty slots and empty boxes.
 
 It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny.
@@ -59,7 +60,6 @@ It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny
 | It says | What to do |
 |---|---|
 | `tour_no_summary` | A summary did not open or close. Run it again. |
-| `tour_cut_short` | A box showed fewer Pokemon than it holds, after a missed press. Run it again. |
 | `release_wrong_box` | The box's name is not one it knows. Check the name and run it again. |
 | `release_hand_lost`, `release_unread` | A press was missed or the box did not read. Run it again. |
 | `box_one_unread` | Box 1 does not show the Stars wallpaper, which it counts the boxes from. Set it on Box 1. |
@@ -73,4 +73,4 @@ It opens only Boxes 5 to 12. The log names each Pokemon and says which are shiny
 ## Known limits
 
 - It reads English games only.
-- Unown's letters share one name, so a missed press between two of them goes unnoticed.
+- When it opens a slot from the box, a missed press can leave it on a neighbour, which it does not notice. That one shows twice, or another is skipped.

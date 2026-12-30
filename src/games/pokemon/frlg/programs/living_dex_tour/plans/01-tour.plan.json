@@ -11,7 +11,7 @@
         "kind": "game_action",
         "action": "tour_living_dex",
         "args": {},
-        "why": "Opens the first Pokemon of each living-dex box and presses DOWN to the box's last; DOWN never leaves a box, so each box is opened on its own."
+        "why": "Opens the first Pokemon of each living-dex box and presses DOWN to the box's last; DOWN never leaves a box, so each box is opened on its own. When DOWN shows no other species, the next slot is opened from the box."
       }
     ]
   },
@@ -20,6 +20,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts facing a Pokemon Center's PC and ends there. Moves nothing. The time limit covers all 215 Pokemon at the longest page time."
+    "notes": "Starts facing a Pokemon Center's PC and ends there. Moves nothing. The time limit covers full boxes, 240 Pokemon with Unown's letters, at the longest page time."
   }
 }

@@ -2,8 +2,9 @@
     facing a PC, over MOVE POKéMON, the first Pokémon of each living-dex box is
     opened and DOWN goes to the next. DOWN stays in the box it was opened on and
     does nothing on its last Pokémon (pret pokefirered,
-    src/pokemon_summary_screen.c, [SeekToNextMonInBox]), so each box is opened
-    on its own. Moves and saves nothing. New: the fork has no such walk. *)
+    src/pokemon_storage_system.c, [SeekToNextMonInBox]), so each box is opened on
+    its own. When DOWN shows no other species, the next slot is opened from the
+    box. Moves and saves nothing. New: the fork has no such walk. *)
 
 val action : string
 (** ["tour_living_dex"]. *)
@@ -32,9 +33,9 @@ val run :
   int list ->
   (int, Pokemon_engine.Failure.cause) result
 (** The boxes toured in this order, [dwell] on each page, the PC closed: how
-    many Pokémon showed. Fails as [box_one_unread], {!Release_box.to_title}'s
-    and {!Release_box.hand_onto}'s causes, [tour_no_summary], or
-    [tour_cut_short] when a box showed fewer Pokémon than it holds. *)
+    many Pokémon showed. Fails as [box_one_unread], {!Release_box.to_title}'s,
+    {!Release_box.occupied}'s and {!Release_box.hand_onto}'s causes, or
+    [tour_no_summary]. *)
 
 val handlers :
   log:(string -> unit) ->

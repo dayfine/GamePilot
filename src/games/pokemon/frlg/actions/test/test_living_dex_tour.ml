@@ -15,6 +15,7 @@ type fake = {
   mutable hand : Box_hand.spot;
   mutable cur_box : int;
   mutable closed : bool;
+  mutable moved : bool;  (** MOVE was picked. *)
   mutable presses : int;
   mutable opened : int list;  (** Boxes a summary was opened in, last first. *)
   mutable pages : string list;  (** What each dwell saw, last first. *)
@@ -34,6 +35,7 @@ let make ?(drops = fun _ _ _ -> false) ?(menu = [ "MOVE"; "SUMMARY"; "CANCEL" ])
     hand = Slot 0;
     cur_box = 6;
     closed = false;
+    moved = false;
     presses = 0;
     opened = [];
     pages = [];
@@ -65,7 +67,9 @@ let pick st row =
   if List.nth st.menu row = "SUMMARY" then (
     st.opened <- st.cur_box :: st.opened;
     st.screen <- Summary)
-  else st.screen <- Box
+  else (
+    st.moved <- List.nth st.menu row = "MOVE";
+    st.screen <- Box)
 
 let act st (b : Wire.button) =
   match (st.screen, b) with
@@ -182,35 +186,37 @@ let tour_tests =
       assert_that
         (run ~boxes:[ 7; 9 ] (make two_boxes))
         (is_outcome (Ok 2) ~pages:[ "nidorina"; "poliwag" ] ~opened:[ 9 ]) );
-    ( "Unown's letters share a name" >:: fun _ ->
+    ( "Unown's letters share a name: each is opened from the box" >:: fun _ ->
       let st = make [ (7, 5, "unown"); (7, 6, "unown"); (7, 7, "unown") ] in
       assert_that (run ~boxes:[ 7 ] st)
-        (is_outcome (Ok 3) ~pages:[ "unown"; "unown"; "unown" ] ~opened:[ 7 ])
-    );
-    ( "a missed DOWN is pressed again" >:: fun _ ->
-      assert_that (run (make ~drops:(one_missed Wire.Down) two_boxes)) toured );
+        (is_outcome (Ok 3)
+           ~pages:[ "unown"; "unown"; "unown" ]
+           ~opened:[ 7; 7; 7 ]) );
+    ( "two of one species side by side both show" >:: fun _ ->
+      let st = make [ (9, 2, "haunter"); (9, 3, "haunter"); (9, 5, "onix") ] in
+      assert_that (run ~boxes:[ 9 ] st)
+        (is_outcome (Ok 3)
+           ~pages:[ "haunter"; "haunter"; "onix" ]
+           ~opened:[ 9; 9 ]) );
+    ( "a missed DOWN: the next is opened from the box" >:: fun _ ->
+      assert_that
+        (run (make ~drops:(one_missed Wire.Down) two_boxes))
+        (is_outcome (Ok 5) ~pages:both ~opened:[ 8; 8; 9 ]) );
     ( "a missed B is pressed again" >:: fun _ ->
       assert_that (run (make ~drops:(one_missed Wire.B) two_boxes)) toured );
-    ( "nothing moved" >:: fun _ ->
+    ( "MOVE is never picked" >:: fun _ ->
       let st = make two_boxes in
-      let before = Hashtbl.copy st.board in
       ignore (run st);
-      assert_that
-        (List.for_all
-           (fun (b, p, s) -> Hashtbl.find_opt st.board (b, p) = Some s)
-           two_boxes
-        && Hashtbl.length before = Hashtbl.length st.board)
-        (equal_to true) );
+      assert_that st.moved (equal_to false) );
   ]
 
 let stop_tests =
   [
-    ( "DOWN never answers: the box is cut short" >:: fun _ ->
-      let drops screen b _ = screen = Summary && b = Wire.Down in
-      assert_that
-        (run (make ~drops two_boxes))
-        (is_outcome (Error "tour_cut_short") ~pages:[ "bulbasaur" ]
-           ~opened:[ 8 ]) );
+    ( "B never answers: the summary stays" >:: fun _ ->
+      let drops screen b _ = screen = Summary && b = Wire.B in
+      let st = make ~drops [ (8, 0, "bulbasaur") ] in
+      let outcome = run ~boxes:[ 8 ] st in
+      assert_that outcome.result (equal_to (Error "tour_no_summary")) );
     ( "a menu with no SUMMARY" >:: fun _ ->
       assert_that
         (run (make ~menu:[ "MOVE"; "CANCEL" ] two_boxes))
