@@ -27,8 +27,7 @@ let options : Run_options.declared list =
     seconds T.box_seconds_key T.default_box_seconds
       "how long each box's page stays up";
     seconds T.pokemon_seconds_key T.default_pokemon_seconds
-      "how long each Pokemon's page stays up, from the press that asks for it; \
-       reading the page can take longer than 1";
+      "how long each Pokemon's page stays up, from the press that asks for it";
   ]
 
 let program make =

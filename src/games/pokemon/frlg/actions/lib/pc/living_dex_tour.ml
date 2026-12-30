@@ -7,11 +7,11 @@ let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 let action = "tour_living_dex"
 let last_pos = 29
 
-type stop = { box : int; slots : int list; one_species : bool }
+type stop = { box : int; slots : int list }
 type part = Pages of int list | Pokemon of stop list
 
 let slots_from first last = List.init (last - first + 1) (( + ) first)
-let whole box = { box; slots = slots_from 0 last_pos; one_species = false }
+let whole box = { box; slots = slots_from 0 last_pos }
 
 type pace = {
   now : unit -> float;
@@ -24,12 +24,11 @@ let lettered box pos =
   Living_dex_later.slot Unown_slots.unown <> Some (box, pos)
   && Unown_slots.letter_at ~box ~pos <> None
 
-(* A box's letters come last in it, as a stop of their own. *)
-let box_stops ~letters box =
-  let mine, others = List.partition (lettered box) (whole box).slots in
-  let stop one_species slots = { box; slots; one_species } in
-  let own = if letters && mine <> [] then [ stop true mine ] else [] in
-  stop false others :: own
+(* A box without its letters, where they have a part of their own. *)
+let box_stop ~letters box =
+  let all = whole box in
+  if letters then all
+  else { all with slots = List.filter (Fun.negate (lettered box)) all.slots }
 
 (* The letters in order, those side by side in one box as one stop. *)
 let unown_stops =
@@ -37,7 +36,7 @@ let unown_stops =
     match stops with
     | stop :: rest when stop.box = box ->
         { stop with slots = stop.slots @ [ pos ] } :: rest
-    | _ -> { box; slots = [ pos ]; one_species = true } :: stops
+    | _ -> { box; slots = [ pos ] } :: stops
   in
   List.filter_map Unown_slots.slot Frlg_rng.Unown_letter.all
   |> List.fold_left add [] |> List.rev
@@ -45,7 +44,7 @@ let unown_stops =
 let parts ~boxes ~per_slot =
   let letters = not (List.mem A.Letters per_slot) in
   let stops = function
-    | A.Box box -> box_stops ~letters box
+    | A.Box box -> [ box_stop ~letters box ]
     | A.Letters -> unown_stops
   in
   [ Pages boxes; Pokemon (List.concat_map stops per_slot) ]
@@ -54,19 +53,10 @@ let seconds_choices = [ "1"; "1.5"; "2"; "3"; "5" ]
 let box_seconds_key = "box_seconds"
 let default_box_seconds = "2"
 let pokemon_seconds_key = "pokemon_seconds"
-let default_pokemon_seconds = "1.5"
+let default_pokemon_seconds = "2"
 let page_looks = 16
 let when_ holds = if holds then Some () else None
-
-(* The page showing a species other than [last]. The game draws the star a frame
-   after the name, so a page without one is read again. *)
-let page_after (steps : C.game_steps) last () =
-  match steps.read_summary () with
-  | Some { species = Some s; shiny = true } when Some s <> last -> Some (s, true)
-  | Some { species = Some s; _ } when Some s <> last ->
-      steps.wait ();
-      Option.map (fun (p : C.summary) -> (s, p.shiny)) (steps.read_summary ())
-  | _ -> None
+let page (steps : C.game_steps) () = when_ (steps.read_summary () <> None)
 
 (* SUMMARY is the row under MOVE, where the menu's cursor starts. *)
 let open_summary (steps : C.game_steps) ~where =
@@ -84,10 +74,10 @@ let open_summary (steps : C.game_steps) ~where =
     in
     C.press_to steps Wire.A ~looks:page_looks
       ~still:(fun () -> summary_row () <> None)
-      (page_after steps None)
+      (page steps)
   in
   match opened with
-  | Some page -> Ok page
+  | Some () -> Ok ()
   | None -> fail "tour_no_summary" (where ^ ": its summary did not show")
 
 let leave_summary (steps : C.game_steps) =
@@ -103,42 +93,14 @@ let open_at steps ~box pos =
   let* () = Release_box.hand_onto steps ~box pos in
   open_summary steps ~where:(Printf.sprintf "Box %d pos %d" box (pos + 1))
 
-(* DOWN once among Pokémon of one species, whose pages the name cannot tell
-   apart: the page is read once it has had time to be drawn. *)
-let next_of_one_species (steps : C.game_steps) =
-  steps.box.move.press Wire.Down;
-  steps.wait ();
-  match C.until steps ~looks:page_looks steps.read_summary with
-  | Some p -> Ok (Option.value p.species ~default:"unread", p.shiny)
-  | None -> fail "tour_no_summary" "the summary closed on DOWN"
-
-(* DOWN once. A page naming the same species is a missed press or two of one
-   species in a row (Unown's letters, a shiny kept in its evolution's slot), and
-   a second DOWN could pass one by: [pos] is then opened from the box. *)
-let next_page (steps : C.game_steps) ~box ~last pos =
-  steps.box.move.press Wire.Down;
-  match C.until steps ~looks:page_looks (page_after steps (Some last)) with
-  | Some page -> Ok page
-  | None ->
-      let* () = leave_summary steps in
-      open_at steps ~box pos
-
-(* This page, up [since], then one for each of the slots [rest]. *)
-let rec page_through ~log ~pace steps ~stop ~rest ~since (species, shiny) =
-  let box = stop.box in
-  log
-    (Printf.sprintf "Tour: Box %d: %s%s." box species
-       (if shiny then ", shiny" else ""));
+(* The page shown, then DOWN and its page for each of [more] Pokémon. DOWN is
+   trusted: the page is not read, so its time is the asked one. *)
+let rec page_through ~pace (steps : C.game_steps) ~more ~since =
   pace.show_pokemon ~since;
-  match rest with
-  | [] -> leave_summary steps
-  | pos :: rest ->
-      let since = pace.now () in
-      let* page =
-        if stop.one_species then next_of_one_species steps
-        else next_page steps ~box ~last:species pos
-      in
-      page_through ~log ~pace steps ~stop ~rest ~since page
+  if more > 0 then (
+    let since = pace.now () in
+    steps.box.move.press Wire.Down;
+    page_through ~pace steps ~more:(more - 1) ~since)
 
 (* With the hand on the title before and after. *)
 let tour_stop ~log ~pace (steps : C.game_steps) ~from stop =
@@ -151,12 +113,13 @@ let tour_stop ~log ~pace (steps : C.game_steps) ~from stop =
       log (Printf.sprintf "Tour: Box %d has none to show." box);
       Ok 0
   | first :: rest as shown ->
-      let* page = open_at steps ~box first in
-      let* () =
-        page_through ~log ~pace steps ~stop ~rest ~since:(pace.now ()) page
-      in
+      let count = List.length shown in
+      log (Printf.sprintf "Tour: Box %d: showing %d Pokémon." box count);
+      let* () = open_at steps ~box first in
+      page_through ~pace steps ~more:(List.length rest) ~since:(pace.now ());
+      let* () = leave_summary steps in
       let* () = Release_box.to_title steps box in
-      Ok (List.length shown)
+      Ok count
 
 (* The box's page with the hand on its title. Any name will do, and a grid that
    does not read only leaves the count out. *)
@@ -236,7 +199,7 @@ let tour ~log ~options (_ : Pokemon_engine.Plan.event) _ =
   Menu_input.run (fun () ->
       let result =
         let* parts = parts_of options in
-        run ~log ~pace (Release_box_steps.make ~log) parts
+        run ~log ~pace (Release_box_steps.make_unnamed ~log) parts
       in
       ignore (Menu_input.raise_error result))
 

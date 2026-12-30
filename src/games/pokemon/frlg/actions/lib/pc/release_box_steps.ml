@@ -48,6 +48,12 @@ let read_summary () =
   read_frame (Summary_screen.probes @ Shiny_star.probes) (fun m ->
       if Summary_screen.page m = Some 1 then Some (first_page m) else None)
 
+let read_unnamed_summary () : C.summary option =
+  read_frame Summary_screen.probes (fun m ->
+      if Summary_screen.page m = Some 1 then
+        Some { C.species = None; shiny = false }
+      else None)
+
 let boxes_named presets title =
   let named box = List.mem title (Ace_presets.known_names presets box) in
   List.filter named (List.init Ace_presets.boxes succ)
@@ -79,6 +85,8 @@ let make ~log : C.game_steps =
     read_summary;
     wait = (fun () -> Switch.Switch_presses.wait look_wait_ms);
   }
+
+let make_unnamed ~log = { (make ~log) with read_summary = read_unnamed_summary }
 
 let release_box ~log ~options (_ : Pokemon_engine.Plan.event) args =
   Result.bind (Release_box_args.decode ~options args) (fun args ->

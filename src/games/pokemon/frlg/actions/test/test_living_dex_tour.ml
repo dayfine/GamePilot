@@ -127,7 +127,7 @@ let fake_game_steps st : C.game_steps =
     read_summary =
       (fun () ->
         match (st.screen, under st) with
-        | Summary, Some s -> Some { C.species = Some s; shiny = s <> "ditto" }
+        | Summary, Some _ -> Some { C.species = None; shiny = false }
         | _ -> None);
     wait = ignore;
   }
@@ -201,22 +201,18 @@ let tour_tests =
       assert_that
         (run ~boxes:[ 7; 9 ] (make two_boxes))
         (is_outcome (Ok 2) ~pages:[ "nidorina"; "poliwag" ] ~opened:[ 9 ]) );
-    ( "Unown's letters share a name: each is opened from the box" >:: fun _ ->
-      let st = make [ (7, 5, "unown"); (7, 6, "unown"); (7, 7, "unown") ] in
-      assert_that (run ~boxes:[ 7 ] st)
-        (is_outcome (Ok 3)
-           ~pages:[ "unown"; "unown"; "unown" ]
-           ~opened:[ 7; 7; 7 ]) );
-    ( "two of one species side by side both show" >:: fun _ ->
+    ( "two of one species side by side both show, one summary" >:: fun _ ->
       let st = make [ (9, 2, "haunter"); (9, 3, "haunter"); (9, 5, "onix") ] in
       assert_that (run ~boxes:[ 9 ] st)
         (is_outcome (Ok 3)
            ~pages:[ "haunter"; "haunter"; "onix" ]
-           ~opened:[ 9; 9 ]) );
-    ( "a missed DOWN: the next is opened from the box" >:: fun _ ->
+           ~opened:[ 9 ]) );
+    ( "a missed DOWN: its page twice, the box's last not shown" >:: fun _ ->
       assert_that
         (run (make ~drops:(one_missed Wire.Down) two_boxes))
-        (is_outcome (Ok 5) ~pages:both ~opened:[ 8; 8; 9 ]) );
+        (is_outcome (Ok 5)
+           ~pages:[ "bulbasaur"; "bulbasaur"; "ivysaur"; "nidorina"; "poliwag" ]
+           ~opened:[ 8; 9 ]) );
     ( "a missed B is pressed again" >:: fun _ ->
       assert_that (run (make ~drops:(one_missed Wire.B) two_boxes)) toured );
     ( "MOVE is never picked" >:: fun _ ->
@@ -280,9 +276,8 @@ let pages_tests =
       let st = make [ (7, 4, "deoxys"); (7, 5, "unown"); (7, 6, "unown") ] in
       assert_that
         (run ~parts:(parts "7") st)
-        (is_outcome (Ok 3)
-           ~pages:[ "deoxys"; "unown"; "unown" ]
-           ~opened:[ 7; 7 ]) );
+        (is_outcome (Ok 3) ~pages:[ "deoxys"; "unown"; "unown" ] ~opened:[ 7 ])
+    );
   ]
 
 let boxes_text = equal_to ~printer:[%show: (int list, string) result]
