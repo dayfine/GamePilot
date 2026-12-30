@@ -19,6 +19,7 @@ type t = {
   cells : (int * int * cell) list;  (** Box, row-major slot, what it holds. *)
   ghosts : (int * int) list;  (** Slots the grid misreads as occupied. *)
   flicker : bool;  (** The grid never reads twice alike. *)
+  savanna : bool;  (** The box screen reads as the box chooser. *)
   mutable box : int;
   mutable hand : R.hand;
   mutable screen : screen;
@@ -26,11 +27,12 @@ type t = {
   mutable errors : string list;
 }
 
-let make ?(ghosts = []) ?(flicker = false) cells =
+let make ?(ghosts = []) ?(flicker = false) ?(savanna = false) cells =
   {
     cells;
     ghosts;
     flicker;
+    savanna;
     box = 0;
     hand = Slot 0;
     screen = Box;
@@ -86,15 +88,18 @@ let grid pc =
 
 let box_look pc =
   let grid = grid pc in
+  let box_screen : Frlg_readers.Pc_screen.screen =
+    if pc.savanna then Box_chooser else Box_grid
+  in
   match pc.hand with
-  | Title -> look_of Box_grid ~panel_empty:true ~grid
+  | Title -> look_of box_screen ~panel_empty:true ~grid
   | Slot p -> (
       match cell pc pc.box p with
       | Some (Mon (s, _)) ->
           look_of Overworld ~species:s ~panel_empty:false ~grid
-      | Some Egg -> look_of Box_grid ~panel_empty:false ~grid
+      | Some Egg -> look_of box_screen ~panel_empty:false ~grid
       | Some Glitch -> look_of Overworld ~panel_empty:false ~grid
-      | None -> look_of Box_grid ~panel_empty:true ~grid)
+      | None -> look_of box_screen ~panel_empty:true ~grid)
 
 let summary_look pc : P.look =
   let species, shiny =

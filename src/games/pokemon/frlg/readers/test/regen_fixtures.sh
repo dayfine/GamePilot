@@ -20,8 +20,9 @@
 # too) and daycare_man (test_daycare_man.ml, shifted too) and relearner
 # (test_relearner_list.ml, shifted too) and upstairs_column
 # (test_upstairs_column.ml, shifted too) and link_trade (test_link_trade_frames.ml,
-# shifted too) and occupancy (test_pc_box_occupancy.ml, shifted too) are made only
-# when named. A set with no map for a
+# shifted too) and occupancy (test_pc_box_occupancy.ml, shifted too) and
+# withdraw_box (actions/test/test_pc_withdraw_savanna.ml) are made only when
+# named. A set with no map for a
 # backend skips that backend. The card set also writes card.<backend>.shifted:
 # its real frames (every image but the renders under pret-trainer-card/)
 # with their colors shifted by dev/reader_fixtures/shift_frame.py, which needs Pillow

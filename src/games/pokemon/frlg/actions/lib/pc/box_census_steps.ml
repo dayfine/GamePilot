@@ -148,7 +148,7 @@ let shows t ~box ~position ~rest species =
    saw the hand there, or misread) is passed by. *)
 let passed t ~box ~position ~rest (l : W.look) =
   match (l.panel_empty, l.view.screen) with
-  | Some false, Box_grid ->
+  | Some false, (Box_grid | Box_chooser) ->
       open_summary t { box; position; panel = l.species; rest }
   | Some false, _ ->
       after_slot
