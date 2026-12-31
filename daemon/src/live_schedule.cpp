@@ -1,6 +1,7 @@
 #include "live_schedule.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <utility>
 
 namespace gamepilot {
@@ -22,7 +23,8 @@ double LiveSchedule::submit(std::string batch_id,
                                    keep_awake});
     t += ms;
   };
-  for (const InputCommand& command : commands) {
+  for (std::size_t i = 0; i < commands.size(); i++) {
+    const InputCommand& command = commands[i];
     if (command.is_wait) {
       add(0, Sticks{}, command.wait_ms);
       continue;
@@ -30,7 +32,11 @@ double LiveSchedule::submit(std::string batch_id,
     const Sticks tilted{command.left_stick.value_or(StickPosition{}),
                         command.right_stick.value_or(StickPosition{})};
     add(command.buttons, tilted, command.hold_ms);
-    add(0, Sticks{}, command.cooldown_ms);
+    // Omit a 0 ms release when another command follows so held buttons stay
+    // down across chained presses; keep the final one so the batch releases.
+    if (command.cooldown_ms > 0 || i + 1 == commands.size()) {
+      add(0, Sticks{}, command.cooldown_ms);
+    }
   }
   end_ms_ = t;
   batches_.push_back(EndedBatch{std::move(batch_id), t});
