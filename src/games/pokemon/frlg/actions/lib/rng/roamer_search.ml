@@ -35,16 +35,18 @@ let spin_presses =
   List.init (Round.spin_checks / 2) (fun _ -> [ tap Wire.Right; tap Wire.Left ])
   |> List.concat
 
-(* grass_spin: a battle shows, or false. *)
-let grass_spin () =
-  Roamer_travel.stopped spin_presses ~stop:Spin_for_encounter.encounter
-  &&
+let await_battle () =
   match
     Effects.await ~timeout_ms:Wild_rng_steps.battle_timeout_ms
       Battle_screen.battle_shows
   with
   | Holds _ -> true
   | Timeout -> false
+
+(* grass_spin: a battle shows, or false. *)
+let grass_spin () =
+  Roamer_travel.stopped spin_presses ~stop:Spin_for_encounter.encounter
+  && await_battle ()
 
 (* The flee reads the battle's own probes, without which an action menu reads
    as no battle and the flee as done; the battle checked gone after it. *)
@@ -130,26 +132,39 @@ let burn ~log config repel =
   in
   go 0
 
+let flee_route ~log config repel =
+  flee ~log;
+  if repel = Round.No_repel then repel
+  else Round.used (Roamer_travel.use_repel ~log config.repels)
+
+type arrival = Found | At_gate of Round.repel
+
 let fly_tries = 2
 
 (* Fly to Celadon City and walk to the gate's door on Route 7; again after a
-   box that stopped the walk. *)
-let rec fly_in ~log config repel tries =
+   box or encounter that stopped the walk. *)
+let rec fly_in ~log config ~reading repel tries =
   if tries >= fly_tries then
-    M.fail "roamer_walk" "a box stopped each walk from Celadon City";
+    M.fail "roamer_walk" "each walk from Celadon City was interrupted";
   Roamer_travel.fly_to_celadon ~log ~fly_slot:config.fly_slot;
-  Roamer_walk.walk_from_fly_spot ();
-  if box_up () then fly_in ~log config (renew ~log config) (tries + 1)
-  else Round.spend repel Roamer_walk.fly_steps
+  walk_to_gate ~log config ~reading repel (tries + 1)
+
+and walk_to_gate ~log config ~reading repel tries =
+  if Roamer_walk.walk_from_fly_spot () then
+    match if await_battle () then intro ~log ~reading else No_battle with
+    | Roamer_battle -> Found
+    | Route_battle ->
+        fly_in ~log config ~reading (flee_route ~log config repel) tries
+    | No_battle -> fly_in ~log config ~reading repel tries
+  else if box_up () then fly_in ~log config ~reading (renew ~log config) tries
+  else At_gate (Round.spend repel Roamer_walk.fly_steps)
 
 (* The first Fly (none from the fly spot), then a Repel used on landing. *)
-let start ~log ~from_fly_spot config =
+let start ~log ~from_fly_spot config ~reading =
   if from_fly_spot then log "Roamer: already on Celadon City's fly spot."
   else Roamer_travel.fly_to_celadon ~log ~fly_slot:config.fly_slot;
   let repel = Round.used (Roamer_travel.use_repel ~log config.repels) in
-  Roamer_walk.walk_from_fly_spot ();
-  if box_up () then fly_in ~log config (renew ~log config) 0
-  else Round.spend repel Roamer_walk.fly_steps
+  walk_to_gate ~log config ~reading repel 0
 
 let leave_tries = 2
 
@@ -159,7 +174,6 @@ let rec rounds ~log config ~reading r =
   if r.n >= Round.max_rounds then (
     log (Printf.sprintf "Roamer: no roamer in %d rounds." Round.max_rounds);
     false)
-  else if !Roamer_walk.encountered then met ~log config ~reading r r.repel
   else if not (Roamer_walk.enter_gate ()) then
     recover ~log config ~reading r r.repel "the gate's door did not open"
   else
@@ -188,8 +202,7 @@ and outside ~log config ~reading r repel =
   | Some None | None -> up ~log config ~reading r repel
 
 and up ~log config ~reading r repel =
-  Roamer_walk.walk_up ();
-  if !Roamer_walk.encountered then met ~log config ~reading r repel
+  if Roamer_walk.walk_up () then met ~log config ~reading r repel
   else if box_up () && not (battle_up ()) then
     recover ~log config ~reading r repel "a box stopped the walk to the grass"
   else spun ~log config ~reading r repel
@@ -199,28 +212,13 @@ and spun ~log config ~reading r repel =
 
 (* A battle a walk stopped at, its intro read as the spin's. *)
 and met ~log config ~reading r repel =
-  Roamer_walk.encountered := false;
-  let shows =
-    match
-      Effects.await ~timeout_ms:Wild_rng_steps.battle_timeout_ms
-        Battle_screen.battle_shows
-    with
-    | Holds _ -> true
-    | Timeout -> false
-  in
   found ~log config ~reading r repel
-    (if shows then intro ~log ~reading else No_battle)
+    (if await_battle () then intro ~log ~reading else No_battle)
 
 and found ~log config ~reading r repel = function
   | Roamer_battle -> true
   | No_battle -> stay ~log config ~reading r repel
-  | Route_battle ->
-      flee ~log;
-      let repel =
-        if repel = Round.No_repel then repel
-        else Round.used (Roamer_travel.use_repel ~log config.repels)
-      in
-      stay ~log config ~reading r repel
+  | Route_battle -> stay ~log config ~reading r (flee_route ~log config repel)
 
 (* No map changes while the roamer is on Route 7: it stays (pokefirered
    moves it only on a map load), so the spins go on in the grass. *)
@@ -230,8 +228,7 @@ and stay ~log config ~reading r repel =
   else spun ~log config ~reading { r with n = r.n + 1 } repel
 
 and down ~log config ~reading r repel =
-  Roamer_walk.walk_down ();
-  if !Roamer_walk.encountered then met ~log config ~reading r repel
+  if Roamer_walk.walk_down () then met ~log config ~reading r repel
   else if box_up () then
     recover ~log config ~reading r repel "a box stopped the walk to the gate"
   else
@@ -245,19 +242,22 @@ and down ~log config ~reading r repel =
 and recover ~log config ~reading r repel why =
   log ("Roamer: " ^ why ^ "; flying back.");
   let repel = if box_up () then renew ~log config else repel in
-  let repel = fly_in ~log config repel 0 in
-  rounds ~log config ~reading { n = r.n + 1; repel; here = false }
+  run_from ~log config ~reading (r.n + 1) (fly_in ~log config ~reading repel 0)
+
+and run_from ~log config ~reading n = function
+  | Found -> true
+  | At_gate repel -> rounds ~log config ~reading { n; repel; here = false }
 
 let searched ?(from_fly_spot = false) ~log config ~reading ~from_celio () =
   reading := None;
   let found = ref false in
-  let body () =
-    Effects.with_probes Screen_facts.probes (fun () ->
-        if from_celio then Roamer_travel.travel_from_celio_to_kanto ~log;
-        let repel = start ~log ~from_fly_spot config in
-        found := rounds ~log config ~reading { n = 0; repel; here = false })
+  let run () =
+    if from_celio then Roamer_travel.travel_from_celio_to_kanto ~log;
+    found :=
+      run_from ~log config ~reading 0
+        (start ~log ~from_fly_spot config ~reading)
   in
-  match M.run body with
+  match M.run (fun () -> Effects.with_probes Screen_facts.probes run) with
   | Ok () -> !found
   | Error cause ->
       log ("Roamer: " ^ Pokemon_engine.Failure.cause_to_string cause);

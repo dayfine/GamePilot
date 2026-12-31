@@ -706,6 +706,7 @@
   matchers
   yojson
   gamepilot.wire
+  gamepilot.effects
   gamepilot.json_field
   gamepilot.pokemon_engine
   gamepilot.run_options
