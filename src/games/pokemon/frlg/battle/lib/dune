@@ -1,3 +1,17 @@
+; FireRed's species catch rates and types, compiled in so pure battle lookups
+; need no file to find when a program or test runs.
+
+(rule
+ (target species_battle_data.ml)
+ (deps ../../assets/species_battle.txt)
+ (action
+  (with-stdout-to
+   %{target}
+   (progn
+    (echo "let text = {species|\n")
+    (cat ../../assets/species_battle.txt)
+    (echo "|species}\n")))))
+
 (library
  (name frlg_battle)
  (public_name gamepilot.frlg_battle)

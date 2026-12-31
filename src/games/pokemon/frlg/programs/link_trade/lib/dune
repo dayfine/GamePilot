@@ -11,11 +11,9 @@
   gamepilot.frlg_readers
   gamepilot.frlg_places
   gamepilot.frlg_overworld
-  gamepilot.frlg_checkpoints
   gamepilot.pokemon_engine
   gamepilot.console_config
   gamepilot.console_claim
   gamepilot.run_record
   gamepilot.watch_report
-  gamepilot.grid_geometry
-  yojson))
+  gamepilot.grid_geometry))

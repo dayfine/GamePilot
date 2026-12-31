@@ -33,5 +33,10 @@ val game_steps :
 (** The game steps, each reported: a trade is one step from the slot picked to
     the trade screen's return. *)
 
+val fail_slot : t -> slot:string -> string -> unit
+(** Records a failure outside {!step} (such as a barrier timeout or
+    cancellation) against the slot's last started step and ends its watch run as
+    failed; a no-op if the slot already failed. In the slot's session only. *)
+
 val failure : t -> (string * string) option
 (** The slot and the step that failed first. *)

@@ -37,16 +37,23 @@ let validate_context_slots (ctx : Multi_console_run.context) =
       ("frlg.link_trade requires slots [left; right], got ["
      ^ String.concat "; " names ^ "]")
 
-let run_slot_with_probes worker ~scope ~(slot : Multi_console_run.slot_daemon) =
+let run_slot_with_probes ?report worker ~scope
+    ~(slot : Multi_console_run.slot_daemon) =
+  let name = slot.config.slot in
   Effects.with_probes Link_input.probes (fun () ->
-      worker ~scope ~slot:slot.config.slot)
+      let result = worker ~scope ~slot:name in
+      Option.iter
+        (fun report ->
+          Result.iter_error (Trade_report.fail_slot report ~slot:name) result)
+        report;
+      result)
 
 let run_on_consoles ?(config = default_config) ?timeouts ?lease_interval_s
     ?report ~steps (ctx : Multi_console_run.context) (plan : Trade_plan.t) =
   let* () = validate_context_slots ctx in
   let run_parallel worker =
     Multi_console_run.run_phase ~steps ctx ~policy:Multi_console.Fail_fast
-      (run_slot_with_probes worker)
+      (run_slot_with_probes ?report worker)
   in
   let steps_for_slot slot =
     let live = live_game_steps ~config ~role:(role_of_slot slot) () in

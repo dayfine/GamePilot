@@ -27,23 +27,29 @@ type summary = {
   right_evolutions : int;
 }
 
+type named_barrier = { phase : string; barrier : Barrier.t }
+
 type barriers = {
-  desk_ready : Barrier.t;
-  seated : Barrier.t;
-  offer_selected : Barrier.t;
-  trade_confirmed : Barrier.t;
-  trade_done : Barrier.t;
-  done_exit : Barrier.t;
+  desk_ready : named_barrier;
+  seated : named_barrier;
+  offer_selected : named_barrier;
+  trade_confirmed : named_barrier;
+  trade_done : named_barrier;
+  done_exit : named_barrier;
 }
 
 let ( let* ) = Result.bind
 let left_slot = "left"
 let right_slot = "right"
 let roles = [ left_slot; right_slot ]
-let desk_timeout_s = 60.0
-let offer_timeout_s = 30.0
-let trade_timeout_s = 120.0
-let exit_timeout_s = 30.0
+
+(* Each barrier timeout exceeds its local step's poll timeout in {!Link_input}
+   so a slow console reports its local failure before the sibling's barrier
+   times out. *)
+let desk_timeout_s = 180.0
+let offer_timeout_s = 90.0
+let trade_timeout_s = 180.0
+let exit_timeout_s = 180.0
 
 let default_timeouts =
   {
@@ -54,7 +60,11 @@ let default_timeouts =
   }
 
 let make_barriers ?log ?lease_interval_s () =
-  let mk phase = Barrier.create ?log ~phase ?lease_interval_s ~slots:roles () in
+  let mk phase =
+    Result.map
+      (fun barrier -> { phase; barrier })
+      (Barrier.create ?log ~phase ?lease_interval_s ~slots:roles ())
+  in
   let* desk_ready = mk "desk_ready" in
   let* seated = mk "seated" in
   let* offer_selected = mk "offer_selected" in
@@ -71,9 +81,10 @@ let make_barriers ?log ?lease_interval_s () =
       done_exit;
     }
 
-let arrive ~scope ~slot ~steps ~timeout_s barrier =
+let arrive ~scope ~slot ~steps ~timeout_s { phase; barrier } =
   Barrier.arrive ~scope ~renew_lease:steps.renew_lease ~slot ~timeout_s barrier
-  |> Result.map_error Barrier.describe_error
+  |> Result.map_error (fun err ->
+         Printf.sprintf "%s: %s" phase (Barrier.describe_error err))
 
 let slot_for_role role (pair : Trade_plan.pair) =
   match role with Left -> pair.left_slot | Right -> pair.right_slot

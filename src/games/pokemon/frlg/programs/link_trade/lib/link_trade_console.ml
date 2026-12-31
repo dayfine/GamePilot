@@ -66,49 +66,34 @@ let slot_up run ~slot:(sd : Multi_console_run.slot_daemon) =
   in
   Trade_report.step run.report ~slot "up" up
 
-let checkpoint_options run slot console_id :
-    Frlg_checkpoints.Checkpoint_run.options =
-  {
-    state = None;
-    party = None;
-    center = None;
-    grind_cap = None;
-    gait = Walking;
-    end_check_only = false;
-    open_stage = (fun _ -> Ok None);
-    program_options = Run_options.none;
-    default_frame_model = "switch";
-    rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
-    console_id = Some console_id;
-    log = Trade_report.log run.report ~slot;
-  }
-
 (* Phase desk: each console from its Center's door to the Direct Corner, or
    with start=desk only the column check at the counter. *)
-let slot_desk run ~world ~starts ~console_of
-    ~slot:(sd : Multi_console_run.slot_daemon) =
+let slot_desk run ~starts ~slot:(sd : Multi_console_run.slot_daemon) =
   let slot = sd.config.slot in
-  let options = checkpoint_options run slot (console_of slot) in
-  let steps = Desk_walk_steps.make ~world ~options in
+  let log = Trade_report.log run.report ~slot in
+  let steps = Desk_walk_steps.make ~log in
   Trade_report.step run.report ~slot "desk" (fun () ->
       Desk_walk_steps.with_probes (fun () ->
           match List.assoc_opt slot starts with
           | None -> Desk_walk.settle steps
-          | Some start -> Desk_walk.walk steps start))
+          | Some facing -> Desk_walk.walk steps ~facing))
 
-let phase { setup; _ } ctx name body =
-  setup.log ("[Phase] " ^ name);
+let phase run ctx name body =
+  run.setup.log ("[Phase] " ^ name);
   let steps =
-    Multi_console_run.live_runner_steps ~daemon:setup.daemon
+    Multi_console_run.live_runner_steps ~daemon:run.setup.daemon
       ~checkpoint:checkpoint_label ()
   in
   Multi_console_run.run_phase ~steps ctx ~policy:Multi_console.Fail_fast
-    (fun ~scope:_ ~slot -> body ~slot)
+    (fun ~scope:_ ~slot ->
+      let result = body ~slot in
+      Result.iter_error
+        (Trade_report.fail_slot run.report ~slot:slot.config.slot)
+        result;
+      result)
   |> Multi_console.all_ok |> Result.map ignore
 
-let walk_to_desk run ctx ~starts ~console_of =
-  let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
-  phase run ctx "desk" (slot_desk run ~world ~starts ~console_of)
+let walk_to_desk run ctx ~starts = phase run ctx "desk" (slot_desk run ~starts)
 
 (* Step [id]: each game saved where it stands (the Direct Corner, or the
    Center's door after the trades), so a later run starts there. *)
@@ -153,10 +138,9 @@ let trade run ctx plan =
   setup.log (Printf.sprintf "[Trade] %d trades done" summary.trades_completed);
   Ok ()
 
-let body run (asked : Setup.asked) ~console_of (ctx : Multi_console_run.context)
-    =
+let body run (asked : Setup.asked) (ctx : Multi_console_run.context) =
   let* () = phase run ctx "up" (slot_up run) in
-  let* () = walk_to_desk run ctx ~starts:asked.starts ~console_of in
+  let* () = walk_to_desk run ctx ~starts:asked.starts in
   let* () = save_at_desk run ctx in
   match asked.plan with
   | None ->
@@ -196,11 +180,6 @@ let held_run (setup : Setup.t) (asked : Setup.asked) roles_consoles held =
     List.map (slot_config setup)
       (List.combine (List.map fst roles_consoles) held)
   in
-  let console_of slot =
-    match List.assoc_opt slot roles_consoles with
-    | Some (c : Console_config.console) -> c.id
-    | None -> slot
-  in
   let steps =
     Multi_console_run.live_runner_steps ~daemon:setup.daemon
       ~checkpoint:checkpoint_label ()
@@ -217,7 +196,7 @@ let held_run (setup : Setup.t) (asked : Setup.asked) roles_consoles held =
     }
   in
   Multi_console_run.with_run ~steps ~dir:(Trade_record.dir record) ~slots
-    (body run asked ~console_of)
+    (body run asked)
   |> Trade_record.finish record
 
 let run (setup : Setup.t) =

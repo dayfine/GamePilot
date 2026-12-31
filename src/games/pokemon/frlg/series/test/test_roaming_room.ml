@@ -17,7 +17,7 @@ let plan_dir =
 let room ?to_id from_id =
   match
     Preflight_command.chain_plans ~options:Run_options.none ~plan_dir ~from_id
-      ~to_id
+      ~to_id ()
   with
   | Error e -> assert_failure e
   | Ok plans -> (
@@ -53,7 +53,7 @@ let tests =
       match
         Result.bind
           (Preflight_command.chain_plans ~options:Run_options.none ~plan_dir
-             ~from_id:"00-celio-west" ~to_id:None)
+             ~from_id:"00-celio-west" ~to_id:None ())
           Frlg_checkpoints.Preflight.catchers
       with
       | Error e -> assert_failure e

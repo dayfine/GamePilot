@@ -138,7 +138,8 @@ let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
     Game_corner.check_prize_coins ~options:t.config.program_options ~log
       plan.prize_row;
   let target =
-    match Gift_rng.target plan with
+    let csf_offset = Rng_miss_calibration.saved_csf persistence in
+    match Gift_rng.target ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "gift_rng_no_target" e
   in
@@ -146,10 +147,8 @@ let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
     Gift_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode
       ?persistence plan target
   in
-  let r =
-    Gift_rng.run steps ~attempts:plan.attempts
-      ~party:(Party_roster.size !(t.party))
-  in
+  let party = Party_roster.size !(t.party) in
+  let r = Gift_rng.run steps ~attempts:plan.attempts ~party in
   if r.end_ = Gift_rng.Shiny then
     t.party := Party_roster.add !(t.party) plan.species;
   log (Gift_rng.message r);

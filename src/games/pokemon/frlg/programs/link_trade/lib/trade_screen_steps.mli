@@ -19,8 +19,8 @@ val wait_trade :
   Link_input.config -> allow_evolution:bool -> (bool, string) result
 (** From both confirming to the trade screen's return: A through the scenes'
     text (B on an evolution when it is not allowed), NO then YES to a move to
-    learn. [true] when an evolution scene showed (the trade scene reads as one
-    too). *)
+    learn. [true] when evolution is allowed and an evolution scene showed (the
+    trade scene reads as one too). *)
 
 val exit : Link_input.config -> unit -> (unit, string) result
 (** The cursor to CANCEL (right off the player's grid, then up and right through

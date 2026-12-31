@@ -73,6 +73,7 @@ type t = {
   mutable presses : int;  (** In the room so far. *)
   mutable plans : Wire.Watch.plan list;  (** Shown, latest first. *)
   mutable logged : string list;  (** On the page, latest first. *)
+  mutable runs : Wire.Watch_run.t list;  (** Watch run updates, latest first. *)
 }
 
 let make ?(drops = []) ?(partner_party = 6) ?(leave_on_no = false) ~role ~evolve
@@ -92,6 +93,7 @@ let make ?(drops = []) ?(partner_party = 6) ?(leave_on_no = false) ~role ~evolve
     presses = 0;
     plans = [];
     logged = [];
+    runs = [];
   }
 
 let yes_no_frames =
@@ -361,7 +363,7 @@ let run sim f =
           | Effects.Renew_lease _ -> answer ()
           | Effects.Show_plan plan -> answer (sim.plans <- plan :: sim.plans)
           | Effects.Show_log line -> answer (sim.logged <- line :: sim.logged)
-          | Effects.Show_run _ -> answer ()
+          | Effects.Show_run run -> answer (sim.runs <- run :: sim.runs)
           | Effects.Submit cmds ->
               List.iter (press sim) (buttons cmds);
               advance sim;

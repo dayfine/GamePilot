@@ -3,7 +3,7 @@
 
 open Kanto_types
 
-let move_type = function
+let fallback_move_type = function
   | "bubble" | "water-gun" | "water-pulse" | "surf" | "hydro-pump" | "waterfall"
   | "dive" ->
       Water
@@ -63,10 +63,10 @@ let move_accuracy = function
   | "tackle" | "razor-leaf" | "icy-wind" -> acc_95
   | _ -> 1.0
 
-let is_special = function
-  | Water | Grass | Fire | Ice | Electric | Psychic | Dragon | Dark -> true
-  | Normal | Fighting | Poison | Ground | Flying | Bug | Rock | Ghost | Steel ->
-      false
+let resolve_move_type slug (m : Move_powers.move) =
+  match Option.bind m.move_type type_of_name with
+  | Some mt -> mt
+  | None -> fallback_move_type slug
 
 let stage_multiplier stage =
   if stage <= 0 then 1.0 else (2.0 +. float_of_int stage) /. 2.0
@@ -92,11 +92,14 @@ let conservation slug eff =
 let move_score ~spa_stage ~acc_stage table ~lead_species ~foes slug =
   match Move_powers.find table slug with
   | Some m when Attack_choice.damaging m ->
-      let mt = move_type slug in
+      let mt = resolve_move_type slug m in
       let acc =
         Float.min 1.0 (move_accuracy slug *. acc_multiplier acc_stage)
       in
-      let spa = if is_special mt then stage_multiplier spa_stage else 1.0 in
+      let spa =
+        if Type_chart.is_physical (name_of_type mt) then 1.0
+        else stage_multiplier spa_stage
+      in
       let eff = team_effectiveness mt foes in
       let conserve = conservation slug eff in
       let mult = stab_bonus lead_species mt *. eff *. conserve *. spa in
@@ -114,11 +117,11 @@ let rank_moves ?(spa_stage = 0) ?(acc_stage = 0) table ~lead_species ~foes moves
   |> List.map snd
 
 let hits_all table ~foes slug =
-  let listed =
-    Option.bind (Move_powers.find table slug) (fun (m : Move_powers.move) ->
-        Option.bind m.move_type type_of_name)
+  let mtype =
+    match Move_powers.find table slug with
+    | Some m -> resolve_move_type slug m
+    | None -> fallback_move_type slug
   in
-  let mtype = Option.value listed ~default:(move_type slug) in
   List.for_all (fun foe -> vs_foe mtype foe > 0.0) foes
 
 let is_word_char c = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c = '-'

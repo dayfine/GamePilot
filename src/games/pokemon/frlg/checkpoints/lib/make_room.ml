@@ -115,7 +115,8 @@ let pc room = pose room.center.map pc_front "north"
 let member_json (d : R.deposit) =
   `Assoc [ ("species", string d.species); ("target_slot", `Int d.slot) ]
 
-let deposited room = List.map (fun (d : R.deposit) -> d.species) room.deposits
+let deposited_slots room =
+  List.map (fun (d : R.deposit) -> d.slot) room.deposits
 
 let events room =
   let town = room.center.town.name in
@@ -132,9 +133,8 @@ let events room =
   ]
 
 let kept room =
-  List.filter
-    (fun (m : R.member) -> not (List.mem m.species (deposited room)))
-    room.party
+  let slots = deposited_slots room in
+  List.filter (fun (m : R.member) -> not (List.mem m.slot slots)) room.party
 
 let knows_move move (m : R.member) =
   Option.fold ~none:false ~some:(List.mem move) m.moves

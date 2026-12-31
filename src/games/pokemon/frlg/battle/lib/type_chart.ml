@@ -130,6 +130,14 @@ let matchups ~move_type ~defender =
       if atk = move_type && List.mem def defender then Some matchup else None)
     chart
 
+let tenths_scale = 10.0
+
+let multiplier ~move_type ~defender =
+  List.fold_left
+    (fun acc m -> acc *. (float_of_int (tenths m) /. tenths_scale))
+    1.0
+    (matchups ~move_type ~defender)
+
 let physical_types =
   [
     "normal";

@@ -1,5 +1,7 @@
 (* Typed tests for gift_rng (Celadon Game Corner prize RNG) and surf action
-   decoding. *)
+   decoding. Fake game_steps stand in for live prize claims and Summary checks;
+   switch_state and capture_first_submit stand in for a live Switch checkpoint
+   session up to attempt 1's blind presses. *)
 
 open Frlg_actions
 
@@ -572,6 +574,138 @@ let test_attempt_logging () =
     ]
     (List.rev !logs)
 
+(* Temporary calibration directory set before OUnit starts (OUnit forbids
+   changing the environment inside a test case). *)
+let gift_config_dir = Filename.temp_dir "gp_gift_csf_" ""
+let () = Unix.putenv "GAMEPILOT_FRLG_CONFIG" gift_config_dir
+
+(* Minimal fake event and Checkpoint_state.t standing in for a Switch
+   checkpoint session with no overworld walk or party reads; rng_reset_mode is
+   Mgba so attempt 1 performs Effects.Reset followed directly by the blind
+   presses in Effects.Submit. *)
+let dummy_event : Pokemon_engine.Plan.event =
+  {
+    id = "gift";
+    kind = Named_action [];
+    way = None;
+    why = "";
+    skip_if = [];
+    declared_after = None;
+    once_per_save = false;
+    time_limit_s = None;
+  }
+
+let switch_state ~console_id =
+  let config : Checkpoint_state.config =
+    {
+      world = Frlg_overworld_fixtures.Frlg_world.pallet;
+      gait = Walking;
+      flee = (fun () -> Ok ());
+      flags = (fun _ -> false);
+      party = None;
+      grind_cap = None;
+      center = None;
+      reload = (fun () -> Ok ());
+      program_options = Run_options.none;
+      default_frame_model = "switch";
+      rng_reset_mode = Rng_reset.Mgba;
+      console_id = Some console_id;
+      open_stage = Fun.const (Error "no living dex");
+      log = ignore;
+    }
+  in
+  Checkpoint_state.create config ~start:None
+
+(* Fake effect handler standing in for the daemon session: acknowledges probe
+   subscriptions, counters, and Reset, then captures and stops at attempt 1's
+   first Submit batch (the timed blind presses). *)
+let capture_first_submit body =
+  let submitted = ref None in
+  let exception Captured in
+  (try
+     Effect.Deep.try_with body ()
+       {
+         effc =
+           (fun (type a) (eff : a Effect.t) ->
+             match eff with
+             | Effects.Subscribe probes ->
+                 Some
+                   (fun (k : (a, _) Effect.Deep.continuation) ->
+                     Effect.Deep.continue k
+                       (List.map (fun (p : Wire.probe_spec) -> p.id) probes))
+             | Effects.Unsubscribe ids ->
+                 Some
+                   (fun (k : (a, _) Effect.Deep.continuation) ->
+                     Effect.Deep.continue k ids)
+             | Effects.Show_counters _ ->
+                 Some
+                   (fun (k : (a, _) Effect.Deep.continuation) ->
+                     Effect.Deep.continue k ())
+             | Effects.Reset ->
+                 Some
+                   (fun (k : (a, _) Effect.Deep.continuation) ->
+                     Effect.Deep.continue k 0)
+             | Effects.Submit cmds ->
+                 Some
+                   (fun _k ->
+                     submitted := Some (List.map command_text cmds);
+                     raise Captured)
+             | _ -> None);
+       }
+   with Captured -> ());
+  !submitted
+
+let initial_csf_tests =
+  let open OUnit2 in
+  let open Matchers in
+  let text = equal_to ~printer:Fun.id in
+  let bool = equal_to ~printer:string_of_bool in
+  "initial_csf"
+  >::: [
+         ( "gift_rng applies saved csf_offset on attempt 1" >:: fun _ ->
+           let console_id = "switch-gift" in
+           let entry =
+             Frlg_rng.Switch_rng_calibration.with_csf_offset
+               Frlg_rng.Switch_rng_calibration.empty_entry Gift_lapras 1.0
+           in
+           let cal_path = Frlg_rng.Switch_rng_calibration.default_path () in
+           assert_that
+             (Frlg_rng.Switch_rng_calibration.save ~path:cal_path
+                [ (console_id, entry) ])
+             (equal_to (Ok ()));
+           let args =
+             obj
+               {|{"species": "lapras", "dialog": "lapras_gift", "tid": 12345,
+                  "sid": 54321, "frame_model": "switch", "attempts": 1}|}
+           in
+           let plan = Result.get_ok (Gift_rng.decode args) in
+           let with_csf =
+             Result.get_ok (Gift_rng.target ~csf_offset:1.0 plan)
+           in
+           let without_csf =
+             Result.get_ok (Gift_rng.target ~csf_offset:0.0 plan)
+           in
+           let expected_cmds =
+             Gift_rng.dialog_presses ~dialog:Lapras_gift ~prize_row:0
+               with_csf.timings
+             |> List.map command_text
+           in
+           let unshifted_cmds =
+             Gift_rng.dialog_presses ~dialog:Lapras_gift ~prize_row:0
+               without_csf.timings
+             |> List.map command_text
+           in
+           assert_that (expected_cmds <> unshifted_cmds) (bool true);
+           let submitted =
+             capture_first_submit (fun () ->
+                 ignore
+                   (Checkpoint_rng_actions.gift_rng (switch_state ~console_id)
+                      dummy_event args))
+           in
+           assert_that submitted
+             (is_some_and (elements_are (List.map text expected_cmds))) );
+       ]
+
 let () =
   test_decode ();
   test_frame_model_auto_selection ();
@@ -580,5 +714,6 @@ let () =
   test_surf_request ();
   test_miss_calibration ();
   test_attempt_logging ();
-  OUnit2.run_test_tt_main row_of_species;
+  OUnit2.run_test_tt_main
+    (OUnit2.( >::: ) "gift_rng_suite" [ row_of_species; initial_csf_tests ]);
   print_endline "gift_rng: all passed"

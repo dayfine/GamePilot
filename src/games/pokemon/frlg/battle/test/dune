@@ -82,3 +82,14 @@
  (libraries ounit2 matchers gamepilot.frlg_battle)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(rule
+ (copy ../../assets/move_powers.txt move_powers.txt))
+
+(test
+ (name test_move_matchup)
+ (modules test_move_matchup)
+ (deps move_powers.txt)
+ (libraries ounit2 matchers gamepilot.frlg_battle)
+ (preprocess
+  (pps ppx_deriving.show)))
