@@ -70,3 +70,16 @@
   gamepilot.scarce_verify
   gamepilot.strings
   unix))
+
+(test
+ (name test_session_restorer)
+ (modules test_session_restorer)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.ui_hub
+  gamepilot.console_claim
+  gamepilot.console_config
+  gamepilot.live_run)
+ (preprocess
+  (pps ppx_deriving.show)))
