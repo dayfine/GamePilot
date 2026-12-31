@@ -15,6 +15,7 @@ module D = Engine_expand.Table_decode
 
 let error = D.error
 let string = D.string
+let known_fields_only = D.known_fields_only
 
 let a_place where ~places key name =
   if List.mem name places then Ok name
@@ -29,6 +30,9 @@ let optional_place where ~places key fields =
   else Ok None
 
 let town_of where ~places key fields =
+  let* () =
+    known_fields_only where [ "nurse"; "fly"; "mart"; "pc"; "outside" ] fields
+  in
   let* nurse = place_field where ~places "nurse" fields in
   let* fly = string where "fly" fields in
   let* mart = optional_place where ~places "mart" fields in

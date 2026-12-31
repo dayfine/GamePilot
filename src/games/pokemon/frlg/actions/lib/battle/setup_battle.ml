@@ -81,14 +81,16 @@ type game_steps = {
   use_bag_item : needs_party:bool -> string -> bool;
 }
 
+let use_setup_item ~log ~needs_party item =
+  match Checkpoint_battles.use_bag_item ~log ~needs_party [ item ] with
+  | Ok (Some _) -> true
+  | Ok None -> false
+  | Error c ->
+      log ("Setup battle: " ^ Failure.cause_to_string c);
+      false
+
 let battle_game_steps ~log foes =
-  {
-    read_view = current_view ~log foes;
-    use_bag_item =
-      (fun ~needs_party item ->
-        Option.is_some
-          (Checkpoint_battles.use_bag_item ~log ~needs_party [ item ]));
-  }
+  { read_view = current_view ~log foes; use_bag_item = use_setup_item ~log }
 
 type runtime = {
   mutable st : Turn_policy.state;

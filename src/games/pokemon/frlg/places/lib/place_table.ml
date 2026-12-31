@@ -33,37 +33,40 @@ let tile where key = function
   | _ -> error where "%s is not [x, y]." key
 
 let known_fields_only = D.known_fields_only
+let object_kinds = [ "npc"; "item"; "hidden_item"; "warp"; "not_in_maps" ]
 
-let not_in_maps where obj what =
+let not_in_maps where obj =
+  let* () = known_fields_only where [ "not_in_maps"; "tile" ] obj in
+  let* what = string where "not_in_maps" obj in
   let* tile =
     match List.assoc_opt "tile" obj with
     | None -> Ok None
     | Some v -> Result.map Option.some (tile where "tile" v)
   in
-  let* () = known_fields_only where [ "not_in_maps"; "tile" ] obj in
   Ok (Not_in_maps { what; tile })
 
-let one_key where obj make =
-  let* () = known_fields_only where [ fst (List.hd obj) ] obj in
-  Result.map make (string where (fst (List.hd obj)) obj)
+let warp where obj =
+  let* () = known_fields_only where [ "warp"; "to_map" ] obj in
+  let* warp = string where "warp" obj in
+  let* to_map = string where "to_map" obj in
+  Ok (Warp { warp; to_map })
+
+let one_key where key obj make =
+  let* () = known_fields_only where [ key ] obj in
+  Result.map make (string where key obj)
 
 let map_object where obj =
   let where = where ^ "object." in
-  match obj with
-  | ("npc", _) :: _ -> one_key where obj (fun s -> Npc s)
-  | ("item", _) :: _ -> one_key where obj (fun s -> Item s)
-  | ("hidden_item", _) :: _ -> one_key where obj (fun s -> Hidden_item s)
-  | ("warp", _) :: _ ->
-      let* () = known_fields_only where [ "warp"; "to_map" ] obj in
-      let* warp = string where "warp" obj in
-      let* to_map = string where "to_map" obj in
-      Ok (Warp { warp; to_map })
-  | ("not_in_maps", _) :: _ ->
-      let* what = string where "not_in_maps" obj in
-      not_in_maps where obj what
-  | _ ->
-      error where
-        "names none of npc, item, hidden_item, warp, not_in_maps first."
+  match List.filter (fun k -> List.mem_assoc k obj) object_kinds with
+  | [ "npc" ] -> one_key where "npc" obj (fun s -> Npc s)
+  | [ "item" ] -> one_key where "item" obj (fun s -> Item s)
+  | [ "hidden_item" ] ->
+      one_key where "hidden_item" obj (fun s -> Hidden_item s)
+  | [ "warp" ] -> warp where obj
+  | [ "not_in_maps" ] -> not_in_maps where obj
+  | [] -> error where "names none of npc, item, hidden_item, warp, not_in_maps."
+  | kinds ->
+      error where "names more than one kind (%s)." (String.concat ", " kinds)
 
 let facing where obj =
   let* name = string where "facing" obj in

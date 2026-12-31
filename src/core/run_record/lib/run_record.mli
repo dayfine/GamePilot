@@ -162,3 +162,6 @@ module Runs_gc = Runs_gc
 
 module Kept_files = Kept_files
 (** The kept folder: what a run keeps beyond its folder. *)
+
+module Disk_floor = Disk_floor
+(** Free-space floor check for the runs folder. *)

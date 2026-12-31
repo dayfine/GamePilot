@@ -139,10 +139,6 @@ let end_toggle ?session_port ~root k = function
   | R.Session -> ()
   | R.Run -> if clear_toggle ~root k then restore_keepawake_opt session_port
 
-let is_hub_session (h : R.holder) =
-  h.kind = R.Session
-  && String.starts_with ~prefix:Session_handover.hub_session_prefix h.id
-
 let claim_busy_message key (h : R.holder) =
   Printf.sprintf "console %s is held by %s %s (by %s, PID %d)" key
     (R.kind_name h.kind) h.id h.owner h.pid
@@ -158,8 +154,7 @@ let slot_busy_message key (info : Run_slot.info) =
 
 let wait_session ~root ~steps k ~log_hint =
   match steps.wait_for_daemon ~root k with
-  | Session_start.Up ({ daemon = Some d; _ } as h) ->
-      if is_hub_session h then Error (claim_busy_message k h) else Ok d
+  | Session_start.Up { daemon = Some d; _ } -> Ok d
   | Session_start.Up { daemon = None; _ } | Session_start.Timed_out ->
       let detail =
         match log_hint with
@@ -173,11 +168,8 @@ let wait_session ~root ~steps k ~log_hint =
 
 let ensure_session_daemon ~root ~steps k =
   match Claim.read ~root k with
-  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ } as h; _ }
-    when not (is_hub_session h) ->
-      Ok d
-  | Claim.Held { holder = { kind = R.Session; daemon = None; _ } as h; _ }
-    when not (is_hub_session h) ->
+  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ }; _ } -> Ok d
+  | Claim.Held { holder = { kind = R.Session; daemon = None; _ }; _ } ->
       wait_session ~root ~steps k ~log_hint:None
   | Claim.Free ->
       let* log = steps.start_session ~console:k in
@@ -222,30 +214,24 @@ let attach_on_console ?run_folder ~root ~steps k backend ~id ~busy body =
         (Daemon_process.attached attached backend)
         body
 
-let run_claimed ~handover ~stopped ~held ~owner backend body =
-  Fun.protect
-    ~finally:(fun () -> Session_handover.give_back handover stopped)
-    (fun () ->
-      run_with_ctrl_c
-        ~release:(fun () -> Claim.release held)
-        ~owner
-        (Daemon_process.claimed held backend)
-        body)
-
-let claim_on_console ?args ~root ~handover k backend ~kind ~id ~busy body =
+let claim_on_console ?args ~root k backend ~kind ~id ~busy body =
   let owner = Console_claim.Owner.current () in
   let override = Console_claim.Console_access.override_requested () in
   let ready =
     let* () = Console_claim.Console_access.admit ~root k ~owner ~override in
-    Session_handover.take handover ?args ~root k ~kind ~id ~owner
+    Claim.take ?args ~root k ~kind ~id ~owner
   in
   match ready with
   | Error e -> busy e
-  | Ok (held, stopped) ->
+  | Ok held ->
       announce k kind id;
       Left_daemon.end_left held;
       end_toggle ~root k kind;
-      run_claimed ~handover ~stopped ~held ~owner backend body
+      run_with_ctrl_c
+        ~release:(fun () -> Claim.release held)
+        ~owner
+        (Daemon_process.claimed held backend)
+        body
 
 type inherited =
   | Inherited_claim of Claim.held
@@ -270,30 +256,24 @@ let resolve_existing ~held backend =
       | Some (Inherited_target t) -> Some t
       | None -> None)
 
-let acquire_and_run ?root ?consoles ?handover ~attach ?session_steps ?run_folder
-    ?args backend ~kind ~id ~busy body =
+let acquire_and_run ?root ?consoles ~attach ?session_steps ?run_folder ?args
+    backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
   let steps = Option.value session_steps ~default:default_session_steps in
-  let ho =
-    Option.value handover ~default:(Session_handover.console_steps ~root)
-  in
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
   in
-  let should_attach = attach && Option.is_none handover in
   match (place consoles backend, kind) with
   | Dry_run frames, _ -> Ok (body (Daemon_process.dry_run frames))
-  | Configured_switch k, R.Run when should_attach ->
+  | Configured_switch k, R.Run when attach ->
       Ok (attach_on_console ?run_folder ~root ~steps k backend ~id ~busy body)
   | (Configured_switch k | Claimed_console k), _ ->
-      Ok
-        (claim_on_console ?args ~root ~handover:ho k backend ~kind ~id ~busy
-           body)
+      Ok (claim_on_console ?args ~root k backend ~kind ~id ~busy body)
 
-let with_target ?held ?root ?consoles ?handover ?(attach = true) ?session_steps
+let with_target ?held ?root ?consoles ?(attach = true) ?session_steps
     ?run_folder ?args backend ~kind ~id ~busy body =
   match resolve_existing ~held backend with
   | Some target -> Ok (with_existing_target target body)
   | None ->
-      acquire_and_run ?root ?consoles ?handover ~attach ?session_steps
-        ?run_folder ?args backend ~kind ~id ~busy body
+      acquire_and_run ?root ?consoles ~attach ?session_steps ?run_folder ?args
+        backend ~kind ~id ~busy body

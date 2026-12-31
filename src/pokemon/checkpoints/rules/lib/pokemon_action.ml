@@ -26,24 +26,29 @@ let leg_text l =
   Printf.sprintf "%s %d" (Grid_geometry.Direction.name l.direction) l.tiles
 
 let item_text i = Printf.sprintf "%d %s" i.quantity i.item
-let fighting fight_wild = if fight_wild then " fighting" else ""
+let suffix_if cond text = if cond then text else ""
 let pose = Pose.grid_to_string
 
 let legs_text legs fight_wild =
-  (if fight_wild then "legs fighting " else "legs ")
+  "legs"
+  ^ suffix_if fight_wild " fighting"
+  ^ " "
   ^ list (List.map leg_text legs)
+
+let route_text { target; fight_wild; fight_trainers; avoid_holes } =
+  "route to " ^ pose target
+  ^ suffix_if fight_wild " fighting"
+  ^ suffix_if fight_trainers " fighting trainers"
+  ^ suffix_if (not avoid_holes) " dropping through holes"
 
 let to_string = function
   | New_game -> "new_game"
   | Game_settings -> "game_settings"
-  | Route { target; fight_wild; fight_trainers; avoid_holes } ->
-      "route to " ^ pose target ^ fighting fight_wild
-      ^ (if fight_trainers then " fighting trainers" else "")
-      ^ if avoid_holes then "" else " dropping through holes"
+  | Route route -> route_text route
   | Ready target -> "ready at " ^ pose target
   | Legs { legs = l; fight_wild } -> legs_text l fight_wild
   | Step direction -> "step " ^ Grid_geometry.Direction.name direction
-  | Battle { may_lose } -> if may_lose then "battle (may lose)" else "battle"
+  | Battle { may_lose } -> "battle" ^ suffix_if may_lose " (may lose)"
   | Train battles -> Printf.sprintf "train %d" battles
   | Heal -> "heal"
   | Shop items -> "shop " ^ list (List.map item_text items)

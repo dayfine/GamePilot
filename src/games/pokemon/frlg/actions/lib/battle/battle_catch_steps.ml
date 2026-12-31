@@ -196,12 +196,13 @@ let execute_battle_item ~log tr name =
   log ("FRLG catch: Bag -> " ^ name);
   tr.last_action_was_throw <- false;
   match Checkpoint_battles.use_bag_item ~log ~needs_party:false [ name ] with
-  | Some _ ->
+  | Ok (Some _) ->
       tr.turns <- tr.turns + 1;
       Ok CR.Done
-  | None ->
+  | Ok None ->
       log ("FRLG catch: no " ^ name ^ " in the Items pocket");
       Ok CR.Not_held
+  | Error cause -> Error (Pokemon_engine.Failure.cause_to_string cause)
 
 (* A revive on the fainted member's row of the battle's party list, which is
    in battle order; the member stays off the field. *)

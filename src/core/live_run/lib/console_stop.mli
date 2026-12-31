@@ -35,5 +35,6 @@ val stop :
   log:(string -> unit) ->
   (outcome, string) result
 (** Stops the console's active run slot (leaving any session claim and daemon
-    up), or else its legacy claim holder, each step logged. [Error] when free or
-    unreadable. *)
+    up), or else its legacy claim holder, each step logged. A {!Run_slot.Hand}
+    slot is never force-killed (its PID is the hub); returns [Error] if free,
+    unreadable, or a hand holder does not release within [grace_s]. *)

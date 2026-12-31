@@ -70,46 +70,42 @@ let gray_pixels_of_json what j =
       error "%s: %d pixels for %dx%d" what (String.length pixels) width height
   | Some pixels -> Ok (Gray_pixels { width; height; pixels })
 
-let probe_result_of_kind what j = function
-  | kind when kind = Probe.color_stats_kind -> color_stats_of_json what j
-  | kind when kind = Probe.template_match_kind ->
-      let+ score, x, y = template_fields what j in
-      Template_match { score; x; y }
-  | kind when kind = Probe.template_ncc_kind ->
-      let+ score, x, y = template_fields what j in
-      Template_ncc { score; x; y }
-  | kind when kind = Probe.color_count_kind -> color_count_of_json what j
-  | kind when kind = Probe.line_shares_kind ->
-      let+ shares = Line_shares.of_json what j in
-      Line_shares shares
-  | kind when kind = Probe.find_kind ->
-      let+ blobs = Blob_find.of_json what j in
-      Find { blobs }
-  | kind when kind = Probe.gray_pixels_kind -> gray_pixels_of_json what j
-  | kind when kind = Probe.motion_flow_kind ->
-      let+ mf = Motion_flow.of_json what j in
-      Motion_flow mf
-  | _ -> Ok (Other j)
+let decode_with of_json wrap what j = Result.map wrap (of_json what j)
+
+let result_decoders =
+  [
+    (Probe.color_stats_kind, color_stats_of_json);
+    ( Probe.template_match_kind,
+      decode_with template_fields (fun (score, x, y) ->
+          Template_match { score; x; y }) );
+    ( Probe.template_ncc_kind,
+      decode_with template_fields (fun (score, x, y) ->
+          Template_ncc { score; x; y }) );
+    (Probe.color_count_kind, color_count_of_json);
+    ( Probe.line_shares_kind,
+      decode_with Line_shares.of_json (fun shares -> Line_shares shares) );
+    ( Probe.find_kind,
+      decode_with Blob_find.of_json (fun blobs -> Find { blobs }) );
+    (Probe.gray_pixels_kind, gray_pixels_of_json);
+    ( Probe.motion_flow_kind,
+      decode_with Motion_flow.of_json (fun mf -> Motion_flow mf) );
+    ( Probe.keyframe_match_kind,
+      decode_with Keyframe_match.of_json (fun hits -> Keyframe_match hits) );
+    ( Probe.camera_place_kind,
+      decode_with Camera_place.of_json (fun place -> Camera_place place) );
+    ( Probe.upright_quads_kind,
+      decode_with Upright_quads.of_json (fun quads -> Upright_quads quads) );
+    (Probe.ocr_kind, decode_with Ocr.of_json (fun text -> Ocr text));
+    ( Probe.pixel_shifts_kind,
+      decode_with Pixel_shifts.of_json (fun shifts -> Pixel_shifts shifts) );
+  ]
 
 let probe_result_of_json j =
   let what = "probe result" in
   let* kind = string_field what "kind" j in
-  if kind = Probe.keyframe_match_kind then
-    let+ hits = Keyframe_match.of_json what j in
-    Keyframe_match hits
-  else if kind = Probe.camera_place_kind then
-    let+ place = Camera_place.of_json what j in
-    Camera_place place
-  else if kind = Probe.upright_quads_kind then
-    let+ quads = Upright_quads.of_json what j in
-    Upright_quads quads
-  else if kind = Probe.ocr_kind then
-    let+ text = Ocr.of_json what j in
-    Ocr text
-  else if kind = Probe.pixel_shifts_kind then
-    let+ shifts = Pixel_shifts.of_json what j in
-    Pixel_shifts shifts
-  else probe_result_of_kind what j kind
+  match List.assoc_opt kind result_decoders with
+  | Some decode -> decode what j
+  | None -> Ok (Other j)
 
 let json_of_color_stats mean stddev =
   let f = [ ("mean", json_of_rgb mean); ("stddev", json_of_rgb stddev) ] in

@@ -198,6 +198,7 @@ let http_bad_request = 400
 let http_not_found = 404
 let http_conflict = 409
 let http_server_error = 500
+let http_insufficient_storage = 507
 
 let check_external_free console =
   match External_runs.match_console (detect_external ()) console with
@@ -240,6 +241,10 @@ let spawn_argv st ~console_id ~build ~admit =
     map_err http_bad_request (build ~gamepilot:gp ~console)
   in
   let* env = admit cs argv in
+  let* () =
+    map_err http_insufficient_storage
+      (Run_record.Disk_floor.check ~runs_dir:st.runs_dir ~log:prerr_endline ())
+  in
   launch_process st ~console:console_id ~program ~env gp argv
 
 let build_run st (req : Ui_api.launch_request) ~gamepilot ~console =
@@ -291,5 +296,6 @@ let stop_console st console_id ~force =
       in
       start_background st
         ("stop" :: "--console" :: console_id :: extra)
-        ~env:[] ~out:"/dev/null"
+        ~env:[ "GAMEPILOT_CONFIG=" ^ Filename.dirname st.config_path ]
+        ~out:"/dev/null"
       |> Result.map ok |> map_err http_server_error

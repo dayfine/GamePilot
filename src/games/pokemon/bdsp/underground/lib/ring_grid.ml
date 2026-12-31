@@ -15,16 +15,7 @@ type route = {
   return_legs : P.t L.t list;
 }
 
-type bounds = {
-  min_x : int;
-  max_x : int;
-  top_y_min : int;
-  top_y_max : int;
-  bot_y_min : int;
-  bot_y_max : int;
-  east_x_min : int;
-}
-
+type rect = { x_min : int; x_max : int; y_min : int; y_max : int }
 type centers = { bottom_y : int; east_x : int; top_y : int }
 
 let width = 16
@@ -32,16 +23,12 @@ let height = 24
 let south_door : P.t = { x = 1; y = 20 }
 let north_door : P.t = { x = 1; y = 1 }
 
-let bounds =
-  {
-    min_x = 1;
-    max_x = 14;
-    top_y_min = 1;
-    top_y_max = 3;
-    bot_y_min = 20;
-    bot_y_max = 22;
-    east_x_min = 12;
-  }
+let corridor_rects =
+  [
+    { x_min = 1; x_max = 14; y_min = 20; y_max = 22 };
+    { x_min = 1; x_max = 14; y_min = 1; y_max = 3 };
+    { x_min = 12; x_max = 14; y_min = 1; y_max = 22 };
+  ]
 
 type bucket_coords = {
   b0 : int;
@@ -67,20 +54,10 @@ let bucket_east_ys =
 
 let bucket_top_xs = Array.of_list (List.rev (Array.to_list bucket_bottom_xs))
 
-let in_corridor (p : P.t) =
-  let in_bottom =
-    p.x >= bounds.min_x && p.x <= bounds.max_x && p.y >= bounds.bot_y_min
-    && p.y <= bounds.bot_y_max
-  in
-  let in_top =
-    p.x >= bounds.min_x && p.x <= bounds.max_x && p.y >= bounds.top_y_min
-    && p.y <= bounds.top_y_max
-  in
-  let in_east =
-    p.x >= bounds.east_x_min && p.x <= bounds.max_x && p.y >= bounds.top_y_min
-    && p.y <= bounds.bot_y_max
-  in
-  in_bottom || in_top || in_east
+let in_rect (p : P.t) r =
+  p.x >= r.x_min && p.x <= r.x_max && p.y >= r.y_min && p.y <= r.y_max
+
+let in_corridor p = List.exists (in_rect p) corridor_rects
 
 let cell_at (p : P.t) =
   if P.equal p south_door || P.equal p north_door then Doorway
