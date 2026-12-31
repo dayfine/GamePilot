@@ -287,7 +287,7 @@ let test_never_back_over_a_change_of_ground _ =
   let over_the_river = [ (1, grass); (6, bare); (5, grass) ] in
   assert_that (back_from river over_the_river 1) (is "last");
   assert_that (back_from river over_the_river 9) (is "last");
-  let then_the_tree = List.take 2 river @ past_tree Right in
+  let then_the_tree = List.filteri (fun i _ -> i < 2) river @ past_tree Right in
   let past = over_the_river @ [ (1, tree 10. 30.); (5, nothing) ] in
   assert_that (back_from then_the_tree past 0) (is "last");
   assert_that (back_from then_the_tree past 1) (is "tree");
