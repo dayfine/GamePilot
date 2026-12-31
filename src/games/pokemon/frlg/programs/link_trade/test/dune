@@ -16,11 +16,10 @@
   gamepilot.live_run
   gamepilot.run_record
   gamepilot.frlg_readers
+  gamepilot.frlg_actions
   gamepilot.frlg_link_trade
-  gamepilot.frlg_checkpoints
   gamepilot.grid_geometry
-  image_probe_fixtures
-  yojson)
+  image_probe_fixtures)
  (deps
   (glob_files ../../../readers/test/fixtures/link_trade.*.jsonl)
   ../../../readers/test/fixtures/upstairs_column.switch.probes.jsonl))

@@ -6,46 +6,34 @@
     then, so the walk ends on a closed loop over the column read from the room's
     edge ({!Frlg_readers.Upstairs_column}). *)
 
-type start = {
-  town_map : string;  (** The town's map, ["FourIsland"]. *)
-  stand : Grid_geometry.Tile_pos.t;  (** The door's south tile. *)
-  facing : Grid_geometry.Direction.t;  (** As the place gives it. *)
-}
-(** Where the walk starts: a Center's outside place ([<town>_center_outside] in
-    the places table), standing on its door's south tile. *)
-
-val start_of_place : Frlg_places.Place_table.place -> start
-(** The start at a [<town>_center_outside] place. *)
-
-val place_name : string -> string
-(** The outside place of a town option: ["four_island"] gives
-    ["four_island_center_outside"]. *)
-
 val desk_x : int
 (** 10: the Direct Corner attendant's column on 2F. *)
 
 val max_column_taps : int
 (** How many taps the closed loop may spend moving the player to {!desk_x}. *)
 
-val entry_plan : start -> Yojson.Safe.t
-(** From the door's south tile to the top of the 2F stairs (1, 6). *)
+val entry_legs : Frlg_actions.Room_legs.leg list
+(** From outside the Center's door through 1F and up the stairs to 2F (1, 6),
+    facing west. *)
 
-val tutorial_plan : start -> Yojson.Safe.t
-(** The first visit's tutorial, a scene that ends on (1, 4) facing north. *)
-
-val approach_plan : start -> row:int -> Yojson.Safe.t
-(** From (1, [row]) to the counter below the Direct Corner attendant (10, 4),
-    facing north, as dead reckoning has it. *)
+val approach_legs : Frlg_actions.Room_legs.leg list
+(** From the 2F stairs' column to the counter below the Direct Corner attendant
+    (10, 4), facing north. *)
 
 type game_steps = {
-  run_plan : Yojson.Safe.t -> (unit, string) result;
-      (** Runs a plan through the FireRed checkpoint engine. *)
+  walk_legs :
+    facing:Grid_geometry.Direction.t ->
+    Frlg_actions.Room_legs.leg list ->
+    (unit, string) result;
+      (** Walks straight room legs from [facing], waiting out any warp fade. *)
   dialog_up : unit -> bool;  (** Whether a text box shows. *)
+  clear_scene : unit -> (unit, string) result;
+      (** Clears a cut-scene's text back to the overworld. *)
   read_column : unit -> int option;
       (** The player's x on 2F ({!Frlg_readers.Upstairs_column}). *)
   tap : Grid_geometry.Direction.t -> unit;
       (** One short press of that way: a turn, a step, or both. *)
-  log : string -> unit;
+  log : string -> unit;  (** Records progress lines during the walk. *)
 }
 (** What the walk reads and does in the game. *)
 
@@ -54,8 +42,10 @@ val settle : game_steps -> (unit, string) result
     north (blocked by the counter) wakes a screen the Switch dimmed while idle;
     then it reads the column, taps onto {!desk_x} and turns north. *)
 
-val walk : game_steps -> start -> (unit, string) result
-(** The whole walk: the entry, the tutorial when its text shows on arrival, the
-    approach, then the closed loop onto {!desk_x} and a turn north. [Error] when
-    a plan fails, the column does not read, or it is not {!desk_x} after
-    {!max_column_taps} taps. *)
+val walk :
+  game_steps -> facing:Grid_geometry.Direction.t -> (unit, string) result
+(** The whole walk from outside the Center's door facing [facing]: the entry,
+    the tutorial when its text shows on arrival, the approach, then the closed
+    loop onto {!desk_x} and a turn north. [Error] when a leg or scene fails, the
+    column does not read, or it is not {!desk_x} after {!max_column_taps} taps.
+*)
