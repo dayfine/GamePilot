@@ -8,6 +8,10 @@ let probe ~id box range =
     ~max:(triple range.high)
 
 let share = Switch.Color_share.read
+let share_or_zero m id = Option.value (share m id) ~default:0.
+
+let share_at_least m id min_share =
+  match share m id with Some s -> s >= min_share | None -> false
 
 let mean m id =
   match Effects.probe m id with

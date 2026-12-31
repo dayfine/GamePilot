@@ -89,13 +89,10 @@ let area_shown m = solid m sea_id brown && solid m land_id tan
 
 let area_unknown m =
   area_shown m
-  && Solid_color.holds m banner_id
-       (Solid_color.is_white ~max_stddev_sum:max_banner_stddev_sum)
+  && Solid_color.is_white_at ~max_stddev_sum:max_banner_stddev_sum m banner_id
 
 let marked m marker =
-  match Color_count.share m (route_id marker.route) with
-  | Some s -> s >= min_marker_share
-  | None -> false
+  Color_count.share_at_least m (route_id marker.route) min_marker_share
 
 let marked_routes m =
   if area_shown m && not (area_unknown m) then

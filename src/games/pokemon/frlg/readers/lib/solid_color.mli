@@ -31,6 +31,14 @@ val is_white : ?min_sum:float -> ?max_stddev_sum:float -> stats -> bool
 (** Flat grey whose channel sum is at least [min_sum] (default 500; stddev sum
     default 10, channel shares within 0.08 of a third each). *)
 
+val is_white_at :
+  ?min_sum:float ->
+  ?max_stddev_sum:float ->
+  Effects.measurements ->
+  string ->
+  bool
+(** Whether the probe with this id satisfies {!is_white}; false when missing. *)
+
 val is_grey :
   min_sum:float -> max_sum:float -> max_stddev_sum:float -> stats -> bool
 (** Flat, channel sum in [[min_sum, max_sum]], and neutral (shares within 0.1 of

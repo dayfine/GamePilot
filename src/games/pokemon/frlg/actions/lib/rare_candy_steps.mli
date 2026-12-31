@@ -8,17 +8,19 @@
     {!Menu_input.probes} and {!probes} subscribed. *)
 
 val probes : Wire.probe_spec list
-(** {!Frlg_readers.Party_dialogs}', the shared level-up screens'
-    ({!Level_up_screens.probes}) and the white text box's
+(** {!Frlg_readers.Party_dialogs}', {!Frlg_readers.Party_menu}',
+    {!Frlg_readers.Bag_screen}', the shared level-up screens'
+    ({!Frlg_readers.Level_up_screens.probes}) and the white text box's
     ({!Frlg_readers.Dialog}). *)
 
-val party_menu : Frlg_battle.Level_up_screens.context
+val party_menu : Frlg_readers.Level_up_screens.context
 (** The party menu's screens: its stats window and YES/NO box
     ({!Frlg_readers.Party_dialogs}), and the bag (no item menu over it) where it
     ends. *)
 
-val classify : Effects.measurements -> Pokemon_battle.Level_up.look option
-(** {!Frlg_battle.Level_up_screens.classify} on {!party_menu}. *)
+val classify :
+  Effects.measurements -> Frlg_readers.Level_up_screens.screen option
+(** {!Frlg_readers.Level_up_screens.classify} on {!party_menu}. *)
 
 val stray_item_menu : Effects.measurements -> bool
 (** The bag with an item's menu open over it, which a late A opens on RARE CANDY
@@ -46,3 +48,5 @@ val choose_party_slot : slot:int -> unit -> unit
 *)
 
 val make : log:(string -> unit) -> Rare_candy.game_steps
+(** The Rare Candy action's {!Rare_candy.game_steps} over the bag, party menu
+    and {!party_menu_game_steps}. *)

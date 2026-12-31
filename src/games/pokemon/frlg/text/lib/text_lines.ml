@@ -1,9 +1,7 @@
 type t = { id : string; left : int; glyph_top : int; indent : int; width : int }
 type row_grid = { first_top : int; pitch : int }
 
-let game_width_px = 240
-let game_width = float game_width_px
-let game_height = 160.
+let game_width_px = int_of_float Frlg_readers.Game_pixels.width
 let template_top = 1
 let template_height = 12
 let slack = 2
@@ -202,14 +200,13 @@ let easy_chat_word_cell = easy_chat_cell "word" easy_chat_word_lefts
 let easy_chat_group_cell = easy_chat_cell "group" easy_chat_group_lefts
 
 let box t : Wire.box =
-  let x = float (t.left - t.indent - slack)
-  and y = float (t.glyph_top + template_top - slack) in
-  {
-    x = x /. game_width;
-    y = y /. game_height;
-    w = float (t.width + (2 * slack)) /. game_width;
-    h = float (template_height + (2 * slack)) /. game_height;
-  }
+  Frlg_readers.Game_pixels.box
+    {
+      x = float (t.left - t.indent - slack);
+      y = float (t.glyph_top + template_top - slack);
+      w = float (t.width + (2 * slack));
+      h = float (template_height + (2 * slack));
+    }
 
 (* The PC (pokefirered pokemon_storage_system_*.c, pc.inc's menus), measured
    on Switch captures and mGBA frames: the PC list and the storage menu

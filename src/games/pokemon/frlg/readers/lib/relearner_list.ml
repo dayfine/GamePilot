@@ -44,9 +44,5 @@ let min_panel_share = 0.8
 let probes =
   Color_count.probe ~id:panel_id panel_box mint :: Cursor_column.probes cursor
 
-let panel m =
-  match Color_count.share m panel_id with
-  | Some share -> share >= min_panel_share
-  | None -> false
-
+let panel m = Color_count.share_at_least m panel_id min_panel_share
 let row m = if panel m then Cursor_column.row cursor m else None

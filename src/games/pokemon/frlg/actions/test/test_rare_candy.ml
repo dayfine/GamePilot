@@ -455,7 +455,7 @@ let stray_menu_cases =
                  Printf.sprintf "%b %b"
                    (Rare_candy_steps.stray_item_menu m)
                    (Rare_candy_steps.classify m
-                    = Some Pokemon_battle.Level_up.Back
+                    = Some Frlg_readers.Level_up_screens.Back
                    && menu))
                (Printf.sprintf "%b false" menu)))
     [ "switch"; "mgba" ]

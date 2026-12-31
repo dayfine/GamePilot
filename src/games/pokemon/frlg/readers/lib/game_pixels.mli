@@ -9,3 +9,7 @@ val height : float
 val box : Wire.box -> Wire.box
 (** [box { x; y; w; h }] with all four in game pixels: the same box as fractions
     of the picture. *)
+
+val rect : x:int -> y:int -> w:int -> h:int -> Wire.box
+(** [rect ~x ~y ~w ~h] in whole game pixels: the same box as fractions of the
+    picture. *)

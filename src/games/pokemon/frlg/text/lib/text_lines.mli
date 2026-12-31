@@ -68,6 +68,9 @@ val summary_level_digit : int -> t
 val small_digit_width : int
 (** Every digit (and the space) of the small font is 5 pixels wide. *)
 
+val small_digit_cell : string -> left:int -> glyph_top:int -> t
+(** A small-font digit cell (5 pixels wide, no indent) with this probe id. *)
+
 val bag_count_digit : int -> int -> t
 (** [bag_count_digit row k]: digit [k], counted from the right (0: ones), of the
     ["×<count>"] on list row [row] of a bag pocket (0..5) or the Berry Pouch
