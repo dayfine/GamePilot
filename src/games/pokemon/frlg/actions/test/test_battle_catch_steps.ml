@@ -131,14 +131,20 @@ let make_fake_battle ?(item_ok = true) events =
 
 let run_with_hud frames f =
   let remaining = ref frames in
-  let subscribed = ref 0 in
+  let subscribed = ref [] in
+  let unsubscribed = ref [] in
   let effc : type a. a Effect.t -> ((a, _) Effect.Deep.continuation -> _) option
       = function
     | Effects.Subscribe specs ->
         Some
           (fun k ->
-            subscribed := !subscribed + List.length specs;
             let ids = List.map (fun (s : Wire.probe_spec) -> s.id) specs in
+            subscribed := !subscribed @ ids;
+            Effect.Deep.continue k ids)
+    | Effects.Unsubscribe ids ->
+        Some
+          (fun k ->
+            unsubscribed := !unsubscribed @ ids;
             Effect.Deep.continue k ids)
     | Effects.Read ->
         Some
@@ -154,6 +160,7 @@ let run_with_hud frames f =
     | _ -> None
   in
   let res = Effect.Deep.try_with f () { effc } in
+  assert_eq "all subscribed probes unsubscribed" !unsubscribed !subscribed;
   (res, !subscribed)
 
 let test_cfg : Battle_catch_steps.config =
@@ -207,10 +214,11 @@ let test_phase1_two_mon_catch () =
     Catch_policies.phase1_policy ~ball_name:"luxury-ball"
       Catch_policies.default_phase1_slots
   in
-  let outcome, sub_count =
+  let outcome, sub_ids =
     run_with_hud frames (fun () ->
-        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
-        Catch_runner.run steps policy)
+        Battle_catch_steps.with_probes (fun () ->
+            let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
+            Catch_runner.run steps policy))
   in
   assert_eq "phase1 caught" outcome
     (Catch_runner.Caught
@@ -218,7 +226,7 @@ let test_phase1_two_mon_catch () =
   assert_eq "phase1 actions" (get_actions ())
     [ Move 0; Switch 1; Move 0; Item (Bag.Poke_balls, 2, None) ];
   assert_eq "never calls Run" (List.mem Run (get_actions ())) false;
-  assert_eq "probes subscribed once" (sub_count > 0) true
+  assert_eq "probes subscribed once" (sub_ids <> []) true
 
 let test_phase2_one_mon_catch () =
   let events = [ B.Action_menu; B.Action_menu; B.Action_menu; B.Battle_over ] in
@@ -668,7 +676,39 @@ let test_turns_grow_with_balls () =
   assert_eq "a 300-ball catch gets three turns a ball" (turns ~max_balls:300)
     900
 
+let test_with_probes_scopes_subscriptions () =
+  let battle, _ = make_fake_battle [ B.Battle_over ] in
+  let _, bare_subs =
+    run_with_hud [] (fun () ->
+        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
+        steps.next_event ())
+  in
+  assert_eq "next_event alone subscribes no probes" bare_subs [];
+  let flight_probe : Wire.probe_spec =
+    Wire.color_stats_probe ~id:"test.foe_flight"
+      ~box:{ Wire.x = 0.0; y = 0.0; w = 0.1; h = 0.1 }
+      ~delivery:Latest
+  in
+  let foe_flight = Foe_flight.of_probes ~shown_name:"RAIKOU" [ flight_probe ] in
+  let (), flight_subs =
+    run_with_hud [] (fun () ->
+        Battle_catch_steps.with_probes ~foe_flight (fun () -> ()))
+  in
+  assert_eq "with_probes includes foe_flight probe"
+    (List.mem "test.foe_flight" flight_subs)
+    true;
+  let caught_stop, unwind_subs =
+    run_with_hud [] (fun () ->
+        try
+          Battle_catch_steps.with_probes (fun () ->
+              raise (Effects.Stop_requested "test"))
+        with Effects.Stop_requested "test" -> true)
+  in
+  assert_eq "exception propagates after unsubscribe" caught_stop true;
+  assert_eq "probes subscribed before unwind" (unwind_subs <> []) true
+
 let () =
+  test_with_probes_scopes_subscriptions ();
   test_named_ball_not_the_top_row ();
   test_unread_ball_is_not_no_balls ();
   test_turns_grow_with_balls ();

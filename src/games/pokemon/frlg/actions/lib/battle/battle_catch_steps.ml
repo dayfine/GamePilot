@@ -36,7 +36,6 @@ let config_for (policy : CS.policy) =
   { default_config with medicines = first_of_each items }
 
 type tracker = {
-  mutable subscribed : bool;
   mutable active_slot : int;
   (* Live battle order, index 0 active: a switch swaps it with the chosen one. *)
   party_order : int array;
@@ -49,7 +48,6 @@ type tracker = {
   (* Each medicine's count as last read; [None] until the bag reads it. *)
   mutable medicine_counts : (string * int option) list;
   catch_end : balls_thrown:int -> CR.event;
-  foe_flight : Foe_flight.t option;
 }
 
 let find_battle_index tr logical_slot =
@@ -60,11 +58,11 @@ let swap_into_lead tr idx =
   tr.party_order.(0) <- tr.party_order.(idx);
   tr.party_order.(idx) <- cur
 
-let ensure_probes tr =
-  if not tr.subscribed then (
-    let flight = Option.fold ~none:[] ~some:Foe_flight.probes tr.foe_flight in
-    ignore (Effects.subscribe (BL.probes @ Hud.probes @ flight) : string list);
-    tr.subscribed <- true)
+let probes ?foe_flight () =
+  let flight = Option.fold ~none:[] ~some:Foe_flight.probes foe_flight in
+  BL.probes @ Hud.probes @ flight
+
+let with_probes ?foe_flight f = Effects.with_probes (probes ?foe_flight ()) f
 
 (* A count not read yet is taken as one held: the bag says at its use. *)
 let medicines_left tr =
@@ -78,7 +76,6 @@ let state_of_frame tr m =
     ~balls_thrown:tr.balls_thrown ~medicines_left:(medicines_left tr) m
 
 let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
-  ensure_probes tr;
   match battle.next_event ~timeout_ms:cfg.event_timeout_ms with
   | B.Action_menu ->
       tr.last_action_was_throw <- false;
@@ -276,7 +273,6 @@ let make ?battle ?throw_ball ?use_medicine ?use_revive ?catch_end ?foe_flight
   let catch_end = Option.value ~default:on_console catch_end in
   let tr =
     {
-      subscribed = false;
       active_slot = cfg.initial_active_slot;
       party_order = [| 1; 2; 3; 4; 5; 6 |];
       turns = 0;
@@ -286,7 +282,6 @@ let make ?battle ?throw_ball ?use_medicine ?use_revive ?catch_end ?foe_flight
       pending_event = None;
       medicine_counts = List.map (fun name -> (name, None)) cfg.medicines;
       catch_end;
-      foe_flight;
     }
   in
   Option.iter
