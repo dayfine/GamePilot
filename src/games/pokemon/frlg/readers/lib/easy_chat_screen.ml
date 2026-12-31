@@ -3,10 +3,6 @@ type cell = { row : int; col : int }
 let rows = 4
 let cols = 2
 
-(* Boxes here are stated in whole game pixels. *)
-let box ~x ~y ~w ~h =
-  Game_pixels.box { x = float x; y = float y; w = float w; h = float h }
-
 let cells =
   List.concat_map
     (fun row -> List.init cols (fun col -> { row; col }))
@@ -25,7 +21,7 @@ let edge_width = 4
 let edge_id c = Printf.sprintf "easy_chat.group_edge.r%dc%d" c.row c.col
 
 let edge_box c =
-  box ~x:edge_lefts.(c.col)
+  Game_pixels.rect ~x:edge_lefts.(c.col)
     ~y:(edge_top + (pitch * c.row))
     ~w:edge_width ~h:edge_height
 
@@ -43,7 +39,7 @@ let arrow_width = 12
 let arrow_height = 11
 
 let arrow_box c =
-  box ~x:arrow_lefts.(c.col)
+  Game_pixels.rect ~x:arrow_lefts.(c.col)
     ~y:(arrow_top + (pitch * c.row))
     ~w:arrow_width ~h:arrow_height
 
@@ -55,11 +51,7 @@ let probes =
   @ Cursor_column.probes arrow
 
 let group_cell m =
-  let red_enough c =
-    match Color_count.share m (edge_id c) with
-    | Some s -> s >= min_red_share
-    | None -> false
-  in
+  let red_enough c = Color_count.share_at_least m (edge_id c) min_red_share in
   match List.filter red_enough cells with [ c ] -> Some c | _ -> None
 
 let word_cell m = Option.map cell_of_index (Cursor_column.row arrow m)

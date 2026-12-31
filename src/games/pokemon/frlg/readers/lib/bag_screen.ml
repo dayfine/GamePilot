@@ -71,17 +71,12 @@ let probes =
     ]
   @ Cursor_column.probes cursor
 
-let bag_open m =
-  List.for_all
-    (fun (id, _, ratio) ->
-      Solid_color.holds m id
-        (Solid_color.is_solid ~ratio ~max_distance ~max_stddev_sum))
-    solid_boxes
+let solid m (id, _, ratio) =
+  Solid_color.holds m id
+    (Solid_color.is_solid ~ratio ~max_distance ~max_stddev_sum)
 
-let arrow m id =
-  Option.fold ~none:false
-    ~some:(fun s -> s >= min_arrow_share)
-    (Color_count.share m id)
+let bag_open m = List.for_all (solid m) solid_boxes
+let arrow m id = Color_count.share_at_least m id min_arrow_share
 
 let pocket m =
   if not (bag_open m) then None
@@ -93,10 +88,6 @@ let pocket m =
     | false, false -> None
 
 let cursor_row m = if bag_open m then Cursor_column.row cursor m else None
-
-let solid m (id, _, ratio) =
-  Solid_color.holds m id
-    (Solid_color.is_solid ~ratio ~max_distance ~max_stddev_sum)
 
 (* Not in the fork: One Island's harbor, with no bag open, passes the three
    boxes at [max_distance], its sea (74, 136, 223) for the shadow's grey; a

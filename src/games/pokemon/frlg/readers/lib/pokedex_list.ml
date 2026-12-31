@@ -93,17 +93,15 @@ let plain_panel (s : Solid_color.stats) =
   Float.min s.mean.r (Float.min s.mean.g s.mean.b) >= min_panel_channel
   && Solid_color.sum s.stddev <= max_panel_stddev_sum
 
-let share_at_least m id min =
-  match Color_count.share m id with Some s -> s >= min | None -> false
-
 let contents_shown m =
   bars m
   && (not (Solid_color.holds m panel_id plain_panel))
-  && (share_at_least m contents_arrow_id min_arrow_share
-     || share_at_least m contents_arrow_national_id min_arrow_share)
+  && (Color_count.share_at_least m contents_arrow_id min_arrow_share
+     || Color_count.share_at_least m contents_arrow_national_id min_arrow_share
+     )
 
 let list_shown m = bars m && Solid_color.holds m panel_id plain_panel
 let cursor_row m = if list_shown m then Cursor_column.row arrows m else None
 
 let caught m row =
-  list_shown m && share_at_least m (caught_id row) min_caught_share
+  list_shown m && Color_count.share_at_least m (caught_id row) min_caught_share
