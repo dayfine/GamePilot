@@ -163,26 +163,17 @@ let test_member_or_status_changed _ =
         [ 1 ] );
     ]
 
-let test_json_round_trip _ =
+let test_boxes_round_trip _ =
   let t = look "12-09-07-celio-asks-for-ruby-preflight-1-000025.jpg" in
-  match Party_menu_text.of_json ~where:"" (Party_menu_text.to_json t) with
+  match Party_menu_text.of_boxes (Party_menu_text.boxes t) with
   | Ok back ->
       assert_that (Party_menu_text.differing_pixels t back) (equal_to 0)
   | Error e -> assert_failure e
 
-let test_json_rejects_wrong_boxes _ =
-  assert_that (Party_menu_text.of_json ~where:"x: " (`List [])) is_error;
-  assert_that
-    (Party_menu_text.of_json ~where:"x: "
-       (`List
-          (List.init 18 (fun _ ->
-               `Assoc
-                 [
-                   ("width", `Int 2);
-                   ("height", `Int 2);
-                   ("pixels", `String "AAA=");
-                 ]))))
-    is_error
+let test_of_boxes_rejects_wrong_boxes _ =
+  assert_that (Party_menu_text.of_boxes []) is_error;
+  let bad : Party_menu_text.box = { width = 2; height = 2; pixels = "ab" } in
+  assert_that (Party_menu_text.of_boxes (List.init 18 (fun _ -> bad))) is_error
 
 let () =
   run_test_tt_main
@@ -196,6 +187,6 @@ let () =
            "a level changed" >:: test_level_changed;
            "the order changed" >:: test_order_changed;
            "a member or a status changed" >:: test_member_or_status_changed;
-           "JSON round trip" >:: test_json_round_trip;
-           "JSON rejects wrong boxes" >:: test_json_rejects_wrong_boxes;
+           "boxes round trip" >:: test_boxes_round_trip;
+           "of_boxes rejects wrong boxes" >:: test_of_boxes_rejects_wrong_boxes;
          ])

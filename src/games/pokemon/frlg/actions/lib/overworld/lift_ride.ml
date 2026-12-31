@@ -1,40 +1,19 @@
 module D = Grid_geometry.Direction
 module M = Menu_input
 module L = Room_legs
+module S = Frlg_places.Lift_stops
 
-type lift = Rocket_hideout | Dept_store
+type lift = S.lift = Rocket_hideout | Dept_store
 type ride = { lift : lift; from : int; to_ : int }
 
-let menu = function
-  | Rocket_hideout -> [ "B1F"; "B2F"; "B4F"; "EXIT" ]
-  | Dept_store -> [ "5F"; "4F"; "3F"; "2F"; "1F"; "EXIT" ]
-
-let below_door map (tile : Grid_geometry.Tile_pos.t) : Pokemon_engine.Pose.grid
-    =
-  { map; tiles = [ tile ]; facing = Some D.South }
-
-(* RocketHideout_Elevator's setdynamicwarp lands on each floor's lift door,
-   B1F (24, 25), B2F (28, 16), B4F (20, 23); the store's on (6, 1) of every
-   floor. The game walks the player a tile south off it. *)
-let hideout_exits =
-  [
-    below_door "RocketHideout_B1F" { x = 24; y = 26 };
-    below_door "RocketHideout_B2F" { x = 28; y = 17 };
-    below_door "RocketHideout_B4F" { x = 20; y = 24 };
-  ]
-
-let store_floor floor =
-  below_door ("CeladonCity_DepartmentStore_" ^ floor) { x = 6; y = 2 }
-
-let exits = function
-  | Rocket_hideout -> hideout_exits
-  | Dept_store -> List.map store_floor [ "5F"; "4F"; "3F"; "2F"; "1F" ]
+let menu = S.menu
+let exits = S.exits
 
 (* The row of [floor] on the lift's menu, if it is a floor (not EXIT). *)
 let floor_row lift floor =
-  let rows = menu lift in
-  let floors = List.filteri (fun i _ -> i + 1 < List.length rows) rows in
-  List.find_index (String.equal floor) floors
+  List.find_index
+    (fun (s : S.stop) -> String.equal s.floor floor)
+    (S.stops lift)
 
 let ride_of_floors ~from ~to_ =
   List.find_map
@@ -77,8 +56,8 @@ let menu_presses ride =
   else { direction = D.North; count = up }
 
 let arrival ride : Pokemon_engine.Pose.observed =
-  let exit = List.nth (exits ride.lift) ride.to_ in
-  { at_map = exit.map; at_tile = List.hd exit.tiles; faces = exit.facing }
+  let stop = List.nth (S.stops ride.lift) ride.to_ in
+  { at_map = stop.exit.map; at_tile = stop.exit.tile; faces = stop.exit.facing }
 
 (* From below the floor's lift door (facing north) through it onto the lift's
    arrival tile (2, 5), up to below the panel at (0, 3), facing it. *)
