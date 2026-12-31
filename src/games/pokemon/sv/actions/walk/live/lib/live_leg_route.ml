@@ -38,6 +38,7 @@ let shown_text (shown : Shown.t) =
         Option.map ground shown.ground;
         at "wall" shown.walls.on_right;
         at "riverbed" shown.riverbed;
+        at "grass beyond" shown.grass_beyond;
       ]
     @ List.map sight shown.sights
     @ Option.to_list (Option.map (Printf.sprintf "gained %.1f") shown.gained)

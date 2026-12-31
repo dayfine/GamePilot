@@ -1,7 +1,7 @@
 (** What the pictures of a walk led by its legs show of the way
     ({!Sv_ways.Way_shown}). Each race asks for every landmark of the route, and
-    for the sides the leg the walk was on as it began is led from. GamePilot's
-    own. *)
+    for what the leg the walk was on as it began is led from: its sides, or the
+    grass it ends on. GamePilot's own. *)
 
 type t
 (** One walk's readers, and the newest picture they read. *)

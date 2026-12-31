@@ -43,6 +43,33 @@ let test_past_a_landmark_on_its_open_side _ =
   assert_that (after (past Right) [ tree ]) (is 20.);
   assert_that (after (past Left) [ tree ]) (is 30.)
 
+(* Grass is seen past the riverbed, 40 degrees to the left. *)
+let bank ground =
+  { nothing with ground = Some ground; grass_beyond = Some (-40.) }
+
+let test_to_the_grass_it_ends_on _ =
+  let until ground = leg (On_ground { ground; after = None }) in
+  let over_the_river = until Grass in
+  assert_that (after over_the_river [ (3, bank Bare) ]) (is (-40.));
+  (* On grass there is always more of it past something. *)
+  assert_that (after over_the_river [ (3, bank Grass) ]) (is 0.);
+  assert_that (after (until Bare) [ (3, bank Bare) ]) (is 0.);
+  assert_that (after (leg huts) [ (3, bank Bare) ]) (is 0.);
+  (* Not seen, it is not looked for: he runs on. *)
+  assert_that
+    (after ~came:20. over_the_river
+       [ (90, { nothing with ground = Some Bare }) ])
+    (is 20.);
+  (* What it names, ahead or beside it, leads instead. *)
+  let by_a_wall =
+    leg ~right:Wall (On_ground { ground = Grass; after = None })
+  in
+  assert_that (after by_a_wall [ (3, bank Bare) ]) (is 0.);
+  let to_huts =
+    leg ~toward:(To "huts") (On_ground { ground = Grass; after = None })
+  in
+  assert_that (after to_huts [ (3, bank Bare) ]) (is 0.)
+
 let along_wall = leg ~right:Wall huts
 
 let test_along_a_wall _ =
@@ -487,6 +514,7 @@ let () =
     ("leg lead"
     >::: [
            "where it sets off to" >:: test_where_it_sets_off_to;
+           "to the grass it ends on" >:: test_to_the_grass_it_ends_on;
            "to a landmark's middle" >:: test_to_a_landmark's_middle;
            "past a landmark on its open side"
            >:: test_past_a_landmark_on_its_open_side;

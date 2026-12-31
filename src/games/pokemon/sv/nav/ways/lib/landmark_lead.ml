@@ -10,7 +10,16 @@ let toward (leg : Sv_rules.Route_legs.leg) ~sight =
   | Some (Pass { landmark; on = Right }) -> edge landmark (fun s -> s.left)
   | Some (Pass { landmark; on = Left }) -> edge landmark (fun s -> s.right)
 
-let in_picture leg look = toward leg ~sight:(Way_shown.sight_of look)
+(* The leg names nothing to run to or along, and ends on grass. *)
+let is_led_to_grass (leg : Sv_rules.Route_legs.leg) =
+  match (leg.toward, leg.until) with
+  | None, On_ground { ground = Grass; _ } ->
+      leg.beside = Sv_rules.Route_legs.nothing_beside
+  | _ -> false
+
+let in_picture leg (look : Way_shown.t) =
+  if is_led_to_grass leg && look.ground = Some Bare then look.grass_beyond
+  else toward leg ~sight:(Way_shown.sight_of look)
 
 let middle = function
   | [] -> None

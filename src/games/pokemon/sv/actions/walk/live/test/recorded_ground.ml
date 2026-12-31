@@ -89,6 +89,7 @@ let pictures_of ~first json =
     Json.(to_list (column key) |> List.map to_number_option) |> Array.of_list
   in
   let on_right = some "wall_on_right" and riverbed = some "riverbed" in
+  let grass_beyond = some "grass_beyond" in
   let sights =
     Json.to_assoc (column "sights")
     |> List.concat_map (fun (name, l) ->
@@ -107,6 +108,7 @@ let pictures_of ~first json =
           List.filter_map (fun (p, s) -> if p = i then Some s else None) sights;
         walls = { on_left = None; on_right = on_right.(i) };
         riverbed = riverbed.(i);
+        grass_beyond = grass_beyond.(i);
         near = None;
         gained = None;
       }
@@ -285,6 +287,7 @@ let nothing_seen (shown : Shown.t) ~facing =
     sights = [];
     walls = { on_left = None; on_right = None };
     riverbed = None;
+    grass_beyond = None;
   }
 
 let shows look ~believed ~at_ms : Shown.t =
@@ -311,6 +314,7 @@ let shows look ~believed ~at_ms : Shown.t =
         on_right = Option.map from_there on_right;
       };
     riverbed = Option.map from_there shown.riverbed;
+    grass_beyond = Option.map from_there shown.grass_beyond;
     near =
       Some
         {

@@ -23,6 +23,7 @@ let nothing : Shown.t =
     sights = [];
     walls = { on_left = None; on_right = None };
     riverbed = None;
+    grass_beyond = None;
     near = None;
     gained = None;
   }

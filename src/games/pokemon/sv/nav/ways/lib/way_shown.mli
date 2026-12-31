@@ -34,6 +34,8 @@ type t = {
   sights : sight list;
   walls : walls;
   riverbed : float option;  (** the heading to its middle *)
+  grass_beyond : float option;
+      (** the heading to the middle of grass past other ground *)
   near : near option;  (** the newest, which may be of an earlier picture *)
   gained : float option;
       (** how far from here, in seconds of running, the player was at most in

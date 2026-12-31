@@ -62,7 +62,9 @@ let held t = Ground_ahead.held t.ground_ahead
 let probes t () =
   let picture = t.picture in
   let beside =
-    if is_led_from_beside t.leg then Beyond_grass.probes ~picture else []
+    if is_led_from_beside t.leg || Sv_ways.Landmark_lead.is_led_to_grass t.leg
+    then Beyond_grass.probes ~picture
+    else []
   in
   Overworld.probes ~picture
   @ Floor_underfoot.probes ~picture
@@ -103,6 +105,7 @@ let read t (m : Effects.measurements) =
         walls =
           { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
         riverbed = beyond Beyond_grass.riverbed;
+        grass_beyond = beyond Beyond_grass.grass_beyond;
         near = Ground_ahead.near t.ground_ahead;
         gained = Ground_ahead.gained t.ground_ahead;
       }

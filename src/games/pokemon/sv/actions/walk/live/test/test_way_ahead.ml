@@ -77,6 +77,7 @@ let river_on_the_right = { nothing with right = Some River }
 let onto_bare = Legs.On_ground { ground = Bare; after = None }
 let down_to_the_river = leg "down" onto_bare ~beside:river_on_the_left
 let down_on_the_right = leg "down right" onto_bare ~beside:river_on_the_right
+let across_the_river = leg "across" (On_ground { ground = Grass; after = None })
 let along_the_river = leg "along" dialog ~beside:river_on_the_left
 
 let by_a_drop =
@@ -130,6 +131,7 @@ let the_walk =
       by_the_wall;
       down_to_the_river;
       down_on_the_right;
+      across_the_river;
       along_the_river;
       by_a_drop;
       past_the_tree;
@@ -206,6 +208,25 @@ let test_a_picture _ =
          (* Its middle strip is 456 pixels left of the picture's middle: 19.9
             degrees. *)
          assert_that seen.riverbed (is_some_and (near 10.1))))
+
+(* Grass over the riverbed in the picture's middle eight strips, and round the
+   feet below it. *)
+let far_bank =
+  let strip i (p : Wire.probe_spec) =
+    let near = blob 0 0. 560. 48. 200. in
+    let far = if i >= 16 && i < 24 then [ blob 0 0. 200. 48. 60. ] else [] in
+    (p.id, Wire.Find { blobs = (near :: far) @ [ blob 3 0. 0. 48. 200. ] })
+  in
+  List.mapi strip (Beyond_grass.probes ~picture)
+
+let test_grass_past_the_riverbed _ =
+  let grass probes =
+    Option.bind
+      (after ~leg:across_the_river [ shot 5_000. (overworld @ probes) ])
+      (fun (seen : Shown.t) -> seen.grass_beyond)
+  in
+  assert_that (grass far_bank) (is_some_and (near 30.));
+  assert_that (grass beyond) is_none
 
 (* Headings are told from -180 to 180. *)
 let test_a_heading_wraps _ =
@@ -323,6 +344,7 @@ let test_what_a_leg_asks _ =
   assert_that (asked by_the_wall) strips;
   assert_that (asked down_to_the_river) strips;
   assert_that (asked down_on_the_right) strips;
+  assert_that (asked across_the_river) strips;
   assert_that (asked along_the_river) is_empty;
   assert_that (asked to_the_huts) is_empty
 
@@ -349,6 +371,7 @@ let () =
     ("what a walk's pictures show of the way"
     >::: [
            "a picture" >:: test_a_picture;
+           "grass past the riverbed" >:: test_grass_past_the_riverbed;
            "a heading wraps" >:: test_a_heading_wraps;
            "the ground" >:: test_the_ground;
            "a battle's screen is not read"

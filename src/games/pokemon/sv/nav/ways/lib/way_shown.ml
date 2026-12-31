@@ -15,6 +15,7 @@ type t = {
   sights : sight list;
   walls : walls;
   riverbed : float option;
+  grass_beyond : float option;
   near : near option;
   gained : float option;
 }

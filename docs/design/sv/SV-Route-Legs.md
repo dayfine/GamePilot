@@ -95,6 +95,8 @@ neither does, the leg needs a better landmark.
    lean to the other. A `wall` that is `beside` the way is followed where it turns. A `river` the
    leg runs down to leads as well: once it has shown, the wall across from it as a
    rule draws the walk only a little past where the river last led. `keep` decides where two ways are open.
+   A leg that ends on grass and names nothing to run to or beside it leads, while he is on bare
+   ground, to the grass he sees past it: across a riverbed, to the far bank.
 5. **A leg's warnings turn the camera and bound the dodges.** `slope` tilts it until the way on
    shows; `down` also places wild Pokémon on ground that falls. No dodge leaves the
    way toward a `drop` or a `river` that is `beside` it. An edge that no leg names is no reason to
