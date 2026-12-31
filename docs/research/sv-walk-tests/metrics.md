@@ -22,9 +22,18 @@ the figures come from are listed in [README.md](/docs/research/sv-walk-tests/REA
 
 ## Simulated walks
 
-A walk ends in one way: it arrives, falls, has more than eight battles, gives up by its own code, or
-spends three seconds off the recorded ground. The last is **unknown**: neither a pass nor a failure,
-and always given beside the other counts.
+Each walk ends in exactly one of these ways:
+
+| Ending | What happened | Reads as |
+|---|---|---|
+| at the huts | he came to the huts at Station 3 | arrival |
+| fell | he stepped over an edge marked on the recorded ground | failure; look at the place first, since a mark can be in the wrong spot |
+| too many battles | a ninth wild battle began; a console walk stops there too | failure |
+| gave up | the walk's own code failed, by the name it gives: a leg that never ended, or a player who never came loose | failure, of the code named |
+| off the known ground | for three seconds he was where no recorded walk ran | unknown: he may have been lost or on a good way nobody recorded |
+
+The unknown walks are always given beside the other counts. They are never added to the failures or
+left out of the total.
 
 | Measure | Counted | Target |
 |---|---|---|
@@ -61,4 +70,7 @@ each picture is judged alone.
   picture before anything is decided.
 - A difference between two versions counts only when both ran on the same pictures or the same
   seeds, and on enough walks: 600 simulated walks have shown differences that 2,400 did not.
+- A difference is put down to a change only when the code before it is run as well, unchanged, on the
+  same seeds, and when the walks that ended differently are traced to the first look where the two
+  versions steered apart. Two sets of 256 walks by the same code have differed by 27 arrivals.
 - A figure names the code it was measured on when that code is not on `main`.
