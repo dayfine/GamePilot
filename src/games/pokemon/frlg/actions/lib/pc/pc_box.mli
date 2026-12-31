@@ -73,8 +73,8 @@ type next =
 
 val open_next : target -> opening -> look -> next
 (** The next press toward the target, or [Opened] once it shows. B goes on a
-    message only at its second look: earlier, it could cancel the menu behind.
-    A PC that B turned off is turned on again. Out of BILL'S PC's menu, where
+    message only at its second look: earlier, it could cancel the menu behind. A
+    PC that B turned off is turned on again. Out of BILL'S PC's menu, where
     [Withdraw_item] has no business, B and the walk starts over. *)
 
 val leave_next : Pc_deposit_steps.look -> Pc_deposit_steps.press option
