@@ -12,10 +12,12 @@
 //   GET /runs.json     the live registry entries
 //   GET /recent.json   the latest finished runs (RESULTS.tsv), newest first
 //   GET /history.json  every run folder (run_history.h), newest first
-//   GET /runs/NAME/    the run's page from the hub's own build: the live page
-//                      (watch/page/watch.html) while the run is live, with the
-//                      token the run gives its local viewers; the page of a
-//                      finished run (watch/page/run.html) after
+//   GET /runs/NAME/    the run's page: while live on a Switch console session,
+//                      redirects (302) to the console's watch page
+//                      (http://<host>:<watch_port>/); while live on mGBA,
+//                      serves watch/page/watch.html with the token the run
+//                      gives its local viewers; once ended, serves the
+//                      finished run's record page (watch/page/run.html)
 //   GET /runs/NAME/record.json, /probes.json, /files/PATH
 //                      a run's row, its probe timeline (from wire.jsonl, read
 //                      a chunk at a time and kept while the file is
@@ -27,16 +29,20 @@
 //                      POST /stop?token=T. NAME is the run folder's name.
 //                      Only data comes from the run, so a page from the
 //                      hub's newer build works with an older run daemon.
-//   GET /live          redirects to the newest live run's page, or to its
-//                      series' page when it is part of one (also between the
-//                      series' runs); /live/CP to the newest live run of
+//   GET /live          redirects (302) to the newest live run's page — directly
+//                      to the console's watch page (http://<host>:<port>/) when
+//                      on a Switch session, else to its /series/ID/ or
+//                      /runs/NAME/ page; /live/CP to the newest live run of
 //                      checkpoint CP. With none, a page that looks again
 //                      every few seconds. External sources (an entry with a
 //                      `source`: a view-only daemon watching another program)
 //                      are listed but never /live.
 //   GET /series.json   the running checkpoint series' records (watch_series.h)
-//   GET /series/ID/    a series' page: the live page (watch/watch.html, which
-//                      polls the record) with the token of the run going
+//   GET /series/ID/    a series' page: while live on a Switch console session,
+//                      redirects (302) to the console's watch page
+//                      (http://<host>:<watch_port>/); otherwise serves the
+//                      series page (watch/watch.html, which polls the record)
+//                      with the token of the run going (or static when ended)
 //   GET /series/ID/series.json
 //                      the series' record, running or ended
 //   /series/ID/...     anything else goes to the series' run going, as under
@@ -93,6 +99,15 @@ std::string hub_runs_json(const std::vector<RegistryEntry>& entries,
 std::string hub_live_path(const std::vector<RegistryEntry>& entries,
                           const std::vector<SeriesRecord>& series,
                           std::string_view checkpoint);
+
+// Where /live redirects for a request to `host`: the console's watch page URL
+// (`http://<host>:<port>/`) when the chosen live run or series runs on a Switch
+// console session, else the hub-relative path from `hub_live_path`. Empty for
+// none.
+std::string hub_live_location(const std::vector<RegistryEntry>& entries,
+                              const std::vector<SeriesRecord>& series,
+                              std::string_view checkpoint,
+                              std::string_view host);
 
 // RESULTS.tsv's last `limit` rows, newest first, as /recent.json gives them:
 // one object per row keyed by the header's column names.

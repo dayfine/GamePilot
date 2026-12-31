@@ -506,12 +506,230 @@ void check_hub_series_page() {
   CHECK(get("/series/../x/", "\n\n").starts_with("HTTP/1.1 404"));
 }
 
+// RegistryFile::update rewrites the entry atomically in place as attached runs
+// come and go on a persistent console session.
+void check_entry_file_update() {
+  fs::remove_all(kDir);
+  std::string path;
+  {
+    const std::int64_t t0 = unix_now_ms();
+    RegistryEntry idle = entry(own_pid(), "manual-console-a", t0);
+    idle.backend = "switch";
+    idle.run_folder = "/runs/manual-console-a";
+    RegistryFile file(kDir, idle);
+    path = file.path();
+    auto live = live_entries(kDir);
+    CHECK(live.size() == 1 && live[0].checkpoint == "manual-console-a" &&
+          live[0].run_folder == "/runs/manual-console-a" &&
+          live[0].started_ms == t0);
+
+    RegistryEntry attached = idle;
+    attached.run_folder = "/runs/2026-12-31-02.31-1";
+    attached.checkpoint = "02.31";
+    attached.started_ms = t0 + 50;
+    file.update(attached);
+    CHECK(!fs::exists(path + ".partial"));
+    live = live_entries(kDir);
+    CHECK(live.size() == 1 && live[0].checkpoint == "02.31" &&
+          live[0].run_folder == "/runs/2026-12-31-02.31-1" &&
+          live[0].started_ms == t0 + 50);
+
+    file.update(idle);
+    live = live_entries(kDir);
+    CHECK(live.size() == 1 && live[0].checkpoint == "manual-console-a" &&
+          live[0].run_folder == "/runs/manual-console-a" &&
+          live[0].started_ms == t0);
+  }
+  CHECK(!fs::exists(path));
+}
+
+// Switch console session redirects (#1000 Phase 7b): while a run or series is
+// live on a Switch session, /runs/NAME[/], /series/ID[/], and /live[/CP]
+// redirect 302 to http://<host>:<watch_port>/; sub-assets stay served directly;
+// once the run/series ends, /runs/NAME/ and /series/ID/ serve the static record
+// pages as before, while mGBA keeps pass-through.
+void check_hub_switch_redirects() {
+  // Pure hub_live_location checks across Switch, mGBA, series, and sources.
+  const std::int64_t now = unix_now_ms();
+  RegistryEntry sw = entry(21, "02.31", now);
+  sw.backend = "switch";
+  sw.port = 47910;
+  sw.run_folder = "/runs/2026-12-31-02.31-1";
+  RegistryEntry mg = entry(22, "mg-05", now - 100);
+  const SeriesRecord sw_series = *parse_series_record(
+      series_json("s-sw", 42, "running", "2026-12-31-02.31-1", now - 50));
+  const SeriesRecord sw_between = *parse_series_record(
+      series_json("s-sw", 42, "running", "", now + 50));
+  const SeriesRecord mg_series = *parse_series_record(
+      series_json("s-mg", 43, "running", "2026-11-23-mg-05-testing-1", now));
+  RegistryEntry ext_src = sw;
+  ext_src.source = "pacc-window";
+
+  CHECK(hub_live_location({sw, mg}, {}, "", "Mac-mini.local") ==
+        "http://Mac-mini.local:47910/");
+  CHECK(hub_live_location({sw, mg}, {sw_series}, "", "Mac-mini.local") ==
+        "http://Mac-mini.local:47910/");
+  CHECK(hub_live_location({sw, mg}, {sw_between}, "", "Mac-mini.local") ==
+        "/series/s-sw/");
+  CHECK(hub_live_location({sw, mg}, {}, "mg-05", "Mac-mini.local") ==
+        "/runs/2026-11-23-mg-05-testing-1/");
+  CHECK(hub_live_location({mg}, {mg_series}, "", "Mac-mini.local") ==
+        "/series/s-mg/");
+  CHECK(hub_live_location({ext_src}, {}, "", "Mac-mini.local").empty());
+  CHECK(hub_live_location({}, {}, "", "Mac-mini.local").empty());
+
+  // End-to-end HTTP checks with WatchHub + Switch WatchServer.
+  const std::string runs = kDir + "-switch";
+  const std::string reg = runs + "/.watch";
+  const std::string run_name = "2026-12-31-02.31-1";
+  const std::string folder = runs + "/" + run_name;
+  fs::remove_all(runs);
+  fs::create_directories(folder);
+  {
+    pa::FileIO log(folder + "/story.log",
+                   pa::FileMode::WRITE | pa::FileMode::BINARY);
+    log.write(std::string("[Story] 02.31: start\n"));
+    pa::FileIO wire(folder + "/wire.jsonl",
+                    pa::FileMode::WRITE | pa::FileMode::BINARY);
+    wire.write(std::string("{\"dir\":\"in\",\"msg\":{},\"t_ms\":5.0}\n"));
+  }
+  WatchServer session(WatchOptions{"127.0.0.1", 0, "t-sw"},
+                      WatchHooks{[] { return WatchFrame{"image/png", "P"}; },
+                                 [] { return true; }});
+  const std::string port_str = std::to_string(session.port());
+  RegistryEntry idle{own_pid(),
+                     session.port(),
+                     "0.0.0.0",
+                     "switch",
+                     runs + "/manual-console-a",
+                     "manual-console-a",
+                     now - 1000};
+  RegistryEntry attached = idle;
+  attached.run_folder = folder;
+  attached.checkpoint = "02.31";
+  attached.started_ms = now;
+  RegistryFile file(reg, attached);
+  write_series(reg, "s-sw",
+               series_json("s-sw", own_pid(), "running", run_name, now - 10));
+  WatchHub hub(HubOptions{"127.0.0.1", 0, reg, "", runs});
+
+  const auto req = [&](const std::string& path, const std::string& host_hdr,
+                       const std::string& want) {
+    std::string head = "GET " + path + " HTTP/1.1\r\n";
+    if (!host_hdr.empty()) {
+      head += "Host: " + host_hdr + "\r\n";
+    }
+    head += "\r\n";
+    return hub_request(hub, session, head, want);
+  };
+
+  // Live /runs/<name>/ and /runs/<name> redirect to the console's watch page.
+  const std::string run_default =
+      req("/runs/" + run_name + "/", "", "\r\n\r\n");
+  CHECK(run_default.starts_with("HTTP/1.1 302 Found"));
+  CHECK(run_default.find("Location: http://127.0.0.1:" + port_str + "/\r\n") !=
+        std::string::npos);
+
+  const std::string run_lan =
+      req("/runs/" + run_name + "/", "Mac-mini.local:47901", "\r\n\r\n");
+  CHECK(run_lan.starts_with("HTTP/1.1 302 Found"));
+  CHECK(run_lan.find("Location: http://Mac-mini.local:" + port_str + "/\r\n") !=
+        std::string::npos);
+
+  const std::string run_bare =
+      req("/runs/" + run_name + "?token=t-sw", "192.168.1.10", "\r\n\r\n");
+  CHECK(run_bare.starts_with("HTTP/1.1 302 Found"));
+  CHECK(run_bare.find("Location: http://192.168.1.10:" + port_str +
+                      "/?token=t-sw\r\n") != std::string::npos);
+
+  const std::string run_ipv6 =
+      req("/runs/" + run_name + "/", "[::1]:47901", "\r\n\r\n");
+  CHECK(run_ipv6.starts_with("HTTP/1.1 302 Found"));
+  CHECK(run_ipv6.find("Location: http://[::1]:" + port_str + "/\r\n") !=
+        std::string::npos);
+
+  // Sub-assets under /runs/<name>/ are served directly, never redirected.
+  CHECK(req("/runs/" + run_name + "/record.json", "", "}")
+            .starts_with("HTTP/1.1 200 OK"));
+  CHECK(req("/runs/" + run_name + "/probes.json", "", "}")
+            .starts_with("HTTP/1.1 200 OK"));
+  const std::string story =
+      req("/runs/" + run_name + "/files/story.log", "", "02.31");
+  CHECK(story.starts_with("HTTP/1.1 200 OK"));
+  CHECK(story.find("[Story] 02.31: start") != std::string::npos);
+  CHECK(req("/runs/" + run_name + "/summary.json", "", "}")
+            .starts_with("HTTP/1.1 200 OK"));
+  CHECK(req("/runs/" + run_name + "/watch.css", "", "\r\n\r\n")
+            .starts_with("HTTP/1.1 200 OK"));
+
+  // Live /series/<id>/ and /series/<id> redirect to the console's watch page;
+  // /series/<id>/series.json and assets stay 200.
+  const std::string ser_slash =
+      req("/series/s-sw/", "Mac-mini.local:47901", "\r\n\r\n");
+  CHECK(ser_slash.starts_with("HTTP/1.1 302 Found"));
+  CHECK(ser_slash.find("Location: http://Mac-mini.local:" + port_str +
+                       "/\r\n") != std::string::npos);
+
+  const std::string ser_bare =
+      req("/series/s-sw?token=t-sw", "Mac-mini.local:47901", "\r\n\r\n");
+  CHECK(ser_bare.starts_with("HTTP/1.1 302 Found"));
+  CHECK(ser_bare.find("Location: http://Mac-mini.local:" + port_str +
+                      "/?token=t-sw\r\n") != std::string::npos);
+
+  CHECK(req("/series/s-sw/series.json", "", "]}")
+            .starts_with("HTTP/1.1 200 OK"));
+  CHECK(req("/series/s-sw/watch.css", "", "\r\n\r\n")
+            .starts_with("HTTP/1.1 200 OK"));
+
+  // /live, /live/, and /live/<cp> redirect directly to the console watch page.
+  for (const std::string path : {"/live", "/live/", "/live/02.31"}) {
+    const std::string live_resp =
+        req(path, "Mac-mini.local:47901", "\r\n\r\n");
+    CHECK(live_resp.starts_with("HTTP/1.1 302 Found"));
+    CHECK(live_resp.find("Location: http://Mac-mini.local:" + port_str +
+                         "/\r\n") != std::string::npos);
+  }
+  const std::string live_q = req("/live?token=t-sw", "", "\r\n\r\n");
+  CHECK(live_q.starts_with("HTTP/1.1 302 Found"));
+  CHECK(live_q.find("Location: http://127.0.0.1:" + port_str +
+                    "/?token=t-sw\r\n") != std::string::npos);
+
+  // Once the run and series end, /runs/<name>/ and /series/<id>/ serve the
+  // static record pages as before, while /live follows the idle console page.
+  file.update(idle);
+  write_series(reg, "s-sw",
+               series_json("s-sw", own_pid(), "pass", "", now - 10));
+
+  const std::string ended_run = req("/runs/" + run_name + "/", "", "</html>");
+  CHECK(ended_run.starts_with("HTTP/1.1 200 OK"));
+  CHECK(ended_run.find("GamePilot Run") != std::string::npos);
+  const std::string ended_run_bare = req("/runs/" + run_name, "", "\r\n\r\n");
+  CHECK(ended_run_bare.starts_with("HTTP/1.1 302 Found"));
+  CHECK(ended_run_bare.find("Location: /runs/" + run_name + "/\r\n") !=
+        std::string::npos);
+
+  const std::string ended_ser = req("/series/s-sw/", "", "</html>");
+  CHECK(ended_ser.starts_with("HTTP/1.1 200 OK"));
+  const std::string ended_ser_bare = req("/series/s-sw", "", "\r\n\r\n");
+  CHECK(ended_ser_bare.starts_with("HTTP/1.1 302 Found"));
+  CHECK(ended_ser_bare.find("Location: /series/s-sw/\r\n") !=
+        std::string::npos);
+
+  const std::string idle_live = req("/live", "", "\r\n\r\n");
+  CHECK(idle_live.starts_with("HTTP/1.1 302 Found"));
+  CHECK(idle_live.find("Location: http://127.0.0.1:" + port_str + "/\r\n") !=
+        std::string::npos);
+
+  fs::remove_all(runs);
+}
+
 }  // namespace
 
 int main() {
   init_sockets();
   check_entry_json();
   check_entry_file();
+  check_entry_file_update();
   check_stale_entries();
   check_hub();
   check_hub_pass_through();
@@ -520,6 +738,7 @@ int main() {
   check_series_record();
   check_hub_series_lists();
   check_hub_series_page();
+  check_hub_switch_redirects();
   fs::remove_all(kDir);
   return TEST_RESULT();
 }

@@ -46,16 +46,24 @@ let run_registered id flags =
     let* dir = Programs_command.plan_dir id in
     Checkpoint_families.main dir remaining
 
+let rec daemon_flag = function
+  | "--daemon" :: path :: _ -> Some path
+  | _ :: rest -> daemon_flag rest
+  | [] -> None
+
 let run_target (args : Run_args.t) =
-  let expanded f =
-    Result.bind (Console_config.expand_console_flag args.flags) f
-  in
-  match args.target with
-  | Program id -> expanded (run_registered id)
-  | Plan_folder dir -> expanded (Checkpoint_families.main dir)
-  | Plan plan -> Checkpoint_families.checkpoint plan args.flags
-  | Sequence file -> expanded (Sequence_command.run_file file)
-  | Resume_sequence id -> expanded (Sequence_command.resume id)
+  let keep_session = List.mem "--keep-session" args.flags in
+  let daemon = daemon_flag args.flags in
+  Live_run.Console_hold.with_attach_options ?daemon ~keep_session (fun () ->
+      let expanded f =
+        Result.bind (Console_config.expand_console_flag args.flags) f
+      in
+      match args.target with
+      | Program id -> expanded (run_registered id)
+      | Plan_folder dir -> expanded (Checkpoint_families.main dir)
+      | Plan plan -> Checkpoint_families.checkpoint plan args.flags
+      | Sequence file -> expanded (Sequence_command.run_file file)
+      | Resume_sequence id -> expanded (Sequence_command.resume id))
 
 (* gamepilot run: what [args] name, expanding [--console ID] if given into the
    console's backend flags. One plan (--plan) attaches to a running daemon, so

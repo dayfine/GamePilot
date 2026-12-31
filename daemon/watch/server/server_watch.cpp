@@ -71,16 +71,33 @@ void Server::start_watch() {
       options_.stream);
   watch_->set_info(to_line(pa::JsonValue(hello_result(backend_.info()))));
   info_shown_ = {backend_.info().width, backend_.info().height};
+  watch_started_ms_ = unix_now_ms();
   if (!options_.registry.empty()) {
     registry_entry_.emplace(
         options_.registry,
         RegistryEntry{own_pid(), watch_->port(), options_.watch->listen,
                       backend_.info().kind, options_.run_folder,
-                      options_.checkpoint, unix_now_ms(), options_.name,
+                      options_.checkpoint, watch_started_ms_, options_.name,
                       options_.source});
   }
   if (!options_.tail_log.empty()) {
     log_tail_.emplace(options_.tail_log);
+  }
+}
+
+void Server::update_registry(const std::string& run_folder,
+                             const std::string& checkpoint,
+                             std::int64_t started_ms) {
+  if (!registry_entry_ || !watch_) {
+    return;
+  }
+  try {
+    registry_entry_->update(
+        RegistryEntry{own_pid(), watch_->port(), options_.watch->listen,
+                      backend_.info().kind, run_folder, checkpoint, started_ms,
+                      options_.name, options_.source});
+  } catch (const std::runtime_error& error) {
+    std::fprintf(stderr, "daemon: %s\n", error.what());
   }
 }
 

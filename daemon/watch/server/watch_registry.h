@@ -58,8 +58,8 @@ std::vector<RegistryEntry> live_entries(
         process_alive_since);
 
 // This daemon's entry, written on construction (the folder is created when
-// missing) and removed on destruction. Throws std::runtime_error when it
-// cannot write it.
+// missing), updated in place as attached runs come and go, and removed on
+// destruction. Throws std::runtime_error when it cannot write it.
 class RegistryFile {
  public:
   RegistryFile(const std::string& dir, const RegistryEntry& entry);
@@ -67,9 +67,14 @@ class RegistryFile {
   RegistryFile(const RegistryFile&) = delete;
   RegistryFile& operator=(const RegistryFile&) = delete;
 
+  // Rewrites the entry atomically (partial file + rename). Throws
+  // std::runtime_error when it cannot write it.
+  void update(const RegistryEntry& entry);
+
   const std::string& path() const { return path_; }
 
  private:
+  std::string dir_;
   std::string path_;
 };
 

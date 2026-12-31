@@ -114,7 +114,22 @@ const RegistryEntry* newest(const std::vector<RegistryEntry>& entries,
 // Control Hub port that `GET /` redirects to.
 constexpr std::uint16_t kControlHubPort = 47902;
 
-std::string control_hub_url(const HttpRequest& request) {
+bool is_switch_session(const RegistryEntry& entry) {
+  return entry.backend == "switch" && entry.source.empty();
+}
+
+const RegistryEntry* find_live_entry(const std::vector<RegistryEntry>& entries,
+                                     std::string_view name) {
+  if (name.empty()) {
+    return nullptr;
+  }
+  const auto entry = std::find_if(
+      entries.begin(), entries.end(),
+      [&](const RegistryEntry& e) { return hub_run_name(e) == name; });
+  return entry != entries.end() ? &*entry : nullptr;
+}
+
+std::string request_host(const HttpRequest& request) {
   std::string host = header_value(request.headers, "Host");
   if (!host.empty() && host.front() == '[') {
     const std::size_t close = host.find(']');
@@ -127,10 +142,38 @@ std::string control_hub_url(const HttpRequest& request) {
       host.resize(colon);
     }
   }
-  if (host.empty()) {
-    host = "127.0.0.1";
+  return host.empty() ? std::string("127.0.0.1") : host;
+}
+
+std::string host_port_url(std::string_view host, std::uint16_t port) {
+  return "http://" + std::string(host) + ":" + std::to_string(port) + "/";
+}
+
+std::string port_url(const HttpRequest& request, std::uint16_t port) {
+  return host_port_url(request_host(request), port);
+}
+
+std::string control_hub_url(const HttpRequest& request) {
+  return port_url(request, kControlHubPort);
+}
+
+struct LiveTarget {
+  const RegistryEntry* run = nullptr;
+  const SeriesRecord* series = nullptr;
+};
+
+LiveTarget resolve_live_target(const std::vector<RegistryEntry>& entries,
+                               const std::vector<SeriesRecord>& series,
+                               std::string_view checkpoint) {
+  const RegistryEntry* run = newest(entries, checkpoint);
+  const SeriesRecord* in =
+      run != nullptr ? series_of_run(series, hub_run_name(*run)) : nullptr;
+  const SeriesRecord* latest = series.empty() ? nullptr : &series.back();
+  if (checkpoint.empty() && latest != nullptr &&
+      (run == nullptr || latest->started_ms > run->started_ms)) {
+    in = latest;
   }
-  return "http://" + host + ":" + std::to_string(kControlHubPort) + "/";
+  return LiveTarget{run, in};
 }
 
 std::string redirect(std::string_view location) {
@@ -144,6 +187,11 @@ std::string with_query(std::string path, std::string_view query) {
     path += query;
   }
   return path;
+}
+
+std::string switch_redirect(const HttpRequest& request,
+                            const RegistryEntry& live) {
+  return redirect(with_query(port_url(request, live.port), request.query));
 }
 
 std::vector<std::string> split(std::string_view line, char separator) {
@@ -190,19 +238,34 @@ std::string hub_runs_json(const std::vector<RegistryEntry>& entries,
 std::string hub_live_path(const std::vector<RegistryEntry>& entries,
                           const std::vector<SeriesRecord>& series,
                           std::string_view checkpoint) {
-  const RegistryEntry* run = newest(entries, checkpoint);
-  const SeriesRecord* in =
-      run != nullptr ? series_of_run(series, hub_run_name(*run)) : nullptr;
-  const SeriesRecord* latest = series.empty() ? nullptr : &series.back();
-  if (checkpoint.empty() && latest != nullptr &&
-      (run == nullptr || latest->started_ms > run->started_ms)) {
-    in = latest;
+  const LiveTarget target = resolve_live_target(entries, series, checkpoint);
+  if (target.series != nullptr) {
+    return std::string(kSeriesPrefix) + target.series->id + "/";
   }
-  if (in != nullptr) {
-    return std::string(kSeriesPrefix) + in->id + "/";
+  return target.run != nullptr
+             ? std::string(kRunsPrefix) + hub_run_name(*target.run) + "/"
+             : std::string();
+}
+
+std::string hub_live_location(const std::vector<RegistryEntry>& entries,
+                              const std::vector<SeriesRecord>& series,
+                              std::string_view checkpoint,
+                              std::string_view host) {
+  const LiveTarget target = resolve_live_target(entries, series, checkpoint);
+  if (target.series != nullptr) {
+    const RegistryEntry* live = find_live_entry(entries, target.series->run);
+    if (live != nullptr && is_switch_session(*live)) {
+      return host_port_url(host, live->port);
+    }
+    return std::string(kSeriesPrefix) + target.series->id + "/";
   }
-  return run != nullptr ? std::string(kRunsPrefix) + hub_run_name(*run) + "/"
-                        : std::string();
+  if (target.run != nullptr) {
+    if (is_switch_session(*target.run)) {
+      return host_port_url(host, target.run->port);
+    }
+    return std::string(kRunsPrefix) + hub_run_name(*target.run) + "/";
+  }
+  return std::string();
 }
 
 std::string hub_recent_json(std::string_view results_tsv, std::size_t limit) {
@@ -334,16 +397,22 @@ void WatchHub::respond_runs_prefix(Connection& connection,
   const std::string name(rest.substr(0, slash));
   std::string response;
   if (slash == std::string_view::npos) {
-    response =
-        redirect(with_query(std::string(request.path) + "/", request.query));
+    const auto entries = live_entries(options_.registry);
+    const RegistryEntry* live =
+        request.method == "GET" && valid_run_name(name)
+            ? find_live_entry(entries, name)
+            : nullptr;
+    if (live != nullptr && is_switch_session(*live)) {
+      response = switch_redirect(request, *live);
+    } else {
+      response =
+          redirect(with_query(std::string(request.path) + "/", request.query));
+    }
   } else if (!valid_run_name(name)) {
     response = http_response(404, "text/plain", "no such run\n");
   } else {
     const auto entries = live_entries(options_.registry);
-    const auto entry = std::find_if(
-        entries.begin(), entries.end(),
-        [&](const RegistryEntry& e) { return hub_run_name(e) == name; });
-    const RegistryEntry* live = entry != entries.end() ? &*entry : nullptr;
+    const RegistryEntry* live = find_live_entry(entries, name);
     if (respond_run(connection, request, name, rest.substr(slash), live)) {
       return;
     }
@@ -406,9 +475,9 @@ std::string WatchHub::respond_live_redirect(const HttpRequest& request) const {
   const std::string_view path = request.path;
   const std::string_view checkpoint =
       path.size() > kLive.size() ? path.substr(kLive.size() + 1) : "";
-  const std::string live =
-      hub_live_path(live_entries(options_.registry),
-                    live_series(options_.registry), checkpoint);
+  const std::string live = hub_live_location(
+      live_entries(options_.registry), live_series(options_.registry),
+      checkpoint, request_host(request));
   if (!live.empty()) {
     return redirect(with_query(live, request.query));
   }
@@ -429,47 +498,50 @@ void WatchHub::respond_series(Connection& connection,
   const std::size_t slash = rest.find('/');
   const std::string id(rest.substr(0, slash));
   const auto record = read_series_record(options_.registry, id);
-  std::string response;
+  const auto send_and_close = [&](const std::string& resp) {
+    connection.client.send_all(resp);
+    connection.client.close();
+  };
   if (!record) {
-    response = http_response(
+    send_and_close(http_response(
         404, "text/html; charset=utf-8",
-        notice_page("No checkpoint series " + id + " here.", false));
-  } else if (slash == std::string_view::npos) {
-    response = redirect(
-        with_query(std::string(kSeriesPrefix) + id + "/", request.query));
-  } else {
-    const std::string_view sub = rest.substr(slash);
-    const bool get = request.method == "GET";
-    const auto entries = live_entries(options_.registry);
-    const auto entry = std::find_if(
-        entries.begin(), entries.end(), [&](const RegistryEntry& e) {
-          return !record->run.empty() && hub_run_name(e) == record->run;
-        });
-    const RegistryEntry* live = entry != entries.end() ? &*entry : nullptr;
-    const auto asset = watch_asset(sub.substr(1));
-    if (get && sub == "/series.json") {
-      response =
-          http_response(200, "application/json", record->json, kAnyOrigin);
-    } else if (get && asset) {
-      // The page's scripts and styles, from the hub's build like the page.
-      response = http_response(200, asset->type, asset->bytes, kNoCache);
-    } else if (live != nullptr &&
-               (sub == "/" || sub == "/summary.json" || sub == "/events" ||
-                sub == "/stream" || sub == "/frame" || sub == "/stop")) {
-      if (!respond_run(connection, request, record->run, sub, live)) {
-        pass_through(connection, *live, request, sub);
-      }
-      return;
-    } else if (get && sub == "/") {
-      response =
-          http_response(200, "text/html; charset=utf-8", page_with_token(""));
-    } else {
-      response = http_response(503, "text/plain", "between runs\n",
-                               "Retry-After: 2\r\n");
-    }
+        notice_page("No checkpoint series " + id + " here.", false)));
+    return;
   }
-  connection.client.send_all(response);
-  connection.client.close();
+  const bool get = request.method == "GET";
+  const auto entries = live_entries(options_.registry);
+  const RegistryEntry* live = record->result == "running"
+                                  ? find_live_entry(entries, record->run)
+                                  : nullptr;
+  if (slash == std::string_view::npos) {
+    send_and_close(
+        get && live != nullptr && is_switch_session(*live)
+            ? switch_redirect(request, *live)
+            : redirect(with_query(std::string(kSeriesPrefix) + id + "/",
+                                  request.query)));
+    return;
+  }
+  const std::string_view sub = rest.substr(slash);
+  const auto asset = watch_asset(sub.substr(1));
+  if (get && sub == "/series.json") {
+    send_and_close(
+        http_response(200, "application/json", record->json, kAnyOrigin));
+  } else if (get && asset) {
+    // The page's scripts and styles, from the hub's build like the page.
+    send_and_close(http_response(200, asset->type, asset->bytes, kNoCache));
+  } else if (live != nullptr &&
+             (sub == "/" || sub == "/summary.json" || sub == "/events" ||
+              sub == "/stream" || sub == "/frame" || sub == "/stop")) {
+    if (!respond_run(connection, request, record->run, sub, live)) {
+      pass_through(connection, *live, request, sub);
+    }
+  } else if (get && sub == "/") {
+    send_and_close(
+        http_response(200, "text/html; charset=utf-8", page_with_token("")));
+  } else {
+    send_and_close(http_response(503, "text/plain", "between runs\n",
+                                 "Retry-After: 2\r\n"));
+  }
 }
 
 std::string WatchHub::results_text() const {
@@ -500,6 +572,9 @@ bool WatchHub::respond_run(Connection& connection, const HttpRequest& request,
   if (get && asset) {
     // The page's scripts and styles, from the hub's build like the page.
     response = http_response(200, asset->type, asset->bytes, kNoCache);
+  } else if (get && rest == "/" && live != nullptr &&
+             is_switch_session(*live)) {
+    response = switch_redirect(request, *live);
   } else if (get && rest == "/" && live != nullptr && connection.local) {
     // The run's own page is fetched for its token only: what is sent is this
     // build's page (pump).

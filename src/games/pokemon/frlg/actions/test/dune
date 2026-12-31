@@ -1150,6 +1150,20 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_story_pc)
+ (modules test_story_pc)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.room_policy
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
  (name test_checkpoint_walks)
  (modules test_checkpoint_walks)
  (deps

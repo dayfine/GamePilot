@@ -3,26 +3,15 @@ module R = Console_claim.Claim_record
 
 let ( let* ) = Result.bind
 
-type session_steps = {
+type session_steps = Stale_session.session_steps = {
   start_session : console:string -> (string, string) result;
   wait_for_daemon : root:string -> string -> Session_start.started;
+  stop_session : root:string -> string -> owner:string -> (unit, string) result;
+  daemon_mtime : unit -> float option;
+  lease_holder : port:int -> string option;
 }
 
-let session_start_timeout_s = 15.
-
-let default_session_steps =
-  {
-    start_session =
-      (fun ~console ->
-        Result.map snd
-          (Session_start.detached ~exe:Sys.executable_name
-             ~runs_dir:(Run_record.default_runs_dir ())
-             ~console []));
-    wait_for_daemon =
-      (fun ~root key ->
-        Session_start.wait_for_daemon ~root key
-          ~timeout_s:session_start_timeout_s);
-  }
+let default_session_steps = Stale_session.session_steps_for ()
 
 (* What a backend drives: a configured Switch capture (attaches to its watch
    session on Run), another console (takes its own claim), or a dry run. *)
@@ -139,10 +128,6 @@ let end_toggle ?session_port ~root k = function
   | R.Session -> ()
   | R.Run -> if clear_toggle ~root k then restore_keepawake_opt session_port
 
-let claim_busy_message key (h : R.holder) =
-  Printf.sprintf "console %s is held by %s %s (by %s, PID %d)" key
-    (R.kind_name h.kind) h.id h.owner h.pid
-
 let slot_busy_message key (info : Run_slot.info) =
   match info.kind with
   | Run_slot.Run ->
@@ -152,31 +137,6 @@ let slot_busy_message key (info : Run_slot.info) =
       Printf.sprintf "console %s is driven by %s (%s, PID %d)" key info.owner
         info.id info.pid
 
-let wait_session ~root ~steps k ~log_hint =
-  match steps.wait_for_daemon ~root k with
-  | Session_start.Up { daemon = Some d; _ } -> Ok d
-  | Session_start.Up { daemon = None; _ } | Session_start.Timed_out ->
-      let detail =
-        match log_hint with
-        | Some log -> Printf.sprintf "; its output: %s" log
-        | None -> ""
-      in
-      Error
-        (Printf.sprintf "console %s: no session daemon within %.0f s%s" k
-           session_start_timeout_s detail)
-  | Session_start.Taken h -> Error (claim_busy_message k h)
-
-let ensure_session_daemon ~root ~steps k =
-  match Claim.read ~root k with
-  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ }; _ } -> Ok d
-  | Claim.Held { holder = { kind = R.Session; daemon = None; _ }; _ } ->
-      wait_session ~root ~steps k ~log_hint:None
-  | Claim.Free ->
-      let* log = steps.start_session ~console:k in
-      wait_session ~root ~steps k ~log_hint:(Some log)
-  | Claim.Held { holder; _ } -> Error (claim_busy_message k holder)
-  | Claim.Held_unread e -> Error e
-
 let acquire_slot ?run_folder ~root k ~id ~owner =
   match
     Run_slot.acquire ?run_folder ~root k ~kind:Run_slot.Run ~id ~owner ()
@@ -185,14 +145,18 @@ let acquire_slot ?run_folder ~root k ~id ~owner =
   | Error (Run_slot.Busy info) -> Error (slot_busy_message k info)
   | Error (Run_slot.Io e) -> Error e
 
-let attach_on_console ?run_folder ~root ~steps k backend ~id ~busy body =
+let attach_on_console ?run_folder ~root ~steps ~keep_session k backend ~id ~busy
+    body =
   let owner = Console_claim.Owner.current () in
   let override = Console_claim.Console_access.override_requested () in
   let ready =
     let* () = Console_claim.Console_access.admit ~root k ~owner ~override in
-    let* daemon = ensure_session_daemon ~root ~steps k in
     let* slot = acquire_slot ?run_folder ~root k ~id ~owner in
-    Ok (slot, daemon)
+    match Stale_session.ensure_daemon ~root ~steps ~keep_session ~owner k with
+    | Ok daemon -> Ok (slot, daemon)
+    | Error e ->
+        Run_slot.release slot;
+        Error e
   in
   match ready with
   | Error e -> busy e
@@ -256,24 +220,48 @@ let resolve_existing ~held backend =
       | Some (Inherited_target t) -> Some t
       | None -> None)
 
-let acquire_and_run ?root ?consoles ~attach ?session_steps ?run_folder ?args
-    backend ~kind ~id ~busy body =
+type attach_options = { daemon : string option; keep_session : bool }
+
+let scoped_attach : attach_options ref =
+  ref { daemon = None; keep_session = false }
+
+let with_attach_options ?daemon ?keep_session f =
+  let prev = !scoped_attach in
+  let next =
+    {
+      daemon = (if Option.is_some daemon then daemon else prev.daemon);
+      keep_session = Option.value keep_session ~default:prev.keep_session;
+    }
+  in
+  scoped_attach := next;
+  Fun.protect ~finally:(fun () -> scoped_attach := prev) f
+
+let acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session ?session_steps
+    ?run_folder ?args backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
-  let steps = Option.value session_steps ~default:default_session_steps in
+  let scoped = !scoped_attach in
+  let daemon = if Option.is_some daemon then daemon else scoped.daemon in
+  let keep_session = Option.value keep_session ~default:scoped.keep_session in
+  let steps =
+    Option.value session_steps
+      ~default:(Stale_session.session_steps_for ?daemon ())
+  in
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
   in
   match (place consoles backend, kind) with
   | Dry_run frames, _ -> Ok (body (Daemon_process.dry_run frames))
   | Configured_switch k, R.Run when attach ->
-      Ok (attach_on_console ?run_folder ~root ~steps k backend ~id ~busy body)
+      Ok
+        (attach_on_console ?run_folder ~root ~steps ~keep_session k backend ~id
+           ~busy body)
   | (Configured_switch k | Claimed_console k), _ ->
       Ok (claim_on_console ?args ~root k backend ~kind ~id ~busy body)
 
-let with_target ?held ?root ?consoles ?(attach = true) ?session_steps
-    ?run_folder ?args backend ~kind ~id ~busy body =
+let with_target ?held ?root ?consoles ?(attach = true) ?daemon ?keep_session
+    ?session_steps ?run_folder ?args backend ~kind ~id ~busy body =
   match resolve_existing ~held backend with
   | Some target -> Ok (with_existing_target target body)
   | None ->
-      acquire_and_run ?root ?consoles ~attach ?session_steps ?run_folder ?args
-        backend ~kind ~id ~busy body
+      acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session
+        ?session_steps ?run_folder ?args backend ~kind ~id ~busy body

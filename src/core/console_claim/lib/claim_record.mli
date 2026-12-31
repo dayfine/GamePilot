@@ -14,6 +14,8 @@ type daemon = {
   watch_port : int option;  (** its watch page's, on this machine *)
   watch_token : string option;  (** Stop's token, so any Stop can release *)
   log_dir : string;  (** the folder with the daemon's output and wire log *)
+  daemon_mtime : float option;
+      (** the daemon binary's mtime when started; [None] in older claims *)
 }
 (** The daemon a holder runs now: where to reach it and stop it. *)
 
