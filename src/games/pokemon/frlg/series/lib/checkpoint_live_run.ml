@@ -126,6 +126,9 @@ let console_run setup ~picture cp ~already_at_start log =
   let steps = Console_runs.before_run ~already_at_start in
   let last_end = if Option.is_some cp.at then None else last_end setup log in
   let start = cp.plan.checkpoint.start in
+  let with_ropes proven =
+    Escape_rope_need.check ~log cp.ropes |> Result.map (fun () -> proven)
+  in
   match
     Console_session.before
       ~new_game:(Console_session.starts_new_game cp.plan)
@@ -136,6 +139,7 @@ let console_run setup ~picture cp ~already_at_start log =
         (Frlg_checkpoints.Start_check.start_file ~states:setup.states
            cp.plan.checkpoint.start)
       ~steps party
+    |> Fun.flip Result.bind with_ropes
   with
   | Error reason ->
       log ("[Console] " ^ reason);

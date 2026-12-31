@@ -281,3 +281,13 @@
   gamepilot.frlg_places
   gamepilot.frlg_checkpoints
   gamepilot.frlg_series))
+
+(test
+ (name test_escape_rope_need)
+ (modules test_escape_rope_need)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.frlg_series))
