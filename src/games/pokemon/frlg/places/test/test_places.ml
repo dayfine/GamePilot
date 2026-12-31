@@ -232,7 +232,7 @@ let () =
            (one_place
               {|{"map": "M", "object": {"sign": "s"}, "stand": [1, 2], "facing": "south"}|}))
         "t.json: places.a.object.names none of npc, item, hidden_item, warp, \
-         not_in_maps first.";
+         not_in_maps.";
       case "a stand tile that is not [x, y]"
         (parse
            (one_place

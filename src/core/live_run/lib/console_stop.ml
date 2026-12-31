@@ -101,6 +101,28 @@ let release_claim_buttons ~root key ~log =
   | Claim.Held { holder; _ } -> release_buttons ~log holder
   | Claim.Free | Claim.Held_unread _ -> ()
 
+let hand_not_released timing key (s : Run_slot.info) =
+  Printf.sprintf
+    "console %s is driven by %s (PID %d): did not release within %.0f s" key
+    s.owner s.pid timing.grace_s
+
+(* A Hand slot's PID is the hub serving every console, so stop waits for it to
+   release on slot.stop and never kills its process. *)
+let finish_hand_slot timing ~root key (s : Run_slot.info) =
+  if within timing timing.grace_s (slot_gone ~root key s) then Ok Exited
+  else Error (hand_not_released timing key s)
+
+let finish_run_slot timing ~root key ~owner ~force:now ~log (s : Run_slot.info)
+    =
+  if (not now) && within timing timing.grace_s (slot_gone ~root key s) then
+    Ok Exited
+  else Ok (force_slot timing ~root key ~owner ~log s)
+
+let finish_slot timing ~root key ~owner ~force ~log (s : Run_slot.info) =
+  match s.kind with
+  | Run_slot.Hand -> finish_hand_slot timing ~root key s
+  | Run_slot.Run -> finish_run_slot timing ~root key ~owner ~force ~log s
+
 let end_slot timing ~root key ~owner ~force:now ~log (s : Run_slot.info) =
   log
     (Printf.sprintf "[Stop] %s %s on console %s"
@@ -108,16 +130,14 @@ let end_slot timing ~root key ~owner ~force:now ~log (s : Run_slot.info) =
        s.id key);
   ignore (Claim.record ~root key (R.Stop_asked { id = s.id; owner }));
   release_claim_buttons ~root key ~log;
-  if (not now) && within timing timing.grace_s (slot_gone ~root key s) then
-    Exited
-  else force_slot timing ~root key ~owner ~log s
+  finish_slot timing ~root key ~owner ~force:now ~log s
 
 let stop ?(timing = timing) ~root key ~owner ~force ~log =
   match Run_slot.read ~root key with
   | Some _ ->
-      Result.map
-        (end_slot timing ~root key ~owner ~force ~log)
+      Result.bind
         (Run_slot.request_stop ~root key ~owner)
+        (end_slot timing ~root key ~owner ~force ~log)
   | None ->
       Result.map
         (end_holder timing ~root key ~owner ~force ~log)
