@@ -25,7 +25,7 @@ let rec camera ?(battles = 0) wish : Source.camera =
     probes = [];
     on = (fun event -> camera ~battles:(fled battles event) wish);
     wish =
-      (fun _ ~on_level_ground:_ ~t_ms ~start_ms ->
+      (fun _ ~on_level_ground:_ ~downhill:_ ~t_ms ~start_ms ->
         let asked = { t_ms; battles; in_battle = false } in
         (wish asked ~start_ms, camera ~battles wish));
   }

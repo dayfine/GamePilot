@@ -184,7 +184,9 @@ let test_its_ground_and_camera_are_those_given _ =
   let rec camera =
     {
       Source.camera_left_alone with
-      wish = (fun _ ~on_level_ground:_ ~t_ms:_ ~start_ms:_ -> (tilt, camera));
+      wish =
+        (fun _ ~on_level_ground:_ ~downhill:_ ~t_ms:_ ~start_ms:_ ->
+          (tilt, camera));
     }
   in
   let hazards : Route.hazard list =

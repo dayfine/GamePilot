@@ -22,6 +22,7 @@ type walk = {
   mutable level : Leveller.t;
   estimate : Estimate.t ref;
   on_level_ground : t_ms:float -> bool;
+  downhill : bool;
 }
 
 let estimate moves =
@@ -45,17 +46,18 @@ let swap_ms = float_of_int Sv_motion.Loop_delays.on_console.swap_ms
 let wish t t_ms =
   let on_level_ground = t.on_level_ground in
   let wish, level =
-    Leveller.wish t.level !(t.estimate) ~on_level_ground ~t_ms
-      ~start_ms:(t_ms +. swap_ms)
+    Leveller.wish t.level !(t.estimate) ~on_level_ground ~downhill:t.downhill
+      ~t_ms ~start_ms:(t_ms +. swap_ms)
   in
   t.level <- level;
   wish
 
 (* It has set off for 200 s. *)
 let on_the_way ?(when_lost = Sv_motion.Camera_level.Level)
-    ?(on_level_ground = fun ~t_ms:_ -> false) ?(opening = [ move 200_000 ]) () =
+    ?(on_level_ground = fun ~t_ms:_ -> false) ?(downhill = false)
+    ?(opening = [ move 200_000 ]) () =
   let level = Leveller.make ~picture:Far_view_picture.picture ~when_lost in
-  { level; estimate = ref (estimate opening); on_level_ground }
+  { level; estimate = ref (estimate opening); on_level_ground; downhill }
 
 type push = { start_ms : float; up : float; hold_ms : int }
 
@@ -295,7 +297,7 @@ let test_as_a_camera _ =
     camera.wish
       (estimate [ move 200_000 ])
       ~on_level_ground:(fun ~t_ms:_ -> true)
-      ~t_ms ~start_ms:(t_ms +. swap_ms)
+      ~downhill:false ~t_ms ~start_ms:(t_ms +. swap_ms)
   in
   let first, camera = asked (grass_at 1_000. camera) 1_100. in
   assert_that first asks_to_look_up;
@@ -310,6 +312,49 @@ let test_a_battle_levels_it _ =
   assert_that (wish t 8_900.) as_it_is;
   shown t (grass ~row:mid 9_500.);
   assert_that (wish t 9_600.) as_it_is
+
+(* {1 Down a slope} *)
+
+let fled_at t t_ms =
+  t.estimate := Estimate.battle_over !(t.estimate) ~t_ms;
+  t.level <- Leveller.on t.level (Fled t_ms)
+
+(* What it wishes every 100 ms, for so long after a flee, each tilt sent. *)
+let tilts_after_a_flee ~downhill ~for_ms =
+  let t = on_the_way ~downhill ~opening:[ move 1_000 ] () in
+  fled_at t 9_000.;
+  let ask i =
+    let t_ms = 9_000. +. float_of_int (i * 100) in
+    let from_ms = t_ms +. swap_ms in
+    match wish t t_ms with
+    | As_it_is -> None
+    | Tilt { by; _ } as wished ->
+        let moves =
+          Sticks.tilted Sv_motion.Motion.on_foot wished [ move 4_000 ]
+        in
+        t.estimate :=
+          Estimate.sent !(t.estimate) { asked_ms = t_ms; from_ms; moves };
+        Some (from_ms, by)
+  in
+  let tilts = List.init (for_ms / 100) ask |> List.filter_map Fun.id in
+  (tilts, Estimate.tilt !(t.estimate) ~t_ms:(9_000. +. float_of_int for_ms))
+
+let test_down_again_after_a_battle_on_a_slope _ =
+  let tilts, looks_down = tilts_after_a_flee ~downhill:true ~for_ms:8_000 in
+  List.iter (fun (_, by) -> assert_that by (gt (module Float_ord) 0.)) tilts;
+  assert_that (List.length tilts) (le (module Int_ord) 4);
+  assert_that looks_down (gt (module Float_ord) 29.);
+  assert_that looks_down (le (module Float_ord) Estimate.lowered_tilt)
+
+let test_left_level_after_a_battle_elsewhere _ =
+  let tilts, _ = tilts_after_a_flee ~downhill:false ~for_ms:8_000 in
+  assert_that tilts is_empty
+
+(* The horizon at the picture's top has a level walk look up. *)
+let test_never_up_on_a_slope _ =
+  let t = on_the_way ~downhill:true ~on_level_ground:(fun ~t_ms:_ -> true) () in
+  shown t (grass ~tilt:36. 1_000.);
+  assert_that (wish t 1_100.) as_it_is
 
 let test_an_old_picture_tells_nothing _ =
   let asked t_ms =
@@ -355,5 +400,10 @@ let () =
            >:: test_no_grass_in_the_newest_picture;
            "as a camera" >:: test_as_a_camera;
            "a battle levels it" >:: test_a_battle_levels_it;
+           "down again after a battle on a slope"
+           >:: test_down_again_after_a_battle_on_a_slope;
+           "left level after a battle elsewhere"
+           >:: test_left_level_after_a_battle_elsewhere;
+           "never up on a slope" >:: test_never_up_on_a_slope;
            "an old picture" >:: test_an_old_picture_tells_nothing;
          ])

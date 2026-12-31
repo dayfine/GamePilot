@@ -32,6 +32,7 @@ type camera = {
   wish :
     Estimate.t ->
     on_level_ground:(t_ms:float -> bool) ->
+    downhill:bool ->
     t_ms:float ->
     start_ms:float ->
     Sv_ways.Path_sticks.camera_wish * camera;
@@ -59,7 +60,9 @@ let hears t estimate event =
 
 let camera_wish t estimate ~t_ms ~start_ms =
   let on_level_ground = t.on_level_ground estimate in
-  let wish, camera = t.camera.wish estimate ~on_level_ground ~t_ms ~start_ms in
+  let wish, camera =
+    t.camera.wish estimate ~on_level_ground ~downhill:t.downhill ~t_ms ~start_ms
+  in
   (wish, { t with camera })
 
 let rec camera_left_alone =
@@ -67,6 +70,6 @@ let rec camera_left_alone =
     probes = [];
     on = (fun _ -> camera_left_alone);
     wish =
-      (fun _ ~on_level_ground:_ ~t_ms:_ ~start_ms:_ ->
+      (fun _ ~on_level_ground:_ ~downhill:_ ~t_ms:_ ~start_ms:_ ->
         (Sv_ways.Path_sticks.As_it_is, camera_left_alone));
   }
