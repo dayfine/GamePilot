@@ -3,16 +3,16 @@
     GamePilot's own. *)
 
 type t
-(** The running since a leg last ended or its landmark was last known, and the
-    way out while the player is on it. *)
+(** The running since a leg last ended or a way out was over, and the way out
+    while the player is on it. *)
 
 val start : t
 (** Before the first picture, and again whenever a leg ends. *)
 
 val look : t -> Way_shown.t -> wanted:float -> known:bool -> t
-(** After this picture, with the player wanted on this heading. It is lost once
-    it has gained next to no distance ({!Way_shown.t}) in all that running. What
-    the leg looks for being [known] ends the look round, but not the way back.
+(** After this picture, with the player wanted on this heading: lost once it has
+    gained next to no distance in all that running. What the leg looks for being
+    [known] ends the look round, not the way back: a rock may stand before it.
     Neither runs on toward where the ground was just seen to end close by. *)
 
 val heading : t -> float option
