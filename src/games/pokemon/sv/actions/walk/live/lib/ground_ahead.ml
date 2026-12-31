@@ -131,5 +131,5 @@ let look t estimate (m : Effects.measurements) =
       read t estimate m shifts
   | _ -> t
 
-let hidden t = { t with shown_since = None }
+let hidden t = { t with shown_since = None; near = None }
 let near t = t.near

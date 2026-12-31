@@ -91,17 +91,18 @@ let test_nothing_kept_past_an_unread_picture _ =
   let unread = look (run_to 1.5) (wall_at ~miss:3. 1.3 1800.) in
   assert_that (Ahead.near unread) (is_some_and (field ways_seen (equal_to 0)))
 
-(* In a battle the picture moves too. The first two readings after it began in
-   it. *)
+(* In a battle the picture moves too, and after it the player may face another
+   way: the ground before it is forgotten. The first two readings after it began
+   in it. *)
 let test_a_battle's_pictures_tell_nothing _ =
   let taken t = Option.map (fun (n : Shown.near) -> n.at_ms) (Ahead.near t) in
   let is_of ms = is_some_and (float_equal ms) in
   let battle = Ahead.hidden (run_to 1.5) in
-  assert_that (taken battle) (is_of 1600.);
+  assert_that (taken battle) is_none;
   let first = look battle (wall_at 1.5 9_000.) in
-  assert_that (taken first) (is_of 1600.);
+  assert_that (taken first) is_none;
   let second = look first (wall_at 1.5 (9_000. +. dt_ms -. 1.)) in
-  assert_that (taken second) (is_of 1600.);
+  assert_that (taken second) is_none;
   let third = look second (wall_at 1.5 (9_000. +. dt_ms)) in
   assert_that (taken third) (is_of (9_000. +. dt_ms))
 

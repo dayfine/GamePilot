@@ -21,7 +21,9 @@ val look : t -> Sv_place.Walk_estimate.t -> Effects.measurements -> t
     pictures no older than the first since the start or since {!hidden}. *)
 
 val hidden : t -> t
-(** After a picture that shows no overworld, as in a battle. *)
+(** After a picture that shows no overworld, as in a battle: the ground seen
+    before it is forgotten. *)
 
 val near : t -> Sv_ways.Way_shown.near option
-(** The ground of the newest movement read. *)
+(** The ground of the newest movement read since the start or since {!hidden}.
+*)

@@ -250,7 +250,7 @@ let test_the_ground_close_ahead _ =
   assert_that (near_at [ run 4_000.; run 4_200. ]) (is_of 4_200.);
   assert_that
     (near_at [ run 4_000.; run 4_200.; battle 4_400.; run 4_500. ])
-    (is_of 4_200.);
+    is_none;
   assert_that
     (near_at [ run 4_000.; battle 4_400.; run 4_500.; run 4_700. ])
     (is_of 4_700.)
