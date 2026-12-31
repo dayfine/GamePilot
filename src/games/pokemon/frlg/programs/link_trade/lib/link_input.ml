@@ -47,6 +47,16 @@ let walk c btn = press c ~gap:c.walk_gap_ms btn
 let menu c btn = press c ~gap:c.menu_gap_ms btn
 let text c btn = press c ~gap:c.text_gap_ms btn
 
+(* Below the daemon's 60 s input lease TTL so long waits keep the lease alive
+   even while frames stream normally. *)
+let lease_renew_ms = 20_000.
+
+let maybe_renew_lease last_lease =
+  let now = Effects.now () in
+  if now -. !last_lease >= lease_renew_ms then (
+    Effects.renew_lease ();
+    last_lease := now)
+
 (* The next frame after [seen] (each poll keeps its own: the two consoles
    poll at once). *)
 let next_frame c seen =
@@ -65,18 +75,24 @@ let next_frame c seen =
 type 'a step = Done of 'a | Continue | Fail of string
 
 let poll c ~timeout_ms ~label step =
-  let deadline = Effects.now () +. float_of_int timeout_ms in
+  let start = Effects.now () in
+  let deadline = start +. float_of_int timeout_ms in
+  let last_lease = ref start in
   let seen = ref (-1) in
   let rec loop () =
     if Effects.now () > deadline then Error (label ^ ": timed out")
-    else
+    else (
+      maybe_renew_lease last_lease;
       match next_frame c seen with
-      | None -> loop ()
+      | None ->
+          last_lease := Effects.now ();
+          loop ()
       | Some m -> (
+          maybe_renew_lease last_lease;
           match step m with
           | Done v -> Ok v
           | Fail e -> Error (label ^ ": " ^ e)
-          | Continue -> loop ())
+          | Continue -> loop ()))
   in
   loop ()
 
