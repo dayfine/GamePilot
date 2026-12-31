@@ -105,6 +105,7 @@ let holder ?(daemon_port = Some 5000) kind id : R.holder =
             watch_port = Some 47911;
             watch_token = None;
             log_dir = "/tmp";
+            daemon_mtime = None;
           })
         daemon_port;
     args = [];
