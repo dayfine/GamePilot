@@ -277,7 +277,7 @@ let with_other_process ~mode body =
   Unix.mkdir root 0o755;
   let child_in, to_child = Unix.pipe ~cloexec:true () in
   let from_child, child_out = Unix.pipe ~cloexec:true () in
-  let pid =
+  let proc =
     Unix.create_process holder_exe
       [| holder_exe; root; "console-a"; "run"; "other-run"; "other"; mode |]
       child_in child_out Unix.stderr
@@ -288,11 +288,17 @@ let with_other_process ~mode body =
   let started = String.trim (input_line ic) in
   let finish () =
     Unix.close to_child;
-    ignore (Unix.waitpid [] pid);
+    ignore (Unix.waitpid [] proc);
     close_in ic
   in
-  assert_that started (str_eq "held");
-  Fun.protect ~finally:finish (fun () -> body root pid);
+  Fun.protect ~finally:finish (fun () ->
+      let child_pid =
+        match String.split_on_char ' ' started with
+        | [ "held"; raw ] -> int_of_string_opt raw
+        | _ -> None
+      in
+      assert_that child_pid (is_some_and __);
+      body root (Option.get child_pid));
   root
 
 let test_other_process_contention _ =
