@@ -31,19 +31,12 @@ let case name input expectation = { Table_test.name; input; expectation }
 (* {1 The start check} *)
 
 let frame ?(changed = 0) () =
-  match
-    F.of_json
-      (`Assoc
-         [
-           ( "tiles",
-             `List
-               (List.init 150 (fun i ->
-                    let v = if i < changed then 200. else 100. in
-                    `List [ `Float v; `Float v; `Float v ])) );
-         ])
-  with
-  | Ok f -> f
-  | Error e -> failwith e
+  let tiles =
+    Array.init (F.columns * F.rows) (fun i ->
+        let v = if i < changed then 200. else 100. in
+        { Wire.r = v; g = v; b = v })
+  in
+  match F.of_tiles tiles with Ok f -> f | Error e -> failwith e
 
 let party l = Some (Pokemon_engine.Postconditions.Party_in_order l)
 let read l = Some (List.map Option.some l)
