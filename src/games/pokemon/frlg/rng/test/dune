@@ -42,7 +42,7 @@
   ../../assets/rng_seeds_mgba_sevii_save.json
   ../../assets/encounter_slots_firered.json
   ../../assets/base_stats.json)
- (libraries yojson gamepilot.table_test gamepilot.frlg_rng))
+ (libraries ounit2 matchers yojson gamepilot.table_test gamepilot.frlg_rng))
 
 (test
  (name test_rng_miss_history)

@@ -412,6 +412,118 @@ let test_nidoran_iconless_wild () =
   check_eq ~show:string_of_int "nidoran-f rejects Male icon" 0
     (List.length (search_f Male))
 
+let expand_from_non_positive_radius =
+  let open OUnit2 in
+  let open Matchers in
+  let int = equal_to ~printer:string_of_int in
+  let bool = equal_to ~printer:string_of_bool in
+  let delays = [| 30000; 30017; 30033; 30050; 30067 |] in
+  let seeds = [| 0x1166; 0x1167; 0x1168; 0x1169; 0x116A |] in
+  let target_seed_index = 2 and target_advance = 1297 in
+  let actual_advance = target_advance + 40 in
+  let scyther_obs () =
+    let db =
+      Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
+    in
+    let scyther = Option.get (Base_stats.find db "scyther") in
+    let gen =
+      Pokemon_generation.pokemon_of_state
+        (Rng_state.of_seed ~seed:seeds.(3) ~advance:actual_advance Method1)
+    in
+    let stats =
+      Base_stats.compute_stats ~base:scyther.base ~nature:gen.nature
+        ~ivs:gen.ivs ~level:25
+    in
+    ( scyther,
+      ({
+         nature = Some gen.nature;
+         gender = Unknown;
+         level = 25;
+         stats = Some stats;
+       }
+        : Rng_miss_search.observation) )
+  in
+  "expand_from_non_positive_radius"
+  >::: [
+         ( "search_method1 expands from advances_radius = 0 without looping"
+         >:: fun _ ->
+           let scyther, obs = scyther_obs () in
+           let hits =
+             Rng_miss_search.search_method1 ~base_stats:scyther ~delays ~seeds
+               ~target_seed_index ~target_advance ~advances_radius:0 obs
+           in
+           assert_that
+             (List.exists
+                (fun (h : Rng_miss_search.hit) ->
+                  h.seed = seeds.(3) && h.advance = actual_advance)
+                hits)
+             (bool true) );
+         ( "search_method1 expands from negative advances_radius without looping"
+         >:: fun _ ->
+           let scyther, obs = scyther_obs () in
+           let hits =
+             Rng_miss_search.search_method1 ~base_stats:scyther ~delays ~seeds
+               ~target_seed_index ~target_advance ~advances_radius:(-5) obs
+           in
+           assert_that
+             (List.exists
+                (fun (h : Rng_miss_search.hit) ->
+                  h.seed = seeds.(3) && h.advance = actual_advance)
+                hits)
+             (bool true) );
+         ( "search_wild with zero radius and zero cap checks exact advance and \
+            terminates"
+         >:: fun _ ->
+           let db =
+             Result.get_ok
+               (Base_stats.load ~path:"../../assets/base_stats.json" ())
+           in
+           let enc_db =
+             Result.get_ok
+               (Encounters_database.of_json
+                  (Yojson.Safe.from_file
+                     "../../assets/encounter_slots_firered.json"))
+           in
+           let route3 =
+             Option.get
+               (Encounters_database.slots enc_db ~kind:"grass"
+                  ~location:"route_3")
+           in
+           let enc =
+             Wild_encounter.pokemon_of_state
+               (Rng_state.of_seed ~seed:seeds.(2) ~advance:target_advance
+                  Method1)
+               route3 ~super_rod:false
+           in
+           let base_stats = Option.get (Base_stats.find db enc.species) in
+           let obs : Rng_miss_search.observation =
+             {
+               nature = Some enc.pokemon.nature;
+               gender = Unknown;
+               level = enc.level;
+               stats =
+                 Some
+                   (Base_stats.compute_stats ~base:base_stats.base
+                      ~nature:enc.pokemon.nature ~ivs:enc.pokemon.ivs
+                      ~level:enc.level);
+             }
+           in
+           let exact =
+             Rng_miss_search.search_wild ~slots:route3 ~super_rod:false
+               ~species:enc.species ~base_stats ~delays ~seeds
+               ~target_seed_index ~target_advance ~seed_radius:0
+               ~advances_radius:0 ~max_advances_radius:0 obs
+           in
+           assert_that (List.length exact) (int 1);
+           let missed =
+             Rng_miss_search.search_wild ~slots:route3 ~super_rod:false
+               ~species:enc.species ~base_stats ~delays ~seeds
+               ~target_seed_index ~target_advance:(target_advance + 1)
+               ~seed_radius:0 ~advances_radius:0 ~max_advances_radius:0 obs
+           in
+           assert_that (List.length missed) (int 0) );
+       ]
+
 let () =
   test_gender_matches ();
   test_miss_search ();
@@ -419,4 +531,5 @@ let () =
   test_search_wild ();
   test_nidoran_iconless_wild ();
   test_search_roaming ();
+  OUnit2.run_test_tt_main expand_from_non_positive_radius;
   print_endline "rng_miss_search: all passed"
