@@ -30,5 +30,8 @@ let step_if_horizon ground ~edge_below ~tilt ~tilted =
     up_to_level ~looks_down:(tilt +. tilted) (step ~edge_below ~tilted)
   else 0.
 
+let step_up_to_level ~tilt =
+  Float.min 0. (Bounded_step.toward tilt_step (-.tilt))
+
 let step_down_to lowest ~tilt =
   Float.max 0. (Bounded_step.toward tilt_step (lowest -. tilt))
