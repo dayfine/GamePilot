@@ -35,9 +35,13 @@ val species_at : Checkpoint_state.t -> int -> string option
 (** The species in a party slot (1-based), as reckoned. *)
 
 val use_bag_item :
-  log:(string -> unit) -> needs_party:bool -> string list -> string option
+  log:(string -> unit) ->
+  needs_party:bool ->
+  string list ->
+  (string option, Pokemon_engine.Failure.cause) result
 (** Opens the battle Items pocket, uses the first available slug in [slugs] (on
-    slot 0 when [needs_party] is true), and waits for the battle to return. *)
+    slot 0 when [needs_party] is true), and waits for the battle to return;
+    [Error] if the bag failed to close. *)
 
 val read_active_foe : log:(string -> unit) -> string list -> string option
 (** Reads the active foe's name on the battle HUD against [foes] (lowercased).
