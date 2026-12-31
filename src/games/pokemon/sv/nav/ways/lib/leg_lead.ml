@@ -5,12 +5,6 @@ let wrap = Sv_rules.Goal_route.wrap
 type source = Landmark | Beside of Legs.side
 type lead = { source : source; heading : float; at_ms : float }
 
-type turn =
-  | Round of { came : float; side : Legs.side; by_deg : float }
-      (** how the player ran before, the side, and how far round shows it *)
-  | Toward of { heading : float; within_deg : float }
-      (** what was seen before the leg began *)
-
 (* Looking for a landmark: one heading after the other, then on another way. *)
 type search = {
   looks : float list;  (** the one the player runs at first *)
@@ -28,7 +22,8 @@ type last_lead = {
 
 type t = {
   leg : Legs.leg;
-  turning : turn option;  (** on the way round to where the leg leads *)
+  turning : Camera_turn.t option;
+      (** on the way round to where the leg leads *)
   search : search option;
   seen_ms : float;  (** the last picture's time *)
   recent : lead list;  (** newest first *)
@@ -55,8 +50,8 @@ let side_deg = 90.
 let cut_off_deg = 25.
 
 (* A picture shows 37 degrees to each side: from here, nearly all between ahead
-   and square to the side. Past [turned_deg] by the 5 degrees a camera may stop
-   short. *)
+   and square to the side. Past the end of a {!Camera_turn} by the 5 degrees a
+   camera may stop short. *)
 let search_deg = 50.
 
 (* Every second of it takes the run most of a second to the side. *)
@@ -70,9 +65,6 @@ let gap_ms = 1_000.
    them. *)
 let lost_ms = 10_000.
 
-(* From here on the picture shows only what is on the side turned to. *)
-let turned_deg = 45.
-
 (* The same angle to this side, in degrees to the right. *)
 let to_the (side : Legs.side) deg =
   match side with Right -> deg | Left -> -.deg
@@ -82,7 +74,7 @@ let setting_off (leg : Legs.leg) ~came =
   let turning =
     match leg.go with
     | Ahead -> None
-    | To_the side -> Some (Round { came; side; by_deg = turned_deg })
+    | To_the side -> Some (Camera_turn.round_to side ~came)
   in
   let heading, search =
     match (leg.go, leg.toward) with
@@ -117,10 +109,7 @@ let start ?seen leg ~came =
   | Some toward ->
       let off = wrap (toward -. came) in
       let on : Legs.side = if off < 0. then Left else Right in
-      let within_deg =
-        Float.max near_enough_deg (Float.abs off -. turned_deg)
-      in
-      let turning = Some (Toward { heading = toward; within_deg }) in
+      let turning = Some (Camera_turn.toward toward ~came) in
       let last_lead = Some { toward; on; gone_by = false } in
       { t with turning; search = None; heading = toward; last_lead }
 
@@ -179,14 +168,6 @@ let has_river_shown (leg : Legs.leg) recent =
     && Option.is_some (led_by recent (Beside side))
   in
   by Left || by Right
-
-(* A camera turned to the other side has all of the turn before it. One on its
-   way to what was seen may be far behind how the player was told to run. *)
-let still_turning (look : Way_shown.t) = function
-  | Round { came; side; by_deg } ->
-      to_the side (wrap (look.camera -. came)) < by_deg
-  | Toward { heading; within_deg } ->
-      Float.abs (wrap (look.camera -. heading)) > within_deg
 
 (* How long the player looked on for since the picture before. *)
 let looked_ms t (look : Way_shown.t) =
@@ -278,7 +259,7 @@ let led t heading =
 let look t (look : Way_shown.t) =
   let turning =
     Option.bind t.turning (fun turn ->
-        if still_turning look turn then Some turn else None)
+        if Camera_turn.is_under_way look turn then Some turn else None)
   in
   let t = { t with turning } in
   let fresh l = look.at_ms -. l.at_ms <= recent_ms in
