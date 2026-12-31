@@ -22,59 +22,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 ## Before you start
 
 <!-- generated:needs -->
-- 1 free party slot (joining: jigglypuff in 75c-evolve-route3, nidoran-m in 75c-evolve-route3, mankey in 75c-evolve-route3, spearow in 75c-evolve-route3, pidgey in 75c-evolve-route3, meowth in 75d-evolve-routes-7-11, oddish in 75d-evolve-routes-7-11, sandshrew in 75d-evolve-routes-7-11, ekans in 75d-evolve-routes-7-11, drowzee in 75d-evolve-routes-7-11, voltorb in 75e-evolve-caves, magnemite in 75e-evolve-caves, pikachu in 75e-evolve-caves, gastly in 75e-evolve-caves, cubone in 75e-evolve-caves, diglett in 75e-evolve-caves, growlithe in 75f-evolve-mansion, grimer in 75f-evolve-mansion, koffing in 75f-evolve-mansion, machop in 85c-evolve-victory-road, geodude in 85c-evolve-victory-road, zubat in 85c-evolve-victory-road)
-- jigglypuff in the party (pc_deposit)
-- nidoran-f in the party (pc_deposit)
-- nidoran-m in the party (pc_deposit)
-- mankey in the party (pc_deposit)
-- spearow in the party (pc_deposit)
-- pidgey in the party (pc_deposit)
-- meowth in the party (pc_deposit)
-- bellsprout in the party (pc_deposit)
-- oddish in the party (pc_deposit)
-- sandshrew in the party (pc_deposit)
-- ekans in the party (pc_deposit)
-- drowzee in the party (pc_deposit)
-- voltorb in the party (pc_deposit)
-- magnemite in the party (pc_deposit)
-- pikachu in the party (pc_deposit)
-- gastly in the party (pc_deposit)
-- cubone in the party (pc_deposit)
-- diglett in the party (pc_deposit)
-- vulpix in the party (pc_deposit)
-- growlithe in the party (pc_deposit)
-- grimer in the party (pc_deposit)
-- koffing in the party (pc_deposit)
-- machop in the party (pc_deposit)
-- geodude in the party (pc_deposit)
-- zubat in the party (pc_deposit)
-- onix in the party (pc_deposit)
-- jigglypuff holds no Mail (pc_deposit)
-- nidoran-f holds no Mail (pc_deposit)
-- nidoran-m holds no Mail (pc_deposit)
-- mankey holds no Mail (pc_deposit)
-- spearow holds no Mail (pc_deposit)
-- pidgey holds no Mail (pc_deposit)
-- meowth holds no Mail (pc_deposit)
-- bellsprout holds no Mail (pc_deposit)
-- oddish holds no Mail (pc_deposit)
-- sandshrew holds no Mail (pc_deposit)
-- ekans holds no Mail (pc_deposit)
-- drowzee holds no Mail (pc_deposit)
-- voltorb holds no Mail (pc_deposit)
-- magnemite holds no Mail (pc_deposit)
-- pikachu holds no Mail (pc_deposit)
-- gastly holds no Mail (pc_deposit)
-- cubone holds no Mail (pc_deposit)
-- diglett holds no Mail (pc_deposit)
-- vulpix holds no Mail (pc_deposit)
-- growlithe holds no Mail (pc_deposit)
-- grimer holds no Mail (pc_deposit)
-- koffing holds no Mail (pc_deposit)
-- machop holds no Mail (pc_deposit)
-- geodude holds no Mail (pc_deposit)
-- zubat holds no Mail (pc_deposit)
-- onix holds no Mail (pc_deposit)
+- 1 free party slot (joining: jigglypuff in 75b-evolve-routes, nidoran-m in 75b-evolve-routes, mankey in 75b-evolve-routes, spearow in 75b-evolve-routes, pidgey in 75b-evolve-routes, meowth in 75b-evolve-routes, oddish in 75b-evolve-routes, sandshrew in 75b-evolve-routes, ekans in 75b-evolve-routes, drowzee in 75b-evolve-routes, voltorb in 75c-evolve-caves-and-mansion, magnemite in 75c-evolve-caves-and-mansion, pikachu in 75c-evolve-caves-and-mansion, gastly in 75c-evolve-caves-and-mansion, cubone in 75c-evolve-caves-and-mansion, diglett in 75c-evolve-caves-and-mansion, growlithe in 75c-evolve-caves-and-mansion, grimer in 75c-evolve-caves-and-mansion, koffing in 75c-evolve-caves-and-mansion, machop in 85b-evolve-victory-road, geodude in 85b-evolve-victory-road, zubat in 85b-evolve-victory-road)
 - a member knows fly (fly)
 - a member knows surf (surf)
 - the thunder badge (fly)
@@ -84,7 +32,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - thunder-stone at least x1 (use_evolution_stone)
 - fire-stone at least x1 (use_evolution_stone)
 - full-restore at least x16 (heal_party)
-- poke-ball at least x105 (capture)
+- poke-ball at least x40 (capture)
 - rare-candy at least x19 (candy_level)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -99,8 +47,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - Carry about 180 Rare Candies if you own none of these lines, and the stones for your game. A
   missing candy or stone stops the run at that evolution. The pre-flight looks only at the
   checkpoint a run starts from, so a run started at a catching stop does not check them.
-- The list above names each catch "in the party". Those are what the program catches and then stores
-  before the evolutions; bring none of them.
+- Bring none of the species below in the party: any that is there is stored with the catches before
+  the evolutions.
 - On LeafGreen give `--options game=leafgreen`; the default is FireRed. It decides which of the two
   games' species below are caught and evolved, and so what the stones are used on.
 - Keep one party slot free for the evolutions.
@@ -142,21 +90,18 @@ Give each as `--options KEY=VALUE`:
 
 Choose the stops with `--from` and `--to`. A location whose listed species you all own costs only
 the trip: its rounds fight nothing. To save the trip too, start after that location, or run the ones
-you need in separate commands. To leave Victory Road out, end with
-the step out of the Route 4 Center.
+you need in separate commands. To leave Victory Road out, end with the second set of evolutions.
 
-Do not start at the step that stores the catches: its pre-flight asks for all of them in the party
-at once. Start at the trip to the Center before it, or, already at its PC with a party slot free, at
-the first set of evolutions.
+To make only the evolutions, start at the trip to the Route 4 Center.
 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.national_dex --from 25a-route7 --to 85c-evolve-victory-road --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.national_dex --from 25a-route7 --to 85b-evolve-victory-road --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c-evolve-victory-road --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c-evolve-victory-road
+sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85b-evolve-victory-road --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85b-evolve-victory-road
 ```
 <!-- /generated -->
 
@@ -183,21 +128,16 @@ sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c
 | 70a-pokemon-mansion | To Pokemon Mansion 1F |
 | 70b-pokemon-mansion-catches | Pokemon Mansion 1F (repeats): one new species a round, saved after each (repeats, at most 4 rounds) |
 | 70c-pokemon-mansion-out | Out of Pokemon Mansion 1F |
-| 75a-evolution-center | To the Route 4 Center PC |
-| 75b-store-catches | Store the catches still in the party |
-| 75c-evolve-route3 | Evolve the Route 3 catches (repeats, at most 1 rounds) |
-| 75d-evolve-routes-7-11 | Evolve the Route 7 and Route 11 catches (repeats, at most 1 rounds) |
-| 75e-evolve-caves | Evolve the Power Plant, Pokemon Tower and Diglett's Cave catches (repeats, at most 1 rounds) |
-| 75f-evolve-mansion | Evolve the Pokemon Mansion catches (repeats, at most 1 rounds) |
-| 75g-evolution-center-out | Out of the Route 4 Center |
+| 75a-evolution-center | To the Route 4 Center PC, the catches stored |
+| 75b-evolve-routes | Evolve the Route 3, 7 and 11 catches |
+| 75c-evolve-caves-and-mansion | Evolve the Power Plant, Pokemon Tower, Diglett's Cave and Mansion catches |
 | 80a-victory-road | To Victory Road 2F |
 | 80b-victory-road-catches | Victory Road 2F (repeats): one new species a round, saved after each (repeats, at most 6 rounds) |
 | 80c-victory-road-out | Out of Victory Road 2F |
-| 85a-evolution-center | To the Route 4 Center PC |
-| 85b-store-catches | Store the Victory Road catches still in the party |
-| 85c-evolve-victory-road | Evolve the Victory Road catches (repeats, at most 1 rounds) |
+| 85a-evolution-center | To the Route 4 Center PC, the catches stored |
+| 85b-evolve-victory-road | Evolve the Victory Road catches |
 
-<!-- plans: 7c2ae1614bfa -->
+<!-- plans: eaa2468d225d -->
 <!-- /generated -->
 
 ## When it stops
@@ -206,36 +146,31 @@ sh run/run_checkpoints_on_switch.sh frlg.national_dex --from 25a-route7 --to 85c
 | Resume from | The pre-flight checks |
 |---|---|
 | 25a-route7 | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 25b-route7-catches | full-restore at least x2 (heal_party); poke-ball at least x10 (capture); at the start, Route7 |
+| 25b-route7-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, Route7 |
 | 30a-power-plant | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
-| 30b-power-plant-catches | full-restore at least x2 (heal_party); poke-ball at least x15 (capture); at the start, PowerPlant |
+| 30b-power-plant-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, PowerPlant |
 | 30c-power-plant-out | at the start, PowerPlant |
 | 35a-pokemon-tower | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 35b-pokemon-tower-catches | full-restore at least x2 (heal_party); poke-ball at least x10 (capture); at the start, PokemonTower_7F |
+| 35b-pokemon-tower-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, PokemonTower_7F |
 | 35c-pokemon-tower-out | at the start, PokemonTower_7F |
 | 40a-digletts-cave | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 40b-digletts-cave-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, DiglettsCave_B1F |
 | 40c-digletts-cave-out | at the start, DiglettsCave_B1F |
 | 45a-route11 | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 45b-route11-catches | full-restore at least x2 (heal_party); poke-ball at least x10 (capture); at the start, Route11 |
+| 45b-route11-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, Route11 |
 | 65a-route3 | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 65b-route3-catches | full-restore at least x2 (heal_party); poke-ball at least x25 (capture); at the start, Route3 |
+| 65b-route3-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, Route3 |
 | 70a-pokemon-mansion | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 70b-pokemon-mansion-catches | full-restore at least x2 (heal_party); poke-ball at least x10 (capture); at the start, PokemonMansion_1F |
+| 70b-pokemon-mansion-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, PokemonMansion_1F |
 | 70c-pokemon-mansion-out | at the start, PokemonMansion_1F |
 | 75a-evolution-center | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 75b-store-catches | jigglypuff in the party (pc_deposit); nidoran-f in the party (pc_deposit); nidoran-m in the party (pc_deposit); mankey in the party (pc_deposit); spearow in the party (pc_deposit); pidgey in the party (pc_deposit); meowth in the party (pc_deposit); bellsprout in the party (pc_deposit); oddish in the party (pc_deposit); sandshrew in the party (pc_deposit); ekans in the party (pc_deposit); drowzee in the party (pc_deposit); voltorb in the party (pc_deposit); magnemite in the party (pc_deposit); pikachu in the party (pc_deposit); gastly in the party (pc_deposit); cubone in the party (pc_deposit); diglett in the party (pc_deposit); vulpix in the party (pc_deposit); growlithe in the party (pc_deposit); grimer in the party (pc_deposit); koffing in the party (pc_deposit); jigglypuff holds no Mail (pc_deposit); nidoran-f holds no Mail (pc_deposit); nidoran-m holds no Mail (pc_deposit); mankey holds no Mail (pc_deposit); spearow holds no Mail (pc_deposit); pidgey holds no Mail (pc_deposit); meowth holds no Mail (pc_deposit); bellsprout holds no Mail (pc_deposit); oddish holds no Mail (pc_deposit); sandshrew holds no Mail (pc_deposit); ekans holds no Mail (pc_deposit); drowzee holds no Mail (pc_deposit); voltorb holds no Mail (pc_deposit); magnemite holds no Mail (pc_deposit); pikachu holds no Mail (pc_deposit); gastly holds no Mail (pc_deposit); cubone holds no Mail (pc_deposit); diglett holds no Mail (pc_deposit); vulpix holds no Mail (pc_deposit); growlithe holds no Mail (pc_deposit); grimer holds no Mail (pc_deposit); koffing holds no Mail (pc_deposit); at the start, Route4_PokemonCenter_1F |
-| 75c-evolve-route3 | moon-stone at least x2 (use_evolution_stone); rare-candy at least x4 (candy_level); at the start, Route4_PokemonCenter_1F |
-| 75d-evolve-routes-7-11 | leaf-stone at least x1 (use_evolution_stone); rare-candy at least x5 (candy_level); at the start, Route4_PokemonCenter_1F |
-| 75e-evolve-caves | thunder-stone at least x1 (use_evolution_stone); rare-candy at least x5 (candy_level); at the start, Route4_PokemonCenter_1F |
-| 75f-evolve-mansion | fire-stone at least x1 (use_evolution_stone); rare-candy at least x2 (candy_level); at the start, Route4_PokemonCenter_1F |
-| 75g-evolution-center-out | at the start, Route4_PokemonCenter_1F |
+| 75b-evolve-routes | moon-stone at least x2 (use_evolution_stone); leaf-stone at least x1 (use_evolution_stone); rare-candy at least x9 (candy_level); at the start, Route4_PokemonCenter_1F |
+| 75c-evolve-caves-and-mansion | thunder-stone at least x1 (use_evolution_stone); fire-stone at least x1 (use_evolution_stone); rare-candy at least x7 (candy_level); at the start, Route4_PokemonCenter_1F |
 | 80a-victory-road | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 80b-victory-road-catches | full-restore at least x2 (heal_party); poke-ball at least x20 (capture); at the start, VictoryRoad_2F |
+| 80b-victory-road-catches | full-restore at least x2 (heal_party); poke-ball at least x5 (capture); at the start, VictoryRoad_2F |
 | 80c-victory-road-out | at the start, VictoryRoad_2F |
 | 85a-evolution-center | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 85b-store-catches | machop in the party (pc_deposit); geodude in the party (pc_deposit); zubat in the party (pc_deposit); onix in the party (pc_deposit); machop holds no Mail (pc_deposit); geodude holds no Mail (pc_deposit); zubat holds no Mail (pc_deposit); onix holds no Mail (pc_deposit); at the start, Route4_PokemonCenter_1F |
-| 85c-evolve-victory-road | rare-candy at least x3 (candy_level); at the start, Route4_PokemonCenter_1F |
+| 85b-evolve-victory-road | rare-candy at least x3 (candy_level); at the start, Route4_PokemonCenter_1F |
 <!-- /generated -->
 
 ## Known limits

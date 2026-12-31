@@ -15,7 +15,8 @@ val pokedex_not_seen : string
 
 val pokedex_caught : string
 (** ["pokedex_caught"]: the same read, the species caught (the Poké Ball on its
-    row); a species seen in a trainer's party is not owned. *)
+    row); a species seen in a trainer's party is not owned. Each Pokédex
+    condition takes one species or more, [a,b,c], and holds when all do. *)
 
 val party_slot_holds_mail : string
 (** ["party_slot_holds_mail"]: [party_slot_holds_mail:<slot>], party slot 1..6
@@ -89,6 +90,14 @@ val answer :
   string * bool
 (** What the log says of the Pokédex's entry, and whether the condition holds
     for it ([want]); never when the entry did not read. *)
+
+val answer_all :
+  want:pokedex_want ->
+  entry:(string -> (Pokedex_entry.entry, Pokemon_engine.Failure.cause) result) ->
+  string list ->
+  string * bool
+(** {!answer} for several species: holds when it does for each, and reads no
+    further than the first it does not hold for. *)
 
 val mail_answer :
   slot:int ->

@@ -29,6 +29,11 @@ val number_kind : string
     is only its placeholder (["target_level": "{level}"]) becomes the JSON
     number. *)
 
+val strings_kind : string
+(** ["strings"], the engine's other own kind: a list of strings. A string that
+    is only its placeholder (["species": "{species}"]) becomes the JSON list;
+    inside a longer one, the strings joined by commas. *)
+
 val parse : source:string -> Yojson.Safe.t -> (t, string) result
 (** The table in the JSON. An error names [source] and the fragment: a field
     missing or of the wrong type, an event without a string [id], or a

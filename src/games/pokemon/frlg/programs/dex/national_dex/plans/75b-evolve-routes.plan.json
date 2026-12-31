@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "75c-evolve-route3",
-    "title": "Evolve the Route 3 catches",
+    "id": "75b-evolve-routes",
+    "title": "Evolve the Route 3, 7 and 11 catches",
     "start": {
       "map": "Route4_PokemonCenter_1F",
       "tiles": [
@@ -73,45 +73,88 @@
       },
       {
         "id": "pidgeot",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "pidgey",
+          "level": 36,
+          "into": "pidgeot"
+        },
+        "skip_if": ["pokedex_caught:pidgeotto"]
+      },
+      {
+        "id": "persian",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "meowth",
+          "level": 28,
+          "into": "persian"
+        }
+      },
+      {
+        "id": "victreebel-or-vileplume",
         "kind": "branch",
-        "when": "pokedex_caught:pidgey",
+        "when": "option:game=leafgreen",
         "then": [
           {
-            "id": "pidgeot.withdraw",
-            "kind": "game_action",
-            "action": "pc_withdraw",
+            "id": "victreebel",
+            "fragment": "evolve_by_candy_then_stone",
             "args": {
-              "species": ["pidgey"],
-              "holding": "anything"
-            },
-            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"],
-            "why": "The pidgey to evolve; one in its own living-dex slot stays."
-          },
-          {
-            "id": "pidgeot.candy",
-            "kind": "game_action",
-            "action": "candy_level",
-            "time_limit_s": 3600,
-            "args": {
-              "species": "pidgey",
-              "evolve": true,
-              "target_level": 36,
-              "expect_species": "pidgeot"
-            },
-            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"]
-          },
-          {
-            "id": "pidgeot.store",
-            "kind": "game_action",
-            "action": "pc_deposit",
-            "args": {
-              "species": ["pidgeot"]
-            },
-            "skip_if": ["pokedex_caught:pidgeotto", "pokedex_caught:pidgeot"],
-            "why": "Its party slot is free again for the next one."
+              "species": "bellsprout",
+              "level": 23,
+              "middle": "weepinbell",
+              "item": "leaf-stone",
+              "into": "victreebel"
+            }
           }
         ],
-        "why": "Only with a pidgey caught."
+        "else": [
+          {
+            "id": "vileplume",
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "oddish",
+              "level": 23,
+              "middle": "gloom",
+              "item": "leaf-stone",
+              "into": "vileplume"
+            }
+          }
+        ],
+        "why": "bellsprout is LeafGreen's catch, oddish FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "sandslash",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "sandshrew",
+          "level": 22,
+          "into": "sandslash"
+        }
+      },
+      {
+        "id": "arbok",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "ekans",
+          "level": 22,
+          "into": "arbok"
+        }
+      },
+      {
+        "id": "hypno",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "drowzee",
+          "level": 26,
+          "into": "hypno"
+        }
+      },
+      {
+        "id": "count",
+        "kind": "game_action",
+        "action": "read_caught",
+        "args": {},
+        "why": "How far from 60."
       }
     ]
   },
@@ -120,16 +163,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "One round: the repeat is there to read the species caught after the evolutions. Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
-    "repeat": {
-      "until": {
-        "caught": {
-          "at_least": 60
-        }
-      },
-      "max_rounds": 1,
-      "rounds_are_enough": true
-    },
+    "notes": "Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
     "postconditions": {
       "position": {
         "map": "Route4_PokemonCenter_1F",

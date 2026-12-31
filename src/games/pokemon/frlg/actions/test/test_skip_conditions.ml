@@ -214,9 +214,12 @@ let () =
 let parse_result c () =
   match Frlg_actions.Skip_condition_syntax.parse c with
   | Error e -> "error: " ^ e
-  | Ok (Pokedex { species; want = Seen }) -> "pokedex:seen:" ^ species
-  | Ok (Pokedex { species; want = Not_seen }) -> "pokedex:not_seen:" ^ species
-  | Ok (Pokedex { species; want = Caught }) -> "pokedex:caught:" ^ species
+  | Ok (Pokedex { species; want = Seen }) ->
+      "pokedex:seen:" ^ String.concat "," species
+  | Ok (Pokedex { species; want = Not_seen }) ->
+      "pokedex:not_seen:" ^ String.concat "," species
+  | Ok (Pokedex { species; want = Caught }) ->
+      "pokedex:caught:" ^ String.concat "," species
   | Ok (Party_mail slot) -> Printf.sprintf "party_mail:%d" slot
   | Ok (Party_species slug) -> "party_species:" ^ slug
   | Ok (Bag_item { slug; min_qty }) ->

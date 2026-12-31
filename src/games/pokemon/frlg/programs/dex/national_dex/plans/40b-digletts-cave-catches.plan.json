@@ -13,34 +13,13 @@
     },
     "events": [
       {
-        "id": "heal_lead",
-        "fragment": "heal_lead_between_rounds",
-        "args": {}
-      },
-      {
-        "id": "catch_diglett",
-        "kind": "game_action",
-        "action": "capture",
-        "time_limit_s": 2400,
+        "id": "round",
+        "fragment": "catch_new_species",
         "args": {
-          "uncaught": ["diglett"],
-          "catches": 1,
-          "encounters": 25,
+          "species": ["diglett"],
+          "spot": "digletts_cave_b1f_floor",
           "pace": "west"
-        },
-        "skip_if": ["pokedex_caught:diglett"],
-        "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-      },
-      {
-        "id": "back_from_diglett",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "place": "digletts_cave_b1f_floor"
-          }
-        },
-        "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+        }
       }
     ]
   },
@@ -49,7 +28,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
     "repeat": {
       "until": {
         "caught": {

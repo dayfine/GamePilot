@@ -13,19 +13,32 @@
     },
     "events": [
       {
-        "id": "heal_lead",
-        "fragment": "heal_lead_between_rounds",
-        "args": {}
-      },
-      {
-        "id": "has_meowth",
-        "fragment": "catch_shared_or_version_species",
-        "args": {
-          "shared": "meowth",
-          "leafgreen": "bellsprout",
-          "firered": "oddish",
-          "spot": "route7_grass"
-        }
+        "id": "game",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "leafgreen",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["meowth", "bellsprout"],
+              "spot": "route7_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "firered",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["meowth", "oddish"],
+              "spot": "route7_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "why": "The two games have different species here."
       }
     ]
   },
@@ -34,7 +47,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
     "repeat": {
       "until": {
         "caught": {

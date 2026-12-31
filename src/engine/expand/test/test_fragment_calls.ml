@@ -46,6 +46,8 @@ let training =
           {|{"format": "gamepilot-fragments/1", "game": "test", "fragments": {
               "train": {"params": {"level": "number"}, "events": [
                 {"id": "", "kind": "game_action", "args": {"target_level": "{level}"}, "why": "to level {level}"}]},
+              "catch": {"params": {"species": "strings"}, "events": [
+                {"id": "", "kind": "game_action", "args": {"uncaught": "{species}"}, "skip_if": ["caught:{species}"]}]},
               "field_of_number": {"params": {"level": "number"}, "events": [
                 {"id": "", "kind": "talk", "why": "{level.clerk}"}]}}}|}))
 
@@ -97,6 +99,14 @@ let () =
         (expanded_training
            {|{"id": "x", "fragment": "train", "args": {"level": 28}}|})
         {|{"id":"x","kind":"game_action","args":{"target_level":28},"why":"to level 28"}|};
+      case "strings: a JSON list alone in a field, joined inside a string"
+        (expanded_training
+           {|{"id": "x", "fragment": "catch", "args": {"species": ["a", "b"]}}|})
+        {|{"id":"x","kind":"game_action","args":{"uncaught":["a","b"]},"skip_if":["caught:a,b"]}|};
+      case "a string for strings"
+        (expanded_training
+           {|{"id": "x", "fragment": "catch", "args": {"species": "a"}}|})
+        "t: checkpoint.events[0]: args.species is not a list of strings.";
       case "a string for a number"
         (expanded_training
            {|{"id": "x", "fragment": "train", "args": {"level": "28"}}|})

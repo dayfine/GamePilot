@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "85a-evolution-center",
-    "title": "To the Route 4 Center PC",
+    "title": "To the Route 4 Center PC, the catches stored",
     "start": {
       "anywhere": "outdoors"
     },
@@ -15,6 +15,16 @@
           "town": "route4",
           "spot": "route4_center_pc"
         }
+      },
+      {
+        "id": "store",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["machop", "geodude", "zubat", "onix"],
+          "if_present": true
+        },
+        "why": "Frees the party slots the evolutions need."
       }
     ]
   },

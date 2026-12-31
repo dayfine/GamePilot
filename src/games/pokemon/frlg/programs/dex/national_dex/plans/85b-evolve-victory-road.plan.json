@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "85c-evolve-victory-road",
+    "id": "85b-evolve-victory-road",
     "title": "Evolve the Victory Road catches",
     "start": {
       "map": "Route4_PokemonCenter_1F",
@@ -32,12 +32,30 @@
       },
       {
         "id": "golbat",
-        "fragment": "evolve_last_by_candy",
+        "fragment": "evolve_by_candy",
         "args": {
           "species": "zubat",
           "level": 35,
           "into": "golbat"
         }
+      },
+      {
+        "id": "count",
+        "kind": "game_action",
+        "action": "read_caught",
+        "args": {},
+        "why": "How far from 60."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_outside"
+          }
+        },
+        "why": "Outdoors, where Fly works."
       }
     ]
   },
@@ -46,23 +64,14 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "One round: the repeat is there to read the species caught after the evolutions. Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
-    "repeat": {
-      "until": {
-        "caught": {
-          "at_least": 60
-        }
-      },
-      "max_rounds": 1,
-      "rounds_are_enough": true
-    },
+    "notes": "Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
     "postconditions": {
       "position": {
-        "map": "Route4_PokemonCenter_1F",
+        "map": "Route4",
         "tiles": [
-          [11, 2]
+          [12, 6]
         ],
-        "facing": "north"
+        "facing": "south"
       }
     }
   }

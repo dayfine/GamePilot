@@ -13,118 +13,32 @@
     },
     "events": [
       {
-        "id": "heal_lead",
-        "fragment": "heal_lead_between_rounds",
-        "args": {}
-      },
-      {
-        "id": "has_pidgey",
+        "id": "game",
         "kind": "branch",
-        "when": "pokedex_caught:pidgey",
+        "when": "option:game=leafgreen",
         "then": [
           {
-            "id": "has_spearow",
-            "kind": "branch",
-            "when": "pokedex_caught:spearow",
-            "then": [
-              {
-                "id": "has_mankey",
-                "kind": "branch",
-                "when": "pokedex_caught:mankey",
-                "then": [
-                  {
-                    "id": "has_jigglypuff",
-                    "fragment": "catch_shared_or_version_species",
-                    "args": {
-                      "shared": "jigglypuff",
-                      "leafgreen": "nidoran-f",
-                      "firered": "nidoran-m",
-                      "spot": "route3_east_grass"
-                    }
-                  }
-                ],
-                "else": [
-                  {
-                    "id": "catch_mankey",
-                    "kind": "game_action",
-                    "action": "capture",
-                    "time_limit_s": 2400,
-                    "args": {
-                      "uncaught": ["mankey", "jigglypuff", "nidoran-f", "nidoran-m"],
-                      "catches": 1,
-                      "encounters": 25
-                    },
-                    "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-                  },
-                  {
-                    "id": "back_from_mankey",
-                    "kind": "route",
-                    "action": "run",
-                    "args": {
-                      "target": {
-                        "place": "route3_east_grass"
-                      }
-                    },
-                    "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-                  }
-                ],
-                "why": "With mankey caught, look at the next one."
-              }
-            ],
-            "else": [
-              {
-                "id": "catch_spearow",
-                "kind": "game_action",
-                "action": "capture",
-                "time_limit_s": 2400,
-                "args": {
-                  "uncaught": ["spearow", "mankey", "jigglypuff", "nidoran-f", "nidoran-m"],
-                  "catches": 1,
-                  "encounters": 25
-                },
-                "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-              },
-              {
-                "id": "back_from_spearow",
-                "kind": "route",
-                "action": "run",
-                "args": {
-                  "target": {
-                    "place": "route3_east_grass"
-                  }
-                },
-                "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
-              }
-            ],
-            "why": "With spearow caught, look at the next one."
+            "id": "leafgreen",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["pidgey", "spearow", "mankey", "jigglypuff", "nidoran-f"],
+              "spot": "route3_east_grass",
+              "pace": "east"
+            }
           }
         ],
         "else": [
           {
-            "id": "catch_pidgey",
-            "kind": "game_action",
-            "action": "capture",
-            "time_limit_s": 2400,
+            "id": "firered",
+            "fragment": "catch_new_species",
             "args": {
-              "uncaught": ["pidgey", "spearow", "mankey", "jigglypuff", "nidoran-f", "nidoran-m"],
-              "catches": 1,
-              "encounters": 25
-            },
-            "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
-          },
-          {
-            "id": "back_from_pidgey",
-            "kind": "route",
-            "action": "run",
-            "args": {
-              "target": {
-                "place": "route3_east_grass"
-              }
-            },
-            "why": "The round ends where it began, so the next one starts from its save. A step or two back: no trainer to plan for."
+              "species": ["pidgey", "spearow", "mankey", "jigglypuff", "nidoran-m"],
+              "spot": "route3_east_grass",
+              "pace": "east"
+            }
           }
         ],
-        "why": "With pidgey caught, look at the next one."
+        "why": "The two games have different species here."
       }
     ]
   },
@@ -133,7 +47,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
     "repeat": {
       "until": {
         "caught": {

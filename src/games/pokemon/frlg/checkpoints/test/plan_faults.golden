@@ -4698,7 +4698,7 @@ go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
 go.to_spot: warp no-op once: 1 variants, 0 fail
 go.to_spot: warp no-op: 1 variants, 0 fail
 go.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
-== dex/national_dex/plans/75g-evolution-center-out.plan.json
+== dex/national_dex/plans/75c-evolve-caves-and-mansion.plan.json
 outside: late warp fade: 1 variants, 0 fail
 outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
@@ -4732,6 +4732,12 @@ go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
 go.to_spot: warp no-op once: 1 variants, 0 fail
 go.to_spot: warp no-op: 1 variants, 0 fail
 go.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
+== dex/national_dex/plans/85b-evolve-victory-road.plan.json
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
 == dex/tyrogue_evolution/plans/01-buy-vitamins.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -5047,14 +5053,14 @@ to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == wild battle: 2255 variants, 198 fail, on 97 route events
 == wild battle, flash missed: 2255 variants, 406 fail, on 110 route events
-== late warp fade: 574 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 574 variants, 0 fail, on 0 route events
-== warp no-op once: 766 variants, 51 fail, on 35 route events
-== warp no-op: 766 variants, 0 fail, on 0 route events
-== dropped turn tap: 2913 variants, 1310 fail, on 831 route events
+== late warp fade: 575 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 575 variants, 0 fail, on 0 route events
+== warp no-op once: 767 variants, 51 fail, on 35 route events
+== warp no-op: 767 variants, 0 fail, on 0 route events
+== dropped turn tap: 2915 variants, 1310 fail, on 831 route events
 == wild battle, flash seen late: 1353 variants, 90 fail, on 43 route events
 == wild battle seen after a hold to a wall: 440 variants, 4 fail, on 4 route events
 == map-seam optical-flow drop: 76 variants, 56 fail, on 54 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1182 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1183 variants, 32 fail, on 32 route events
 == repel budget: 186 variants, 9 fail, on 9 route events

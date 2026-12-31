@@ -13,33 +13,28 @@
     },
     "events": [
       {
-        "id": "heal_lead",
-        "fragment": "heal_lead_between_rounds",
-        "args": {}
-      },
-      {
         "id": "game",
         "kind": "branch",
         "when": "option:game=leafgreen",
         "then": [
           {
-            "id": "has_grimer",
-            "fragment": "catch_one_of_two_species",
+            "id": "leafgreen",
+            "fragment": "catch_new_species",
             "args": {
-              "first": "grimer",
-              "second": "vulpix",
-              "spot": "pokemon_mansion_1f_floor"
+              "species": ["grimer", "vulpix"],
+              "spot": "pokemon_mansion_1f_floor",
+              "pace": "east"
             }
           }
         ],
         "else": [
           {
-            "id": "has_koffing",
-            "fragment": "catch_one_of_two_species",
+            "id": "firered",
+            "fragment": "catch_new_species",
             "args": {
-              "first": "koffing",
-              "second": "growlithe",
-              "spot": "pokemon_mansion_1f_floor"
+              "species": ["koffing", "growlithe"],
+              "spot": "pokemon_mansion_1f_floor",
+              "pace": "east"
             }
           }
         ],
@@ -52,7 +47,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
     "repeat": {
       "until": {
         "caught": {

@@ -21,5 +21,12 @@ val resolve :
     when given; a species and moves are the last member of it whose moves read
     all of them. Fails as [no_member] when none is. *)
 
-val stored_slots : Pc_deposit_steps.target list -> int list
-(** The slots the targets name, as read before the deposit. *)
+val present :
+  Room_policy.member list -> string list -> Pc_deposit_steps.target list
+(** Every member of one of these species, by its slot; [[]] when none is in the
+    party. *)
+
+val after_deposit :
+  Party_roster.t -> Pc_deposit_steps.target list -> Party_roster.t
+(** The party after the deposit: a member named by its slot leaves from that
+    slot, one by species as the PC picks it. *)

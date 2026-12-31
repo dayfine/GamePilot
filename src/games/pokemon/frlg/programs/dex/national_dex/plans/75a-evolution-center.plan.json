@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "75a-evolution-center",
-    "title": "To the Route 4 Center PC",
+    "title": "To the Route 4 Center PC, the catches stored",
     "start": {
       "anywhere": "outdoors"
     },
@@ -15,6 +15,26 @@
           "town": "route4",
           "spot": "route4_center_pc"
         }
+      },
+      {
+        "id": "store_route_catches",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["jigglypuff", "nidoran-f", "nidoran-m", "mankey", "spearow", "pidgey", "meowth", "bellsprout", "oddish", "sandshrew", "ekans", "drowzee"],
+          "if_present": true
+        },
+        "why": "Frees the party slots the evolutions need."
+      },
+      {
+        "id": "store_indoor_catches",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["voltorb", "magnemite", "pikachu", "gastly", "cubone", "diglett", "vulpix", "growlithe", "grimer", "koffing"],
+          "if_present": true
+        },
+        "why": "Those of the caves, the tower and the mansion."
       }
     ]
   },

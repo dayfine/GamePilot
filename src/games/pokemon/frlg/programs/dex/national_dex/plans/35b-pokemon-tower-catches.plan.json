@@ -13,17 +13,12 @@
     },
     "events": [
       {
-        "id": "heal_lead",
-        "fragment": "heal_lead_between_rounds",
-        "args": {}
-      },
-      {
-        "id": "has_gastly",
-        "fragment": "catch_one_of_two_species",
+        "id": "round",
+        "fragment": "catch_new_species",
         "args": {
-          "first": "gastly",
-          "second": "cubone",
-          "spot": "pokemon_tower_7f_floor"
+          "species": ["gastly", "cubone"],
+          "spot": "pokemon_tower_7f_floor",
+          "pace": "east"
         }
       }
     ]
@@ -33,7 +28,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Each passing round is saved, so a failure reloads the last catch's save. The rounds end at 60 species caught, or when they are used up: one for each species listed for one game, and two more for the unlisted new species met first. Once all listed are caught, a round throws no ball.",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
     "repeat": {
       "until": {
         "caught": {
