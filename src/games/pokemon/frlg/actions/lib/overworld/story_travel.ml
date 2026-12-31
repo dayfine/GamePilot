@@ -19,16 +19,24 @@ let parse_direction args =
   | Ok s -> direction_of_string s
 
 let await_dialog () =
-  ignore
-    (Effects.await ~timeout_ms:trainer_wait_timeout_ms
-       Frlg_readers.Dialog.dialog_up)
+  match
+    Effects.await ~timeout_ms:trainer_wait_timeout_ms
+      Frlg_readers.Dialog.dialog_up
+  with
+  | Effects.Holds _ -> Ok ()
+  | Effects.Timeout ->
+      Error
+        (Failure.cause "trainer_wait_timeout"
+           "trainer dialog did not show before timeout")
 
 let await_trainer_dialog () =
   Effects.with_probes Frlg_readers.Screen_facts.probes await_dialog
 
 let trainer_wait t event args =
   Result.bind (parse_direction args) (fun dir ->
-      Result.map (fun () -> await_trainer_dialog ()) (step t event dir))
+      Result.bind
+        (step t { event with way = None; declared_after = None } dir)
+        (fun () -> await_trainer_dialog () |> declared t event))
 
 let ride_bike t _event _args =
   t.config.log "Bike: pressing SELECT to mount.";
@@ -106,10 +114,11 @@ let party_moves_kept =
     "trainer_wait";
     "grind_check";
     "level";
+    (* Consumes the pre-battle party_moves read on entry and calls
+       forget_party_moves itself when the battle ends. *)
     "setup_battle";
     "waterfall";
     "cut_from_party";
     "league_top_up";
-    "hall_of_fame";
   ]
   @ Story_slope.party_moves_kept
