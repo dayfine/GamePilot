@@ -191,29 +191,39 @@ let finish_watch f enabled =
 let watch_selection name watch =
   if name = "--watch-port" || name = "--listen" then Some true else watch
 
-let switch_flag game f = function
-  | "--save-after-pass" -> Some { f with save_after_pass = true }
-  | "--no-save-after-pass" -> Some { f with save_after_pass = false }
-  | "--close-game" -> Some { f with close_game = true }
-  | "--keep-session" -> Some { f with keep_session = true }
-  | "--preflight" -> Some { f with preflight = true }
+let switch game f watch = function
+  | "--watch" -> Some (f, Some true)
+  | "--no-watch" -> Some (f, Some false)
+  | "--save-after-pass" -> Some ({ f with save_after_pass = true }, watch)
+  | "--no-save-after-pass" -> Some ({ f with save_after_pass = false }, watch)
+  | "--close-game" -> Some ({ f with close_game = true }, watch)
+  | "--keep-session" -> Some ({ f with keep_session = true }, watch)
+  | "--preflight" -> Some ({ f with preflight = true }, watch)
   | ("--record" | "--no-record") as flag ->
-      Some { f with daemon_flags = f.daemon_flags @ [ flag ] }
+      Some ({ f with daemon_flags = f.daemon_flags @ [ flag ] }, watch)
   | name ->
-      Option.map (fun g -> { f with game = g }) (game.game_switch f.game name)
+      Option.map
+        (fun g -> ({ f with game = g }, watch))
+        (game.game_switch f.game name)
+
+let parse_valued game f watch name v rest =
+  match valued game f name v with
+  | Some res ->
+      Result.map (fun next -> (next, watch_selection name watch, rest)) res
+  | None -> Error ("unknown argument " ^ name)
+
+let parse_one game f watch name rest =
+  match (switch game f watch name, rest) with
+  | Some (next, watch), _ -> Ok (next, watch, rest)
+  | None, v :: rest -> parse_valued game f watch name v rest
+  | None, [] -> Error ("unknown argument " ^ name)
 
 let rec parse_flags game f watch = function
   | [] -> Ok (finish_watch f watch)
-  | "--watch" :: rest -> parse_flags game f (Some true) rest
-  | "--no-watch" :: rest -> parse_flags game f (Some false) rest
-  | name :: rest when Option.is_some (switch_flag game f name) ->
-      parse_flags game (Option.get (switch_flag game f name)) watch rest
-  | name :: v :: rest when Option.is_some (valued game f name v) ->
-      let watch = watch_selection name watch in
-      Result.bind
-        (Option.get (valued game f name v))
-        (fun next -> parse_flags game next watch rest)
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | name :: rest -> (
+      match parse_one game f watch name rest with
+      | Ok (next, watch, rest) -> parse_flags game next watch rest
+      | Error _ as err -> err)
 
 let parse game f args = parse_flags game f None args
 
