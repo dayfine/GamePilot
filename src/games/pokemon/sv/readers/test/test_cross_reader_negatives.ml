@@ -248,7 +248,11 @@ let known_defects =
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
       [
-        ("main_menu", 2); ("new-game", 4); ("remember-moves", 1); ("starter", 1);
+        ("dialog-box", 1);
+        ("main_menu", 2);
+        ("new-game", 4);
+        ("remember-moves", 1);
+        ("starter", 1);
       ];
     defect "Lock_plate" "a dark pill-sized patch reads as the level pill"
       [
@@ -272,6 +276,7 @@ let known_defects =
        keyboard"
       [
         ("cave-pokemon", 1);
+        ("dialog-box", 2);
         ("map_app", 28);
         ("new-game", 1);
         ("overworld", 1);
@@ -299,9 +304,21 @@ let known_defects =
         ("station-huts", 1);
       ];
     defect "White_triangle"
-      "a white shape on a snow slope, or bright sky under a tree, reads as the \
-       triangle"
-      [ ("remember-moves", 1); ("station-huts", 1) ];
+      "a white shape on a snow slope, bright sky under a tree, or a white \
+       Pokémon close to the camera, reads as the triangle"
+      [ ("dialog-box", 2); ("remember-moves", 1); ("station-huts", 1) ];
+    defect "Map_place_menu"
+      "a white Pokémon close to the camera reads as the menu"
+      [ ("dialog-box", 4) ];
+    defect "Tutorial_card"
+      "a white Pokémon close to the camera reads as the card"
+      [ ("dialog-box", 2) ];
+    defect "Evolution_scene"
+      "a white Pokémon that fills the screen reads as the lit scene"
+      [ ("dialog-box", 1) ];
+    defect "New_game_screens"
+      "a white Pokémon that fills the screen reads as the look picker"
+      [ ("dialog-box", 1) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
@@ -309,7 +326,12 @@ let known_defects =
     defect "Esp_training_screen"
       "a black or near-black frame, or a smooth grey cliff, reads as the \
        bubble's white edges"
-      [ ("bare-patch", 1); ("floor-underfoot", 2); ("overworld", 1) ];
+      [
+        ("bare-patch", 1);
+        ("dialog-box", 2);
+        ("floor-underfoot", 2);
+        ("overworld", 1);
+      ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"

@@ -1,9 +1,13 @@
 type t = No_dialog | Printing | Finished
 
 let band : Switch.Native_box.t = { x = 540; y = 948; w = 800; h = 15 }
+let top_border : Switch.Native_box.t = { x = 461; y = 767; w = 998; h = 43 }
+let bottom_border : Switch.Native_box.t = { x = 461; y = 950; w = 998; h = 43 }
 let arrow : Switch.Native_box.t = { x = 1382; y = 920; w = 34; h = 32 }
 let navy_arrow : Switch.Native_box.t = { x = 1384; y = 920; w = 32; h = 42 }
 let band_id = "sv.dialog_band"
+let top_border_id = "sv.dialog_top_border"
+let bottom_border_id = "sv.dialog_bottom_border"
 let arrow_id = "sv.dialog_arrow"
 let navy_arrow_id = "sv.dialog_navy_arrow"
 
@@ -30,6 +34,10 @@ let probes ~picture =
         count_probe ~picture arrow_id arrow white;
         count_probe ~picture navy_arrow_id navy_arrow navy;
       ]
+
+let edge_probes ~picture =
+  Switch.Box_color.probe ~picture ~id:top_border_id top_border
+  @ Switch.Box_color.probe ~picture ~id:bottom_border_id bottom_border
 
 type teal_range = {
   red_max : float;
@@ -84,13 +92,28 @@ let grey_band (s : Switch.Solid_color.stats) =
   && Switch.Solid_color.sum s.stddev <= max_grey_spread
   && channel_spread s.mean <= max_grey_channel_spread
 
+(* The fork's limits. A strip that holds an edge of the box and what lies past
+   it is uneven; one inside a big white thing is as even as the band. *)
+let min_top_spread = 50.
+let min_bottom_spread = 20.
+
+let is_uneven m id least =
+  match Switch.Solid_color.stats m id with
+  | Some s -> Switch.Solid_color.sum s.stddev >= least
+  | None -> true
+
+let has_edges m =
+  is_uneven m top_border_id min_top_spread
+  && is_uneven m bottom_border_id min_bottom_spread
+
 let read m =
   match Switch.Solid_color.stats m band_id with
   | Some s when teal s -> state (shows m arrow_id min_arrow_fraction)
-  | Some s when grey_band s -> state (shows m navy_arrow_id min_navy_fraction)
+  | Some s when grey_band s && has_edges m ->
+      state (shows m navy_arrow_id min_navy_fraction)
   | _ -> No_dialog
 
 let grey_box m =
   match Switch.Solid_color.stats m band_id with
-  | Some s -> grey_band s
+  | Some s -> grey_band s && has_edges m
   | None -> false

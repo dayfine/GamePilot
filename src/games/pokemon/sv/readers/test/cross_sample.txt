@@ -274,3 +274,15 @@ lawn-edge/tree-over-the-end.jpg
 lawn-edge/venomoth-over-the-end.jpg
 lawn-edge/venomoth-right-end-far.jpg
 lawn-edge/wall-ahead-river-left.jpg
+dialog-box/grey-in-lab.jpg
+dialog-box/grey-on-the-lawn-arrow.jpg
+dialog-box/grey-in-cave-arrow.jpg
+dialog-box/grey-before-the-station.jpg
+dialog-box/grey-in-station-arrow.jpg
+dialog-box/grey-spiked-by-station.jpg
+dialog-box/grey-over-night-floor-arrow.jpg
+dialog-box/grey-in-cavern-arrow.jpg
+dialog-box/altaria-coming.jpg
+dialog-box/altaria-charging.jpg
+dialog-box/altaria-fills-the-screen.jpg
+dialog-box/altaria-turning-to-battle.jpg

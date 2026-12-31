@@ -396,7 +396,9 @@ let () =
   | [| _; "next-pokemon-prompt" |] ->
       print (Sv_readers.Next_pokemon_prompt.probes ~picture:native)
   | [| _; "dialog-box" |] ->
-      print (Sv_readers.Dialog_box.probes ~picture:native)
+      print
+        (Sv_readers.Dialog_box.probes ~picture:native
+        @ Sv_readers.Dialog_box.edge_probes ~picture:native)
   | [| _; "box-screen" |] ->
       print (Sv_readers.Box_screen.probes ~picture:native)
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
