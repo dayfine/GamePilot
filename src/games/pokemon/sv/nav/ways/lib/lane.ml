@@ -21,8 +21,8 @@ let start =
     has_opened = false;
   }
 
-(* Measured on 86 simulated walks at the bend to the river: one picture's open
-   ground is within 15 degrees of the way for 46 of 100, 3 s of them for 57. *)
+(* One picture's open ground is often off the way; 3 s of them together are off
+   it less. *)
 let remembered_ms = 3_000.
 
 (* The river is out of view for longer, behind rocks and with the camera
@@ -32,12 +32,12 @@ let river_ms = 8_000.
 (* The middle one of three is right with one of them wrong. *)
 let least_readings = 3
 
-(* Measured on the same walks: on the slope the mountain's and the river's
-   headings lie about 16 degrees apart, at the bend about 34. *)
+(* On the slope the mountain's and the river's headings lie about 16 degrees
+   apart, at the bend about 34. *)
 let opens_deg = 30.
 
-(* Measured on 32 simulated walks: before the bend the mountain is missed for
-   2.9 s at most, so what is not read for longer has ended. *)
+(* A wall still there is missed for 2.9 s at most, so one not read for longer
+   has ended. *)
 let opened_ms = 3_000.
 let newest_ms t = match t.shown with [] -> 0. | s :: _ -> s.at_ms
 
@@ -89,20 +89,20 @@ type way =
   | River of float  (** the way has opened: nothing on its bank pulls aside *)
   | Between of float  (** the sides' own heading *)
 
+(* [apart]: how far the other side's heading lies off, away from the river. *)
+let along_river river other ~apart =
+  match other with
+  | None -> River river
+  | Some (_, heading) when apart heading > opens_deg -> River river
+  | Some (_, heading) -> Between heading
+
 (* Alone, a wall only turns the player away from it. *)
 let way_on ~lead left right =
   match (left, right) with
-  | Some (Legs.River, river), Some (_, wall)
-    when wrap (wall -. river) > opens_deg ->
-      River river
-  | Some (_, wall), Some (Legs.River, river)
-    when wrap (river -. wall) > opens_deg ->
-      River river
-  | Some (Legs.River, river), None | None, Some (Legs.River, river) ->
-      River river
-  | Some (Legs.River, _), Some (_, wall) | Some (_, wall), Some (Legs.River, _)
-    ->
-      Between wall
+  | Some (Legs.River, river), other ->
+      along_river river other ~apart:(fun heading -> wrap (heading -. river))
+  | other, Some (Legs.River, river) ->
+      along_river river other ~apart:(fun heading -> wrap (river -. heading))
   | Some (_, left), Some (_, right) -> Between (Way_shown.halfway left right)
   | Some (Legs.Wall, left), None -> Between (Float.max left 0.)
   | None, Some (Legs.Wall, right) -> Between (Float.min right 0.)

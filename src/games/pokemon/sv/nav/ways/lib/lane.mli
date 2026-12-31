@@ -6,8 +6,10 @@
     left: along the river. *)
 
 type t
+(** What was seen of the way lately, and where it leads. *)
 
 val start : t
+(** Nothing seen yet: there is no way to follow. *)
 
 val look : t -> Way_shown.t -> t
 (** Remembers what a picture shows of the sides and of the ground. *)
