@@ -57,7 +57,8 @@ type leg = {
   name : string;  (** as a person would say it: "across the river" *)
   note : string option;  (** only for the reader of the file *)
   go : go;
-  toward : toward option;  (** [None]: the corridor alone leads *)
+  toward : toward option;
+      (** [None]: the corridor leads, or the grass it ends on *)
   keep : side option;  (** the side to take where the way divides or is open *)
   slope : slope option;
       (** [Some Down]: the ground falls the way the leg runs, and the way on is
