@@ -24,6 +24,7 @@ let nothing : Shown.t =
     walls = { on_left = None; on_right = None };
     riverbed = None;
     near = None;
+    gained = None;
   }
 
 let sight landmark left right : Shown.sight = { landmark; left; right }

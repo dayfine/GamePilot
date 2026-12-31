@@ -16,6 +16,7 @@ type t = {
   walls : walls;
   riverbed : float option;
   near : near option;
+  gained : float option;
 }
 
 let sight_of t landmark =

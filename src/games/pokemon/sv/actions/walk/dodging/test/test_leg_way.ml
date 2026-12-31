@@ -20,6 +20,7 @@ let nothing : Shown.t =
     walls = { on_left = None; on_right = None };
     riverbed = None;
     near = None;
+    gained = None;
   }
 
 let sees name heading : Shown.sight =

@@ -33,3 +33,6 @@ val hidden : t -> t
 val near : t -> Sv_ways.Way_shown.near option
 (** The ground of the newest movement read since the start or since {!hidden}.
 *)
+
+val gained : t -> float option
+(** See {!Sv_ways.Way_shown.t}. Kept through a battle, which adds nothing. *)

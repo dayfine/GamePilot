@@ -9,13 +9,15 @@
   test_ways_ahead
   test_linear_equations
   test_shared_rise
-  test_last_second)
+  test_last_second
+  test_distance_gained)
  (modules
   test_camera_move
   test_ways_ahead
   test_linear_equations
   test_shared_rise
-  test_last_second)
+  test_last_second
+  test_distance_gained)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers made_up_scene gamepilot.sv_ground_shape))

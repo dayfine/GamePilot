@@ -1,4 +1,5 @@
 module Estimate = Sv_place.Walk_estimate
+module Distance_gained = Sv_ground_shape.Distance_gained
 module Last_second = Sv_ground_shape.Last_second
 module Seen_points = Sv_ground_shape.Seen_points
 open Sv_readers
@@ -8,6 +9,7 @@ type t = {
   shown_since : float option;
   read_ms : float;
   looks : Last_second.t;
+  run : Distance_gained.t;
   near : Sv_ways.Way_shown.near option;
 }
 
@@ -17,6 +19,7 @@ let start ~picture =
     shown_since = None;
     read_ms = Float.neg_infinity;
     looks = Last_second.nothing;
+    run = Distance_gained.start;
     near = None;
   }
 
@@ -120,14 +123,16 @@ let with_turn estimate (seen : Seen_points.t) =
       ~to_ms:seen.t_ms ~deg
 
 let read t estimate m (shifts : Wire.Pixel_shifts.t) =
-  let looks, estimate =
+  let looks, run, estimate =
     match seen shifts with
-    | None -> (Last_second.nothing, estimate)
+    | None -> (Last_second.nothing, t.run, estimate)
     | Some seen ->
-        (Last_second.add ~camera_at t.looks seen, with_turn estimate seen)
+        ( Last_second.add ~camera_at t.looks seen,
+          Distance_gained.add ~camera_at t.run seen,
+          with_turn estimate seen )
   in
   let near = Some (ground estimate m ~taken_ms:shifts.t_ms looks) in
-  ({ t with read_ms = shifts.t_ms; looks; near }, estimate)
+  ({ t with read_ms = shifts.t_ms; looks; run; near }, estimate)
 
 (* Between two pictures of the overworld, with nothing else shown meanwhile. *)
 let is_of_the_run (shifts : Wire.Pixel_shifts.t) ~since =
@@ -144,3 +149,4 @@ let look t estimate (m : Effects.measurements) =
 
 let hidden t = { t with shown_since = None; near = None }
 let near t = t.near
+let gained t = Distance_gained.in_ms Distance_gained.kept_ms t.run

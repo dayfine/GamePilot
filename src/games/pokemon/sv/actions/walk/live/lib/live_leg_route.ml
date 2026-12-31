@@ -40,6 +40,7 @@ let shown_text (shown : Shown.t) =
         at "riverbed" shown.riverbed;
       ]
     @ List.map sight shown.sights
+    @ Option.to_list (Option.map (Printf.sprintf "gained %.1f") shown.gained)
   in
   let camera =
     Printf.sprintf "; at %.0f ms the camera at %.0f" shown.at_ms shown.camera

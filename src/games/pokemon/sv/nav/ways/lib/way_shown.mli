@@ -35,6 +35,11 @@ type t = {
   walls : walls;
   riverbed : float option;  (** the heading to its middle *)
   near : near option;  (** the newest, which may be of an earlier picture *)
+  gained : float option;
+      (** how far from here the player was at most in the last
+          {!Sv_ground_shape.Distance_gained.kept_ms} of running, by the
+          pictures: little when something holds it; [None] before it has run so
+          long *)
 }
 (** One picture, taken while the player runs. *)
 
