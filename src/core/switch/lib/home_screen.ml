@@ -219,20 +219,26 @@ let is_home_dimmed ~icons g =
   && home_detail ~scale:(total /. dimmed.lit_sum) ~icons g
 
 (* User select detection. *)
+let user_select_solid bottom =
+  let grey s =
+    is_grey ~min_sum:user_grey.grey_min ~max_sum:user_grey.grey_max s
+  in
+  if grey bottom then Some grey
+  else if
+    sum bottom.stddev <= solid_max_stddev && sum bottom.mean > white_min_sum
+  then Some (fun s -> is_white s)
+  else None
+
 let is_user_select g =
-  let row = g "user.top_row" and mid = g "user.mid_row" in
   let bottom = g "home.bottom_row" in
-  let grey = is_grey ~min_sum:user_grey.grey_min ~max_sum:user_grey.grey_max in
-  let white = (not (grey bottom)) && sum bottom.mean > white_min_sum in
-  let solid s = if white then is_white s else grey s in
-  sum bottom.stddev <= solid_max_stddev
-  && (grey bottom || white)
-  && sum (g "home.bottom_icons").stddev >= home_lim.min_detail_stddev
-  && sum row.stddev <= solid_max_stddev
-  && sum mid.stddev <= solid_max_stddev
-  && solid row && solid mid
-  && distance bottom.mean row.mean <= home_lim.max_same_color
-  && sum (g "user.user_slot").stddev >= home_lim.min_detail_stddev
+  match user_select_solid bottom with
+  | None -> false
+  | Some solid ->
+      let row = g "user.top_row" and mid = g "user.mid_row" in
+      sum (g "home.bottom_icons").stddev >= home_lim.min_detail_stddev
+      && solid row && solid mid
+      && distance bottom.mean row.mean <= home_lim.max_same_color
+      && sum (g "user.user_slot").stddev >= home_lim.min_detail_stddev
 
 (* The cursor's cyan covers 0.40 to 0.47 of the strip above its tile, none
    above the others; the FireRed tile's orange 0.41, the others' 0.09 at
