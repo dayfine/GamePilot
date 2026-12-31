@@ -65,8 +65,8 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
   let menu : OM.game_steps =
     {
       read_screen;
-      read_pokecenter_icons = (fun () -> []);
-      read_fast_travel_icons = (fun () -> []);
+      read_pokecenter_icons = (fun () -> Some []);
+      read_fast_travel_icons = (fun () -> Some []);
       read_map_window = (fun () -> None);
       submit;
       now = (fun () -> !clock);

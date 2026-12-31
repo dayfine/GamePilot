@@ -7,10 +7,12 @@
     gone astray does not take another town's Center. *)
 
 type game_steps = {
-  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
-      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame of the map.
-      *)
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_pokecenter_icons :
+    unit -> Sv_readers.Map_pokecenter_icons.icon list option;
+      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame of the map;
+          [None] when the map closed. *)
+  read_fast_travel_icons :
+    unit -> Sv_readers.Map_fast_travel_icons.icon list option;
       (** The fast-travel icons' read, as {!Overworld_menu.game_steps}'. *)
   move : Sv_rules.Fly_route.pulse list -> unit;
       (** The stick pulses, the map settled after the last. *)
@@ -19,6 +21,12 @@ type game_steps = {
   log : string -> unit;
 }
 (** What the snap reads and does in the game. *)
+
+(** Whether the snap finished on the map or stopped because the map closed. *)
+type outcome =
+  | Done
+      (** Snapped onto an icon, found none within reach, or spent its moves. *)
+  | Map_closed  (** The map closed before the icons were read. *)
 
 type offset = { east : float; north : float }
 (** An icon's place from the cursor, map px at default zoom. *)
@@ -56,8 +64,8 @@ val nearest_zoomed_out :
     default zoom ([zoomed_out_scale] times the frame's). *)
 
 val run :
-  game_steps -> flypoint:Sv_rules.Fly_route.flypoint -> move_px:float -> unit
+  game_steps -> flypoint:Sv_rules.Fly_route.flypoint -> move_px:float -> outcome
 (** After a move of [move_px] map px, for a Center's or a fast-travel icon as
     [flypoint] says: reads, moves and reads again until the cursor is on the
-    nearest icon within reach, there is none, or the moves are spent; with none
-    at the first read, looks once zoomed out. Each outcome logged. *)
+    nearest icon within reach, there is none, the moves are spent, or the map
+    closes; with none at the first read, looks once zoomed out. *)

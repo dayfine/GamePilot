@@ -23,11 +23,19 @@ val read_templates : language:string -> (templates, string) result
 (** Read them from the repo, the map's rotate hint in the game's language (its
     tag, {!Sv_readers.Map_screen.rotate_template}). *)
 
+val read_pokecenter_icons :
+  picture:Wire.box ->
+  templates ->
+  unit ->
+  Sv_readers.Map_pokecenter_icons.icon list option
+(** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame that shows the map
+    too, its probe held only for that read; [None] when no map frame comes. *)
+
 val read_fast_travel_icons :
   picture:Wire.box ->
   templates ->
   unit ->
-  Sv_readers.Map_fast_travel_icons.icon list
-(** {!Sv_readers.Map_fast_travel_icons.read_away_from_centres} on a fresh frame,
-    its probe with the Centers' (whose badges the matcher may take) only for
-    that frame. *)
+  Sv_readers.Map_fast_travel_icons.icon list option
+(** {!Sv_readers.Map_fast_travel_icons.read_away_from_centres} on a fresh frame
+    that shows the map too, its probes held only for that read; [None] when no
+    map frame comes. *)

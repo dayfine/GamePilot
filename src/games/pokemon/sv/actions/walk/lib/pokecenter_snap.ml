@@ -9,17 +9,20 @@
 module Icons = Sv_readers.Map_pokecenter_icons
 
 type game_steps = {
-  read_pokecenter_icons : unit -> Icons.icon list;
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_pokecenter_icons : unit -> Icons.icon list option;
+  read_fast_travel_icons :
+    unit -> Sv_readers.Map_fast_travel_icons.icon list option;
   move : Sv_rules.Fly_route.pulse list -> unit;
   zoom : Sv_rules.Action.map_zoom -> unit;
   log : string -> unit;
 }
 
+type outcome = Done | Map_closed
+
 (* One kind of icon: its name for the log and its read. *)
 type looked_for = {
   icon_name : string;
-  read_icons : unit -> Icons.icon list;
+  read_icons : unit -> Icons.icon list option;
   move : Sv_rules.Fly_route.pulse list -> unit;
   zoom : Sv_rules.Action.map_zoom -> unit;
   log : string -> unit;
@@ -99,19 +102,30 @@ let still_off_text steps o =
   Printf.sprintf "still off the %s after %d moves: %s." steps.icon_name
     limits.moves (offset_text o)
 
-let rec go steps ~reach moved =
-  match nearest ~reach (steps.read_icons ()) with
+let rec snap_nearest steps ~reach moved = function
   | None when moved = 0 -> look_wider steps ~reach
-  | None -> say steps (none_text steps ~reach)
+  | None ->
+      say steps (none_text steps ~reach);
+      Done
   | Some o when on_icon o ->
       say steps
         (Printf.sprintf "the cursor is on a %s, %s." steps.icon_name
-           (offset_text o))
-  | Some o when moved >= limits.moves -> say steps (still_off_text steps o)
+           (offset_text o));
+      Done
+  | Some o when moved >= limits.moves ->
+      say steps (still_off_text steps o);
+      Done
   | Some o ->
       say steps
         (Printf.sprintf "moving onto the %s %s." steps.icon_name (offset_text o));
       move_onto steps o moved
+
+and go steps ~reach moved =
+  match steps.read_icons () with
+  | None ->
+      say steps "the map closed before the icons were read.";
+      Map_closed
+  | Some icons -> snap_nearest steps ~reach moved (nearest ~reach icons)
 
 and move_onto steps o moved =
   steps.move (pulses o);
@@ -123,10 +137,19 @@ and move_onto steps o moved =
 and look_wider steps ~reach =
   say steps (none_text steps ~reach ^ " Zooming out one step to look wider.");
   steps.zoom Zoom_out;
-  let found = nearest_zoomed_out ~reach (steps.read_icons ()) in
-  steps.zoom Zoom_in;
-  match found with
-  | None -> say steps (none_text steps ~reach)
+  match steps.read_icons () with
+  | None ->
+      say steps "the map closed while zoomed out; leaving the zoom.";
+      Map_closed
+  | Some icons ->
+      let found = nearest_zoomed_out ~reach icons in
+      steps.zoom Zoom_in;
+      move_zoomed steps ~reach found
+
+and move_zoomed steps ~reach = function
+  | None ->
+      say steps (none_text steps ~reach);
+      Done
   | Some o ->
       say steps
         (Printf.sprintf "zoomed out, moving onto the %s %s." steps.icon_name

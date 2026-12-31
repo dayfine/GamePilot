@@ -59,16 +59,6 @@ let read_move_slot_live ~picture () =
 let read_next_pokemon_prompt_live ~picture () =
   fresh_read (Next_pokemon_prompt.probes ~picture) Next_pokemon_prompt.read
 
-(* The icons' probe only while a fly reads them: walks' recorded wire logs
-   hold none. *)
-let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
-  let probes =
-    Map_pokecenter_icons.probes ~picture
-      ~template:(Effects.upload_template t.pokecenter)
-  in
-  Effects.with_probes probes (fun () -> Switch.Fresh_frame.read ())
-  |> Option.fold ~none:[] ~some:Map_pokecenter_icons.read
-
 (* The map window's probe only while a fly measures its move: walks' recorded
    wire logs hold none. *)
 let read_map_window_live ~picture () =
@@ -182,7 +172,7 @@ let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
       read_move_slot = read_move_slot_live ~picture;
       read_next_pokemon_prompt = read_next_pokemon_prompt_live ~picture;
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
-      read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
+      read_pokecenter_icons = Live_overworld.read_pokecenter_icons ~picture t;
       read_fast_travel_icons = Live_overworld.read_fast_travel_icons ~picture t;
       read_map_window = read_map_window_live ~picture;
       read_ride = read_ride_live ~picture;
@@ -192,7 +182,7 @@ let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
       read_wild_ball = read_wild_ball_live ~picture t;
       read_talk_menu = read_talk_menu_live ~picture;
       move_to_lead_card = Sv_walk.Lead_auto_heal.live_move_to_lead_card;
-      read_lead_fainted = Sv_walk.Lead_auto_heal.live_read_lead_fainted;
+      read_lead_card = Sv_walk.Lead_auto_heal.live_read_lead_card;
       last_flee = (fun () -> memory.last_flee_ms);
       record_flee = (fun ms -> memory.last_flee_ms <- Some ms);
       minimap_unlocked = (fun () -> memory.minimap_unlocked);

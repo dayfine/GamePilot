@@ -240,6 +240,22 @@
   gamepilot.sv_walk_live
   image_probe_fixtures))
 
+(test
+ (name test_stale_screen_reads)
+ (modules test_stale_screen_reads)
+ (deps ride_row_frames.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_walk
+  gamepilot.sv_walk_live
+  image_probe_fixtures))
+
 (tests
  (names
   test_walks_dodge
