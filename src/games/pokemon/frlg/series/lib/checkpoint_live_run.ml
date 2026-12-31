@@ -127,8 +127,7 @@ let console_run setup ~picture cp ~already_at_start log =
   let last_end = if Option.is_some cp.at then None else last_end setup log in
   let start = cp.plan.checkpoint.start in
   let with_ropes proven =
-    Escape_rope_need.check ~log ~options:cp.options cp.plan
-    |> Result.map (fun () -> proven)
+    Escape_rope_need.check ~log cp.ropes |> Result.map (fun () -> proven)
   in
   match
     Console_session.before
