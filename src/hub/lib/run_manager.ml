@@ -291,5 +291,6 @@ let stop_console st console_id ~force =
       in
       start_background st
         ("stop" :: "--console" :: console_id :: extra)
-        ~env:[] ~out:"/dev/null"
+        ~env:[ "GAMEPILOT_CONFIG=" ^ Filename.dirname st.config_path ]
+        ~out:"/dev/null"
       |> Result.map ok |> map_err http_server_error
