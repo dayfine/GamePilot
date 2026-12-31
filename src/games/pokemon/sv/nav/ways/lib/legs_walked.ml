@@ -108,6 +108,12 @@ let before t (leg : Legs.leg) (look : Way_shown.t) =
 let shows_its_place look last =
   Float.abs (in_picture look last) <= half_view_deg
 
+(* The camera has turned to where it was last seen, and it does not show there:
+   something stands before it. *)
+let is_hidden look last =
+  let is_ahead it = Float.abs (in_picture look it) < to_the_side_deg in
+  Option.fold ~none:false ~some:is_ahead last
+
 let is_passed t side look name =
   let is_gone = Option.is_none (followed t side look name) in
   let another_shows = Option.is_some (Way_shown.sight_of look name) in
@@ -118,7 +124,7 @@ let is_passed t side look name =
         another_shows
         && Option.fold ~none:false ~some:(shows_its_place look) last
       in
-      is_gone && (beside || gone_from_view)
+      is_gone && ((beside && not (is_hidden look last)) || gone_from_view)
 
 (* In seconds of running. *)
 let least_clear_s = 1.2
