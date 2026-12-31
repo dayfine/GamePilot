@@ -128,20 +128,13 @@ let saved_json s =
 
 let to_json t = `List (List.map saved_json t)
 
-let number ~where name fields =
-  match J.find name fields with
-  | Some (`Float f) -> Ok f
-  | Some (`Int n) -> Ok (Float.of_int n)
-  | Some _ -> J.error "%s%s must be a number." where name
-  | None -> J.error "%s%s is missing." where name
-
 let calibrations_of ~where fields : (H.calibrations, string) result =
   let* o = J.field ~where "calibrations" fields in
   let* o = J.as_object (where ^ "calibrations") o in
   let where = where ^ "calibrations." in
-  let* seed_offset = number ~where "seed_offset" o in
-  let* csf_offset = number ~where "csf_offset" o in
-  let* ingame_offset = number ~where "ingame_offset" o in
+  let* seed_offset = J.number ~where "seed_offset" o in
+  let* csf_offset = J.number ~where "csf_offset" o in
+  let* ingame_offset = J.number ~where "ingame_offset" o in
   Ok { Rng_timings.seed_offset; csf_offset; ingame_offset }
 
 let state_of ~where fields : (H.state, string) result =

@@ -55,11 +55,16 @@ let advances_calibration h ~advances =
     h.entries
   |> average
 
-(* The C++'s fmod: the remainder keeps the dividend's sign. *)
-let fmod2 x = Float.rem x 2.
+(* Remainder modulo 2 frames, keeping the dividend's sign. *)
+let csf_half_frame = 0.5
+let csf_cycle_frames = 2.0
+let wrap_csf_offset x = Float.rem x csf_cycle_frames
 
-let near_miss_csf ~prev_csf ~miss =
-  fmod2 (if miss > 0 then prev_csf -. 0.5 else prev_csf +. 0.5)
+let next_csf ~used_csf_offset ~advance_delta =
+  if abs advance_delta <> 1 then used_csf_offset
+  else
+    let bump = if advance_delta > 0 then -.csf_half_frame else csf_half_frame in
+    wrap_csf_offset (used_csf_offset +. bump)
 
 let last_entry h = List.nth h.entries (List.length h.entries - 1)
 
@@ -70,12 +75,12 @@ let advance_offsets h ~advances ~csf_first =
   let total () = advances_calibration h ~advances in
   if miss = 0 then (prev.csf_offset, prev.ingame_offset)
   else if abs miss < 2 then
-    let csf = near_miss_csf ~prev_csf:prev.csf_offset ~miss in
+    let csf = next_csf ~used_csf_offset:prev.csf_offset ~advance_delta:miss in
     (csf, total () -. csf)
   else if csf_first then
     let total = total () in
     let diff = total -. prev.ingame_offset -. prev.csf_offset in
-    let csf = fmod2 (prev.csf_offset +. diff) in
+    let csf = wrap_csf_offset (prev.csf_offset +. diff) in
     (csf, total -. csf)
   else (prev.csf_offset, total () -. prev.csf_offset)
 
