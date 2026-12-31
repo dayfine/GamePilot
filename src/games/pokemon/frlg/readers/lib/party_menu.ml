@@ -124,8 +124,7 @@ let teal_at m id =
 (* Slot 2's box of the double layout covers the single layout's background
    probe; the edge left of it stays teal. *)
 let layout m =
-  if not (Solid_color.holds m dialog_id (fun s -> Solid_color.is_white s)) then
-    None
+  if not (Solid_color.is_white_at m dialog_id) then None
   else if teal_at m background_id then Some Single
   else if teal_at m edge_id then Some Double
   else None
@@ -153,12 +152,10 @@ let members m =
   | Some n -> n - 1
   | None -> slots
 
-let share m id = Option.value (Color_count.share m id) ~default:0.
-
 let mark m n =
   if
-    share m (red_id n) >= min_item_red
-    && share m (yellow_id n) >= min_item_yellow
+    Color_count.share_at_least m (red_id n) min_item_red
+    && Color_count.share_at_least m (yellow_id n) min_item_yellow
   then Held_item
-  else if share m (mail_id n) >= min_mail_lavender then Mail
+  else if Color_count.share_at_least m (mail_id n) min_mail_lavender then Mail
   else No_mark

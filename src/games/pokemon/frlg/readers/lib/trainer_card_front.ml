@@ -136,19 +136,17 @@ let front_shown m =
          >= min_body_over_strip
   | _ -> false
 
-let at_least share m id =
-  Option.fold ~none:false ~some:(fun s -> s >= share) (Cc.share m id)
-
 let read m =
   if not (front_shown m) then None
   else
     let badges =
-      List.init slots (fun i -> at_least min_badge_share m (badge_id i))
+      List.init slots (fun i ->
+          Cc.share_at_least m (badge_id i) min_badge_share)
     in
     let stars =
       List.length
         (List.filter
-           (fun k -> at_least min_star_share m (star_id k))
+           (fun k -> Cc.share_at_least m (star_id k) min_star_share)
            (List.init star_slots Fun.id))
     in
     Some { badges; stars }

@@ -15,7 +15,6 @@ let water =
 
 let surroundings = [ planks; grass; water ]
 let probes = surroundings @ Dialog.probes
-let share (p : Wire.probe_spec) m = Color_count.share m p.id
 
 let measured m =
   List.for_all
@@ -25,9 +24,7 @@ let measured m =
 (* The clear samples from both backends have at least 0.92 in each box.
    Snorlax leaves only 0.11 of the plank box in range in the Switch sample. *)
 let min_share = 0.8
-
-let mostly p m =
-  Option.fold ~none:false ~some:(fun n -> n >= min_share) (share p m)
+let mostly (p : Wire.probe_spec) m = Color_count.share_at_least m p.id min_share
 
 type verdict = Clear | Unconfirmed | Unread
 

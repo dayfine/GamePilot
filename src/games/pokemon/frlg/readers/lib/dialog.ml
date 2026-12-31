@@ -20,12 +20,9 @@ let arrow_id = "dialog.arrow"
 let text_area : Wire.box =
   { x = 0.0630769; y = 0.750154; w = 0.870154; h = 0.200423 }
 
-let channel_max = 255
-let arrow_min_red = 164
-let arrow_max_green = 114
-let arrow_max_blue = 87
-let arrow_min = (arrow_min_red, 0, 0)
-let arrow_max = (channel_max, arrow_max_green, arrow_max_blue)
+let arrow_range : Color_count.range =
+  { low = { r = 164; g = 0; b = 0 }; high = { r = 255; g = 114; b = 87 } }
+
 let min_red_excess = 160.
 
 (* SelectionArrowDetector::arrow_box_for_position, YES and NO. *)
@@ -39,8 +36,7 @@ let yes_no_arrow = Cursor_column.make ~prefix:"dialog.yes_no" yes_no_rows
 let yes_no_probes = Cursor_column.probes yes_no_arrow
 
 let probes =
-  Wire.color_count_probe ~id:arrow_id ~box:text_area ~delivery:Every
-    ~min:arrow_min ~max:arrow_max
+  Color_count.probe ~id:arrow_id text_area arrow_range
   :: List.map (fun (id, b) -> Solid_color.probe ~id b) edge_boxes
 
 let frame_min_white_sum = 720.
@@ -68,10 +64,9 @@ let frame_below_white m =
 let dialog_up m = edges_white m && frame_below_white m
 
 let arrow_red m =
-  match Effects.probe m arrow_id with
-  | Some (Wire.Color_count { mean = Some mean; _ }) ->
-      Float.min (mean.r -. mean.g) (mean.r -. mean.b) > min_red_excess
-  | Some _ | None -> false
+  match Color_count.mean m arrow_id with
+  | Some mean -> Color_count.red_excess mean > min_red_excess
+  | None -> false
 
 let advance_arrow m = dialog_up m && arrow_red m
 let selection_dialog m = dialog_up m && white m selection_id

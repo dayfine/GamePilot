@@ -10,5 +10,8 @@ let is_solid ~ratio ~max_distance ~max_stddev_sum =
 
 let is_white = Switch.Solid_color.is_white
 
+let is_white_at ?min_sum ?max_stddev_sum m id =
+  holds m id (fun s -> is_white ?min_sum ?max_stddev_sum s)
+
 let is_grey ~min_sum ~max_sum ~max_stddev_sum =
   Switch.Solid_color.is_grey ~min_sum ~max_sum ~max_stddev_sum

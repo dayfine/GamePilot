@@ -128,48 +128,37 @@ let probes =
   @ List.map (fun (id, b) -> Color_count.probe ~id b white) hand_areas
   @ Start_menu.probes
 
-let holds m id test = Solid_color.holds m id test
-let is_white m id = holds m id (fun s -> Solid_color.is_white s)
+let holds = Solid_color.holds
 
 (* A popup's white (the Pokémon's menu, YES/NO) over the box: pure white
    (sum 765) where the light lavender of the pink-stars wallpaper, which
    [is_white] also takes, sums 605 on the Switch: halfway. *)
 let popup_min_sum = 685.
 
-let is_popup_white m id =
-  holds m id (fun s -> Solid_color.is_white ~min_sum:popup_min_sum s)
-
-let share m id = Option.value (Color_count.share m id) ~default:0.
+let lit_indices m threshold boxes =
+  List.mapi (fun i (id, _) -> (i, id)) boxes
+  |> List.filter_map (fun (i, id) ->
+         if Color_count.share_at_least m id threshold then Some i else None)
 
 (* The one row whose arrow box holds an arrow; none if none or several do. *)
 let arrow_row m boxes =
-  match
-    List.filteri (fun _ (id, _) -> share m id >= arrow_dark) boxes
-    |> List.map fst
-  with
-  | [ id ] -> List.find_index (fun (i, _) -> i = id) boxes
-  | _ -> None
+  match lit_indices m arrow_dark boxes with [ i ] -> Some i | _ -> None
 
 let first n l = List.filteri (fun i _ -> i < n) l
 
 let party_panel_cursor m =
-  let best, _ =
-    List.fold_left
-      (fun (best, best_share) (i, (id, _)) ->
-        let s = share m id in
-        if s >= best_share then (Some i, s) else (best, best_share))
-      (None, hand_white)
-      (List.mapi (fun i h -> (i, h)) hand_areas)
+  let step (best, best_share) (i, (id, _)) =
+    let s = Color_count.share_or_zero m id in
+    if s >= best_share then (Some i, s) else (best, best_share)
   in
-  best
+  fst
+    (List.fold_left step (None, hand_white)
+       (List.mapi (fun i h -> (i, h)) hand_areas))
 
 (* Every slot whose hand area holds the hand's share of white, in slot order.
    A white icon (Lugia) lights the area of the slot below its own, the hand
    being drawn over the box above its slot, so several can. *)
-let party_panel_hands m =
-  List.mapi (fun i (id, _) -> (i, id)) hand_areas
-  |> List.filter_map (fun (i, id) ->
-         if share m id >= hand_white then Some i else None)
+let party_panel_hands m = lit_indices m hand_white hand_areas
 
 type solid = { ratio : Wire.rgb; max_distance : float; max_stddev_sum : float }
 (** A patch's flat color: its channel shares and the fork's tolerances. *)
@@ -206,42 +195,35 @@ let message : white_box = { min_sum = 500.; max_stddev_sum = 40. }
 
 let mon_menu_cursor m =
   match arrow_row m mon_rows with
-  | Some row -> Some row
+  | Some _ as r -> r
   | None -> arrow_row m withdraw_rows
-
-let mon_menu m =
-  if is_popup_white m "pc.mon_menu" then
-    Option.map
-      (fun row -> { screen = Mon_menu; cursor = Some row })
-      (mon_menu_cursor m)
-  else None
-
-let yes_no m =
-  if is_popup_white m "pc.yes_no" then
-    Option.map
-      (fun row -> { screen = Yes_no; cursor = Some row })
-      (arrow_row m yes_no_rows_boxes)
-  else None
 
 (* Mon_menu and Yes_no both require a visible cursor arrow beside their white
    patch, so a pure-white wallpaper (Snow) with no popup stays Box_grid, and a
    YES/NO over Snow still reads when pc.mon_menu also sits on white snow. *)
-let box_popup m = match mon_menu m with Some _ as v -> v | None -> yes_no m
+let popup m patch screen cursor =
+  if Solid_color.is_white_at ~min_sum:popup_min_sum m patch then
+    Option.map (fun row -> { screen; cursor = Some row }) (cursor m)
+  else None
+
+let box_popup m =
+  match popup m "pc.mon_menu" Mon_menu mon_menu_cursor with
+  | Some _ as v -> v
+  | None -> popup m "pc.yes_no" Yes_no (fun m -> arrow_row m yes_no_rows_boxes)
+
+let plain screen = { screen; cursor = None }
 
 let box_screen m =
   match box_popup m with
   | Some v -> v
   | None ->
-      if holds m "pc.chooser" (solid chooser_yellow) then
-        { screen = Box_chooser; cursor = None }
+      if holds m "pc.chooser" (solid chooser_yellow) then plain Box_chooser
       else if holds m "pc.party_panel" (solid party_teal) then
         { screen = Party_panel; cursor = party_panel_cursor m }
-      else { screen = Box_grid; cursor = None }
-
-let other = { screen = Other; cursor = None }
+      else plain Box_grid
 
 let menus m =
-  let storage = is_white m "pc.storage" in
+  let storage = Solid_color.is_white_at m "pc.storage" in
   let rows = if storage then storage_menu_rows else pc_list_rows in
   Option.map
     (fun row ->
@@ -253,25 +235,26 @@ let menus m =
 
 let text_or_overworld m =
   if
-    holds m "pc.message"
-      (Solid_color.is_white ~min_sum:message.min_sum
-         ~max_stddev_sum:message.max_stddev_sum)
-  then { screen = Text; cursor = None }
-  else if Start_menu.start_menu_open m then other
-  else { screen = Overworld; cursor = None }
+    Solid_color.is_white_at ~min_sum:message.min_sum
+      ~max_stddev_sum:message.max_stddev_sum m "pc.message"
+  then plain Text
+  else if Start_menu.start_menu_open m then plain Other
+  else plain Overworld
+
+let dark_fade m =
+  holds m "pc.game" (fun s -> Solid_color.sum s.mean < dark_screen)
+
+let data_panel_shown m = holds m "pc.data_panel" (solid data_panel_lilac)
 
 let read m =
-  if holds m "pc.game" (fun s -> Solid_color.sum s.mean < dark_screen) then
-    other
-  else if holds m "pc.data_panel" (solid data_panel_lilac) then box_screen m
+  if dark_fade m then plain Other
+  else if data_panel_shown m then box_screen m
   else
-    match if is_white m "pc.list" then menus m else None with
+    match if Solid_color.is_white_at m "pc.list" then menus m else None with
     | Some v -> v
     | None -> text_or_overworld m
 
-let box_screen_shown m =
-  (not (holds m "pc.game" (fun s -> Solid_color.sum s.mean < dark_screen)))
-  && holds m "pc.data_panel" (solid data_panel_lilac)
+let box_screen_shown m = (not (dark_fade m)) && data_panel_shown m
 
 let screen_name = function
   | Overworld -> "overworld"

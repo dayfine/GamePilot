@@ -26,12 +26,7 @@ let probes =
   Color_count.probe ~id:frame_id frame_box slate
   :: List.map (fun (id, b) -> Solid_color.probe ~id b) edge_boxes
 
-let white m id = Solid_color.holds m id (fun s -> Solid_color.is_white s)
-
-let framed m =
-  match Color_count.share m frame_id with
-  | Some share -> share >= min_frame_share
-  | None -> false
+let framed m = Color_count.share_at_least m frame_id min_frame_share
 
 (* The fork's text box top strip reaches the first line's accents: the é of
    "Use next POKéMON?" breaks its flat teal. The text
@@ -41,7 +36,9 @@ let teal_top m =
   || Battle_screen.teal_box m Battle_screen.text_box_top_id
 
 let yes_no_box m =
-  white m top_id && white m right_id && teal_top m
+  Solid_color.is_white_at m top_id
+  && Solid_color.is_white_at m right_id
+  && teal_top m
   && Battle_screen.teal_box m box_right_id
   && framed m
 
