@@ -3,7 +3,7 @@ module M = Menu_input
 module Text = Frlg_text
 module List_screen = Relearner_list
 
-let forget_list = Frlg_battle.Level_up_screens.forget_list
+let forget_list = Level_up_screens.forget_list
 let list_shows m = Option.is_some (List_screen.row m)
 
 let probes =

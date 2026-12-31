@@ -1056,3 +1056,16 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_level_up_steps)
+ (modules test_level_up_steps)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.pokemon_battle
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

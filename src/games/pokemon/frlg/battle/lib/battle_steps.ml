@@ -237,12 +237,25 @@ let never () = false
 let no_watch (_ : Effects.measurements) = ()
 let no_slots () = None
 
-let make ?read_move_name ?read_forget_list ?(is_switch_offer = never)
+let no_level_up ~log : Pokemon_battle.Level_up.game_steps =
+  {
+    next = (fun () -> Pokemon_battle.Level_up.Timed_out);
+    open_list = (fun () -> false);
+    read_list = (fun () -> { offered = None; known = [] });
+    forget = (fun _ -> false);
+    leave_list = (fun () -> false);
+    decline = (fun () -> false);
+    evolution = (fun ~cancel:_ -> Pokemon_battle.Level_up.Ended);
+    log;
+  }
+
+let make ?read_move_name ?level_up ?(is_switch_offer = never)
     ?(active_hp_low = never) ?(choose_slots = no_slots) ?(use_item = use_item)
-    ?(on_frame = no_watch) ?log () :
+    ?(on_frame = no_watch) ?(log = ignore) () :
     Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps =
   let seen_battle = ref false in
   let leveled_up = ref false in
+  let level_up = Option.value level_up ~default:(no_level_up ~log) in
   {
     next_event = next_event on_frame is_switch_offer seen_battle leveled_up;
     use_move = use_move read_move_name;
@@ -250,8 +263,7 @@ let make ?read_move_name ?read_forget_list ?(is_switch_offer = never)
     send_in;
     run;
     use_item;
-    level_up =
-      Battle_level_up_steps.make ?read_forget_list ~is_switch_offer ?log ();
+    level_up;
     answer_use_next;
     active_hp_low;
     choose_slots;

@@ -223,10 +223,10 @@ let forget_move_row ~log row =
   Effects.with_probes (Summary_screen.probes @ Move_list_cursor.probes)
     (fun () ->
       M.answer_yes ~code:"no_forget_prompt"
-        ~taken:Frlg_battle.Level_up_screens.forget_list
+        ~taken:Frlg_readers.Level_up_screens.forget_list
         "the delete-a-move prompt";
       advance_until ~code:"no_forget_list" "the move forget list"
-        Frlg_battle.Level_up_screens.forget_list;
+        Frlg_readers.Level_up_screens.forget_list;
       ignore (Effects.submit [ Wire.Wait { wait_ms = prompt_wait_ms } ]);
       for _ = 1 to row do
         M.press ~cooldown_ms:forget_step_gap_ms Wire.Down
