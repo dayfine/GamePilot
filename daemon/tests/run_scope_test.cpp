@@ -11,11 +11,14 @@
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "check.h"
+#include "comes_true.h"
 #include "net.h"
 #include "server.h"
 #include "stub_live_backend.h"
+#include "watch_registry.h"
 
 using namespace gamepilot;
+using gamepilot::test::comes_true;
 using gamepilot::test::read_until;
 using gamepilot::test::send_line;
 using gamepilot::test::StubLiveBackend;
@@ -192,6 +195,61 @@ void check_boxes_without_a_page() {
   }
 }
 
+// A session daemon's watch registry entry (.watch/<pid>.json) follows attached
+// runs as they start and resets to the idle entry when they disconnect.
+void check_registry_updates_with_run() {
+  const std::string dir = temp_dir("registry");
+  const std::string reg = dir + "/watch";
+  const std::string idle_folder = dir + "/manual-a";
+  const std::string run_folder = dir + "/2026-12-31-02.31-1";
+  const Clock clock;
+  StubLiveBackend backend(clock);
+  ServerOptions options;
+  options.port = 0;
+  options.watch = WatchOptions{"127.0.0.1", 0, "tok"};
+  options.registry = reg;
+  options.run_folder = idle_folder;
+  options.checkpoint = "manual-a";
+  {
+    Server server(backend, options, clock);
+    std::atomic<bool> stop{false};
+    std::thread loop([&] { server.run(stop); });
+
+    const auto initial = live_entries(reg);
+    CHECK(initial.size() == 1);
+    CHECK(initial[0].backend == "switch");
+    CHECK(initial[0].port == server.watch_port());
+    CHECK(initial[0].run_folder == idle_folder);
+    CHECK(initial[0].checkpoint == "manual-a");
+    const std::int64_t initial_started_ms = initial[0].started_ms;
+
+    {
+      Socket run = connect_local(server.port());
+      LineBuffer lines;
+      send_line(run, run_hello(1, run_folder));
+      CHECK(has(read_until(run, lines, "\"id\":1"), "\"result\""));
+
+      CHECK(comes_true([&] {
+        const auto entries = live_entries(reg);
+        return entries.size() == 1 && entries[0].run_folder == run_folder &&
+               entries[0].checkpoint == "02.31" &&
+               entries[0].started_ms >= initial_started_ms;
+      }));
+    }
+
+    CHECK(comes_true([&] {
+      const auto entries = live_entries(reg);
+      return entries.size() == 1 && entries[0].run_folder == idle_folder &&
+             entries[0].checkpoint == "manual-a" &&
+             entries[0].started_ms == initial_started_ms;
+    }));
+
+    stop.store(true);
+    loop.join();
+  }
+  CHECK(live_entries(reg).empty());
+}
+
 }  // namespace
 
 int main() {
@@ -200,5 +258,6 @@ int main() {
   check_one_run_at_a_time();
   check_viewport_set();
   check_boxes_without_a_page();
+  check_registry_updates_with_run();
   return TEST_RESULT();
 }

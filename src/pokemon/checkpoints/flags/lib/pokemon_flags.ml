@@ -85,6 +85,7 @@ let usage =
    pass; on by default, mGBA and Switch)\n\
   \      [--close-game]   (Switch: return to HOME and close the game after a \
    pass)\n\
+  \      [--keep-session]   (Switch: do not restart a stale watch session)\n\
   \      [--record|--no-record] [--record-every-ms MS] [--record-width W]\n\
   \      [--keepawake SECONDS] [--speed S] [--make-room MAP]\n\
   \      [--full-party-read]   (read every party member, not the console \

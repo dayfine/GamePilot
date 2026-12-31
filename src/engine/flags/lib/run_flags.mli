@@ -32,6 +32,9 @@ type 'game flags = {
       (** Switch: return to HOME and close the running game after a passing
           series ([--close-game]); false by default. Failed runs keep the
           console state for debugging. *)
+  keep_session : bool;
+      (** Switch: attach to an existing watch session even if its daemon binary
+          is older than [--daemon] ([--keep-session]); false by default. *)
   preflight : bool;
   max_rounds : int option;  (** A repeating checkpoint's rounds, at most. *)
   from_event : string option;

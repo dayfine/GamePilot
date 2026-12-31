@@ -14,6 +14,7 @@ let daemon port watch_port : Claim_record.daemon =
     watch_port;
     watch_token = None;
     log_dir = Filename.get_temp_dir_name ();
+    daemon_mtime = None;
   }
 
 let () =

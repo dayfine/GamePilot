@@ -6,6 +6,7 @@ type daemon = {
   watch_port : int option;
   watch_token : string option;
   log_dir : string;
+  daemon_mtime : float option;
 }
 
 type holder = {
@@ -44,7 +45,7 @@ let opt f = Option.fold ~none:`Null ~some:f
 let str s = `String s
 
 let daemon_json (d : daemon) =
-  `Assoc
+  let base =
     [
       ("pid", `Int d.pid);
       ("port", `Int d.port);
@@ -52,6 +53,13 @@ let daemon_json (d : daemon) =
       ("watch_token", opt str d.watch_token);
       ("log_dir", `String d.log_dir);
     ]
+  in
+  let fields =
+    match d.daemon_mtime with
+    | None -> base
+    | Some mtime -> base @ [ ("daemon_mtime", `Float mtime) ]
+  in
+  `Assoc fields
 
 let holder_json h =
   `Assoc
@@ -83,6 +91,12 @@ let string_field fields key =
 let optional_string fields key =
   match List.assoc_opt key fields with Some (`String s) -> Some s | _ -> None
 
+let optional_float fields key =
+  match List.assoc_opt key fields with
+  | Some (`Float v) -> Some v
+  | Some (`Int i) -> Some (float_of_int i)
+  | _ -> None
+
 let assoc name = function
   | `Assoc fields -> Ok fields
   | _ -> Error (name ^ ": expected an object")
@@ -98,7 +112,8 @@ let daemon_of_json json =
     | _ -> None
   in
   let watch_token = optional_string f "watch_token" in
-  Ok { pid; port; watch_port; watch_token; log_dir }
+  let daemon_mtime = optional_float f "daemon_mtime" in
+  Ok { pid; port; watch_port; watch_token; log_dir; daemon_mtime }
 
 let holder_of_json json =
   let* f = assoc "claim" json in

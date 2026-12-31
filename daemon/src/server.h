@@ -219,6 +219,9 @@ class Server {
 
   // The watch page (server_watch.cpp).
   void start_watch();
+  void update_registry(const std::string& run_folder,
+                       const std::string& checkpoint,
+                       std::int64_t started_ms);
   bool take_watch_note(const pa::JsonValue& message);
   bool stop_program();
   WatchFrame watch_frame();
@@ -271,6 +274,7 @@ class Server {
 
   std::unique_ptr<WatchServer> watch_;
   std::optional<RegistryFile> registry_entry_;  // while the page is up
+  std::int64_t watch_started_ms_ = 0;  // daemon start time for idle registry
   cv::Mat probed_frame_;  // the frame the probes last ran on
   std::int64_t probed_seq_ = -1;
   WatchFrame frame_shown_;  // the last frame sent to the page

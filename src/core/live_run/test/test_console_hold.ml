@@ -74,20 +74,22 @@ let temp_root () =
   Sys.remove root;
   root
 
-let session_daemon ?(port = 47950) () : R.daemon =
+let session_daemon ?(port = 47950) ?daemon_mtime () : R.daemon =
   {
     pid = 1;
     port;
     watch_port = Some 47911;
     watch_token = Some "tok";
     log_dir = "/tmp";
+    daemon_mtime;
   }
 
-let hold_session ?(id = "manual-1") ?(port = 47950) root =
+let hold_session ?(id = "manual-1") ?(port = 47950) ?daemon_mtime root =
   match Claim.take ~root "console-a" ~kind:R.Session ~id ~owner:"session" with
   | Error e -> failwith ("session take failed: " ^ e)
   | Ok held ->
-      ignore (Claim.set_daemon held (Some (session_daemon ~port ())));
+      ignore
+        (Claim.set_daemon held (Some (session_daemon ~port ?daemon_mtime ())));
       held
 
 let test_configured_switch _ =
@@ -193,11 +195,13 @@ let test_off_is_busy _ =
   let started = ref false in
   let session_steps : Console_hold.session_steps =
     {
+      Console_hold.default_session_steps with
       start_session =
         (fun ~console:_ ->
           started := true;
           Error "should not start on off console");
       wait_for_daemon = (fun ~root:_ _ -> Session_start.Timed_out);
+      daemon_mtime = (fun () -> None);
     }
   in
   assert_that
@@ -293,6 +297,7 @@ let test_free_switch_starts_session_and_attaches _ =
   let session_held = ref None in
   let session_steps : Console_hold.session_steps =
     {
+      Console_hold.default_session_steps with
       start_session =
         (fun ~console ->
           started_console := Some console;
@@ -302,6 +307,7 @@ let test_free_switch_starts_session_and_attaches _ =
       wait_for_daemon =
         (fun ~root key ->
           Session_start.wait_for_daemon ~root key ~timeout_s:1.0);
+      daemon_mtime = (fun () -> None);
     }
   in
   Fun.protect
@@ -421,11 +427,13 @@ let test_attach_false_takes_exclusive_claim _ =
   let started = ref false in
   let session_steps : Console_hold.session_steps =
     {
+      Console_hold.default_session_steps with
       start_session =
         (fun ~console:_ ->
           started := true;
           Error "should not start session when attach is false");
       wait_for_daemon = (fun ~root:_ _ -> Session_start.Timed_out);
+      daemon_mtime = (fun () -> None);
     }
   in
   let res =
@@ -504,6 +512,251 @@ let test_inherited_attached_target _ =
         (is_ok_and_holds (is_ok_and_holds (is_some_and (equal_to 47970))));
       assert_that (Run_slot.read ~root "console-a") is_none)
 
+let test_stale_session_restarts_when_slot_free _ =
+  let root = temp_root () in
+  let session =
+    ref (Some (hold_session ~id:"stale-1" ~port:47950 ~daemon_mtime:1000. root))
+  in
+  let stopped = ref false in
+  let started = ref false in
+  let session_steps : Console_hold.session_steps =
+    {
+      start_session =
+        (fun ~console:_ ->
+          started := true;
+          session :=
+            Some
+              (hold_session ~id:"fresh-2" ~port:47962 ~daemon_mtime:2000. root);
+          Ok "/tmp/fresh-2.out");
+      wait_for_daemon =
+        (fun ~root key ->
+          Session_start.wait_for_daemon ~root key ~timeout_s:1.0);
+      stop_session =
+        (fun ~root:_ _ ~owner:_ ->
+          stopped := true;
+          Option.iter Claim.release !session;
+          session := None;
+          Ok ());
+      daemon_mtime = (fun () -> Some 2000.);
+      lease_holder = (fun ~port:_ -> None);
+    }
+  in
+  Fun.protect
+    ~finally:(fun () -> Option.iter Claim.release !session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~session_steps board_a
+          ~kind:R.Run ~id:"run-stale"
+          ~busy:(fun e -> Error e)
+          (fun target ->
+            Ok
+              (Option.map
+                 (fun (a : Daemon_process.attached) -> a.port)
+                 (Daemon_process.target_session target)))
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool true);
+      assert_that !started (equal_to ~printer:string_of_bool true);
+      assert_that res
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47962))));
+      assert_that (Run_slot.read ~root "console-a") is_none;
+      assert_that (state root "console-a") (held_by "fresh-2"))
+
+let test_fresh_session_attaches_without_restart _ =
+  let root = temp_root () in
+  let session =
+    hold_session ~id:"fresh-1" ~port:47951 ~daemon_mtime:2000. root
+  in
+  let stopped = ref false in
+  let started = ref false in
+  let lease_checked = ref false in
+  let session_steps : Console_hold.session_steps =
+    {
+      start_session =
+        (fun ~console:_ ->
+          started := true;
+          Error "should not restart fresh session");
+      wait_for_daemon = (fun ~root:_ _ -> Session_start.Timed_out);
+      stop_session =
+        (fun ~root:_ _ ~owner:_ ->
+          stopped := true;
+          Error "should not stop fresh session");
+      daemon_mtime = (fun () -> Some 2000.);
+      lease_holder =
+        (fun ~port:_ ->
+          lease_checked := true;
+          None);
+    }
+  in
+  Fun.protect
+    ~finally:(fun () -> Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~session_steps board_a
+          ~kind:R.Run ~id:"run-fresh"
+          ~busy:(fun e -> Error e)
+          (fun target ->
+            Ok
+              (Option.map
+                 (fun (a : Daemon_process.attached) -> a.port)
+                 (Daemon_process.target_session target)))
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool false);
+      assert_that !started (equal_to ~printer:string_of_bool false);
+      assert_that !lease_checked (equal_to ~printer:string_of_bool false);
+      assert_that res
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47951)))))
+
+let test_keep_session_skips_stale_restart _ =
+  let root = temp_root () in
+  let session =
+    hold_session ~id:"stale-1" ~port:47952 ~daemon_mtime:1000. root
+  in
+  let stopped = ref false in
+  let session_steps : Console_hold.session_steps =
+    {
+      Console_hold.default_session_steps with
+      stop_session =
+        (fun ~root:_ _ ~owner:_ ->
+          stopped := true;
+          Error "should not stop with --keep-session");
+      daemon_mtime = (fun () -> Some 2000.);
+      lease_holder = (fun ~port:_ -> None);
+    }
+  in
+  Fun.protect
+    ~finally:(fun () -> Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~keep_session:true
+          ~session_steps board_a ~kind:R.Run ~id:"run-keep"
+          ~busy:(fun e -> Error e)
+          (fun target ->
+            Ok
+              (Option.map
+                 (fun (a : Daemon_process.attached) -> a.port)
+                 (Daemon_process.target_session target)))
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool false);
+      assert_that res
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47952))));
+      let scoped =
+        Console_hold.with_attach_options ~keep_session:true (fun () ->
+            Console_hold.with_target ~root ~consoles ~session_steps board_a
+              ~kind:R.Run ~id:"run-keep-scoped"
+              ~busy:(fun e -> Error e)
+              (fun target ->
+                Ok
+                  (Option.map
+                     (fun (a : Daemon_process.attached) -> a.port)
+                     (Daemon_process.target_session target))))
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool false);
+      assert_that scoped
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47952)))))
+
+let test_stale_session_busy_slot_refuses_without_restart _ =
+  let root = temp_root () in
+  let session =
+    hold_session ~id:"stale-busy" ~port:47953 ~daemon_mtime:1000. root
+  in
+  let stopped = ref false in
+  let session_steps : Console_hold.session_steps =
+    {
+      Console_hold.default_session_steps with
+      stop_session =
+        (fun ~root:_ _ ~owner:_ ->
+          stopped := true;
+          Error "should not stop while slot is busy");
+      daemon_mtime = (fun () -> Some 2000.);
+      lease_holder = (fun ~port:_ -> None);
+    }
+  in
+  let other =
+    Result.get_ok
+      (Run_slot.acquire ~root "console-a" ~kind:Run_slot.Run ~id:"active-run"
+         ~owner:"alice" ())
+  in
+  Fun.protect
+    ~finally:(fun () ->
+      Run_slot.release other;
+      Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~session_steps board_a
+          ~kind:R.Run ~id:"blocked-run"
+          ~busy:(fun e -> Error e)
+          (fun _ -> Ok ())
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool false);
+      assert_that res
+        (is_ok_and_holds (is_error_and_holds (contains_substring "active-run")));
+      assert_that (state root "console-a") (held_by "stale-busy"))
+
+let test_stale_session_active_lease_refuses_without_restart _ =
+  let root = temp_root () in
+  let session =
+    hold_session ~id:"stale-lease" ~port:47954 ~daemon_mtime:1000. root
+  in
+  let stopped = ref false in
+  let session_steps : Console_hold.session_steps =
+    {
+      Console_hold.default_session_steps with
+      stop_session =
+        (fun ~root:_ _ ~owner:_ ->
+          stopped := true;
+          Error "should not stop while lease is held");
+      daemon_mtime = (fun () -> Some 2000.);
+      lease_holder = (fun ~port:_ -> Some "ctl (held 1 s)");
+    }
+  in
+  Fun.protect
+    ~finally:(fun () -> Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~session_steps board_a
+          ~kind:R.Run ~id:"run-lease"
+          ~busy:(fun e -> Error e)
+          (fun _ -> Ok ())
+      in
+      assert_that !stopped (equal_to ~printer:string_of_bool false);
+      assert_that res
+        (is_ok_and_holds
+           (is_error_and_holds (contains_substring "ctl (held 1 s)")));
+      assert_that (Run_slot.read ~root "console-a") is_none;
+      assert_that (state root "console-a") (held_by "stale-lease"))
+
+let test_stale_session_helpers _ =
+  assert_that
+    (Stale_session.is_stale ~current_mtime:(Some 2000.)
+       ~recorded_mtime:(Some 1000.))
+    (equal_to ~printer:string_of_bool true);
+  assert_that
+    (Stale_session.is_stale ~current_mtime:(Some 2000.)
+       ~recorded_mtime:(Some 2000.))
+    (equal_to ~printer:string_of_bool false);
+  assert_that
+    (Stale_session.is_stale ~current_mtime:(Some 1000.)
+       ~recorded_mtime:(Some 2000.))
+    (equal_to ~printer:string_of_bool false);
+  assert_that
+    (Stale_session.is_stale ~current_mtime:(Some 2000.) ~recorded_mtime:None)
+    (equal_to ~printer:string_of_bool false);
+  assert_that
+    (Stale_session.is_stale ~current_mtime:None ~recorded_mtime:(Some 1000.))
+    (equal_to ~printer:string_of_bool false);
+  let path = Filename.temp_file "stale_mtime_" ".bin" in
+  assert_that (Stale_session.file_mtime path) (is_some_and __);
+  Sys.remove path;
+  assert_that (Stale_session.file_mtime path) is_none
+
 let test_session_start_argv_and_own_flags _ =
   let flags = [ "--port"; "47950"; "--listen"; "0.0.0.0" ] in
   let argv = Session_start.argv ~console:"console-a" flags in
@@ -575,6 +828,18 @@ let () =
            >:: test_inherited_claim;
            "an inherited attached target is reused without re-acquiring slot"
            >:: test_inherited_attached_target;
+           "stale session is restarted when slot and lease are free"
+           >:: test_stale_session_restarts_when_slot_free;
+           "fresh session attaches without restarting"
+           >:: test_fresh_session_attaches_without_restart;
+           "--keep-session skips stale session restart (direct and scoped)"
+           >:: test_keep_session_skips_stale_restart;
+           "stale session refuses without restart when slot is busy"
+           >:: test_stale_session_busy_slot_refuses_without_restart;
+           "stale session refuses without restart when input lease is held"
+           >:: test_stale_session_active_lease_refuses_without_restart;
+           "Stale_session.is_stale and file_mtime"
+           >:: test_stale_session_helpers;
            "Session_start argv and own_flags round-trip"
            >:: test_session_start_argv_and_own_flags;
          ])

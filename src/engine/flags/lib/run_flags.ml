@@ -20,6 +20,7 @@ type 'game flags = {
   replay : string option;
   save_after_pass : bool;
   close_game : bool;
+  keep_session : bool;
   preflight : bool;
   max_rounds : int option;
   from_event : string option;
@@ -60,6 +61,7 @@ let defaults game =
     replay = None;
     save_after_pass = true;
     close_game = false;
+    keep_session = false;
     preflight = false;
     max_rounds = None;
     from_event = None;
@@ -195,6 +197,7 @@ let switch game f watch = function
   | "--save-after-pass" -> Some ({ f with save_after_pass = true }, watch)
   | "--no-save-after-pass" -> Some ({ f with save_after_pass = false }, watch)
   | "--close-game" -> Some ({ f with close_game = true }, watch)
+  | "--keep-session" -> Some ({ f with keep_session = true }, watch)
   | "--preflight" -> Some ({ f with preflight = true }, watch)
   | ("--record" | "--no-record") as flag ->
       Some ({ f with daemon_flags = f.daemon_flags @ [ flag ] }, watch)

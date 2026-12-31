@@ -12,6 +12,7 @@ let daemon : R.daemon =
     watch_port = None;
     watch_token = None;
     log_dir = "/tmp";
+    daemon_mtime = None;
   }
 
 let left ?(daemon = Some daemon) () : R.holder option =

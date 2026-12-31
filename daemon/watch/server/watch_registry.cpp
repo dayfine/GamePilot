@@ -270,10 +270,15 @@ std::vector<RegistryEntry> live_entries(
 // Written beside its final name and renamed, so a reader never sees half a
 // file.
 RegistryFile::RegistryFile(const std::string& dir, const RegistryEntry& entry)
-    : path_(dir + "/" + std::to_string(entry.pid) + std::string(kSuffix)) {
+    : dir_(dir),
+      path_(dir + "/" + std::to_string(entry.pid) + std::string(kSuffix)) {
+  update(entry);
+}
+
+void RegistryFile::update(const RegistryEntry& entry) {
   const std::string partial = path_ + ".partial";
   try {
-    fs::create_directories(dir);
+    fs::create_directories(dir_);
     write_file(partial, registry_entry_json(entry) + "\n");
     fs::rename(partial, path_);
   } catch (const std::exception& error) {

@@ -16,6 +16,7 @@ type daemon = R.daemon = {
   watch_port : int option;
   watch_token : string option;
   log_dir : string;
+  daemon_mtime : float option;
 }
 [@@deriving test_matcher]
 
@@ -152,7 +153,118 @@ let daemon : R.daemon =
     watch_port = Some 8080;
     watch_token = Some "t";
     log_dir = "/runs/run-1";
+    daemon_mtime = None;
   }
+
+let test_daemon_mtime_round_trip _ =
+  let mtime = 1700000000.5 in
+  let d = { daemon with daemon_mtime = Some mtime } in
+  let h : R.holder =
+    {
+      kind = R.Session;
+      id = "manual-1";
+      owner = "tester";
+      pid = 1;
+      since_ms = 0;
+      daemon = Some d;
+      args = [];
+    }
+  in
+  let json = R.holder_json h in
+  assert_that (R.holder_of_json json)
+    (is_ok_and_holds
+       (field
+          (fun (h : R.holder) -> h.daemon)
+          (is_some_and
+             (match_daemon ~pid:(equal_to 42) ~port:(equal_to 9000)
+                ~watch_port:(is_some_and (equal_to 8080))
+                ~watch_token:(is_some_and (equal_to "t"))
+                ~log_dir:(equal_to "/runs/run-1")
+                ~daemon_mtime:(is_some_and (equal_to mtime))))))
+
+let test_daemon_mtime_none_omitted _ =
+  let h : R.holder =
+    {
+      kind = R.Session;
+      id = "manual-1";
+      owner = "tester";
+      pid = 1;
+      since_ms = 0;
+      daemon = Some daemon;
+      args = [];
+    }
+  in
+  let daemon_fields =
+    match R.holder_json h with
+    | `Assoc fields -> (
+        match List.assoc_opt "daemon" fields with
+        | Some (`Assoc df) -> Some df
+        | _ -> None)
+    | _ -> None
+  in
+  assert_that daemon_fields
+    (is_some_and (fun df ->
+         assert_that (List.assoc_opt "daemon_mtime" df) is_none));
+  assert_that
+    (R.holder_of_json (R.holder_json h))
+    (is_ok_and_holds
+       (field
+          (fun (h : R.holder) -> h.daemon)
+          (is_some_and (field (fun (d : R.daemon) -> d.daemon_mtime) is_none))))
+
+let test_daemon_json_compat _ =
+  let legacy_json =
+    `Assoc
+      [
+        ("kind", `String "session");
+        ("id", `String "manual-1");
+        ("owner", `String "tester");
+        ("pid", `Int 1);
+        ("since_ms", `Int 0);
+        ( "daemon",
+          `Assoc
+            [
+              ("pid", `Int 42);
+              ("port", `Int 9000);
+              ("watch_port", `Null);
+              ("watch_token", `Null);
+              ("log_dir", `String "/runs/run-1");
+            ] );
+      ]
+  in
+  assert_that
+    (R.holder_of_json legacy_json)
+    (is_ok_and_holds
+       (field
+          (fun (h : R.holder) -> h.daemon)
+          (is_some_and (field (fun (d : R.daemon) -> d.daemon_mtime) is_none))));
+  let int_mtime_json =
+    `Assoc
+      [
+        ("kind", `String "session");
+        ("id", `String "manual-1");
+        ("owner", `String "tester");
+        ("pid", `Int 1);
+        ("since_ms", `Int 0);
+        ( "daemon",
+          `Assoc
+            [
+              ("pid", `Int 42);
+              ("port", `Int 9000);
+              ("log_dir", `String "/runs/run-1");
+              ("daemon_mtime", `Int 1700000000);
+            ] );
+      ]
+  in
+  assert_that
+    (R.holder_of_json int_mtime_json)
+    (is_ok_and_holds
+       (field
+          (fun (h : R.holder) -> h.daemon)
+          (is_some_and
+             (field
+                (fun (d : R.daemon) -> d.daemon_mtime)
+                (is_some_and (equal_to 1700000000.))))))
 
 let test_daemon_by_run_id _ =
   holding (fun root held ->
@@ -370,6 +482,12 @@ let () =
            "the claim names who asked to stop" >:: test_stop_names_asker;
            "stopping a free console is an error" >:: test_stop_free_console;
            "the holder's daemon is found by run ID" >:: test_daemon_by_run_id;
+           "daemon_mtime round-trips in claim JSON"
+           >:: test_daemon_mtime_round_trip;
+           "daemon_mtime None is omitted from claim JSON"
+           >:: test_daemon_mtime_none_omitted;
+           "older claim JSON without daemon_mtime and integer mtime decode"
+           >:: test_daemon_json_compat;
            "history keeps taken, stop and released" >:: test_history;
            "the holder's own stop is recorded once" >:: test_ask_stop_once;
            "a forced end is a history line" >:: test_forced_in_history;
