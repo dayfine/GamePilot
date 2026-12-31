@@ -93,22 +93,33 @@ type verdict = Walked_tiles.verdict =
   | Stopped_short of cause
 [@@deriving show]
 
-(* The screen shot, still at [image], in place of a daemon: what [f] returns,
-   and how long each wait nothing ended lasted, in ms. *)
-let on_still_screen (image : P.image) f =
-  let probe =
+(* A sequence of screen shots in place of a daemon: each shot call takes the
+   next image from [images], returning the last one once exhausted. Returns
+   what [f] produced and the timeouts of waits that nothing ended. *)
+let on_screens (images : P.image list) f =
+  let remaining = ref images in
+  let current = ref (List.hd images) in
+  let probe_of (image : P.image) =
     Wire.Gray_pixels
       { width = image.width; height = image.height; pixels = image.pixels }
   in
-  let frame : Effects.measurements =
-    { seq = 0; t_ms = 0.; probes = [ ((List.hd P.probes).id, probe) ] }
+  let frame_of image : Effects.measurements =
+    { seq = 0; t_ms = 0.; probes = [ ((List.hd P.probes).id, probe_of image) ] }
   in
   let waits = ref [] in
   let await pred ms =
+    let frame = frame_of !current in
     if pred frame || pred frame then Effects.Holds frame
     else (
       waits := ms :: !waits;
       Timeout)
+  in
+  let subscribe () =
+    match !remaining with
+    | img :: rest ->
+        current := img;
+        remaining := rest
+    | [] -> ()
   in
   let effc (type a) (e : a Effect.t) =
     let answer (v : a) =
@@ -117,12 +128,17 @@ let on_still_screen (image : P.image) f =
     in
     match e with
     | Effects.Await (pred, ms) -> answer (await pred ms)
-    | Effects.Subscribe _ -> answer []
+    | Effects.Subscribe _ ->
+        subscribe ();
+        answer []
     | Effects.Unsubscribe _ -> answer []
     | _ -> None
   in
   let result = Effect.Deep.try_with f () { effc } in
   (result, List.rev !waits)
+
+let on_still_screen image f = on_screens [ image ] f
+let flat_screen = shot (fun _ _ -> 90)
 
 (* A leg to a wall it already stands at: the hold, and the rest held again. *)
 let walked_at_wall () =
@@ -131,7 +147,32 @@ let walked_at_wall () =
         ~late_battle:false ~hold:ignore
         { spec = east_2_to_wall; before = Some (at 0 0); holds = 1 })
 
+(* A wild open leg after a late battle: first shot reads 1 of 2 tiles so the
+   remaining tile is held again, then the retry's shot is unclear. *)
+let retried_after_late_battle () =
+  let retried = ref [] in
+  let hold (spec : Grid_walker.Leg_spec.t) =
+    retried := spec.tiles :: !retried
+  in
+  let result, _ =
+    on_screens
+      [ at 16 0; flat_screen ]
+      (fun () ->
+        Walked_tiles.walk_rest ~log:ignore ~may_be_blocked:false ~wild:true
+          ~late_battle:true ~hold
+          { spec = east_2; before = Some (at 0 0); holds = 1 })
+  in
+  (result, List.rev !retried)
+
+let unclear_first_after_late_battle () =
+  fst
+    (on_screens [ flat_screen ] (fun () ->
+         Walked_tiles.walk_rest ~log:ignore ~may_be_blocked:false ~wild:true
+           ~late_battle:true ~hold:ignore
+           { spec = east_2; before = Some (at 0 0); holds = 1 }))
+
 let stopped_short = function Stopped_short c -> Some c | _ -> None
+let error_cause = function Error c -> Some c | Ok _ -> None
 
 let () =
   run_test_tt_main
@@ -244,4 +285,19 @@ let () =
              assert_that
                (snd (walked_at_wall ()))
                (ints [ Walked_tiles.retry_gap_ms 1; 550 ]) );
+           ( "walk_rest: unclear first shot after late_battle fails \
+              walk_uncounted"
+           >:: fun _ ->
+             assert_that
+               (unclear_first_after_late_battle ())
+               (matching error_cause
+                  (match_cause
+                     ~code:(equal_to "walk_uncounted")
+                     ~detail:__ ~repeats:__)) );
+           ( "walk_rest: retry after late_battle with unclear shot succeeds"
+           >:: fun _ -> assert_that (fst (retried_after_late_battle ())) is_ok
+           );
+           ( "walk_rest: retry after late_battle holds the remaining tile"
+           >:: fun _ ->
+             assert_that (snd (retried_after_late_battle ())) (ints [ 1 ]) );
          ])
