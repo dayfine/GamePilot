@@ -23,7 +23,8 @@ let route_7 = at "Route7" 13 5
 let at_place = equal_to ~printer:Pose.observed_to_string
 
 let switch_on serial =
-  Live_run.Daemon_process.Switch { serial; frames = Capture "0" }
+  Live_run.Daemon_process.Switch
+    { serial; frames = Capture { device = "0"; fourcc = None } }
 
 let switch = switch_on (Some "/dev/cu.board")
 let dry_run = switch_on None

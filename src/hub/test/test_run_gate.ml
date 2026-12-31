@@ -15,7 +15,13 @@ let switch_console : Console_config.console =
   {
     id = "console-t";
     name = "Test Switch";
-    backend = Switch { serial = Some "/dev/cu.fake-gate-test"; capture = "97" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.fake-gate-test";
+          capture = "97";
+          capture_fourcc = None;
+        };
     watch_port = None;
   }
 

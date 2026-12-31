@@ -9,11 +9,12 @@ open Ui_hub
 let pa_serial = "/dev/cu.usbmodem5C940521411"
 let a_serial = "/dev/cu.usbmodem5C630032771"
 
-let switch ?(serial = Some pa_serial) id : Console_config.console =
+let switch ?(serial = Some pa_serial) ?capture_fourcc id :
+    Console_config.console =
   {
     id;
     name = id;
-    backend = Switch { serial; capture = "1" };
+    backend = Switch { serial; capture = "1"; capture_fourcc };
     watch_port = None;
   }
 
@@ -89,7 +90,8 @@ let source_case name facts expected =
   let name = function
     | Ok (Console_view.Running p) -> "running " ^ string_of_int p
     | Ok (Window o) -> "window " ^ string_of_int o.pid
-    | Ok (Capture d) -> "capture " ^ d
+    | Ok (Capture { device; fourcc = None }) -> "capture " ^ device
+    | Ok (Capture { device; fourcc = Some f }) -> "capture " ^ device ^ " " ^ f
     | Error _ -> "error"
   in
   assert_that (name (Console_view.choose facts)) (equal_to expected)
@@ -251,6 +253,9 @@ let () =
            source_case "a free Switch shows its capture card"
              (facts (switch "console-b"))
              "capture 1";
+           source_case "a free Switch carries its capture_fourcc"
+             (facts (switch ~capture_fourcc:"YUYV" "console-b"))
+             "capture 1 YUYV";
            source_case "mGBA with no daemon has no picture" (facts mgba) "error";
            source_case "a held console's card is left to its run"
              (facts ~held:true (switch "console-b"))
@@ -274,13 +279,33 @@ let () =
                "0.0.0.0";
              ];
            argv_case "a capture view has no board, recording or keep-awake"
-             (Console_view.Capture "1")
+             (Console_view.Capture { device = "1"; fourcc = None })
              [
                "d";
                "--backend";
                "switch";
                "--capture";
                "1";
+               "--no-record";
+               "--keepawake";
+               "0";
+               "--port";
+               "0";
+               "--watch-port";
+               "47960";
+               "--listen";
+               "0.0.0.0";
+             ];
+           argv_case "a capture view passes --capture-fourcc when configured"
+             (Console_view.Capture { device = "1"; fourcc = Some "YUYV" })
+             [
+               "d";
+               "--backend";
+               "switch";
+               "--capture";
+               "1";
+               "--capture-fourcc";
+               "YUYV";
                "--no-record";
                "--keepawake";
                "0";

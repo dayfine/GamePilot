@@ -14,7 +14,9 @@ type t = {
 
 (** Where the Switch's frames come from: the capture card, or a recorded video
     (a dry run). *)
-type frames = Capture of string | Replay of string
+type frames =
+  | Capture of { device : string; fourcc : string option }
+  | Replay of string
 
 (** What the daemon drives: mGBA through its bridge, or the Switch through the
     controller board's serial port and the capture card (names as
@@ -38,7 +40,9 @@ let stop_asked t =
 let out_perm = 0o644
 
 let frames_args = function
-  | Capture device -> [ "--capture"; device ]
+  | Capture { device; fourcc = None } -> [ "--capture"; device ]
+  | Capture { device; fourcc = Some f } ->
+      [ "--capture"; device; "--capture-fourcc"; f ]
   | Replay video -> [ "--replay"; video ]
 
 (* The Switch daemon's --viewport, when there is one; mGBA's frame is the

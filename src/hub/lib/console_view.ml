@@ -10,7 +10,7 @@ type facts = {
 type source =
   | Running of int
   | Window of Console_occupant.t
-  | Capture of string
+  | Capture of { device : string; fourcc : string option }
 
 (* Where the picture comes from, in order: a daemon already up, the window of
    the app holding the console, the free Switch's capture card. *)
@@ -22,7 +22,8 @@ let choose f =
       Error
         ("console " ^ f.console.id
        ^ " is held and its daemon is not up yet: try again")
-  | None, None, Switch { capture; _ } -> Ok (Capture capture)
+  | None, None, Switch { capture; capture_fourcc; _ } ->
+      Ok (Capture { device = capture; fourcc = capture_fourcc })
   | None, None, Mgba _ ->
       Error
         ("console " ^ f.console.id
@@ -37,8 +38,9 @@ let daemon_argv ~daemon ~listen ~watch_port = function
       @ [ "--crop"; "auto"; "--source"; o.command ]
       @ [ "--port"; "0"; "--watch-port"; string_of_int watch_port ]
       @ [ "--listen"; listen ]
-  | Capture device ->
+  | Capture { device; fourcc } ->
       [ daemon; "--backend"; "switch"; "--capture"; device ]
+      @ Option.fold ~none:[] ~some:(fun f -> [ "--capture-fourcc"; f ]) fourcc
       @ [ "--no-record"; "--keepawake"; "0" ]
       @ [ "--port"; "0"; "--watch-port"; string_of_int watch_port ]
       @ [ "--listen"; listen ]
@@ -116,7 +118,7 @@ let source_text = function
   | Running port -> Printf.sprintf "the GamePilot daemon's page (port %d)" port
   | Window o ->
       "the window of " ^ Console_occupant.describe o ^ ", nothing sent to it"
-  | Capture device ->
+  | Capture { device; _ } ->
       Printf.sprintf "capture card %s, no controller board" device
 
 let entry_json console e =

@@ -17,7 +17,8 @@ module Plan = Pokemon_engine.Plan
 let console_id = Some "console-b"
 
 let switch_on serial =
-  Live_run.Daemon_process.Switch { serial; frames = Capture "0" }
+  Live_run.Daemon_process.Switch
+    { serial; frames = Capture { device = "0"; fourcc = None } }
 
 let switch = switch_on (Some "/dev/cu.board-b")
 let dry_run = switch_on None

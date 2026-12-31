@@ -17,6 +17,10 @@ type backend =
           (** The daemon's [--capture]: an index (["0"]), a card's AVFoundation
               id on macOS (["avf:0x110000534d2109"], stable across launches,
               unlike an index) or a device path. *)
+      capture_fourcc : string option;
+          (** Optional 4-character ASCII pixel format code passed as
+              [--capture-fourcc] (e.g. ["YUYV"], ["MJPG"]); [None] keeps the
+              daemon's default. *)
     }
       (** A Nintendo Switch driven through a controller board and capture card.
       *)
@@ -52,6 +56,10 @@ val valid_id : string -> bool
 (** Whether [id] is non-empty and uses only lowercase ASCII letters, digits,
     ['-'], or ['_']. *)
 
+val valid_capture_fourcc : string -> bool
+(** Whether [s] is a 4-character printable ASCII FourCC code (not starting with
+    a space, e.g. ["YUYV"], ["MJPG"]). *)
+
 val of_json : Yojson.Safe.t -> (t, string) result
 (** Decodes a [consoles.json] object ([{"consoles": [...]}]). *)
 
@@ -77,8 +85,8 @@ val remove : t -> string -> t * bool
     was removed. *)
 
 val to_run_args : console -> string list
-(** CLI flags corresponding to [console] ([--backend], [--capture], [--serial]
-    or [--mgba-port]). *)
+(** CLI flags corresponding to [console] ([--backend], [--capture],
+    [--capture-fourcc], [--serial], or [--mgba-port]). *)
 
 val match_by_flags : t -> string list -> console option
 (** Finds a configured console matching [--serial] and [--capture] (or

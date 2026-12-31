@@ -9,7 +9,13 @@ let sample_switch =
   {
     id = "console-a";
     name = "Console A";
-    backend = Switch { serial = Some "/dev/cu.usbserial-1"; capture = "Cam 1" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.usbserial-1";
+          capture = "Cam 1";
+          capture_fourcc = None;
+        };
     watch_port = None;
   }
 
@@ -17,7 +23,13 @@ let sample_switch_watched =
   {
     id = "console-b";
     name = "Console B";
-    backend = Switch { serial = Some "/dev/cu.usbserial-2"; capture = "Cam 2" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.usbserial-2";
+          capture = "Cam 2";
+          capture_fourcc = None;
+        };
     watch_port = Some 47910;
   }
 

@@ -6,7 +6,10 @@ open Matchers
 
 let switch_backend =
   Daemon_process.Switch
-    { serial = Some "/dev/ttyUSB0"; frames = Capture "/dev/video0" }
+    {
+      serial = Some "/dev/ttyUSB0";
+      frames = Capture { device = "/dev/video0"; fourcc = None };
+    }
 
 let mgba_backend = Daemon_process.Mgba { port = 47810 }
 

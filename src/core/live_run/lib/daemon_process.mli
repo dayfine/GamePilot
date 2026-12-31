@@ -17,7 +17,11 @@ type t = {
 (** Where the Switch's frames come from: the capture card, or a recorded video
     (a dry run). *)
 type frames =
-  | Capture of string  (** Live capture card device name or index. *)
+  | Capture of {
+      device : string;  (** Live capture card device name or index. *)
+      fourcc : string option;
+          (** Optional 4-character pixel format for [--capture-fourcc]. *)
+    }  (** Live capture card, with an optional FourCC pixel format. *)
   | Replay of string  (** Recorded video file path (dry run). *)
 
 (** What the daemon drives: mGBA through its bridge, or the Switch through the
@@ -64,7 +68,8 @@ type watch = {
 (** Watch-page server configuration passed to the daemon. *)
 
 val frames_args : frames -> string list
-(** [--capture DEVICE] or [--replay VIDEO]. *)
+(** [--capture DEVICE] (with optional [--capture-fourcc FOURCC]) or
+    [--replay VIDEO]. *)
 
 val viewport_args : backend -> string option -> string list
 (** The Switch daemon's --viewport, when there is one; mGBA's frame is the

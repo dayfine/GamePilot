@@ -151,7 +151,12 @@ let rec parse f = function
   | "--foreground" :: rest -> parse { f with foreground = true } rest
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
   | "--capture" :: v :: rest ->
-      parse { f with frames = Some (Daemon_process.Capture v) } rest
+      parse
+        {
+          f with
+          frames = Some (Daemon_process.Capture { device = v; fourcc = None });
+        }
+        rest
   | "--replay" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Replay v) } rest
   | "--log-dir" :: v :: rest ->

@@ -27,10 +27,16 @@ let console_id consoles backend =
     (fun (c : Console_config.console) -> c.id)
     (configured consoles backend)
 
+let switch_backend ~serial ~capture ~capture_fourcc =
+  let frames =
+    Daemon_process.Capture { device = capture; fourcc = capture_fourcc }
+  in
+  Daemon_process.Switch { serial; frames }
+
 let backend_of_console (c : Console_config.console) =
   match c.backend with
-  | Switch { serial; capture } ->
-      Daemon_process.Switch { serial; frames = Daemon_process.Capture capture }
+  | Switch { serial; capture; capture_fourcc } ->
+      switch_backend ~serial ~capture ~capture_fourcc
   | Mgba { port } -> Daemon_process.Mgba { port }
 
 let key consoles backend =
