@@ -92,13 +92,20 @@ let find_frame_model = function
   | "switch" -> Some R.Rng_timings.switch
   | _ -> None
 
-let opt_int ~where ~default ~low ~high name args =
-  match J.find name args with
-  | None -> Ok default
-  | Some _ ->
-      let* n = J.int ~where name args in
-      if n >= low && n <= high then Ok n
-      else J.error "%s%s is %d, not %d..%d" where name n low high
+let option_or_int ~where ~options ~default ~low ~high name args =
+  let* n =
+    match (Run_options.find options name, J.find name args) with
+    | Some raw, _ ->
+        Option.to_result (int_of_string_opt raw)
+          ~none:(Printf.sprintf "%s%s is %S, not an integer" where name raw)
+    | None, Some _ -> J.int ~where name args
+    | None, None -> Ok default
+  in
+  if n >= low && n <= high then Ok n
+  else J.error "%s%s is %d, not %d..%d" where name n low high
+
+let opt_int ~where = option_or_int ~where ~options:Run_options.none
+let encounter_method = Wild_encounter_method.decode
 
 let visual_shiny_check ~where ~frame_model =
   J.bool_or ~where ~default:(frame_model = "switch") "visual_shiny_check"
@@ -115,8 +122,6 @@ let frame_model ?(default = default_frame_model) ~where args =
   match Option.value ~default name with
   | ("mgba" | "switch") as n -> Ok n
   | n -> J.error "%sframe_model is %s, not mgba or switch" where n
-
-let encounter_method = Wild_encounter_method.decode
 
 let version ~where ~options args =
   let* planned = J.string_opt ~where "version" args in
@@ -149,23 +154,18 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
         "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
         where other
 
-let opt_or ~where ~options ~default ~low ~high name args =
-  match Run_options.int options name with
-  | Some n when n >= low && n <= high -> Ok n
-  | _ -> opt_int ~where ~default ~low ~high name args
-
 let resolved_attempts ~where ~options ~kind =
-  opt_or ~where ~options ~default:(Hunt_defaults.of_kind kind).tries ~low:1
-    ~high:max_attempts "attempts"
+  option_or_int ~where ~options ~default:(Hunt_defaults.of_kind kind).tries
+    ~low:1 ~high:max_attempts "attempts"
 
 let resolved_id ~where ~options ~fallback name args =
-  match (Run_options.int options name, J.find name args, fallback) with
-  | Some n, _, _ -> Ok n
-  | None, Some _, _ -> opt_int ~where ~default:0 ~low:0 ~high:max_id name args
-  | None, None, Some n -> Ok n
+  match (Run_options.find options name, J.find name args, fallback) with
   | None, None, None ->
       J.error "%smissing %s (pass --options %s=N, set %s, or set it in %s)"
         where name name (Trainer_ids.env_var name) Trainer_ids.config_file
+  | _ ->
+      let default = Option.value ~default:0 fallback in
+      option_or_int ~where ~options ~default ~low:0 ~high:max_id name args
 
 let read_first ~options ~fallback ~default_frame_model ~where args =
   let* advance_range = advances ~where args in

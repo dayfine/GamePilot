@@ -161,6 +161,38 @@ let decode_tests =
            (Sid_finder.decode ~options:Run_options.none
               [ ("target_advances", `Int 5001) ]))
         (is_target 5001) );
+    ( "valid --options candidates overrides the plan" >:: fun _ ->
+      let options = Run_options.set Run_options.none "candidates" "9" in
+      assert_that
+        (Result.map
+           (fun (p : Sid_finder.plan) -> p.candidates)
+           (Sid_finder.decode ~options [ ("candidates", `Int 3) ]))
+        (is_ok_and_holds (int 9)) );
+    ( "out-of-range --options target_advances is refused, not fallen back"
+    >:: fun _ ->
+      let options = Run_options.set Run_options.none "target_advances" "100" in
+      assert_that
+        (Sid_finder.decode ~options [ ("target_advances", `Int 5001) ])
+        (is_error_and_holds (contains_substring "target_advances is 100")) );
+    ( "non-integer --options target_advances is refused, not fallen back"
+    >:: fun _ ->
+      let options = Run_options.set Run_options.none "target_advances" "abc" in
+      assert_that
+        (Sid_finder.decode ~options [ ("target_advances", `Int 5001) ])
+        (is_error_and_holds
+           (contains_substring "target_advances is \"abc\", not an integer")) );
+    ( "out-of-range --options candidates is refused, not fallen back"
+    >:: fun _ ->
+      let options = Run_options.set Run_options.none "candidates" "99" in
+      assert_that
+        (Sid_finder.decode ~options [ ("candidates", `Int 5) ])
+        (is_error_and_holds (contains_substring "candidates is 99")) );
+    ( "non-integer --options candidates is refused, not fallen back" >:: fun _ ->
+      let options = Run_options.set Run_options.none "candidates" "xyz" in
+      assert_that
+        (Sid_finder.decode ~options [ ("candidates", `Int 5) ])
+        (is_error_and_holds
+           (contains_substring "candidates is \"xyz\", not an integer")) );
   ]
 
 let record_ids args =

@@ -800,6 +800,18 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_wild_rng_options)
+ (modules test_wild_rng_options)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_actions))
+
+(test
  (name test_daycare_take)
  (modules test_daycare_take)
  (deps
