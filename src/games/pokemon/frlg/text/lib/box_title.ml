@@ -2,7 +2,6 @@
    (82, 90, 99) on City, over the Switch's outline, which its scaling rings up
    to about 100 inside a stroke (mGBA draws it (57, 57, 57)). *)
 let shadow_max = 98
-let frame_timeout_ms = 1000
 
 let ink : Wire.color_range =
   { min = (0, 0, 0); max = (shadow_max, shadow_max, shadow_max) }
@@ -47,16 +46,15 @@ let line glyphs text =
 let rows_top = 0
 let rows = 12
 let slack = 2
-let game_width = 240.
-let game_height = 160.
 
 let box (l : Text_lines.t) : Wire.box =
-  {
-    x = float (l.left - l.indent - slack) /. game_width;
-    y = float (l.glyph_top + rows_top - slack) /. game_height;
-    w = float (l.width + (2 * slack)) /. game_width;
-    h = float (rows + (2 * slack)) /. game_height;
-  }
+  Frlg_readers.Game_pixels.box
+    {
+      x = float (l.left - l.indent - slack);
+      y = float (l.glyph_top + rows_top - slack);
+      w = float (l.width + (2 * slack));
+      h = float (rows + (2 * slack));
+    }
 
 let template glyphs text =
   Result.bind (line glyphs text) (fun l ->
@@ -71,40 +69,18 @@ let probe_of (l : Text_lines.t) text ~template =
     ~id:(Line_reading.probe_id l text)
     ~box:(box l) ~delivery:Latest ~template ()
 
-let score glyphs m text =
-  match line glyphs text with
-  | Error _ -> None
-  | Ok l -> (
-      match Effects.probe m (Line_reading.probe_id l text) with
-      | Some (Wire.Template_match { score; _ }) -> Some (text, score)
-      | _ -> None)
+let title_line = line_of_width 0
 
-let pick glyphs candidates m : Line_reading.reading =
-  let scored = List.filter_map (score glyphs m) candidates in
-  match List.sort (fun (_, a) (_, b) -> Float.compare a b) scored with
-  | (text, score) :: _ when score <= max_score -> Read { text; score }
-  | (text, score) :: _ -> No_match { best = Some text; score }
-  | [] -> No_match { best = None; score = Float.infinity }
-
-let probe glyphs text =
-  Result.map
-    (fun (l, png) -> probe_of l text ~template:(Effects.upload_template png))
-    (template glyphs text)
+let pick _glyphs candidates m =
+  Line_reading.pick ~max_score title_line candidates m
 
 let probes glyphs candidates =
-  List.fold_right
-    (fun c acc ->
-      Result.bind acc (fun ps -> Result.map (fun p -> p :: ps) (probe glyphs c)))
-    candidates (Ok [])
-
-let with_probes_await probes =
-  let ids = List.map (fun (p : Wire.probe_spec) -> p.id) probes in
-  let all_there m = List.for_all (fun id -> Effects.probe m id <> None) ids in
-  Effects.with_probes probes (fun () ->
-      Effects.await ~timeout_ms:frame_timeout_ms all_there)
+  Line_reading.upload_many
+    (fun text ->
+      Result.map (fun (l, png) -> (png, probe_of l text)) (template glyphs text))
+    candidates
 
 let read glyphs candidates =
-  Result.bind (probes glyphs candidates) (fun probes ->
-      match with_probes_await probes with
-      | Holds m -> Ok (pick glyphs candidates m)
-      | Timeout -> Error "no frame with the box title's probes")
+  Result.bind (probes glyphs candidates) (fun ps ->
+      Result.map (pick glyphs candidates)
+        (Line_reading.await_probes ~what:"the box title's probes" ps))

@@ -29,6 +29,11 @@
  (libraries gamepilot.table_test gamepilot.frlg_text gamepilot.repo_io))
 
 (test
+ (name test_upload_many)
+ (modules test_upload_many)
+ (libraries ounit2 matchers gamepilot.effects gamepilot.frlg_text))
+
+(test
  (name test_summary_stats)
  (modules test_summary_stats)
  (deps

@@ -7,8 +7,6 @@ type gender = Male | Female | Genderless
 type stats = { hp : int; atk : int; def : int; spa : int; spd : int; spe : int }
 
 type layout = {
-  game_w : float;
-  game_h : float;
   digit_w : int;
   stat_ones_left : int;
   hp_top : int;
@@ -16,13 +14,10 @@ type layout = {
   stat_pitch : int;
   max_stat_digits : int;
   gender_min_share : float;
-  gender_timeout_ms : int;
 }
 
 let geom =
   {
-    game_w = 240.;
-    game_h = 160.;
     digit_w = 6;
     stat_ones_left = 230;
     hp_top = 19;
@@ -30,7 +25,6 @@ let geom =
     stat_pitch = 13;
     max_stat_digits = 3;
     gender_min_share = 0.05;
-    gender_timeout_ms = 1000;
   }
 
 let nature_max_score = 0.02
@@ -98,17 +92,8 @@ let stat_digit row k =
 let female_probe_id = "summary.gender.female"
 let male_probe_id = "summary.gender.male"
 
-type gender_rect = { gx : float; gy : float; gw : float; gh : float }
-
-let gender_px = { gx = 103.; gy = 19.; gw = 11.; gh = 12. }
-
 let gender_box : Wire.box =
-  {
-    x = gender_px.gx /. geom.game_w;
-    y = gender_px.gy /. geom.game_h;
-    w = gender_px.gw /. geom.game_w;
-    h = gender_px.gh /. geom.game_h;
-  }
+  Frlg_readers.Game_pixels.box { x = 103.; y = 19.; w = 11.; h = 12. }
 
 let female_range : CC.range =
   { low = { r = 180; g = 0; b = 0 }; high = { r = 255; g = 130; b = 130 } }
@@ -141,11 +126,9 @@ let read_nature glyphs =
   | Ok (Line_reading.No_match _) | Error _ -> None
 
 let read_gender () =
-  let ready m = Option.is_some (gender_of_measurements m) in
-  Effects.with_probes gender_probes (fun () ->
-      match Effects.await ~timeout_ms:geom.gender_timeout_ms ready with
-      | Holds m -> gender_of_measurements m
-      | Timeout -> None)
+  match Line_reading.await_probes ~what:"the gender probes" gender_probes with
+  | Ok m -> gender_of_measurements m
+  | Error _ -> None
 
 let hp_candidates = Number_reading.digits @ [ "/" ]
 
