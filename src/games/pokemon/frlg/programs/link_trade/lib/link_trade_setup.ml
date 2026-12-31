@@ -12,7 +12,7 @@ type t = {
 
 type asked = {
   plan : Trade_plan.t option;
-  starts : (string * Desk_walk.start) list;
+  starts : (string * Grid_geometry.Direction.t) list;
 }
 
 let make ?(slot_options = []) ?(program = []) ?(log = ignore) ~daemon ~runs_dir
@@ -64,12 +64,12 @@ let town t i role =
   first_some [ own role; own (string_of_int i); option t "town" ]
   |> Option.to_result ~none:missing
 
+let outside_place town = Printf.sprintf "%s_center_outside" town
+
 let start_of t places i role =
   let* town = town t i role in
-  let* place =
-    Frlg_places.Place_table.find places (Desk_walk.place_name town)
-  in
-  Ok (role, Desk_walk.start_of_place place)
+  let* place = Frlg_places.Place_table.find places (outside_place town) in
+  Ok (role, place.facing)
 
 (* In role order, so the first console at fault is the one named. *)
 let rec starts_from t places i = function

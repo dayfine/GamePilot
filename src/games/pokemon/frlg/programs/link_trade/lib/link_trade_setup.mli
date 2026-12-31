@@ -32,8 +32,9 @@ val saves_at_desk : t -> bool
 
 type asked = {
   plan : Trade_plan.t option;  (** The trades; [None] with [stop_at=desk]. *)
-  starts : (string * Desk_walk.start) list;
-      (** Each role's Center door; empty with [start=desk]. *)
+  starts : (string * Grid_geometry.Direction.t) list;
+      (** Each role's facing outside its Center door; empty with [start=desk].
+      *)
 }
 (** What a checked command line asks the run to do. *)
 
