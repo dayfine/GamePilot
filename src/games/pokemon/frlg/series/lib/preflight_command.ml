@@ -238,24 +238,27 @@ let ending_of id = function
         id ^ ": " ^ why,
         { result = "fail"; at = "preflight"; reason = why } )
 
-let run_session setup record ~checkpoint ~failed body =
+let run_own_session setup record ~checkpoint ~failed body =
+  let backend = Daemon_process.target_backend setup.target in
+  let flags = Daemon_process.viewport_args backend setup.viewport in
+  let path = Run_record.path record in
   let started =
-    Daemon_process.start ?watch:setup.watch
-      ~flags:
-        (Daemon_process.viewport_args
-           (Daemon_process.target_backend setup.target)
-           setup.viewport)
-      ~daemon:setup.daemon ~target:setup.target ~port:0
-      ~wire_log:(Run_record.path record "wire.jsonl")
-      ~out_file:(Run_record.path record "daemon.out")
-      ~checkpoint ()
+    Daemon_process.start ?watch:setup.watch ~flags ~daemon:setup.daemon
+      ~target:setup.target ~port:0 ~wire_log:(path "wire.jsonl")
+      ~out_file:(path "daemon.out") ~checkpoint ()
   in
-  Daemon_run.with_daemon ~failed started (fun daemon ->
-      Daemon_run.run_live ~failed ~dir:record.dir ~port:daemon.port body)
+  Daemon_run.with_daemon ~failed started (fun d ->
+      Daemon_run.run_live ~failed ~dir:record.dir ~port:d.port body)
+
+let run_session setup record ~checkpoint ~failed body =
+  match Daemon_process.target_session setup.target with
+  | Some session ->
+      Daemon_run.run_attached ?viewport:setup.viewport ~failed
+        ~dir:record.Run_record.dir ~checkpoint ~session body
+  | None -> run_own_session setup record ~checkpoint ~failed body
 
 let with_run_log record ~finish body =
-  let log, close = Run_record.run_log record in
-  let outcome = ref None in
+  let log, close = Run_record.run_log record and outcome = ref None in
   let run_body () = outcome := Some (body log) in
   Fun.protect
     ~finally:(fun () -> finish !outcome)

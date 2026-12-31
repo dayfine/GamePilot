@@ -189,9 +189,17 @@ station-huts/at-cliff-foot.jpg
 station-huts/beside-tree.jpg
 station-huts/close-from-below.jpg
 station-huts/far-over-dark-ridge.jpg
+station-huts/none-boulder-and-bush.jpg
+station-huts/none-boulders-by-waterfall.jpg
 station-huts/none-cliff-behind-fence.jpg
 station-huts/none-cliff-close-behind-fence.jpg
 station-huts/none-pale-cliff-foot.jpg
+station-huts/none-rocks-across-river.jpg
+station-huts/none-shaded-cliff-over-lawn.jpg
+station-huts/none-waterfall-mist.jpg
+station-huts/over-shaded-lawn.jpg
+station-huts/rock-beside-lawn-before-huts.jpg
+station-huts/rock-hides-lawn-before-huts.jpg
 station-huts/station-2-near.jpg
 station-huts/station-2-over-sunlit-lawn.jpg
 station-huts/station-3-past-the-tree.jpg

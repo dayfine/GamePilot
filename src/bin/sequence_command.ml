@@ -125,13 +125,12 @@ let run_one_step ~base_flags (c : C.checked_step) =
   let* flags = step_flags ~plan_dir:dir base_flags c in
   Checkpoint_families.main dir flags
 
-let stop_requested_opt = function
-  | Some h -> Claim.stop_requested h
-  | None -> false
+let stop_requested target = Daemon_process.stop_asked target
 
-let clear_daemon_opt = function
-  | Some h -> ignore (Claim.set_daemon h None)
-  | None -> ()
+let clear_daemon target =
+  Option.iter
+    (fun h -> ignore (Claim.set_daemon h None))
+    (Daemon_process.target_claim target)
 
 let stop_exit = 130
 let save_state st = write_json (state_path st.S.seq_id) (S.to_json st)
@@ -143,7 +142,7 @@ let next_iter_steps (c : C.checked_step) rest =
       || (x.step.iteration = c.step.iteration && x.step.always))
     rest
 
-let run_step_now ~held ~base_flags st (c : C.checked_step) =
+let run_step_now ~target ~base_flags st (c : C.checked_step) =
   let total_steps = List.length st.S.steps in
   Printf.printf "[Sequence] Step %d/%d (%s, iter %d/%d)\n%!" c.step.index
     total_steps c.program.id c.step.iteration c.step.total_iterations;
@@ -161,39 +160,39 @@ let run_step_now ~held ~base_flags st (c : C.checked_step) =
     Live_run.Series_watch.with_sequence seq_step (fun () ->
         run_one_step ~base_flags c)
   in
-  clear_daemon_opt held;
+  clear_daemon target;
   (st, outcome)
 
-let rec run_steps ~held ~base_flags ~on_failure st = function
+let rec run_steps ~target ~base_flags ~on_failure st = function
   | [] -> Ok 0
-  | (c : C.checked_step) :: _ when stop_requested_opt held ->
+  | (c : C.checked_step) :: _ when stop_requested target ->
       save_state (S.mark_step st ~index:c.step.index Stopped);
       Ok stop_exit
   | c :: rest ->
-      let st, outcome = run_step_now ~held ~base_flags st c in
-      after_step ~held ~base_flags ~on_failure st c rest outcome
+      let st, outcome = run_step_now ~target ~base_flags st c in
+      after_step ~target ~base_flags ~on_failure st c rest outcome
 
-and after_step ~held ~base_flags ~on_failure st c rest = function
+and after_step ~target ~base_flags ~on_failure st c rest = function
   | Ok 0 ->
       let st = S.mark_step st ~index:c.step.index Passed in
       save_state st;
-      run_steps ~held ~base_flags ~on_failure st rest
-  | Ok _ when stop_requested_opt held ->
+      run_steps ~target ~base_flags ~on_failure st rest
+  | Ok _ when stop_requested target ->
       save_state (S.mark_step st ~index:c.step.index Stopped);
       Ok stop_exit
   | Ok code ->
       let msg = Printf.sprintf "exit code %d" code in
       save_state (S.mark_step st ~index:c.step.index (Failed msg));
-      handle_failure ~held ~base_flags ~on_failure st c rest code
+      handle_failure ~target ~base_flags ~on_failure st c rest code
   | Error e ->
       save_state (S.mark_step st ~index:c.step.index (Failed e));
       Error e
 
-and handle_failure ~held ~base_flags ~on_failure st c rest code =
+and handle_failure ~target ~base_flags ~on_failure st c rest code =
   match on_failure with
   | F.Stop -> Ok code
   | F.Next_iteration ->
-      run_steps ~held ~base_flags ~on_failure st (next_iter_steps c rest)
+      run_steps ~target ~base_flags ~on_failure st (next_iter_steps c rest)
 
 (* A game's own flags (Pokémon: --party, --center, ...) pass to each run; the
    backend is read from the engine flags only. Which flags are the game's is
@@ -219,11 +218,8 @@ let backend_from_flags flags =
 let execute_checked ~base_flags ~on_failure st remaining =
   let* backend = backend_from_flags base_flags in
   let run_with target =
-    let held = Daemon_process.target_claim target in
-    let body () = run_steps ~held ~base_flags ~on_failure st remaining in
-    match held with
-    | Some h -> Console_hold.with_inherited_claim h body
-    | None -> body ()
+    Console_hold.with_inherited_target target (fun () ->
+        run_steps ~target ~base_flags ~on_failure st remaining)
   in
   let* res =
     Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run

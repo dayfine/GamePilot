@@ -91,10 +91,11 @@ neither does, the leg needs a better landmark.
    the leg began, the camera turns to where it was instead.
 3. **A landmark in view gives the heading**, read again in every picture: straight at it for `to`,
    to the open side of it for `pass`.
-4. **With no landmark in view the corridor gives the heading.** What blocks one side makes the walk
-   lean to the other. A `wall` that is `beside` the way is followed where it turns. A `river` the
-   leg runs down to leads as well: once it has shown, the wall across from it as a
-   rule draws the walk only a little past where the river last led. `keep` decides where two ways are open.
+4. **With no landmark in view the corridor gives the heading.** The walk keeps to the open way
+   between the leg's two sides, as a driver keeps to the road. While a `wall` and a `river` that
+   are `beside` the way run the same way, it goes along them, in the middle of the open ground.
+   Once they part, or only the river is left, it goes along the river. `keep` decides where two
+   ways are open.
    A leg that ends on grass and names nothing to run to or beside it leads, while he is on bare
    ground, to the grass he sees past it: across a riverbed, to the far bank.
 5. **A leg's warnings turn the camera and bound the dodges.** `slope` tilts it until the way on

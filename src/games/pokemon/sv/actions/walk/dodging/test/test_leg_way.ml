@@ -194,20 +194,22 @@ let runs_back_at_once_when_held _ =
   let last = List.rev (camera times held) in
   assert_that (List.hd last) (equal_to Sv_ways.Planned_path.Follows)
 
-let runs_nearer_its_wall _ =
+let runs_back_to_its_wall _ =
   let turns_by right =
     let along = leg "along" ?right on_grass_again in
     let t = lead (route [ along ]) in
     let look t_ms =
-      let walls : Shown.walls = { on_left = None; on_right = Some 0. } in
+      let walls : Shown.walls = { on_left = None; on_right = Some (-3.) } in
       let near = Some (open_ground ~at_ms:(t_ms -. 400.)) in
       sees_at t t_ms { nothing with walls; near }
     in
     runs (List.map look (every_100_ms ~from_ms:1_000. ~to_ms:2_600.))
   in
+  let turns = turns_by (Some Legs.Wall) in
+  assert_that turns (not_ is_empty);
   assert_that
-    (turns_by (Some Legs.Wall))
-    (elements_are [ leads_to 5.4; leads_to 9.4 ]);
+    (List.hd (List.rev turns))
+    (path (field leads (float_equal ~epsilon:1. 27.)));
   assert_that (turns_by None) is_empty
 
 let runs_round_a_rock_and_on _ =
@@ -220,7 +222,9 @@ let runs_round_a_rock_and_on _ =
   nothing_new (sees_at t 1_300. (beside 1_300.));
   let turning, sent = taken t [ 1_500. ] (beside 1_500.) in
   assert_that turning (elements_are [ leads_to 20. ]);
-  assert_that (sees_at ~batches:sent t 3_000. (tree_at 0.)) (leads_to 0.)
+  let past = every_100_ms ~from_ms:1_900. ~to_ms:3_500. in
+  let turns = runs (answers ~batches:sent t past (tree_at 0.)) in
+  assert_that (List.hd (List.rev turns)) (leads_to 0.)
 
 (* Its course, which the log tells, and the run after a flee. *)
 let its_course_and_a_flee_are_round_the_rock _ =
@@ -236,15 +240,15 @@ let its_course_and_a_flee_are_round_the_rock _ =
   nothing_new (path_on t (Battle_began 1_600.));
   assert_that (path_on t (Fled 5_000.)) (leads_to 20.)
 
-(* On open ground, its wall straight ahead. *)
+(* On open ground, its wall ahead, a little to the left. *)
 let strayed_from_its_wall ~t_ms : Shown.t =
   {
     nothing with
-    walls = { on_left = None; on_right = Some 0. };
+    walls = { on_left = None; on_right = Some (-3.) };
     near = Some (open_ground ~at_ms:(t_ms -. 400.));
   }
 
-let leans_to_its_wall t =
+let turns_to_its_wall t =
   let look t_ms =
     ignore (sees_at t t_ms (strayed_from_its_wall ~t_ms) : Source.answer)
   in
@@ -252,19 +256,20 @@ let leans_to_its_wall t =
 
 let along_a_wall = leg "along" ~right:Legs.Wall on_grass_again
 
-let the_next_leg_starts_without_the_lean _ =
+let the_next_leg_goes_on_as_it_was_led _ =
   let t = lead (route [ along_a_wall; leg "on" (Scene Dialog) ]) in
-  leans_to_its_wall t;
+  turns_to_its_wall t;
   let course t_ms = t.source.course !(t.estimate) ~t_ms in
-  let leaned = course 2_600. in
+  let turned = course 2_600. in
   let look t_ms =
     ignore
       (sees_at t t_ms { (strayed_from_its_wall ~t_ms) with ground = Some Grass }
         : Source.answer)
   in
   List.iter look (every_100_ms ~from_ms:2_700. ~to_ms:3_700.);
-  assert_that leaned (is_some_and (gt (module Float_ord) 5.));
-  assert_that (course 3_700.) (is_some_and (float_equal ~epsilon:0.01 0.))
+  let is_led = is_some_and (float_equal ~epsilon:5. 27.) in
+  assert_that turned is_led;
+  assert_that (course 3_700.) is_led
 
 (* Rock ahead, open from 15 degrees on the left and from 20 on the right: the
    left is nearer the leg's heading, the right nearer the one toward its wall. *)
@@ -292,8 +297,8 @@ let goes_round_a_rock_on_its_walls_side _ =
   assert_that (course_after ignore)
     (is_some_and (float_equal ~epsilon:0.5 (-20.)));
   assert_that
-    (course_after leans_to_its_wall)
-    (is_some_and (float_equal ~epsilon:0.5 25.))
+    (course_after turns_to_its_wall)
+    (is_some_and (gt (module Float_ord) 19.))
 
 (* Until the new sticks are under way a picture still shows the old ones. *)
 let one_turn_at_a_time _ =
@@ -453,20 +458,20 @@ let what_was_seen_is_of_one_leg _ =
   ignore (view 3_200. 4_200. nothing);
   let turns = runs (view 4_300. 6_300. grass) in
   assert_that turns (not_ is_empty);
-  assert_that (List.hd (List.rev turns)) (leads_to (-50.))
+  assert_that (List.hd (List.rev turns)) (leads_to (-80.))
 
 let seen_long_ago_does_not_count _ =
   assert_that (to_huts_seen_early ~gone_ms:12_000.) (leads_to (-50.))
 
-(* The camera is at 40 degrees as the first leg ends. *)
-let left_is_from_where_the_camera_is _ =
+(* The camera is at 40 degrees as the first leg ends, which led at 0. *)
+let left_is_from_where_it_was_led _ =
   let to_the_left = leg "left" ~go:(To_the Left) (Scene Dialog) in
   let t = lead (route ~landmarks:[ "tree" ] [ over_there; to_the_left ]) in
   let over = every_100_ms ~from_ms:1_000. ~to_ms:2_000. in
   let look = { nothing with ground = Some Grass; camera = 40. } in
   assert_that
     (List.rev (runs (answers t over look)) |> List.hd)
-    (leads_to (-50.))
+    (leads_to (-90.))
 
 (* What to give as [asked], and the legs it was given, one after the other. *)
 let asked_for () =
@@ -655,11 +660,11 @@ let () =
            "it runs to what the leg names" >:: runs_to_what_the_leg_names;
            "a small turn waits" >:: a_small_turn_waits;
            "runs round a rock and on" >:: runs_round_a_rock_and_on;
-           "runs nearer its wall" >:: runs_nearer_its_wall;
+           "runs back to its wall" >:: runs_back_to_its_wall;
            "its course and the run after a flee are round the rock"
            >:: its_course_and_a_flee_are_round_the_rock;
-           "the next leg starts without the lean"
-           >:: the_next_leg_starts_without_the_lean;
+           "the next leg goes on as it was led"
+           >:: the_next_leg_goes_on_as_it_was_led;
            "goes round a rock on its wall's side"
            >:: goes_round_a_rock_on_its_walls_side;
            "a small turn across the back waits"
@@ -686,8 +691,7 @@ let () =
            >:: a_turn_from_elsewhere_is_not_waited_for;
            "it runs on as the sticks run out" >:: runs_on_as_the_sticks_run_out;
            "the next leg leads on" >:: the_next_leg_leads_on;
-           "left is from where the camera is"
-           >:: left_is_from_where_the_camera_is;
+           "left is from where it was led" >:: left_is_from_where_it_was_led;
            "it begins to what was seen early" >:: begins_to_what_was_seen_early;
            "it goes on to what it lost once it shows"
            >:: goes_on_to_what_it_lost_once_it_shows;

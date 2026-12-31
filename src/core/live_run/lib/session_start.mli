@@ -1,8 +1,8 @@
-(** Starting a console's session detached (docs/design/Console-Watch-Session.md,
-    phase 1): [gamepilot console watch --console ID --foreground], no one's
-    child, so it outlives the command that started it. [console watch] starts
-    one this way, and so does a run that stopped the console's idle session
-    ({!Session_handover}). *)
+(** Starting a console's session detached
+    (docs/design/Console-Watch-Session.md):
+    [gamepilot console watch --console ID --foreground], no one's child, so it
+    outlives the command that started it. [console watch] and {!Console_hold}
+    start a console's persistent session this way. *)
 
 val foreground_flag : string
 (** ["--foreground"]: [console watch] holds the console itself, as the session
@@ -17,9 +17,8 @@ val argv : console:string -> string list -> string list
 
 val own_flags : string list -> string list
 (** A session's own flags from its [console watch] arguments: all but
-    [--console] and {!foreground_flag}, which {!argv} adds. The session records
-    them in its claim so it starts again the same way
-    ({!Session_handover.restart_flags}). *)
+    [--console] and {!foreground_flag}, which {!argv} adds, recorded in the
+    session's claim. *)
 
 val detached :
   exe:string ->

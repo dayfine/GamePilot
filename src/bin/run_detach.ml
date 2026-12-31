@@ -85,4 +85,5 @@ let start args parsed =
 let main raw =
   let args = List.filter (( <> ) flag) raw in
   let* parsed = Run_args.parse args in
-  Scarce_gate_verify.guard_run parsed (fun () -> start args parsed)
+  Scarce_gate_verify.guard_run parsed (fun () ->
+      Disk_floor_guard.guard ~flags:args (fun () -> start args parsed))
