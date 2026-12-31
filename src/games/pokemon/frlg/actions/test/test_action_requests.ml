@@ -133,6 +133,10 @@ let decoding =
     case "pc_deposit: species"
       (decode "pc_deposit" {|{"species": ["eevee", "magikarp"]}|})
       "deposit eevee, magikarp at the PC";
+    case "pc_deposit: whichever of the species are present"
+      (decode "pc_deposit"
+         {|{"species": ["eevee", "magikarp"], "if_present": true}|})
+      "deposit any eevee, magikarp in the party at the PC";
     case "pc_withdraw: no args"
       (decode "pc_withdraw" {|{}|})
       "withdraw any Pokemon from the boxes";

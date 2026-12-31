@@ -41,7 +41,7 @@ type pokedex_want =
   | Caught  (** [pokedex_caught]: caught (Poké Ball on its row). *)
 
 type pokedex = {
-  species : string;  (** Species slug from the condition. *)
+  species : string list;  (** The condition's species slugs, one or more. *)
   want : pokedex_want;  (** Pokédex entry state required. *)
 }
 (** A parsed Pokédex condition. *)

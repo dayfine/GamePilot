@@ -8,6 +8,11 @@ open Matchers
 open Frlg_actions
 
 let holds entry = snd (Skip_conditions.answer ~want:Caught (Ok entry))
+
+let all_hold species =
+  let entry s = Ok Pokedex_entry.(if s = "seen" then Seen else Caught) in
+  snd (Skip_conditions.answer_all ~want:Caught ~entry species)
+
 let species = [ ("cloyster", "CLOYSTER") ]
 
 let tests =
@@ -25,6 +30,16 @@ let tests =
     ( "a species outside Kanto's dex is refused" >:: fun _ ->
       assert_that (Skip_conditions.check species "pokedex_caught:mew") is_error
     );
+    ( "several species: holds when all are caught" >:: fun _ ->
+      assert_that (all_hold [ "a"; "b" ]) (equal_to true) );
+    ( "several species: does not hold when the last is only seen" >:: fun _ ->
+      assert_that (all_hold [ "a"; "seen" ]) (equal_to false) );
+    ( "several species: does not hold when the first is only seen" >:: fun _ ->
+      assert_that (all_hold [ "seen"; "a" ]) (equal_to false) );
+    ( "several species: an unknown one is refused" >:: fun _ ->
+      assert_that
+        (Skip_conditions.check species "pokedex_caught:cloyster,mew")
+        is_error );
     ( "reads the Pokédex" >:: fun _ ->
       assert_that
         (Skip_conditions.reads_pokedex "pokedex_caught:cloyster")

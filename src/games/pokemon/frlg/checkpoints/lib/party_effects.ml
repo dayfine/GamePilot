@@ -82,7 +82,8 @@ let of_identities (ids : R.identity list) =
   Removes slots :: List.map by_species others
 
 let of_deposit : R.deposit -> change list = function
-  | Members species -> List.map (fun s -> From_species s) species
+  | Members species | Any_present species ->
+      List.map (fun s -> From_species s) species
   | Identified ids -> of_identities ids
   | Holding_no_mail -> [ Unknown ]
 

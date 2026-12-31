@@ -23,6 +23,9 @@ type swap =
 type deposit =
   | Members of string list
       (** These species, in order; each the last member of its species. *)
+  | Any_present of string list
+      (** Every member of these species, maybe none ([if_present]): no start
+          need, and nothing is counted on to leave. *)
   | Identified of identity list  (** These members, in order. *)
   | Holding_no_mail
       (** The first member, slot 1 first, whose party mark is not Mail: the one
@@ -99,10 +102,12 @@ val decode :
     ({!Mart_plan.apply_options}) and ["buy_coins"]' coins. *)
 
 val deposit_species : deposit -> string list
-(** The species a deposit names, in order; none for {!Holding_no_mail}. *)
+(** The species a deposit names, in order; none for {!Any_present} and
+    {!Holding_no_mail}. *)
 
 val deposit_count : deposit -> int
-(** How many members it stores. *)
+(** How many members it stores; 0 for {!Any_present}, whose number is not known.
+*)
 
 val identity_text : identity -> string
 (** ["parasect (slot 6) knowing spore"]: the parts it names. *)

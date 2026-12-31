@@ -128,23 +128,10 @@ let deposited ctx : R.deposit -> Pc_deposit_steps.target list = function
       List.map
         (fun s -> Pc_deposit_steps.by_species (stored_species ctx s))
         species
+  | Any_present species ->
+      Deposit_members.present (read_for_deposit ctx []) species
   | Holding_no_mail -> [ without_mail ctx ]
   | Identified identities -> identified ctx identities
-
-(* The party after the deposit: a member named by its slot leaves from that
-   slot, one by species as the PC picks it. *)
-let after_deposit party (targets : Pc_deposit_steps.target list) =
-  let slots = Deposit_members.stored_slots targets in
-  let kept =
-    List.filteri
-      (fun i _ -> not (List.mem (i + 1) slots))
-      (Party_roster.to_list party)
-  in
-  List.fold_left
-    (fun p (t : Pc_deposit_steps.target) ->
-      if t.slot = None then Party_roster.remove p t.species else p)
-    (Party_roster.of_list kept)
-    targets
 
 (* The member as the PC's screens show it: an Unown without its letter. *)
 let as_shown (t : Pc_deposit_steps.target) =
@@ -152,9 +139,11 @@ let as_shown (t : Pc_deposit_steps.target) =
 
 (* The PC's own deposit: the first boxes with room, all or only of [boxes]. *)
 let pc_deposit ?boxes ctx deposit =
-  let targets = deposited ctx deposit in
-  Pc_deposit.deposit_targets ?boxes ~log:ctx.log (List.map as_shown targets);
-  ctx.party := after_deposit !(ctx.party) targets
+  match deposited ctx deposit with
+  | [] -> ctx.log "Deposit: none of them is in the party; skipped."
+  | targets ->
+      Pc_deposit.deposit_targets ?boxes ~log:ctx.log (List.map as_shown targets);
+      ctx.party := Deposit_members.after_deposit !(ctx.party) targets
 
 (* The member in slot [c] by MOVE POKéMON ({!Party_to_box}), or the failure:
    no other box is tried. *)
@@ -176,7 +165,7 @@ let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
       (move_to_choice ctx t)
   in
   match stored with
-  | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
+  | Ok t -> ctx.party := Deposit_members.after_deposit !(ctx.party) [ t ]
   | Error cause -> raise (Menu_input.Action_failed cause)
 
 (* MOVE POKéMON finds a member named by species by PKMN DATA, which may read
@@ -193,7 +182,7 @@ let stand_in_target ctx (deposit : R.deposit) to_ =
   let stand_in =
     match deposit with
     | Members [ s ] -> Party_roster.standing_in !(ctx.party) s
-    | Members _ | Holding_no_mail | Identified _ -> None
+    | Members _ | Any_present _ | Holding_no_mail | Identified _ -> None
   in
   let own caught =
     let open_stage = Result.value (ctx.open_stage caught) ~default:None in

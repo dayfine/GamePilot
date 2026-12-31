@@ -37,6 +37,16 @@ let answer ~want = function
   | Ok e -> (Pokedex_entry.entry_name e, holds_for want e)
   | Error cause -> not_read cause
 
+(* The first species that does not hold answers for all of them; the last one
+   when all hold. *)
+let rec answer_all ~want ~entry = function
+  | [] -> unread
+  | species :: rest -> (
+      let what, holds = answer ~want (entry species) in
+      match rest with
+      | _ :: _ when holds -> answer_all ~want ~entry rest
+      | _ -> (species ^ " " ^ what, holds))
+
 let mail_answer ~slot = function
   | Error cause -> not_read cause
   | Ok marks -> (
@@ -111,7 +121,7 @@ type readers = {
 
 let evaluate readers = function
   | Skip_condition_syntax.Pokedex p ->
-      Some (answer ~want:p.want (readers.entry p.species))
+      Some (answer_all ~want:p.want ~entry:readers.entry p.species)
   | Party_mail slot -> Some (mail_answer ~slot (readers.marks ()))
   | Party_species species -> Some (species_answer ~species (readers.party ()))
   | Bag_item { slug; min_qty } -> Some (bag_answer ~min_qty (readers.bag slug))
