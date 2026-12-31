@@ -392,6 +392,12 @@
       "stand": [5, 37],
       "facing": "north"
     },
+    "power_plant_zapdos_front": {
+      "map": "PowerPlant",
+      "object": {"npc": "PowerPlant_EventScript_Zapdos"},
+      "stand": [5, 12],
+      "facing": "north"
+    },
     "route10_center_outside": {
       "map": "Route10",
       "object": {"warp": "warp_3", "to_map": "Route10_PokemonCenter_1F"},

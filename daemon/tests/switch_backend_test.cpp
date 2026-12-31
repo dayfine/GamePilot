@@ -37,6 +37,7 @@ using test::kPatience;
 namespace {
 
 constexpr KeyMask kA = 1u << 0;
+constexpr KeyMask kB = 1u << 1;
 constexpr KeyMask kRight = 1u << 4;
 constexpr KeyMask kLeft = 1u << 5;
 constexpr KeyMask kUp = 1u << 6;
@@ -175,6 +176,60 @@ void check_live_schedule() {
   // Idle with a past start_at_t_ms starts at now_ms.
   schedule.clear();
   CHECK(schedule.submit("t3", {press}, 4000, 3900.0) == 4000.0);
+  schedule.clear();
+
+  // Two presses chained with cooldown_ms == 0 omit the intermediate neutral
+  // release while keeping the batch's final release.
+  InputCommand hold_b;
+  hold_b.buttons = kB;
+  hold_b.hold_ms = 100;
+  hold_b.cooldown_ms = 0;
+  InputCommand hold_b_down;
+  hold_b_down.buttons = kB | kDown;
+  hold_b_down.hold_ms = 50;
+  hold_b_down.cooldown_ms = 0;
+  CHECK(schedule.submit("chain0", {hold_b, hold_b_down}, 5000) == 5000);
+  const auto chained = schedule.take_due(5200);
+  CHECK(chained.size() == 3);
+  if (chained.size() == 3) {
+    CHECK(chained[0].start_ms == 5000 && chained[0].ms == 100 &&
+          chained[0].keys == kB);
+    CHECK(chained[1].start_ms == 5100 && chained[1].ms == 50 &&
+          chained[1].keys == (kB | kDown));
+    CHECK(chained[2].start_ms == 5150 && chained[2].ms == 0 &&
+          chained[2].keys == 0);
+  }
+  schedule.clear();
+
+  // A non-zero cooldown mid-batch still emits a neutral segment between
+  // presses.
+  InputCommand hold_b_gap = hold_b;
+  hold_b_gap.cooldown_ms = 25;
+  CHECK(schedule.submit("chain25", {hold_b_gap, hold_b}, 6000) == 6000);
+  const auto gapped = schedule.take_due(6300);
+  CHECK(gapped.size() == 4);
+  if (gapped.size() == 4) {
+    CHECK(gapped[0].start_ms == 6000 && gapped[0].ms == 100 &&
+          gapped[0].keys == kB);
+    CHECK(gapped[1].start_ms == 6100 && gapped[1].ms == 25 &&
+          gapped[1].keys == 0);
+    CHECK(gapped[2].start_ms == 6125 && gapped[2].ms == 100 &&
+          gapped[2].keys == kB);
+    CHECK(gapped[3].start_ms == 6225 && gapped[3].ms == 0 &&
+          gapped[3].keys == 0);
+  }
+  schedule.clear();
+
+  // A single press with cooldown_ms == 0 still emits its trailing release.
+  CHECK(schedule.submit("single0", {hold_b}, 7000) == 7000);
+  const auto single = schedule.take_due(7200);
+  CHECK(single.size() == 2);
+  if (single.size() == 2) {
+    CHECK(single[0].start_ms == 7000 && single[0].ms == 100 &&
+          single[0].keys == kB);
+    CHECK(single[1].start_ms == 7100 && single[1].ms == 0 &&
+          single[1].keys == 0);
+  }
 }
 
 // Frame 1 at once, then frames 2..`total` as fast as they go once `open()` is
@@ -810,6 +865,46 @@ void check_stick_run() {
           axes_are(held[1].right_joystick, 0, 2048));
     CHECK(axes_are(held[2].left_joystick, 2048, 2048) &&
           axes_are(held[2].right_joystick, 2048, 2048));
+  }
+  stop = true;
+  serving.join();
+}
+
+// Two chained presses with cooldown_ms == 0 send no neutral command to the
+// board between them, and still send the trailing 0 ms release at batch end.
+void check_zero_cooldown_chain() {
+  const Clock clock;
+  test::FakeConsole console(clock);
+  SwitchBackend backend(console.board.screen(60, 0, cv::Size(64, 36)),
+                        console.session, clock, SwitchOptions{});
+  ServerOptions options;
+  options.port = 0;
+  Server server(backend, options, clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.run(stop); });
+
+  TestClient client = connect_client(server.port());
+  call(
+      client,
+      R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"chain-test"}})");
+  const std::string submitted = call(
+      client,
+      R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"chain","commands":[{"press":["B"],"hold_ms":60,"cooldown_ms":0},{"press":["B","Down"],"hold_ms":40,"cooldown_ms":0}]}})");
+  CHECK(submitted.find(R"("batch_id":"chain")") != std::string::npos);
+  CHECK(comes_true([&] { return console.board.commands().size() >= 3; }));
+  sleep_ms(50);
+  const std::vector<BoardCommand> commands = console.board.commands();
+  CHECK(commands.size() == 3);
+  if (commands.size() == 3) {
+    CHECK(commands[0].message.milliseconds == 60 &&
+          commands[0].message.buttons.button3 == 0x04 &&
+          commands[0].message.buttons.button5 == 0);
+    CHECK(commands[1].message.milliseconds == 40 &&
+          commands[1].message.buttons.button3 == 0x04 &&
+          commands[1].message.buttons.button5 == 0x01);
+    CHECK(commands[2].message.milliseconds == 0 &&
+          commands[2].message.buttons.button3 == 0 &&
+          commands[2].message.buttons.button5 == 0);
   }
   stop = true;
   serving.join();
@@ -1470,6 +1565,7 @@ int main() {
   check_two_clients_and_the_lease();
   check_home_press();
   check_stick_run();
+  check_zero_cooldown_chain();
   check_one_clock();
   check_cancel();
   check_keep_awake_keys();

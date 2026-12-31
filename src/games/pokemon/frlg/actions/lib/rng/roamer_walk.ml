@@ -42,14 +42,10 @@ let leg_presses leg =
 
 (* A walk through grass stops at a battle's first flash, so its intro
    is still timed by the shiny check. *)
-let encountered = ref false
-
 let walk legs =
-  if
-    Roamer_travel.stopped
-      (List.concat_map leg_presses legs)
-      ~stop:Spin_for_encounter.encounter
-  then encountered := true
+  Roamer_travel.stopped
+    (List.concat_map leg_presses legs)
+    ~stop:Spin_for_encounter.encounter
 
 let faded m = (Screen_facts.of_measurements m).fade <> No_fade
 let warp_hold_ms = 3000
@@ -73,7 +69,8 @@ let leave_gate () = warped Wire.Left
 
 (* Inside, off the warp tile and back onto it: (2, 5) and (1, 5). *)
 let inside_step i =
-  walk [ { button = (if i mod 2 = 0 then Right else Left); tiles = 1 } ]
+  ignore
+    (walk [ { button = (if i mod 2 = 0 then Right else Left); tiles = 1 } ])
 
 let walk_up () = walk up_to_grass
 let walk_down () = walk down_to_gate

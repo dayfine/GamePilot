@@ -6,10 +6,12 @@
 type pocket = Items | Key_items | Poke_balls | Tm_case | Berry_pouch
 type t
 
-val of_string : string -> t
-(** Parses the file's text. Raises [Failure] on an unknown pocket. *)
+val of_string : string -> (t, string) result
+(** Parses the file's text. Returns [Error] on an unknown pocket or malformed
+    line. *)
 
-val load : string -> t
+val load : string -> (t, string) result
+(** Reads the file at this path and parses it with {!of_string}. *)
 
 val in_pocket : t -> pocket -> string list
 (** The pocket's names in the game's item order. *)

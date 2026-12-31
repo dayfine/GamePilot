@@ -1,4 +1,5 @@
 module Input = Sv_actions.Story_input
+module Icons = Sv_readers.Map_pokecenter_icons
 
 type screen = {
   overworld : bool;
@@ -11,8 +12,8 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_pokecenter_icons : unit -> Icons.icon list option;
+  read_fast_travel_icons : unit -> Icons.icon list option;
   read_map_window : unit -> Sv_readers.Gray_pgm.t option;
   submit : Wire.command list -> unit;
   now : unit -> float;
@@ -257,8 +258,13 @@ let snap_to_flypoint steps flypoint ~move_px =
   let { read_pokecenter_icons; read_fast_travel_icons; log; _ } = steps in
   let move = Map_pan.press_route (pan_steps steps)
   and zoom = apply_zoom steps in
-  Pokecenter_snap.run ~flypoint ~move_px
-    { read_pokecenter_icons; read_fast_travel_icons; move; zoom; log }
+  match
+    Pokecenter_snap.run ~flypoint ~move_px
+      { read_pokecenter_icons; read_fast_travel_icons; move; zoom; log }
+  with
+  | Done -> Ok ()
+  | Map_closed ->
+      Error (steps.failed "map_failed" "the map closed before the snap.")
 
 let fly_steps ?(flypoint = Sv_rules.Fly_route.Pokecenter) ?(move_px = 0.) steps
     : Fly_from_map.game_steps =
@@ -280,7 +286,7 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   Map_pan.move (pan_steps steps) route;
   let move_px = Float.hypot route.east_px route.north_px in
   let fly_steps = fly_steps ~flypoint:route.snap_to ~move_px steps in
-  fly_steps.snap_to_flypoint ();
+  let* () = fly_steps.snap_to_flypoint () in
   Fly_from_map.fly fly_steps ~snap_again:true
 
 (* The fork's ZL before its fly to the flypoint the player stands on. *)

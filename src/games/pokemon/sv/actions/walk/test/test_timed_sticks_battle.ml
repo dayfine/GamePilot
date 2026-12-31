@@ -213,8 +213,8 @@ let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
           ~submit
           ~now:(fun () -> !clock)
           ~log;
-      read_pokecenter_icons = (fun () -> []);
-      read_fast_travel_icons = (fun () -> []);
+      read_pokecenter_icons = (fun () -> Some []);
+      read_fast_travel_icons = (fun () -> Some []);
       read_map_window = (fun () -> None);
       read_ride = (fun () -> None);
       read_orthworm = unexpected "Orthworm read";
@@ -223,7 +223,7 @@ let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
       read_wild_ball = unexpected "ball button read";
       read_talk_menu = unexpected "talk menu read";
       move_to_lead_card = unexpected "menu cursor";
-      read_lead_fainted = unexpected "lead card read";
+      read_lead_card = unexpected "lead card read";
       last_flee = (fun () -> None);
       record_flee = ignore;
       minimap_unlocked = (fun () -> false);

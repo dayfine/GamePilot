@@ -234,7 +234,162 @@ let hunt_tests =
       assert_that (Result.is_error r) (equal_to true) );
   ]
 
+(* Scripted effect handler standing in for the daemon during
+   Roamer_search.search: records each raced batch's first button/hold and
+   returns the scripted outcome, so tests verify consecutive runs share no
+   encounter state and walk_from_fly_spot interrupts do not fall into rounds. *)
+let race_tag = function
+  | Wire.Press { buttons = b :: _; hold_ms; _ } :: _ ->
+      Printf.sprintf "%s:%d" (Wire.string_of_button b) hold_ms
+  | _ -> "other"
+
+let empty_frame : Wire.frame = { seq = 0; t_ms = 0.0; probes = [] }
+let batch_done : Wire.batch_done = { batch_id = "0"; seq = 0; t_ms = 0.0 }
+
+let run_scripted_search ?(on_read = fun () -> None)
+    ~(on_race : string -> Effects.raced) ~(on_await : int -> Effects.awaited)
+    ~roamer_route () =
+  let reading = ref None in
+  let config : Roamer_search.config =
+    { fly_slot = 1; repels = []; roamer_route }
+  in
+  Effect.Deep.try_with
+    (Roamer_search.search ~from_fly_spot:true ~log:ignore config ~reading)
+    ()
+    {
+      effc =
+        (fun (type a) (eff : a Effect.t) ->
+          match eff with
+          | Effects.Subscribe probes ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k
+                    (List.map (fun (p : Wire.probe_spec) -> p.id) probes))
+          | Effects.Unsubscribe ids ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k ids)
+          | Effects.Read ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k (on_read ()))
+          | Effects.Submit _ ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k batch_done)
+          | Effects.Await (_, timeout_ms) ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k (on_await timeout_ms))
+          | Effects.Race (cmds, _) ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k (on_race (race_tag cmds)))
+          | _ -> None);
+    }
+
+let bool = equal_to ~printer:string_of_bool
+
+let run_to_gate () =
+  let abort_cause =
+    Pokemon_engine.Failure.cause "pokedex_stuck" "aborted in test"
+  in
+  let seen = ref [] in
+  let found =
+    run_scripted_search
+      ~roamer_route:(Some (fun () -> Error abort_cause))
+      ~on_race:(fun tag ->
+        seen := tag :: !seen;
+        match tag with
+        | "Right:3000" | "Left:3000" -> Effects.Stopped empty_frame
+        | _ -> Effects.Finished batch_done)
+      ~on_await:(fun _ -> Effects.Holds empty_frame)
+      ()
+  in
+  (found, List.rev !seen)
+
+let search_state_tests =
+  [
+    ( "a search after an interrupted walk_from_fly_spot starts clean at the gate"
+    >:: fun _ ->
+      let fly_walk_stopped = ref false in
+      let aborted = ref false in
+      (try
+         ignore
+           (run_scripted_search ~roamer_route:None
+              ~on_read:(fun () ->
+                raise (Effects.Disconnected "stop after walk_from_fly_spot"))
+              ~on_race:(fun tag ->
+                if tag = "Right:25" then (
+                  fly_walk_stopped := true;
+                  Effects.Stopped empty_frame)
+                else Effects.Finished batch_done)
+              ~on_await:(fun _ ->
+                raise (Effects.Disconnected "stop after walk_from_fly_spot"))
+              ()
+             : bool)
+       with Effects.Disconnected _ -> aborted := true);
+      assert_that !fly_walk_stopped (bool true);
+      assert_that !aborted (bool true);
+      let found, seen = run_to_gate () in
+      assert_that found (bool false);
+      assert_that seen
+        (elements_are (List.map text [ "Right:25"; "Right:3000"; "Left:3000" ]))
+    );
+    ( "a search after an aborted walk_up encounter starts clean at the gate"
+    >:: fun _ ->
+      let walk_up_stopped = ref false in
+      let aborted = ref false in
+      (try
+         ignore
+           (run_scripted_search ~roamer_route:None
+              ~on_race:(fun tag ->
+                match tag with
+                | "Right:3000" | "Left:3000" -> Effects.Stopped empty_frame
+                | "Up:25" ->
+                    walk_up_stopped := true;
+                    Effects.Stopped empty_frame
+                | _ -> Effects.Finished batch_done)
+              ~on_await:(fun timeout_ms ->
+                if timeout_ms = Wild_rng_steps.battle_timeout_ms then
+                  raise (Effects.Disconnected "stop after walk_up encounter")
+                else Effects.Holds empty_frame)
+              ()
+             : bool)
+       with Effects.Disconnected _ -> aborted := true);
+      assert_that !walk_up_stopped (bool true);
+      assert_that !aborted (bool true);
+      let found, seen = run_to_gate () in
+      assert_that found (bool false);
+      assert_that seen
+        (elements_are (List.map text [ "Right:25"; "Right:3000"; "Left:3000" ]))
+    );
+    ( "a battle flash during walk_from_fly_spot does not misfire walk_down"
+    >:: fun _ ->
+      let seen = ref [] in
+      let r =
+        run_scripted_search ~roamer_route:None
+          ~on_race:(fun tag ->
+            seen := tag :: !seen;
+            if tag = "Right:25" then Effects.Stopped empty_frame
+            else Effects.Finished batch_done)
+          ~on_await:(fun _ -> Effects.Timeout)
+          ()
+      in
+      let ordered = List.rev !seen in
+      assert_that r (bool false);
+      assert_that (List.hd ordered) (text "Right:25");
+      assert_that
+        (List.exists (fun tag -> tag = "Down:25") ordered)
+        (bool false);
+      assert_that (List.exists (fun tag -> tag = "Up:25") ordered) (bool false);
+      assert_that
+        (List.exists (fun tag -> tag = "Right:3000") ordered)
+        (bool false) );
+  ]
+
 let () =
   run_test_tt_main
     ("roaming_rng"
-    >::: target_tests @ press_tests @ config_tests @ repel_tests @ hunt_tests)
+    >::: target_tests @ press_tests @ config_tests @ repel_tests @ hunt_tests
+         @ search_state_tests)

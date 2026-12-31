@@ -1,37 +1,66 @@
 (** A configured console as the hub lists it ([GET /api/consoles]): its
-    hardware's health, who holds it by its claim
-    (docs/design/Console-Control.md, "The console's claim"), and the run the hub
-    or the process table knows of. The claim is the truth; the claim's Stop
-    token is never shown. *)
+    hardware's health, its claim and active run slot
+    (docs/design/Console-Watch-Session.md, "The run slot, the lease and Stop"),
+    and the run the hub or process table knows of. The Stop token is never
+    shown. *)
+
+type slot = {
+  info : Live_run.Run_slot.info;  (** Active run-slot holder metadata. *)
+  stop_asked_by : string option;  (** Owner who wrote [slot.stop], if any. *)
+}
+(** Active run slot as the hub and CLI read it. *)
+
+val read_slot : root:string -> string -> slot option
+(** Active run slot for [<root>/<key>] with any pending [slot.stop] owner, or
+    [None] when the slot is free. *)
+
+val slot_of_console : root:string -> Console_config.console -> slot option
+(** Active run slot for a configured console under [root], or [None] when free
+    or its ID is invalid. *)
 
 val claim_json : Console_claim.Claim.state -> Yojson.Safe.t
 (** ["state"]: ["free"], ["held"] or ["unreadable"]; when held, the holder's
-    [kind] (["run"] or ["session"]), [id], [owner], [since_ms], the owner who
-    asked it to stop ([stop_asked_by], or null) and its daemon's [watch_port]
-    (or null); when unreadable, [error]. *)
+    [kind] (["run"] or ["session"]), [id], [owner], [since_ms], [stop_asked_by]
+    and [watch_port]; when unreadable, [error]. *)
+
+val slot_json : slot option -> Yojson.Safe.t
+(** JSON object for an active run slot ([kind], [id], [owner], [pid],
+    [run_folder], [since], [stop_asked_by]), or [`Null] when free. *)
+
+val busy_reason : ?slot:slot -> Console_claim.Claim.state -> string option
+(** Short reason a console cannot accept a new launch (for HTTP 409), checking
+    [slot] before the claim, or [None] when free. *)
+
+val describe_state :
+  ?occupant:Console_occupant.t ->
+  ?slot:slot ->
+  Console_claim.Claim.state ->
+  string
+(** One-line human status for [gamepilot console status], surfacing
+    ["session, idle"], ["run <id>"] and ["driven by <owner>"] for session
+    consoles with run slots. *)
 
 val status :
   ?occupied:bool ->
+  ?slot:slot ->
   claim:Console_claim.Claim.state ->
   ready:bool ->
   active:bool ->
   unit ->
   string
-(** ["running"] for a run holding the claim or a run the hub knows of,
-    ["session"] for a session, ["held"] for a claim that cannot be read,
-    ["occupied"] when an app outside GamePilot holds it ([occupied], default
-    false: {!Console_occupant}), else ["ready"] or ["offline"] by the hardware.
-*)
+(** ["running"] for a [Run] slot, [Run] claim or hub-known run, ["hand"] for a
+    [Hand] slot, ["session"] for an idle session, ["held"] for an unreadable
+    claim, ["occupied"] for an outside app, else ["ready"] or ["offline"]. *)
 
 val json :
   active_run:(Console_config.console -> Yojson.Safe.t option) ->
   claim:(Console_config.console -> Console_claim.Claim.state) ->
+  ?slot:(Console_config.console -> slot option) ->
   keepawake:
     (Console_config.console -> Console_claim.Keepawake_toggle.toggled option) ->
   ?occupant:(Console_config.console -> Console_occupant.t option) ->
   Console_config.console ->
   Yojson.Safe.t
 (** One console of [GET /api/consoles]: [id], [name], [ready], [status],
-    [detail], [watch_port], [active_run], [claim], [occupant]
-    ({!Console_occupant.to_json} or null), [keepawake]
-    ({!Keepawake_api.toggled_json}) and its backend's fields. *)
+    [detail], [watch_port], [active_run], [claim], [slot], [occupant],
+    [keepawake] and its backend's fields. *)

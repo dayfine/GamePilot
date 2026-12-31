@@ -64,13 +64,14 @@ type game_steps = {
   level_up : Pokemon_battle.Level_up.game_steps;
       (** After a wild win ({!After_wild_win}): evolutions let run, moves
           declined ({!Sv_actions.Live_battle_level_up}). *)
-  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
-      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame, while a fly
-          puts the map's cursor on a Pokémon Center ({!Overworld_menu.fly}). *)
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
-      (** The fast-travel icons away from the Centers on a fresh frame
-          ({!Sv_readers.Map_fast_travel_icons}), while a fly to a fast-travel
-          place puts the map's cursor on one. *)
+  read_pokecenter_icons :
+    unit -> Sv_readers.Map_pokecenter_icons.icon list option;
+      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame showing the
+          map ({!Overworld_menu.fly}); [None] when the map closed. *)
+  read_fast_travel_icons :
+    unit -> Sv_readers.Map_fast_travel_icons.icon list option;
+      (** Fast-travel icons away from Centers on a fresh frame showing the map
+          ({!Sv_readers.Map_fast_travel_icons}); [None] when the map closed. *)
   read_map_window : unit -> Sv_readers.Gray_pgm.t option;
       (** {!Sv_readers.Map_shift.read} on a fresh frame, while a fly moves the
           map's cursor ({!Map_pan}). *)
@@ -97,9 +98,9 @@ type game_steps = {
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
           Healed after a wild battle it fainted in, on a walk that fights
           ({!Lead_auto_heal}). *)
-  read_lead_fainted : unit -> bool option;
-      (** {!Sv_readers.Main_menu.party_fainted} of the lead's card on a fresh
-          frame, after that Auto Heal. *)
+  read_lead_card : unit -> Lead_auto_heal.lead_card;
+      (** The lead's HP bar on a fresh frame that shows the main menu too, after
+          Auto Heal ({!Lead_auto_heal}). *)
   last_flee : unit -> float option;
       (** When a walk of this checkpoint run last ran from a wild battle, on
           [now]'s clock ({!Wild_battle_policy}); [None] before the first. *)

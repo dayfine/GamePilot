@@ -13,7 +13,7 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  snap_to_flypoint : unit -> unit;
+  snap_to_flypoint : unit -> (unit, Engine_run.Failure.cause) result;
       (** The cursor put on the nearest icon of the fly's flypoint kind
           ({!Pokecenter_snap.run}): a Pokémon Center's, or a fast-travel icon's.
       *)

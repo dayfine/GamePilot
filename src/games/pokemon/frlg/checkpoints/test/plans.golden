@@ -4582,6 +4582,51 @@ retries 3
 postconditions:
 none
 no repeat
+== dex/legendaries/plans/00-to-power-plant.plan.json
+frlg 00-to-power-plant from anywhere outdoors: 3 game_action, 2 route
+go.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
+go.to_shore: [run] route to Route10 (18, 4) east
+go.surf: [surf] game_action {}
+go.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
+into_power_plant: [run] route to PowerPlant (5, 37) north fighting trainers
+retries 3
+postconditions:
+position PowerPlant (5, 37) north
+no repeat
+== dex/legendaries/plans/01-zapdos-front.plan.json
+frlg 01-zapdos-front from PowerPlant (5, 37) north: 4 game_action, 1 route
+sweeper_first: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+to_zapdos: [run] route to PowerPlant (5, 12) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 3
+postconditions:
+position PowerPlant (5, 12) north
+no repeat
+== dex/legendaries/plans/02-zapdos.plan.json
+frlg 02-zapdos from PowerPlant (5, 12) north: 3 game_action
+cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"zapdos","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1}
+retries 3
+postconditions:
+none
+no repeat
+== dex/legendaries/plans/03-leave-power-plant.plan.json
+frlg 03-leave-power-plant from PowerPlant (5, 12) north: 4 route, 3 game_action, 1 heal
+exit_power_plant: [run] route to Route10 (2, 37) west
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
+zapdos.evolve: [evolve_catch] game_action {"species":"zapdos"} time_limit_s 1200
+zapdos.deposit: [pc_deposit] game_action {"species":["zapdos"],"evolved":true,"to":"living_dex_stage"}
+zapdos.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
+zapdos.heal: heal
+zapdos.outside: [run] route to LavenderTown (6, 6) south
+retries 3
+postconditions:
+none
+no repeat
 == dex/legendaries/plans/10-seafoam-west-entrance.plan.json
 frlg 10-seafoam-west-entrance from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south

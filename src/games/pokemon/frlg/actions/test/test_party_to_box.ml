@@ -291,10 +291,11 @@ let cases =
    copy's stage, Kadabra meant for Alakazam (Box 10 pos 4), whatever else is
    empty; held, the deposit fails and nothing moves elsewhere. *)
 let names =
-  Frlg_text.Species_names.load
-    (Result.get_ok
-       (Repo_io.Repo_files.require
-          "src/games/pokemon/frlg/assets/species_names_eng.txt"))
+  Result.get_ok
+    (Frlg_text.Species_names.load
+       (Result.get_ok
+          (Repo_io.Repo_files.require
+             "src/games/pokemon/frlg/assets/species_names_eng.txt")))
 
 let stage_slot species stage =
   match Deposit_target.choice names species (Deposit_target.Stage stage) with

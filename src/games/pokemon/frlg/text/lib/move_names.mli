@@ -9,8 +9,9 @@ type t = (string * string) list
 val of_string : string -> t
 (** Parses the file's text: [<slug> <name>] per line, [#] lines left out. *)
 
-val load : string -> t
-(** [load (Data_files.move_names ~language)]. *)
+val load : string -> (t, string) result
+(** Reads the file at this path (e.g. [Data_files.move_names ~language]) and
+    parses it with {!of_string}. *)
 
 val name : t -> string -> string option
 (** The name of this slug. *)

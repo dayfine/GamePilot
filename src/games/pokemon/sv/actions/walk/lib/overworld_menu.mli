@@ -21,13 +21,14 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
-      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame of the map.
-      *)
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
-      (** {!Sv_readers.Map_fast_travel_icons.read} on a fresh frame of the map,
-          less those by a Center's icon
-          ({!Sv_readers.Map_fast_travel_icons.away_from_centres}). *)
+  read_pokecenter_icons :
+    unit -> Sv_readers.Map_pokecenter_icons.icon list option;
+      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame showing the
+          map; [None] when the map closed. *)
+  read_fast_travel_icons :
+    unit -> Sv_readers.Map_fast_travel_icons.icon list option;
+      (** {!Sv_readers.Map_fast_travel_icons.read} away from Centers on a fresh
+          frame showing the map; [None] when the map closed. *)
   read_map_window : unit -> Sv_readers.Gray_pgm.t option;
       (** {!Sv_readers.Map_shift.read} on a fresh frame of the map. *)
   submit : Wire.command list -> unit;

@@ -12,7 +12,7 @@ let check_eq ~show name expected actual =
 
 let glyphs =
   match Repo_io.Repo_files.locate Data_files.glyph_table with
-  | Some path -> Glyph_table.load path
+  | Some path -> Result.get_ok (Glyph_table.load path)
   | None -> failwith "glyph table not found"
 
 let load_probes files =

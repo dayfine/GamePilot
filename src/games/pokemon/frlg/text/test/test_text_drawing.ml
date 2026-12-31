@@ -5,7 +5,7 @@ open Frlg_text
 
 let glyphs =
   match Repo_io.Repo_files.locate Data_files.glyph_table with
-  | Some path -> Glyph_table.load path
+  | Some path -> Result.get_ok (Glyph_table.load path)
   | None -> failwith "glyph table not found"
 
 let is_ink (image : Text_drawing.image) x y =

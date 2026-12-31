@@ -33,9 +33,9 @@ val load :
   Frlg_rng.Egg_calibration_histories.frame ->
   initial:Frlg_rng.Rng_timings.calibrations ->
   Frlg_rng.Egg_calibration_histories.t option
-(** That side's saved histories, logged; [initial], the plan's calibrations,
-    replace saved ones with no hit behind them. A side with no frame hit starts
-    from {!Frlg_rng.Egg_calibration_carry.offsets}, if any, not [initial].
+(** That side's saved histories, logged; with no frame hit, [initial] (or
+    {!Frlg_rng.Egg_calibration_carry.offsets}, if any) replaces the saved CSF
+    and in-game offsets, and the seed offset too when there are no wild hits.
     [None] with nothing saved and nothing carried. *)
 
 val save :

@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "03-leave-power-plant",
+    "title": "From Zapdos's spot in the Power Plant: walk out the back exit to Route 10, Fly to Lavender, Zapdos stored, healed, outside the Center",
+    "start": {
+      "map": "PowerPlant",
+      "tiles": [
+        [5, 12]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "exit_power_plant",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route10",
+            "tiles": [
+              [2, 37]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "Walk 5 steps west out Power Plant's back exit (warp_3 at (1, 11), walk_west) onto Route 10 (2, 37), outdoors where Fly works with no Escape Rope needed."
+      },
+      {
+        "id": "fly_lavender",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "LavenderTown"
+        },
+        "declared_after": {
+          "place": "lavender_center_outside"
+        },
+        "why": "Fly to Lavender Town, below its Pokemon Center's door. Not Route 10: a Fly to the map the player stands on lands where it took off, and the back-exit ledge is cut off from Route 10's Center by the river."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_center_pc"
+          }
+        },
+        "why": "Into Lavender's Pokemon Center, below its PC."
+      },
+      {
+        "id": "zapdos",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "lavender",
+          "species": "zapdos"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 02-zapdos saves, at PowerPlant (5, 12) after the catch, with a Fly user. Walks out Power Plant's back exit onto Route 10 (no Escape Rope needed), flies to Lavender Town and stores Zapdos there. Ends outside Lavender's Pokemon Center with Zapdos in the PC and the party healed, saved."
+  }
+}

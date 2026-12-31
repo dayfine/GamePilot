@@ -9,4 +9,5 @@ type t = (string * string) list
 val of_string : string -> t
 (** Parses the file's text: [<slug> <name>] per line, [#] lines left out. *)
 
-val load : string -> t
+val load : string -> (t, string) result
+(** Reads the file at this path and parses it with {!of_string}. *)

@@ -15,16 +15,14 @@ let required path =
   | Some p -> p
   | None -> failwith ("not found from here: " ^ path)
 
-let glyphs = Glyph_table.load (required Data_files.glyph_table)
-let small_glyphs = Glyph_table.load (required Data_files.small_glyph_table)
-let items = Item_names.load (required Data_files.item_names_eng)
+let load_ok load path =
+  match load (required path) with Ok v -> v | Error why -> failwith why
 
-let tm_moves =
-  Tm_moves.names (Tm_moves.load (required Data_files.tm_hm_moves_eng))
-
-let move_names =
-  Move_names.load (required (Data_files.move_names ~language:"eng"))
-
+let glyphs = load_ok Glyph_table.load Data_files.glyph_table
+let small_glyphs = load_ok Glyph_table.load Data_files.small_glyph_table
+let items = load_ok Item_names.load Data_files.item_names_eng
+let tm_moves = Tm_moves.names (load_ok Tm_moves.load Data_files.tm_hm_moves_eng)
+let move_names = load_ok Move_names.load (Data_files.move_names ~language:"eng")
 let moves = List.map snd move_names
 
 (* A member's menu: its field moves in blue, and its plain rows. *)
@@ -38,7 +36,7 @@ let cells ~rows ~cells cell =
   List.concat (List.init rows (fun r -> List.init cells (cell r)))
 
 let species =
-  List.map snd (Species_names.load (required Data_files.species_names_eng))
+  List.map snd (load_ok Species_names.load Data_files.species_names_eng)
 
 let dark = Line_reading.ink
 

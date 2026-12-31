@@ -567,9 +567,172 @@ let parity_exclusion_cases =
       assert_that !seen_exclusions (pairs [ (0x1E44, 1705) ]) );
   ]
 
+(* Fake Effects handler for Summary Page 1 + Page 2: level reads Lv 5, species
+   reads PICHU, gender is genderless, Page 2 appears after RIGHT with fixed
+   stats, and each nature read pops the next candidate from [natures] (repeating
+   the last once exhausted). *)
+let read_miss_with_natures natures =
+  let remaining = ref natures in
+  let current_nature = ref "" in
+  let nature_reads = ref 0 in
+  let subscribed = ref ([] : string list) in
+  let on_page2 = ref false in
+  let next_nature () =
+    incr nature_reads;
+    match !remaining with
+    | [ last ] -> current_nature := last
+    | x :: rest ->
+        current_nature := x;
+        remaining := rest
+    | [] -> current_nature := ""
+  in
+  let solid r g b : Wire.probe_result =
+    Color_stats { mean = { r; g; b }; stddev = { r = 0.; g = 0.; b = 0. } }
+  in
+  let page_probes () =
+    if !on_page2 then
+      [
+        ("summary.page1", solid 130. 96. 58.);
+        ("summary.page2", solid 250. 250. 250.);
+        ("summary.page3", solid 0. 85. 170.);
+      ]
+    else
+      [
+        ("summary.page1", solid 250. 250. 250.);
+        ("summary.page2", solid 0. 85. 170.);
+        ("summary.page3", solid 0. 85. 170.);
+      ]
+  in
+  let probe_value id : Wire.probe_result =
+    if id = "summary.gender.female" || id = "summary.gender.male" then
+      Color_count { fraction = 0.; mean = None }
+    else
+      let matched =
+        id = "summary_level.0/5"
+        || id = "summary_species/PICHU"
+        || id = "summary_nature/" ^ !current_nature
+        || id = "summary_hp.0/5" || id = "summary_stat.0.0/9"
+        || id = "summary_stat.1.0/9" || id = "summary_stat.2.0/9"
+        || id = "summary_stat.3.0/9" || id = "summary_stat.4.0/9"
+      in
+      Template_match { score = (if matched then 0. else 1.); x = 0.; y = 0. }
+  in
+  let frame () : Effects.measurements =
+    {
+      seq = 1;
+      t_ms = 0.;
+      probes =
+        page_probes () @ List.map (fun id -> (id, probe_value id)) !subscribed;
+    }
+  in
+  let pressed_right = function
+    | Wire.Press { buttons; _ } -> List.mem Wire.Right buttons
+    | _ -> false
+  in
+  let miss = ref None in
+  let run () =
+    Menu_input.run (fun () -> miss := Rng_miss_calibration.read_summary_miss ())
+  in
+  let result =
+    Effect.Deep.match_with run ()
+      {
+        retc = Fun.id;
+        exnc = raise;
+        effc =
+          (fun (type a) (eff : a Effect.t) ->
+            match eff with
+            | Effects.Upload_template _ ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    Effect.Deep.continue k "fake_hash")
+            | Effects.Subscribe ps ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    let ids = List.map (fun (p : Wire.probe_spec) -> p.id) ps in
+                    if
+                      List.exists
+                        (String.starts_with ~prefix:"summary_nature/")
+                        ids
+                    then next_nature ();
+                    subscribed := ids @ !subscribed;
+                    Effect.Deep.continue k ids)
+            | Effects.Unsubscribe ids ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    subscribed :=
+                      List.filter (fun id -> not (List.mem id ids)) !subscribed;
+                    Effect.Deep.continue k ids)
+            | Effects.Submit cmds ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    if List.exists pressed_right cmds then on_page2 := true;
+                    Effect.Deep.continue k
+                      { Wire.batch_id = ""; seq = 1; t_ms = 0. })
+            | Effects.Race (cmds, condition) ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    if List.exists pressed_right cmds then on_page2 := true;
+                    let m = frame () in
+                    let res =
+                      if condition m then Effects.Stopped m
+                      else
+                        Effects.Finished
+                          { Wire.batch_id = ""; seq = 1; t_ms = 0. }
+                    in
+                    Effect.Deep.continue k res)
+            | Effects.Read ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    Effect.Deep.continue k (Some (frame ())))
+            | Effects.Await (condition, _) ->
+                Some
+                  (fun (k : (a, _) Effect.Deep.continuation) ->
+                    let m = frame () in
+                    let res =
+                      if condition m then Effects.Holds m else Effects.Timeout
+                    in
+                    Effect.Deep.continue k res)
+            | _ -> None);
+      }
+  in
+  (result, !miss, !nature_reads)
+
+let nature_opt = equal_to ~printer:[%show: int option]
+
+let settled_nature_cases =
+  let bold = Frlg_rng.Base_stats.nature_of_name "Bold" in
+  [
+    ( "settled nature rejects a transient 1-frame misread" >:: fun _ ->
+      let res, miss, reads =
+        read_miss_with_natures
+          [ "SERIOUS nature."; "BOLD nature."; "BOLD nature." ]
+      in
+      assert_that (Result.is_ok res) (bool true);
+      let m = Option.get miss in
+      assert_that m.observation.nature (nature_opt bold);
+      assert_that reads (int 3) );
+    ( "settled nature accepts two agreeing frames immediately" >:: fun _ ->
+      let res, miss, reads =
+        read_miss_with_natures [ "BOLD nature."; "BOLD nature." ]
+      in
+      assert_that (Result.is_ok res) (bool true);
+      let m = Option.get miss in
+      assert_that m.observation.nature (nature_opt bold);
+      assert_that reads (int 2) );
+    ( "unsettled alternating nature reads return None" >:: fun _ ->
+      let alternating =
+        List.init 14 (fun i ->
+            if i mod 2 = 0 then "SERIOUS nature." else "BOLD nature.")
+      in
+      let res, miss, _ = read_miss_with_natures alternating in
+      assert_that (Result.is_ok res) (bool true);
+      let m = Option.get miss in
+      assert_that m.observation.nature (nature_opt None) );
+  ]
+
 let () =
   run_test_tt_main
     ("wild miss calibration"
     >::: catch_cases @ uncaught_cases @ not_kept_cases @ keep_plain_cases
          @ gender_cases @ foe_read_cases @ route3_nidoran_search_cases
-         @ parity_exclusion_cases)
+         @ parity_exclusion_cases @ settled_nature_cases)

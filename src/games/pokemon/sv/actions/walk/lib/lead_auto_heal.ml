@@ -1,9 +1,11 @@
 module Input = Sv_actions.Story_input
 
+type lead_card = Fainted | Standing | Unread | Menu_closed
+
 type game_steps = {
   menu : Overworld_menu.game_steps;
   move_to_lead_card : unit -> (unit, string) result;
-  read_lead_fainted : unit -> bool option;
+  read_lead_card : unit -> lead_card;
 }
 
 (* Ported from the fork's auto_heal_from_menu_or_overworld. Where it differs:
@@ -41,12 +43,15 @@ let leave_menu steps line =
   Ok Checked
 
 let check_lead steps =
-  match steps.read_lead_fainted () with
-  | Some true -> lead_still_fainted steps.menu
-  | Some false -> leave_menu steps "the lead's card shows HP after Auto Heal."
-  | None ->
+  match steps.read_lead_card () with
+  | Fainted -> lead_still_fainted steps.menu
+  | Standing -> leave_menu steps "the lead's card shows HP after Auto Heal."
+  | Unread ->
       leave_menu steps
         "the lead's HP bar was not read after Auto Heal; going on."
+  | Menu_closed ->
+      steps.menu.log "the main menu closed before the lead's card was read.";
+      Ok Healed
 
 let on_menu steps = function
   | Unhealed -> heal_on_menu steps
@@ -103,6 +108,27 @@ let live_move_to_lead_card () =
   Sv_actions.Main_menu_cursor.to_lead_card ~open_ms:menu_open_ms
     ~cooldown_ms:menu_cooldown_ms
 
-let live_read_lead_fainted () =
-  Option.bind (Switch.Fresh_frame.read ()) (fun m ->
-      Sv_readers.Main_menu.party_fainted m 0)
+let menu_shown m =
+  Sv_readers.Main_menu.cursor m <> None || Sv_readers.Menu_highlight.shown m
+
+(* A new frame that shows the main menu, waited for as {!Switch.Fresh_frame}
+   waits, else the latest one: a frame that misses the menu is passed over. *)
+let menu_frame () =
+  let t0 = Effects.now () in
+  match
+    Effects.await ~timeout_ms:Switch.Fresh_frame.wait_ms
+      (fun (m : Effects.measurements) -> m.t_ms > t0 && menu_shown m)
+  with
+  | Holds m -> Some m
+  | Timeout -> Effects.read ()
+
+let lead_card_of m =
+  if not (menu_shown m) then Menu_closed
+  else
+    match Sv_readers.Main_menu.party_fainted m 0 with
+    | Some true -> Fainted
+    | Some false -> Standing
+    | None -> Unread
+
+let live_read_lead_card () =
+  Option.fold ~none:Menu_closed ~some:lead_card_of (menu_frame ())

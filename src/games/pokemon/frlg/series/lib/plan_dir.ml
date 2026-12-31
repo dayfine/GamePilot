@@ -42,8 +42,9 @@ let route_of_pairs ~plan_dir pairs =
    egg_rng plan looks one up. *)
 let species_names =
   lazy
-    (Result.map Frlg_text.Species_names.load
-       (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng))
+    (Result.bind
+       (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng)
+       Frlg_text.Species_names.load)
 
 let living_dex_slot species =
   let* names = Lazy.force species_names in

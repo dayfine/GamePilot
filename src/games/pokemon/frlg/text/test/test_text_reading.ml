@@ -43,7 +43,7 @@ let screens =
 
 let glyphs =
   match Repo_io.Repo_files.locate Data_files.glyph_table with
-  | Some path -> Glyph_table.load path
+  | Some path -> Result.get_ok (Glyph_table.load path)
   | None -> failwith "glyph table not found"
 
 (* The mail editor's field: each candidate on a line of its own width. *)

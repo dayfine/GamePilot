@@ -1,14 +1,14 @@
 # Legendaries
 
 Catches the FireRed legendaries one chain at a time, each one shiny through
-[Static RNG](static_rng.md)'s timing: Articuno in the Seafoam Islands, Moltres on Mt. Ember,
-Mewtwo in Cerulean Cave, Ho-Oh and Lugia on Navel Rock and Deoxys on Birth Island. Each chain
-walks from the outdoors to the legendary, saves facing it, catches it in a Luxury Ball and checks
-the shiny star on its Summary.
+[Static RNG](static_rng.md)'s timing: Zapdos in the Power Plant, Articuno in the Seafoam Islands,
+Moltres on Mt. Ember, Mewtwo in Cerulean Cave, Ho-Oh and Lugia on Navel Rock and Deoxys on Birth
+Island. Each chain walks from the outdoors to the legendary, saves facing it, catches it in a
+Luxury Ball and checks the shiny star on its Summary.
 
-The chains are numbered in tens, so one legendary is one `--from`/`--to` range: Articuno `10`-`17`,
-Moltres `20`-`23`, Mewtwo `30`-`33`, Ho-Oh and Lugia `40`-`45` (`46` restocks medicine), Deoxys
-`50`-`53`.
+The chains are numbered in tens, so one legendary is one `--from`/`--to` range: Zapdos `00`-`03`,
+Articuno `10`-`17`, Moltres `20`-`23`, Mewtwo `30`-`33`, Ho-Oh and Lugia `40`-`45` (`46` restocks
+medicine), Deoxys `50`-`53`.
 
 Each chain starts anywhere outdoors and ends outside a Kanto Pokémon Center with the
 catch in the PC and the party healed, saved, so any chain can follow any other, or a
@@ -34,7 +34,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - Each catch joins the party, so keep a free slot for each legendary in the range you run.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: articuno in 16-articuno, moltres in 22-moltres, mewtwo in 32-mewtwo, ho-oh in 42-ho-oh, lugia in 44-lugia, deoxys in 52-deoxys)
+- 2 free party slots (joining: zapdos in 02-zapdos, articuno in 16-articuno, moltres in 22-moltres, mewtwo in 32-mewtwo, ho-oh in 42-ho-oh, lugia in 44-lugia, deoxys in 52-deoxys)
+- a free party slot
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member knows fly (fly)
@@ -45,9 +46,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the rainbow badge (push_boulder)
 - money at least ¥42500 (all the purchases)
 - escape-rope at least x2 (use_item)
-- full-heal at least x12 (heal_party)
-- hyper-potion at least x12 (heal_party)
-- luxury-ball at least x1197 (static_rng)
+- full-heal at least x14 (heal_party)
+- hyper-potion at least x14 (heal_party)
+- luxury-ball at least x1296 (static_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -87,16 +88,20 @@ Run one legendary's range. A catch that is not a version exclusive runs with
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.legendaries --from 10-seafoam-west-entrance --to 53-leave-birth-island --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.legendaries --from 00-to-power-plant --to 53-leave-birth-island --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entrance --to 53-leave-birth-island --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entrance --to 53-leave-birth-island
+sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 00-to-power-plant --to 53-leave-birth-island --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 00-to-power-plant --to 53-leave-birth-island
 ```
 <!-- /generated -->
 
 ## What happens
 
+- `00-to-power-plant` to `03-leave-power-plant` fly to Route 10, surf down the river into the
+  Power Plant, walk through the plant under a Super or Max Repel to stand facing Zapdos with the
+  Spore Parasect leading, catch a shiny Zapdos, walk out the back exit to Route 10, fly to
+  Lavender Town and store Zapdos at its Center.
 - `10-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel if the bag holds one and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
@@ -148,6 +153,10 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-to-power-plant | From anywhere outdoors: Fly to Route 10, Surf down the river and enter the Power Plant, saved |
+| 01-zapdos-front | From Power Plant's entrance: walk through the Power Plant to stand facing Zapdos, the Spore Parasect leading, saved |
+| 02-zapdos | In front of Zapdos in the Power Plant: hard reset timed for a shiny Zapdos, caught, summary star checked, saved |
+| 03-leave-power-plant | From Zapdos's spot in the Power Plant: walk out the back exit to Route 10, Fly to Lavender, Zapdos stored, healed, outside the Center |
 | 10-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 | 11-seafoam-1f-boulders | From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved |
 | 12-seafoam-b1f-boulders | From Seafoam Islands B1F where 11 dropped: both B1F Strength boulders pushed into their holes, dropped to B2F, saved |
@@ -176,7 +185,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 52-deoxys | In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved |
 | 53-leave-birth-island | From Deoxys's spot on Birth Island: back to the harbor, the Seagallop to Vermilion, Deoxys stored, healed, outside the Center |
 
-<!-- plans: c2080e2dc397 -->
+<!-- plans: 45474a70224d -->
 <!-- /generated -->
 
 ## When it stops
@@ -184,6 +193,10 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
+| 00-to-power-plant | a free party slot; a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
+| 01-zapdos-front | a free party slot; blastoise in the party (party_swap); parasect in the party (party_swap); at the start, PowerPlant |
+| 02-zapdos | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, PowerPlant |
+| 03-leave-power-plant | zapdos in the party (pc_deposit); zapdos holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); at the start, PowerPlant |
 | 10-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 11-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_1F |
 | 12-seafoam-b1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B1F |
@@ -215,9 +228,10 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 
 ## Known limits
 
-- The exits and walk-ins added to connect the chains (`17`, `23`'s ferry home, `30`, `33`'s Fly,
-  `45`'s deposit, `53`) have only been checked offline (plan walks); they have not run on mGBA
-  or the console yet. `17` takes the Escape Rope to land below Seafoam's west entrance.
+- The Zapdos chain (`00`-`03`) and the exits and walk-ins added to connect the other chains
+  (`17`, `23`'s ferry home, `30`, `33`'s Fly, `45`'s deposit, `53`) have only been checked
+  offline (plan walks); they have not run on mGBA or the console yet. `17` takes the Escape Rope
+  to land below Seafoam's west entrance.
 - `10-seafoam-west-entrance` walks the sea like land: a route that starts on water counts
   its tiles at Surf's speed (a run's) and steps off onto land, so a wild battle fled on the way
   leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. It has

@@ -15,7 +15,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Team Training](team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |
 | [Catcher Prep](catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |
 | [Dex Collection](dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
-| [Legendaries](legendaries.md) | `frlg.legendaries` | mGBA, the Switch | Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, Deoxys) and catches it shiny. |
+| [Legendaries](legendaries.md) | `frlg.legendaries` | mGBA, the Switch | Walks to each legendary (Zapdos, Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, Deoxys) and catches it shiny. |
 | [National Dex](national_dex.md) | `frlg.national_dex` | mGBA, the Switch | Catches new species one location at a time, then evolves them, saving after each, toward the 60 that unlock the National Dex. |
 | [Dex Evolutions](dex_evolutions.md) | `frlg.dex_evolutions` | mGBA, the Switch | Evolves a party Pokemon with Rare Candies or an evolution stone. |
 | [Tyrogue Evolution](tyrogue_evolution.md) | `frlg.tyrogue_evolution` | mGBA, the Switch | Makes a spare shiny Tyrogue a Hitmontop with Rare Candies, Protein and Iron. |

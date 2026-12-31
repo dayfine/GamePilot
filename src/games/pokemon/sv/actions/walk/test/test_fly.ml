@@ -51,9 +51,11 @@ type stage = Overworld | Map | Menu | Prompt
    (a watchtower's), as the fork's fly to a fast-travel point. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     ?(sticks = ref []) ?(icon = ref None) ?(speed = 1.) ?(missed = 0)
-    ?(fast_travel = false) ~cycle ~start ~tutorial_pages () =
+    ?(fast_travel = false) ?(close_map_on_read = None) ~cycle ~start
+    ~tutorial_pages () =
   let clock = ref 0. in
   let misses = ref missed in
+  let icon_reads = ref 0 in
   let on_icon () =
     match !icon with
     | Some (e, n) -> Float.abs e <= 6. && Float.abs n <= 6.
@@ -141,20 +143,34 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | Prompt -> on_map
     | Overworld -> { on_map with overworld = true }
   in
-  let read_icons () : Sv_readers.Map_pokecenter_icons.icon list =
-    match !icon with
-    | _ when !stage <> Map -> []
-    | _ when !misses > 0 ->
-        decr misses;
-        []
-    | None -> []
-    | Some (e, n) ->
-        let x = 960. +. (3. *. e /. !zoom) and y = 540. -. (3. *. n /. !zoom) in
-        if x >= 378. && x <= 1680. && y >= 196. && y <= 879. then [ { x; y } ]
-        else []
+  let read_icons () : Sv_readers.Map_pokecenter_icons.icon list option =
+    incr icon_reads;
+    (match close_map_on_read with
+    | Some at when !icon_reads >= at -> stage := Overworld
+    | _ -> ());
+    if !stage <> Map then None
+    else if !misses > 0 then (
+      decr misses;
+      Some [])
+    else
+      match !icon with
+      | None -> Some []
+      | Some (e, n) ->
+          let x = 960. +. (3. *. e /. !zoom)
+          and y = 540. -. (3. *. n /. !zoom) in
+          if x >= 378. && x <= 1680. && y >= 196. && y <= 879. then
+            Some [ { x; y } ]
+          else Some []
   in
-  let read_pokecenter_icons () = if fast_travel then [] else read_icons () in
-  let read_fast_travel_icons () = if fast_travel then read_icons () else [] in
+  let read_pokecenter_icons () =
+    if fast_travel then if !stage = Map then Some [] else None
+    else read_icons ()
+  in
+  let read_fast_travel_icons () =
+    if fast_travel then read_icons ()
+    else if !stage = Map then Some []
+    else None
+  in
   let steps : OM.game_steps =
     {
       read_screen;
@@ -191,8 +207,8 @@ let test_back_waits_for_the_menu_to_fade _ =
   let steps : OM.game_steps =
     {
       read_screen;
-      read_pokecenter_icons = (fun () -> []);
-      read_fast_travel_icons = (fun () -> []);
+      read_pokecenter_icons = (fun () -> Some []);
+      read_fast_travel_icons = (fun () -> Some []);
       read_map_window = (fun () -> None);
       submit =
         List.iter (function
@@ -483,6 +499,36 @@ let test_no_overlapping_flypoint_fails _ =
   assert_that (fly_in_place steps) (is_error_and_holds (equal_to "fly_failed"));
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL; A ])
 
+(* If the map closes before Pokecenter_snap reads icons, the snap stops at
+   once: no zoom, no stick moves, no A in the overworld. *)
+let test_map_closes_before_snap_fails _ =
+  let sticks = ref [] in
+  let steps, pressed =
+    fake_game ~sticks
+      ~icon:(ref (Some (29., 27.)))
+      ~close_map_on_read:(Some 1) ~cycle:[ Region.Paldea ] ~start:Paldea
+      ~tutorial_pages:0 ()
+  in
+  assert_that
+    (fly ~route:in_place steps)
+    (is_error_and_holds (equal_to "map_failed"));
+  assert_that !sticks (equal_to []);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y ])
+
+(* If the map closes while zoomed out looking wider, no ZR or A is pressed in
+   the overworld. *)
+let test_map_closes_while_zoomed_out_fails _ =
+  let sticks = ref [] in
+  let steps, pressed =
+    fake_game ~sticks ~close_map_on_read:(Some 2) ~cycle:[ Region.Paldea ]
+      ~start:Paldea ~tutorial_pages:0 ()
+  in
+  assert_that
+    (fly ~route:in_place steps)
+    (is_error_and_holds (equal_to "map_failed"));
+  assert_that !sticks (equal_to []);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL ])
+
 let () =
   run_test_tt_main
     ("SV fly"
@@ -520,6 +566,10 @@ let () =
            "the snap gives up after 5 moves" >:: test_snap_gives_up_after_five;
            "a Center missed before A is found after B"
            >:: test_icon_found_after_b;
+           "map closing before snap stops without ZL, sticks or A"
+           >:: test_map_closes_before_snap_fails;
+           "map closing while zoomed out stops without ZR or A"
+           >:: test_map_closes_while_zoomed_out_fails;
            "a dropped A on the map is pressed again"
            >:: test_dropped_a_pressed_again;
            "no menu after three As fails" >:: test_no_menu_fails_after_three_as;

@@ -46,8 +46,10 @@ type game_steps = {
   read_move_slot : unit -> int option;
   read_next_pokemon_prompt : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
-  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
-  read_fast_travel_icons : unit -> Sv_readers.Map_fast_travel_icons.icon list;
+  read_pokecenter_icons :
+    unit -> Sv_readers.Map_pokecenter_icons.icon list option;
+  read_fast_travel_icons :
+    unit -> Sv_readers.Map_fast_travel_icons.icon list option;
   read_map_window : unit -> Sv_readers.Gray_pgm.t option;
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
   read_orthworm : unit -> bool;
@@ -56,7 +58,7 @@ type game_steps = {
   read_wild_ball : unit -> bool;
   read_talk_menu : unit -> bool;
   move_to_lead_card : unit -> (unit, string) result;
-  read_lead_fainted : unit -> bool option;
+  read_lead_card : unit -> Lead_auto_heal.lead_card;
   last_flee : unit -> float option;
   record_flee : float -> unit;
   minimap_unlocked : unit -> bool;
@@ -168,7 +170,7 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
       {
         menu = menu_steps steps ~name;
         move_to_lead_card = steps.move_to_lead_card;
-        read_lead_fainted = steps.read_lead_fainted;
+        read_lead_card = steps.read_lead_card;
       };
     last_flee = steps.last_flee;
     record_flee = steps.record_flee;

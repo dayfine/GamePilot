@@ -89,14 +89,14 @@ let devices_json () =
       ("capture_devices", `List (List.map capture_json captures));
     ]
 
-let console_list ~active_run ~claim ~keepawake ~occupant consoles =
+let console_list ~active_run ~claim ?slot ~keepawake ~occupant consoles =
   `List
     (List.map
-       (Console_status.json ~active_run ~claim ~keepawake ~occupant)
+       (Console_status.json ~active_run ~claim ?slot ~keepawake ~occupant)
        consoles)
 
-let consoles_json ?path ?(occupants = fun _ -> []) ~active_run ~claim ~keepawake
-    () =
+let consoles_json ?path ?(occupants = fun _ -> []) ?slot ~active_run ~claim
+    ~keepawake () =
   let resolved = Option.value path ~default:(Console_config.default_path ()) in
   let* consoles = Console_config.load ~path:resolved () in
   let holders = occupants consoles in
@@ -106,7 +106,8 @@ let consoles_json ?path ?(occupants = fun _ -> []) ~active_run ~claim ~keepawake
        [
          ("config_path", `String resolved);
          ( "consoles",
-           console_list ~active_run ~claim ~keepawake ~occupant consoles );
+           console_list ~active_run ~claim ?slot ~keepawake ~occupant consoles
+         );
        ])
 
 let decode_console_upsert json =
