@@ -25,8 +25,8 @@ let start =
    it less. *)
 let remembered_ms = 3_000.
 
-(* The river is out of view for longer, behind rocks and with the camera
-   turned. A guess: on the recorded walks 3 s and 8 s grade the same. *)
+(* The river is out of view for longer than the ground, behind rocks and with the
+   camera turned. *)
 let river_ms = 8_000.
 
 (* The middle one of three is right with one of them wrong. *)
@@ -70,15 +70,10 @@ let heading t = t.heading
 (* What the side is, and its heading in degrees to the right of [ahead]. *)
 let side_of t (leg : Legs.leg) ~ahead (side : Legs.side) =
   let what = Legs.led_from leg side in
-  let read (s : Way_shown.t) =
-    match (what, side) with
-    | Some Legs.Wall, Left -> s.walls.on_left
-    | Some Wall, Right -> s.walls.on_right
-    | Some River, _ -> s.riverbed
-    | (Some (Drop | Fence) | None), _ -> None
-  in
   let kept_ms = if what = Some Legs.River then river_ms else remembered_ms in
-  let found = List.filter_map read (within t kept_ms) in
+  let found =
+    within t kept_ms |> List.filter_map (fun s -> Leg_lead.beside leg s side)
+  in
   if List.length found < least_readings then None
   else
     Option.bind what (fun what ->

@@ -3,7 +3,8 @@
 
     While the sides run the same way: along them, in the middle of the open
     ground, and not straying from a wall. Once they part, or only the river is
-    left: along the river. *)
+    left, the way is open: along the river. After 3 s of that the wall no more
+    turns the player on this leg. *)
 
 type t
 (** What was seen of the way lately, and where it leads. *)

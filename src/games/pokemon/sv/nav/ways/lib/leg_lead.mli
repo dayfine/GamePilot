@@ -22,6 +22,14 @@ val look : t -> Way_shown.t -> t
     camera is half round to the leg's side, or to what was [seen]; within 10
     degrees of it, it leads as the camera looks. A river cut off is left out. *)
 
+val beside :
+  Sv_rules.Route_legs.leg ->
+  Way_shown.t ->
+  Sv_rules.Route_legs.side ->
+  float option
+(** Where the wall or river on this side of the leg leads in this picture.
+    [None] for a drop or a fence, which no reader shows. *)
+
 val in_vain : t -> bool
 (** Its landmark never led, and the search for it has ended: first to the side
     the leg sets off to, or else to the right, and then to the other. *)

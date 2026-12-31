@@ -7,14 +7,15 @@ let step_deg = 5
 let steps_aside = 18
 
 (* A way counts with its neighbours up to 10 degrees off: about the player's
-   own width at 2 s of running. A guess that graded well. *)
+   own width at 2 s of running. *)
 let neighbours = 2
 
-(* How far from the aim, in degrees, open ground still draws: a guess. On the
-   recorded walks 20 and 30 grade the same. *)
+(* How far from the aim, in degrees, open ground still draws. Further aside it is
+   another way, not the lane's width. *)
 let draws_deg = 30.
 
-(* Fewer directions seen than this say nothing of a way: a guess. *)
+(* Of the 37 directions about the aim. With fewer seen, the middle of the open
+   ground is only the middle of what the camera shows. *)
 let least_directions = 8
 
 (* How far the ground went on, on average, each way from [ahead], and how often
