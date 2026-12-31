@@ -26,6 +26,9 @@ let test_until_free _ =
   (* The rope is a later checkpoint's: the walk in and the hunt need it too. *)
   needs 1 ("dex/legendaries", "30-to-cerulean-cave");
   needs 1 ("dex/legendaries", "32-mewtwo");
+  (* Moltres's plans walk out to Mt. Ember's slope and Fly from there. *)
+  needs 0 ("dex/legendaries", "21-mt-ember-moltres-front");
+  needs 0 ("dex/legendaries", "22-moltres");
   (* Silph Co.'s ropes: a checkpoint between starts in a Center. *)
   needs 0 ("autostory", "14.02-cinnabar-gym-blaine");
   (* The rope is in a fragment of the plan. *)

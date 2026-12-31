@@ -44,7 +44,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - money at least ¥42500 (all the purchases)
-- escape-rope at least x3 (use_item)
+- escape-rope at least x2 (use_item)
 - full-heal at least x12 (heal_party)
 - hyper-potion at least x12 (heal_party)
 - luxury-ball at least x1197 (static_rng)
@@ -135,7 +135,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 - `33-leave-cerulean-cave` uses an Escape Rope out to Cerulean City, flies to Saffron (the rope
   lands on a ledge the river surrounds) and stores Mewtwo there.
 - `20-to-mt-ember` to `23-leave-mt-ember` sail to One Island, walk Kindle Road to Mt. Ember,
-  climb the Summit Path to Moltres and catch it; `23` uses an Escape Rope out, flies to One Island,
+  climb the Summit Path to Moltres and catch it; `23` walks off the summit, flies to One Island,
   sails home and stores Moltres at Vermilion's Center.
 - `40-to-navel-rock` to `45-leave-navel-rock` sail to Navel Rock, walk up to Ho-Oh and down to
   Lugia (the island has no PC, so both stay in the party), sail home and store both at
@@ -159,7 +159,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 20-to-mt-ember | From anywhere outdoors: Fly to Vermilion, take the Seagallop to One Island, Surf and walk Kindle Road to Mt. Ember Exterior, saved |
 | 21-mt-ember-moltres-front | From Mt. Ember Exterior's entrance: climb through Summit Path, push the Summit Strength boulders, stand facing Moltres, saved |
 | 22-moltres | In front of Moltres on Mt. Ember Summit: hard reset timed for a shiny Moltres, caught, summary star checked, saved |
-| 23-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: Escape Rope out, Fly to One Island, the Seagallop to Vermilion, Moltres stored, healed, outside the Center |
+| 23-leave-mt-ember | From Moltres's spot on Mt. Ember Summit: walk out, Fly to One Island, the Seagallop to Vermilion, Moltres stored, healed, outside the Center |
 | 30-to-cerulean-cave | From anywhere outdoors: Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
 | 31-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 | 32-mewtwo | In front of Mewtwo in Cerulean Cave B1F: hard reset timed for a shiny Mewtwo, caught in a Luxury Ball, summary star checked, saved |
@@ -176,7 +176,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 52-deoxys | In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved |
 | 53-leave-birth-island | From Deoxys's spot on Birth Island: back to the harbor, the Seagallop to Vermilion, Deoxys stored, healed, outside the Center |
 
-<!-- plans: f84b01692bcf -->
+<!-- plans: c2080e2dc397 -->
 <!-- /generated -->
 
 ## When it stops
@@ -195,7 +195,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 20-to-mt-ember | a free party slot; a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 21-mt-ember-moltres-front | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, MtEmber_Exterior |
 | 22-moltres | a free party slot; full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng); at the start, MtEmber_Summit |
-| 23-leave-mt-ember | moltres in the party (pc_deposit); moltres holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, MtEmber_Summit |
+| 23-leave-mt-ember | moltres in the party (pc_deposit); moltres holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); at the start, MtEmber_Summit |
 | 30-to-cerulean-cave | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 31-mewtwo-front | blastoise in the party (party_swap); a member knows surf (surf); the soul badge (surf); at the start, CeruleanCave_1F |
 | 32-mewtwo | a free party slot; parasect in the party (party_swap); full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x300 (static_rng); at the start, CeruleanCave_B1F |

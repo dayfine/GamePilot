@@ -43,7 +43,10 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let* next = Plan_dir.next_checkpoint ?route ~options ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
   let* ropes =
-    Escape_rope_need.until_free setup.world ?route ~options ~plan_dir id
+    match setup.backend with
+    | Mgba _ -> Ok 0
+    | Switch _ ->
+        Escape_rope_need.until_free setup.world ?route ~options ~plan_dir id
   in
   let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
   let before = apply before in

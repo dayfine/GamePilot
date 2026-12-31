@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "23-leave-mt-ember",
-    "title": "From Moltres's spot on Mt. Ember Summit: Escape Rope out, Fly to One Island, the Seagallop to Vermilion, Moltres stored, healed, outside the Center",
+    "title": "From Moltres's spot on Mt. Ember Summit: walk out, Fly to One Island, the Seagallop to Vermilion, Moltres stored, healed, outside the Center",
     "start": {
       "map": "MtEmber_Summit",
       "tiles": [
@@ -13,19 +13,26 @@
     },
     "events": [
       {
-        "id": "escape_rope_summit",
+        "id": "walk_off_summit",
         "kind": "game_action",
-        "action": "use_item",
+        "action": "scripted_walk",
         "args": {
-          "item": "escape-rope"
+          "steps": [
+            {"direction": "south", "tiles": 2},
+            {"direction": "west", "tiles": 1},
+            {"direction": "south", "tiles": 2},
+            {"direction": "east", "tiles": 1},
+            {"direction": "south", "tiles": 5, "warp": true, "warp_settle_ms": 2500}
+          ]
         },
         "declared_after": {
           "map": "MtEmber_Exterior",
           "tiles": [
             [29, 7]
-          ]
+          ],
+          "facing": "south"
         },
-        "why": "MtEmber_Summit allows escaping (pret MtEmber_Summit/map.json: allow_escaping true): the rope lands on MtEmber_Exterior (29, 7), outdoors, where Fly works for the next program."
+        "why": "Back past the four boulders 21-mt-ember-moltres-front pushed, which stay pushed until the map is left: (9, 9), (8, 9), (8, 11), (9, 11), then south to the exit arrow (9, 15) and once more to leave. A counted walk, as a route would plan round the boulders' first tiles. MtEmber_Exterior (29, 7) is outdoors, where Fly works, so no Escape Rope is needed."
       },
       {
         "id": "moltres",
@@ -52,6 +59,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts where 22-moltres saves, at MtEmber_Summit (9, 7) after the catch, with an Escape Rope in the bag. The rope lands on MtEmber_Exterior; it flies to One Island and sails home as every Sevii catch does. Ends outside Vermilion's Pokemon Center with Moltres in the PC and the party healed, saved."
+    "notes": "Starts where 22-moltres saves, at MtEmber_Summit (9, 7) after the catch, with the boulders where 21-mt-ember-moltres-front left them. It walks out to MtEmber_Exterior, flies to One Island and sails home as every Sevii catch does. Ends outside Vermilion's Pokemon Center with Moltres in the PC and the party healed, saved."
   }
 }

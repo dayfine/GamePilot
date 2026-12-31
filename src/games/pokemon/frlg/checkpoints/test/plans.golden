@@ -4702,7 +4702,7 @@ none
 no repeat
 == dex/legendaries/plans/23-leave-mt-ember.plan.json
 frlg 23-leave-mt-ember from MtEmber_Summit (9, 7) north: 6 game_action, 4 route, 1 heal
-escape_rope_summit: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (29, 7)
+walk_off_summit: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":2},{"direction":"west","tiles":1},{"direction":"south","tiles":2},{"direction":"east","tiles":1},{"direction":"south","tiles":5,"warp":true,"warp_settle_ms":2500}]} => MtEmber_Exterior (29, 7) south
 moltres.save_catch: [save_game] game_action {}
 moltres.fly_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
 moltres.to_harbor: [run] route to OneIsland_Harbor (8, 5) south

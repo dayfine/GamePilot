@@ -13,8 +13,7 @@ let plan (w : Frlg_steps.world) ~from ~facing target =
   R.plan w.maps (Frlg_steps.model w) ~from ~facing target
 
 (* Outdoor maps where Fly works that have no map-edge connections of their own. *)
-let isolated_outdoor_maps =
-  [ "FourIsland"; "MtEmber_Exterior"; "MtEmber_Summit" ]
+let isolated_outdoor_maps = [ "FourIsland"; "MtEmber_Exterior" ]
 
 let map_is_outdoors (map : Map_data.t) =
   map.connections <> [] || List.mem map.name isolated_outdoor_maps

@@ -168,6 +168,8 @@ let test_is_outdoors _ =
         "CeladonCity";
         "CeladonCity_GameCorner_PrizeRoom";
         "FourIsland";
+        "MtEmber_Exterior";
+        "MtEmber_Summit";
         "CeruleanCave_1F";
         "ViridianForest";
       ]
@@ -180,6 +182,9 @@ let test_is_outdoors _ =
   check true "PalletTown";
   check true "CeladonCity";
   check true "FourIsland";
+  check true "MtEmber_Exterior";
+  (* Open to the sky, but the game counts it as underground and refuses Fly. *)
+  check false "MtEmber_Summit";
   check false "PalletTown_PlayersHouse_1F";
   check false "CeladonCity_GameCorner_PrizeRoom";
   check false "CeruleanCave_1F";
