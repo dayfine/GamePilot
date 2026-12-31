@@ -338,7 +338,7 @@ let test_record_keeps_the_failure ctxt =
 let test_disallow_evolution_presses_b _ =
   let sim = Link_sim.make ~role:LT.Right ~evolve:true () in
   sim.phase <- Link_sim.Anim (1, Link_sim.anim_frames true);
-  let _ =
+  let evolved =
     unwrap_ok
       (Link_sim.run sim (fun () ->
            let steps =
@@ -346,7 +346,284 @@ let test_disallow_evolution_presses_b _ =
            in
            steps.wait_trade_and_evolution ~allow_evolution:false))
   in
-  assert_that sim.evo_b_pressed (equal_to true)
+  assert_that evolved (equal_to ~printer:string_of_bool false);
+  assert_that sim.evo_b_pressed (equal_to ~printer:string_of_bool true)
+
+let test_allow_evolution_reports_evolved _ =
+  let sim = Link_sim.make ~role:LT.Right ~evolve:true () in
+  sim.phase <- Link_sim.Anim (1, Link_sim.anim_frames true);
+  let evolved =
+    unwrap_ok
+      (Link_sim.run sim (fun () ->
+           let steps =
+             Live.live_game_steps ~config:fast_config ~role:LT.Right ()
+           in
+           steps.wait_trade_and_evolution ~allow_evolution:true))
+  in
+  assert_that evolved (equal_to ~printer:string_of_bool true);
+  assert_that sim.evo_b_pressed (equal_to ~printer:string_of_bool false)
+
+let show_buttons bs =
+  "["
+  ^ String.concat "; "
+      (List.map
+         (function
+           | Wire.A -> "A"
+           | B -> "B"
+           | Up -> "Up"
+           | Down -> "Down"
+           | Left -> "Left"
+           | Right -> "Right"
+           | _ -> "?")
+         bs)
+  ^ "]"
+
+(* Fake Effects handler feeding scripted probe frames on a simulated clock. *)
+let run_scripted_frames ~step_ms ~frames ~on_submit f =
+  let seq = ref 0 in
+  let t_ms = ref 0. in
+  let leases = ref 0 in
+  let remaining = ref frames in
+  let next_probes () =
+    match !remaining with
+    | p :: (_ :: _ as tl) ->
+        remaining := tl;
+        p
+    | [ p ] -> p
+    | [] -> []
+  in
+  let current () : Effects.measurements =
+    let probes = match !remaining with p :: _ -> p | [] -> [] in
+    { seq = !seq; t_ms = !t_ms; probes }
+  in
+  let res =
+    Effect.Deep.match_with f ()
+      {
+        retc = Fun.id;
+        exnc = raise;
+        effc =
+          (fun (type a) (eff : a Effect.t) ->
+            let answer (v : a) =
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k v)
+            in
+            match eff with
+            | Effects.Now -> answer !t_ms
+            | Effects.Read -> answer (Some (current ()))
+            | Effects.Renew_lease _ ->
+                incr leases;
+                answer ()
+            | Effects.Submit cmds ->
+                let btns =
+                  List.concat_map
+                    (function
+                      | Wire.Press { buttons; _ } -> buttons | Wire.Wait _ -> [])
+                    cmds
+                in
+                on_submit !t_ms btns;
+                incr seq;
+                t_ms := !t_ms +. 100.;
+                answer
+                  {
+                    Wire.batch_id = string_of_int !seq;
+                    seq = !seq;
+                    t_ms = !t_ms;
+                  }
+            | Effects.Await (pred, _timeout_ms) ->
+                let probes = next_probes () in
+                incr seq;
+                t_ms := !t_ms +. step_ms;
+                let m : Effects.measurements =
+                  { seq = !seq; t_ms = !t_ms; probes }
+                in
+                answer (if pred m then Effects.Holds m else Effects.Timeout)
+            | _ -> None);
+      }
+  in
+  (res, !leases)
+
+(* Repeated frames on "Delete a move?" must retry B and never toggle to A; once
+   the box closes and reopens on "Stop learning?", it moves to YES if needed and
+   retries A, then resets cleanly for a second move. *)
+let test_move_learn_repeated_frames _ =
+  let f_evo =
+    Link_sim.frame "trade-center/evolution__evolution-a-evolving.png"
+  in
+  let f_yes = Link_sim.frame "cable-club/other__trade-yes-no-a.png" in
+  let f_no = Link_sim.frame "cable-club/other__terminate-on-no-b.jpg" in
+  let f_gap = Link_sim.frame "trade-center/dialog__dialog-b-please-wait.png" in
+  let f_table = Link_sim.table_on 1 in
+  let cfg = { Live.default_config with text_gap_ms = 900; hold_ms = 100 } in
+  let prompt_presses = ref [] in
+  let last_prompt_t = ref neg_infinity in
+  let too_fast = ref false in
+  let frames =
+    [
+      f_evo;
+      (* Prompt 1: repeated across 7 frames (3 B presses, never A). *)
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      (* Box closes while "Stop trying to teach?" prints. *)
+      f_gap;
+      (* Prompt 2 opens on NO, then moves to YES and repeats across 6 frames. *)
+      f_no;
+      f_no;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      f_yes;
+      (* Box closes, second move offered: Prompt 1 then gap then Prompt 2. *)
+      f_gap;
+      f_yes;
+      f_yes;
+      f_gap;
+      f_yes;
+      f_yes;
+      f_table;
+    ]
+  in
+  let in_prompt = ref false in
+  let res, _ =
+    run_scripted_frames ~step_ms:400. ~frames
+      ~on_submit:(fun now btns ->
+        if !in_prompt then (
+          if now -. !last_prompt_t < float_of_int cfg.text_gap_ms then
+            too_fast := true;
+          last_prompt_t := now;
+          prompt_presses := btns @ !prompt_presses)
+        else in_prompt := true)
+      (fun () ->
+        Frlg_link_trade.Trade_screen_steps.wait_trade cfg ~allow_evolution:true)
+  in
+  assert_that res (equal_to (Ok true));
+  assert_that !too_fast (equal_to ~printer:string_of_bool false);
+  assert_that (List.rev !prompt_presses)
+    (equal_to ~printer:show_buttons
+       [ Wire.B; Wire.B; Wire.B; Wire.Up; Wire.A; Wire.A; Wire.B; Wire.A ])
+
+(* Streaming frames never hit Effects.Timeout; poll must still renew the lease
+   periodically so waits longer than the 60 s lease TTL do not expire. *)
+let test_poll_renews_lease_on_streaming_frames _ =
+  let frames = List.init 15 (fun _ -> []) in
+  let seen = ref 0 in
+  let res, leases =
+    run_scripted_frames ~step_ms:5_000. ~frames
+      ~on_submit:(fun _ _ -> ())
+      (fun () ->
+        Frlg_link_trade.Link_input.poll Live.default_config ~timeout_ms:90_000
+          ~label:"long_wait" (fun _ ->
+            incr seen;
+            if !seen >= 14 then Frlg_link_trade.Link_input.Done ()
+            else Frlg_link_trade.Link_input.Continue))
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that leases (ge (module Int_ord) 3)
+
+let test_default_timeouts_exceed_local_polls _ =
+  let cfg = Live.default_config in
+  let t = LT.default_timeouts in
+  let to_s ms = float_of_int ms /. 1000. in
+  assert_that t.trade_s (gt (module Float_ord) (to_s cfg.trade_timeout_ms));
+  assert_that t.desk_s
+    (gt (module Float_ord) (to_s (cfg.desk_timeout_ms + cfg.screen_timeout_ms)));
+  assert_that t.offer_s
+    (gt (module Float_ord) (to_s (2 * cfg.screen_timeout_ms)));
+  assert_that t.exit_s
+    (gt
+       (module Float_ord)
+       (to_s ((2 * cfg.screen_timeout_ms) + cfg.leave_timeout_ms)))
+
+let last_run_failed (sim : Link_sim.t) =
+  match sim.runs with
+  | (r : Wire.Watch_run.t) :: _ ->
+      r.fails = 1
+      && List.exists
+           (fun (c : Wire.Watch_run.checkpoint) ->
+             c.state = Wire.Watch_run.Failed)
+           r.checkpoints
+  | [] -> false
+
+(* A barrier timeout records the failing step on Trade_report, calls
+   Watch_report.end_run ~passed:false on the failing console, and writes that
+   step (not "run") to Trade_record. *)
+let test_barrier_failure_reported_and_recorded ctxt =
+  let runs_dir = bracket_tmpdir ctxt in
+  let record =
+    unwrap_ok
+      (Record.start ~runs_dir ~log:ignore info
+         (Report.step_ids ~stop_at_desk:false ~save_at_desk:false ~trades:1))
+  in
+  let report = Record.report record in
+  let left = Link_sim.make ~role:LT.Left ~evolve:false () in
+  let right = Link_sim.make ~role:LT.Right ~evolve:false () in
+  let plan = unwrap_ok (TP.of_raw_options [ ("pairs", "1:1") ]) in
+  let base_steps = runner_steps ~left ~right in
+  let steps =
+    {
+      base_steps with
+      run_session =
+        (fun ~scope ~slot body ->
+          if slot.config.slot = LT.right_slot then (
+            Thread.delay 0.15;
+            Error "right stalled")
+          else base_steps.run_session ~scope ~slot body);
+    }
+  in
+  let short_timeouts = { timeouts with desk_s = 0.05 } in
+  let outcome =
+    Multi_console_run.with_run ~steps ~dir:(temp_dir ())
+      ~slots:[ slot_cfg LT.left_slot; slot_cfg LT.right_slot ]
+      (fun ctx ->
+        Live.run_on_consoles ~config:fast_config ~timeouts:short_timeouts
+          ~lease_interval_s:0.01 ~report ~steps ctx plan)
+  in
+  assert_that outcome
+    (is_error_and_holds (contains_substring "desk_ready: barrier timed out"));
+  assert_that (Report.failure report) (equal_to (Some ("left", "link")));
+  assert_that
+    (List.exists
+       (fun (id, st, detail) ->
+         id = "link" && st = Wire.Watch.Failed
+         && String.starts_with ~prefix:"desk_ready: barrier timed out" detail)
+       (states left))
+    (equal_to ~printer:string_of_bool true);
+  assert_that (last_run_failed left) (equal_to ~printer:string_of_bool true);
+  let _ = Record.finish record (Result.map ignore outcome) in
+  let row =
+    read (Filename.concat runs_dir "RESULTS.tsv")
+    |> String.split_on_char '\n' |> Fun.flip List.nth 1
+    |> String.split_on_char '\t' |> List.tl
+  in
+  assert_that (List.nth row 3) (equal_to ~printer:Fun.id "fail");
+  assert_that (List.nth row 4) (equal_to ~printer:Fun.id "link")
+
+let test_fail_slot_preserves_prior_step_failure _ =
+  let sim = Link_sim.make ~role:LT.Right ~evolve:false () in
+  let report = report_of ~trades:1 ignore in
+  let _ =
+    Link_sim.run sim (fun () ->
+        let res =
+          Report.step report ~slot:"right" "seat" (fun () -> Error "step broke")
+        in
+        Report.fail_slot report ~slot:"right" "later barrier error";
+        res)
+  in
+  assert_that (Report.failure report) (equal_to (Some ("right", "seat")));
+  assert_that
+    (List.mem ("seat", Wire.Watch.Failed, "step broke") (states sim))
+    (equal_to ~printer:string_of_bool true);
+  let failed_runs =
+    List.filter (fun (r : Wire.Watch_run.t) -> r.fails = 1) sim.runs
+  in
+  assert_that (List.length failed_runs) (equal_to ~printer:string_of_int 1)
 
 let test_rejects_wrong_slot_names _ =
   let plan = unwrap_ok (TP.of_raw_options [ ("pairs", "1:1") ]) in
@@ -382,5 +659,16 @@ let () =
            "record_keeps_the_failure" >:: test_record_keeps_the_failure;
            "report_shows_the_failure" >:: test_report_shows_the_failure;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;
+           "allow_evolution_reports_evolved"
+           >:: test_allow_evolution_reports_evolved;
+           "move_learn_repeated_frames" >:: test_move_learn_repeated_frames;
+           "poll_renews_lease_on_streaming_frames"
+           >:: test_poll_renews_lease_on_streaming_frames;
+           "default_timeouts_exceed_local_polls"
+           >:: test_default_timeouts_exceed_local_polls;
+           "barrier_failure_reported_and_recorded"
+           >:: test_barrier_failure_reported_and_recorded;
+           "fail_slot_preserves_prior_step_failure"
+           >:: test_fail_slot_preserves_prior_step_failure;
            "rejects_wrong_slot_names" >:: test_rejects_wrong_slot_names;
          ])

@@ -46,8 +46,8 @@ val poll :
   (Effects.measurements -> 'a step) ->
   ('a, string) result
 (** Calls the step on each new frame until it is [Done] or [Fail], or the time
-    runs out ([Error "<label>: timed out"]); renews the console lease while no
-    frame comes. *)
+    runs out ([Error "<label>: timed out"]); renews the console lease
+    periodically while polling and when a frame wait times out. *)
 
 val probes : Wire.probe_spec list
 (** The Trade Center's, the Direct Corner's and the 2F column's probes. *)

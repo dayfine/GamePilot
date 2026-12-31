@@ -96,14 +96,19 @@ let slot_desk run ~world ~starts ~console_of
           | None -> Desk_walk.settle steps
           | Some start -> Desk_walk.walk steps start))
 
-let phase { setup; _ } ctx name body =
-  setup.log ("[Phase] " ^ name);
+let phase run ctx name body =
+  run.setup.log ("[Phase] " ^ name);
   let steps =
-    Multi_console_run.live_runner_steps ~daemon:setup.daemon
+    Multi_console_run.live_runner_steps ~daemon:run.setup.daemon
       ~checkpoint:checkpoint_label ()
   in
   Multi_console_run.run_phase ~steps ctx ~policy:Multi_console.Fail_fast
-    (fun ~scope:_ ~slot -> body ~slot)
+    (fun ~scope:_ ~slot ->
+      let result = body ~slot in
+      Result.iter_error
+        (Trade_report.fail_slot run.report ~slot:slot.config.slot)
+        result;
+      result)
   |> Multi_console.all_ok |> Result.map ignore
 
 let walk_to_desk run ctx ~starts ~console_of =
