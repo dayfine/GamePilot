@@ -19,6 +19,7 @@ type look = {
   picture : picture;
   shape : shape;
   facing : float;  (** the player's own camera *)
+  at : World.vec;  (** the player's own place *)
 }
 
 type t = {
@@ -217,7 +218,13 @@ let apart picture (at : World.vec) ~camera =
   let part way unit = (way /. unit) ** 2. in
   part (World.distance picture.place at) 0.8 +. part turned 15.
 
-let fits look at ~camera = apart look.picture at ~camera <= 9.
+let too_far = 9.
+let fits look at ~camera = apart look.picture at ~camera <= too_far
+
+let is_known t at =
+  let near p = apart p at ~camera:p.camera <= too_far in
+  Array.exists near t.pictures
+
 let nearest = 6
 
 (* A picture read wrong is mostly followed by more of them, as on a walk. *)
@@ -267,9 +274,24 @@ let look t rng ~after at ~camera =
     picture = picture t rng ~after at ~camera;
     shape = shape t rng ~after at ~camera;
     facing = camera;
+    at;
   }
 
-let shows { picture = { shown; _ }; shape; facing } ~believed ~at_ms : Shown.t =
+(* No walk looked this way from here: nothing is known to be in sight. *)
+let nothing_seen (shown : Shown.t) ~facing =
+  {
+    shown with
+    camera = facing;
+    sights = [];
+    walls = { on_left = None; on_right = None };
+    riverbed = None;
+  }
+
+let shows look ~believed ~at_ms : Shown.t =
+  let { picture = { shown; _ }; shape; facing; at } = look in
+  let shown =
+    if fits look at ~camera:facing then shown else nothing_seen shown ~facing
+  in
   let from_there heading =
     Sv_rules.Goal_route.wrap (heading -. facing +. believed)
   in

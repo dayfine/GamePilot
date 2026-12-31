@@ -1,8 +1,9 @@
 (** A walk by a route's legs over {!Recorded_ground}: the live race, the dodge,
     the flee and the push off a rock are the ones a console walk runs. What the
-    legs need of a picture comes from the recorded ones, five a second; the wild
-    Pokémon are the simulated world's, and the dodge sees those as in
-    {!Scripted_meadow}, but no rock before the player runs against it. *)
+    legs need of a picture comes from the recorded ones, five a second, but how
+    far the player really came from where it was; the wild Pokémon are the
+    simulated world's, and the dodge sees those as in {!Scripted_meadow}, but no
+    rock before the player runs against it. *)
 
 module World = Sv_overworld_sim.Sim_world
 
