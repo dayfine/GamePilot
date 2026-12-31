@@ -49,32 +49,8 @@ let same_place d =
 let difference_to_string d =
   Printf.sprintf "%d of %d tiles changed" d.changed d.tiles
 
-let tile_json (c : Wire.rgb) = `List [ `Float c.r; `Float c.g; `Float c.b ]
+let tiles t = Array.copy t
 
-let to_json t =
-  `Assoc [ ("tiles", `List (List.map tile_json (Array.to_list t))) ]
-
-let number = function
-  | `Float f -> Some f
-  | `Int i -> Some (float_of_int i)
-  | _ -> None
-
-let tile = function
-  | `List [ r; g; b ] -> (
-      match (number r, number g, number b) with
-      | Some r, Some g, Some b -> Some { Wire.r; g; b }
-      | _ -> None)
-  | _ -> None
-
-let tiles_of l =
-  let tiles = List.filter_map tile l in
-  if List.length tiles = count then Ok (Array.of_list tiles)
+let of_tiles a =
+  if Array.length a = count then Ok (Array.copy a)
   else Error (Printf.sprintf "not %d tiles of [r, g, b]" count)
-
-let of_json json =
-  match json with
-  | `Assoc fields -> (
-      match List.assoc_opt "tiles" fields with
-      | Some (`List l) -> tiles_of l
-      | _ -> Error "no \"tiles\" list")
-  | _ -> Error "not an object"

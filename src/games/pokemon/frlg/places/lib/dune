@@ -8,5 +8,4 @@
   gamepilot.pokemon_engine
   gamepilot.engine_expand
   gamepilot.checkpoints_expand
-  gamepilot.repo_io
-  gamepilot.frlg_actions))
+  gamepilot.repo_io))

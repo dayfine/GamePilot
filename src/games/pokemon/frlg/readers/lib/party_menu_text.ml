@@ -119,33 +119,13 @@ let differing_slots a b =
       |> List.filter_map Fun.id |> List.sort_uniq compare
 
 let same a b = differing_pixels a b <= max_differing_pixels
+let boxes t = t
 
-let box_json b =
-  `Assoc
-    [
-      ("width", `Int b.width);
-      ("height", `Int b.height);
-      ("pixels", `String (Wire.Base64.encode b.pixels));
-    ]
+let valid_box b =
+  b.width >= 0 && b.height >= 0 && String.length b.pixels = b.width * b.height
 
-let to_json t = `List (List.map box_json t)
-
-let box_of_json where json =
-  let open Json_field in
-  let* o = as_object where json in
-  let* width = int ~where "width" o in
-  let* height = int ~where "height" o in
-  let* text = string ~where "pixels" o in
-  match Wire.Base64.decode text with
-  | Some pixels when String.length pixels = width * height ->
-      Ok { width; height; pixels }
-  | _ -> Error (where ^ "pixels are not width * height base64 bytes.")
-
-let of_json ~where = function
-  | `List boxes when List.length boxes = List.length ids ->
-      Json_field.mapi_list
-        (fun i json -> box_of_json (Json_field.item_where where "boxes" i) json)
-        boxes
-  | _ ->
-      Error
-        (Printf.sprintf "%sexpected a list of %d boxes." where (List.length ids))
+let of_boxes bs =
+  if List.length bs <> List.length ids then
+    Error (Printf.sprintf "expected %d boxes." (List.length ids))
+  else if List.for_all valid_box bs then Ok bs
+  else Error "pixels are not width * height bytes."

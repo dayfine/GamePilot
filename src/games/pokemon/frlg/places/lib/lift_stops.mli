@@ -1,10 +1,13 @@
-(** The floors a lift stops at, by map, and the ride a walk to a place on
-    another floor takes ({!Checkpoints_expand.Place_routes.game}'s [ride]): the
-    floors and their exits are {!Frlg_actions.Lift_ride}'s, and the ride is its
-    ["lift_floor"] action. *)
+(** FireRed's two lifts (the Celadon Department Store and the Rocket Hideout):
+    their panel menus, their floor exits, and the ride a walk to a place on
+    another floor takes ({!Checkpoints_expand.Place_routes.game}'s [ride]). *)
+
+(** One of FireRed's two lifts: [Rocket_hideout] (B1F, B2F, B4F) or [Dept_store]
+    (5F down to 1F). *)
+type lift = Rocket_hideout | Dept_store
 
 type stop = {
-  lift : Frlg_actions.Lift_ride.lift;
+  lift : lift;
   floor : string;  (** As the lift's panel names it: ["4F"]. *)
   map : string;
   door : Checkpoints_expand.Place_routes.spot;
@@ -15,10 +18,19 @@ type stop = {
 }
 (** One floor a lift stops at. *)
 
+val stops : lift -> stop list
+(** The lift's floors in panel order, top first (excluding EXIT). *)
+
+val menu : lift -> string list
+(** Panel menu rows, top first, ending with ["EXIT"]. *)
+
+val exits : lift -> Pokemon_engine.Pose.grid list
+(** Floor exits, top first: a tile south of each lift door, facing south. *)
+
 val of_map : string -> stop option
 (** The lift stop on that map, if a lift stops there. *)
 
-val way_out : Frlg_actions.Lift_ride.lift -> stop
+val way_out : lift -> stop
 (** The floor a walk to anywhere off the lift's floors leaves from: the store's
     1F, the hideout's B1F (its stairs up to the Game Corner). *)
 
