@@ -21,6 +21,7 @@ type gender = Male | Female
 type shiny_type = Normal | Star | Square
 
 let roamer_level = 50
+let roamers = [ "raikou"; "entei"; "suicune" ]
 let natures = 25
 let iv_bits = 5
 let iv_mask = 0x1f

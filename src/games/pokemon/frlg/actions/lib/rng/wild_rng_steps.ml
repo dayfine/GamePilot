@@ -268,6 +268,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ~excluded:(Rng_miss_calibration.saved_exclusions persistence)
     ~on_exclude
     ~read_summary:(Unown_catch.check_caught plan)
+    ~read_foe:(Wild_foe.read plan)
     ~calibrator:
       (Rng_miss_calibration.carried_calibrator persistence
          ~used_boot_offset_ms:plan.boot_offset_ms

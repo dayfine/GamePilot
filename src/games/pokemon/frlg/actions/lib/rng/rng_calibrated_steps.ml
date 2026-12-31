@@ -317,9 +317,9 @@ let calibration_catch ~log st ~(run_catch : run_catch) ~finish_catch
       None
 
 (* Uncaught: no sample, so time another target (the fork keeps its own). *)
-let fast_calibration_on_miss ~log st ~run_catch ~finish_catch ~summary_at ~party
-    =
-  let read = lazy (Capture_steps.read_foe_species ()) in
+let calibration_on_miss ~log st ~read_foe ~run_catch ~finish_catch ~summary_at
+    ~party =
+  let read = lazy (read_foe ()) in
   let foe_species () = Lazy.force read in
   match st.spec.calibration_catch ~species:foe_species with
   | None ->
@@ -365,7 +365,7 @@ let read_star : read_summary =
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
     ?(on_exclude = ignore) ?(run_catch = catch_in_battle)
-    ?(read_foe = Capture_steps.read_foe_species)
+    ?(read_foe = fun () -> Capture_steps.read_foe_species ())
     ?(finish_catch = Capture_steps.finish_catch ~log)
     ?(read_summary = read_star) (spec : spec) : Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
@@ -389,7 +389,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
   let summary_at = calibrated_summary_at ~log st ~read_summary in
   let on_miss =
     if reads_misses spec then
-      fast_calibration_on_miss ~log st ~run_catch ~finish_catch ~summary_at
+      calibration_on_miss ~log st ~read_foe ~run_catch ~finish_catch ~summary_at
     else fun ~party:_ -> None
   in
   let find_encounter () =
