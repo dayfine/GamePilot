@@ -97,7 +97,7 @@ let with_logger path body =
   match path with
   | None -> Ok (body print_endline)
   | Some path ->
-      let* out = Repo_io.File_io.result (fun () -> open_out path) in
+      let* out = Repo_io.File_io.result (fun () -> open_out_bin path) in
       let log line =
         print_endline line;
         output_string out (line ^ "\n");
