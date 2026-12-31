@@ -865,8 +865,8 @@
     {
       "species": "exeggcute",
       "wanted": 2,
-      "why": "Exeggutor not caught in Kanto: evolved from a copy",
-      "checkpoint": null,
+      "why": "Exeggutor not caught in Kanto: evolved from a copy; Berry Forest, since the Safari Zone allows only Safari Balls",
+      "checkpoint": "128-exeggcute",
       "also": ["exeggutor"],
       "evolve": [
         {
@@ -1044,7 +1044,7 @@
       "species": "lapras",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "129-lapras"
     },
     {
       "species": "ditto",

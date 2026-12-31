@@ -3,25 +3,80 @@
   "game": "frlg",
   "checkpoint": {
     "id": "45-abra",
-    "title": "Facing the Celadon prize clerk (45-0-abra-to-counter's save): Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "title": "From anywhere outdoors: a wild Abra in Route 24's grass (15%, Lv 8-13), timed for the Switch, put to sleep by Spore before it can Teleport, caught in a Luxury Ball, deposited and healed at Cerulean",
     "start": {
-      "map": "CeladonCity_GameCorner_PrizeRoom",
-      "tiles": [
-        [
-          4,
-          4
-        ]
-      ],
-      "facing": "north"
+      "anywhere": "outdoors"
     },
     "events": [
       {
-        "id": "abra",
-        "fragment": "gift_rng_prize",
+        "id": "abra.fly",
+        "kind": "game_action",
+        "action": "fly",
         "args": {
-          "town": "celadon",
-          "counter": "celadon_prize_room_mon_clerk",
-          "end": "celadon_prize_room_outside",
+          "town": "CeruleanCity"
+        },
+        "skip_if": ["on_map:CeruleanCity"],
+        "declared_after": {
+          "place": "cerulean_center_outside"
+        },
+        "why": "Fly to Cerulean City."
+      },
+      {
+        "id": "abra.to_spot",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route24_grass"
+          },
+          "fight_trainers": true
+        },
+        "why": "North over Nugget Bridge to Route 24's west grass."
+      },
+      {
+        "id": "abra.save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save in the grass so the RNG reset boots here."
+      },
+      {
+        "id": "abra.catch",
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "grass",
+          "species": "abra",
+          "location": "route_24",
+          "ball": "luxury-ball",
+          "catch_mode": "spore_ball"
+        },
+        "why": "Abra's only move is Teleport, which ends the battle on its first turn. A high-level Spore lead moves first, and a sleeping Abra cannot Teleport; then Luxury Balls."
+      },
+      {
+        "id": "abra.save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny abra."
+      },
+      {
+        "id": "abra.to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "cerulean_center_pc"
+          },
+          "fight_trainers": true
+        },
+        "why": "Back over the bridge to Cerulean's Pokemon Center PC."
+      },
+      {
+        "id": "abra",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "cerulean",
           "species": "abra"
         }
       }
@@ -29,5 +84,9 @@
   },
   "execution": {
     "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Wild, so it can be in a Luxury Ball: a Game Corner prize is always in a Poke Ball. Needs Spore as the lead's first move with the lead faster than a Lv 13 Abra (Parasect Lv 95 is), Sweet Scent on the last of five members, Luxury Balls and Fly. An Abra that wakes may still Teleport: the attempt is lost and the same target is timed again. Run it once per stage; the copy for Kadabra or Alakazam takes --options stage=kadabra or stage=alakazam with --options evolve=kadabra:16 and Rare Candies, and Alakazam then needs a link trade."
   }
 }

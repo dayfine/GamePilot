@@ -1,0 +1,59 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "128-exeggcute",
+    "title": "From anywhere outdoors in Kanto: a wild Exeggcute in Three Island's Berry Forest (5% grass, Lv 35) over the Seagallop, timed for the Switch, caught in a Luxury Ball, deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "exeggcute",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "exeggcute",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "ThreeIsland",
+          "harbor": "three_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "exeggcute",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "berry_forest_south_grass",
+          "location": "berry_forest",
+          "species": "exeggcute"
+        }
+      },
+      {
+        "id": "exeggcute",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "ThreeIsland",
+          "landing": "three_island_center_outside",
+          "harbor": "three_island_harbor_sailor",
+          "species": "exeggcute"
+        }
+      },
+      {
+        "id": "exeggcute",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "exeggcute"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "The Safari Zone (116, 117) allows only Safari Balls; this grass takes a Luxury Ball. Needs the Tri-Pass or Rainbow Pass, Luxury Balls, Sweet Scent on the last of five members and Fly, which works in the forest. The walk crosses Bond Bridge and fights a trainer not yet beaten. The copy for Exeggutor takes --options stage=exeggutor --options evolve=exeggutor:leaf-stone."
+  }
+}

@@ -200,6 +200,12 @@
       "stand": [3, 15],
       "facing": "north"
     },
+    "icefall_cave_back_shore": {
+      "map": "FourIsland_IcefallCave_Back",
+      "object": {"not_in_maps": "the shore of Icefall Cave Back's water (x 9 to 15, y 14), past the row of Lorelei's scene (y 18), facing north into the water where Lapras is"},
+      "stand": [12, 14],
+      "facing": "north"
+    },
     "icefall_cave_entrance_floor": {
       "map": "FourIsland_IcefallCave_Entrance",
       "object": {"not_in_maps": "Icefall Cave Entrance's south bank encounter floor (17, 28), two tiles north of the exit warp (17, 30), facing the water; no trainer in the Entrance"},
@@ -295,6 +301,18 @@
       "object": {"not_in_maps": "encounter floor one step south-west of Mt. Moon B1F's east ladder (43, 21), where 100% of wild encounters are Paras"},
       "stand": [42, 22],
       "facing": "east"
+    },
+    "mt_moon_b2f_ladder_floor": {
+      "map": "MtMoon_B2F",
+      "object": {"not_in_maps": "encounter floor one step south of Mt. Moon B2F's ladder (31, 11), where the Rocket at (35, 12) does not see: he faces north"},
+      "stand": [31, 12],
+      "facing": "south"
+    },
+    "mt_moon_mouth_outside": {
+      "map": "Route4",
+      "object": {"warp": "warp_0", "to_map": "MtMoon_1F"},
+      "stand": [19, 6],
+      "facing": "south"
     },
     "one_island_center_outside": {
       "map": "OneIsland",
@@ -780,6 +798,12 @@
       "map": "ThreeIsland_PokemonCenter_1F",
       "object": {"npc": "ThreeIsland_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
+      "facing": "north"
+    },
+    "berry_forest_south_grass": {
+      "map": "ThreeIsland_BerryForest",
+      "object": {"not_in_maps": "the south end of Berry Forest's south-west grass (x 30 to 35, y 29 to 38), west along the open path from the exit (43, 41) with no ledge to climb, no tree to cut and no trainer"},
+      "stand": [31, 37],
       "facing": "north"
     },
     "three_isle_port_grass": {

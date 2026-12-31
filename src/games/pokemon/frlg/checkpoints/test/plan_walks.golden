@@ -970,6 +970,38 @@ unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 outside: ok, on VermilionCity (15, 7) south
+== dex/collection/plans/126-old-copies-aside.plan.json
+to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+outside: ok, on VermilionCity (15, 7) south
+== dex/collection/plans/127-unown-h-home.plan.json
+unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+outside: ok, on VermilionCity (15, 7) south
+== dex/collection/plans/128-exeggcute.plan.json
+exeggcute.off_aide_row: ok, on VermilionCity (15, 8) south
+exeggcute.east_on_row_8: ok, on VermilionCity (27, 8) east
+exeggcute.south_past_woman: ok, on VermilionCity (27, 14) south
+exeggcute.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+exeggcute.to_spot: ok (no trainer on the sim), on ThreeIsland_BerryForest (31, 37) north
+exeggcute.to_harbor: ok, on ThreeIsland_Harbor (8, 5) south
+exeggcute.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+exeggcute.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: ok, on VermilionCity (15, 7) south
+== dex/collection/plans/129-lapras.plan.json
+lapras.off_aide_row: ok, on VermilionCity (15, 8) south
+lapras.east_on_row_8: ok, on VermilionCity (27, 8) east
+lapras.south_past_woman: ok, on VermilionCity (27, 14) south
+lapras.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+lapras.to_east_shore: ok, on FourIsland (39, 23) north
+lapras.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
+lapras.below_falls: ok, on FourIsland_IcefallCave_Entrance (17, 21) north
+lapras.to_shore: ok, on FourIsland_IcefallCave_Back (12, 14) north
+lapras.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+lapras.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+lapras.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+lapras.outside: ok, on VermilionCity (15, 7) south
 == dex/collection/plans/13-meowth.plan.json
 meowth.to_spot: ok (no trainer on the sim), on Route7 (11, 6) north
 meowth.to_pc: not walked: no start pose: meowth.catch (wild_rng) declares no single-tile end
@@ -1024,11 +1056,11 @@ dratini.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 == dex/collection/plans/22-dratini.plan.json
 dratini.to_pc: not walked: no start pose: dratini.claim (gift_rng) declares no single-tile end
 dratini.outside: ok, on CeladonCity (39, 21) south
-== dex/collection/plans/23-0-clefairy-to-counter.plan.json
-clefairy.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 == dex/collection/plans/23-clefairy.plan.json
-clefairy.to_pc: not walked: no start pose: clefairy.claim (gift_rng) declares no single-tile end
-clefairy.outside: ok, on CeladonCity (39, 21) south
+clefairy.to_spot: ok (no trainer on the sim), on MtMoon_B2F (31, 12) south
+clefairy.to_pc: ok, on Route4_PokemonCenter_1F (11, 2) north
+clefairy.to_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
+clefairy.outside: ok, on Route4 (12, 6) south
 == dex/collection/plans/24-jigglypuff.plan.json
 jigglypuff.to_spot: ok (no trainer on the sim), on Route3 (73, 10) east
 jigglypuff.to_pc: not walked: no start pose: jigglypuff.catch (wild_rng) declares no single-tile end
@@ -1104,11 +1136,11 @@ spearow.to_spot: ok (no trainer on the sim), on Route10 (12, 8) east
 spearow.to_pc: not walked: no start pose: spearow.catch (wild_rng) declares no single-tile end
 spearow.to_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
 spearow.outside: ok, on Route10 (13, 21) south
-== dex/collection/plans/45-0-abra-to-counter.plan.json
-abra.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 == dex/collection/plans/45-abra.plan.json
-abra.to_pc: not walked: no start pose: abra.claim (gift_rng) declares no single-tile end
-abra.outside: ok, on CeladonCity (39, 21) south
+abra.to_spot: ok (no trainer on the sim), on Route24 (3, 19) south
+abra.to_pc: not walked: no start pose: abra.catch (wild_rng) declares no single-tile end
+abra.to_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+abra.outside: ok, on CeruleanCity (22, 20) south
 == dex/collection/plans/46-electabuzz.plan.json
 electabuzz.to_shore: ok, on Route10 (18, 4) east
 electabuzz.to_spot: ok, on PowerPlant (5, 37) north
@@ -1760,4 +1792,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1470 route events: 1308 ok, 30 failed, 132 not walked
+== 1500 route events: 1339 ok, 30 failed, 131 not walked

@@ -2870,6 +2870,95 @@ retries 3
 postconditions:
 position VermilionCity (15, 7) south
 no repeat
+== dex/collection/plans/126-old-copies-aside.plan.json
+frlg 126-old-copies-aside from anywhere outdoors: 2 game_action, 3 route, 1 heal
+fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+move_aside: [move_pokemon] game_action {"moves":[{"from":[7,11],"to":[1,20],"species":"unown"},{"from":[9,4],"to":[1,21],"species":"clefairy"},{"from":[9,5],"to":[1,22],"species":"clefable"},{"from":[10,2],"to":[1,23],"species":"abra"},{"from":[10,3],"to":[1,24],"species":"kadabra"},{"from":[10,4],"to":[1,25],"species":"alakazam"},{"from":[11,11],"to":[1,26],"species":"exeggcute"},{"from":[12,8],"to":[1,27],"species":"magikarp"},{"from":[12,10],"to":[1,28],"species":"lapras"}],"intake_box":4} => VermilionCity_PokemonCenter_1F (11, 2) north time_limit_s 600
+heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal: heal
+outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+position VermilionCity (15, 7) south
+no repeat
+== dex/collection/plans/127-unown-h-home.plan.json
+frlg 127-unown-h-home from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 5 game_action, 4 route, 1 branch, 1 heal
+unown.out_of_chamber: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_TanobyRuins (103, 11) south
+unown.save_catch: [save_game] game_action {}
+unown.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
+store_h: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":7,"pos":11}}
+heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal: heal
+outside: [run] route to VermilionCity (15, 7) south
+retries 3
+postconditions:
+position VermilionCity (15, 7) south
+no repeat
+== dex/collection/plans/128-exeggcute.plan.json
+frlg 128-exeggcute from anywhere outdoors: 9 game_action, 9 route, 1 heal
+exeggcute.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+exeggcute.off_aide_row: [run] route to VermilionCity (15, 8) south
+exeggcute.east_on_row_8: [run] route to VermilionCity (27, 8) east
+exeggcute.south_past_woman: [run] route to VermilionCity (27, 14) south
+exeggcute.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+exeggcute.sail_out: [ferry] game_action {"to":"ThreeIsland"} => ThreeIsland_Harbor (8, 5) south
+exeggcute.to_spot: [run] route to ThreeIsland_BerryForest (31, 37) north fighting trainers
+exeggcute.save_before: [save_game] game_action {}
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"berry_forest"}
+exeggcute.save_catch: [save_game] game_action {}
+exeggcute.fly_island: [fly] game_action {"town":"ThreeIsland"} => ThreeIsland (14, 28) south
+exeggcute.to_harbor: [run] route to ThreeIsland_Harbor (8, 5) south
+exeggcute.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+exeggcute.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+exeggcute.evolve: [evolve_catch] game_action {"species":"exeggcute"} time_limit_s 1200
+exeggcute.deposit: [pc_deposit] game_action {"species":["exeggcute"],"evolved":true,"to":"living_dex_stage"}
+exeggcute.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+exeggcute.heal: heal
+exeggcute.outside: [run] route to VermilionCity (15, 7) south
+retries 3
+postconditions:
+none
+no repeat
+== dex/collection/plans/129-lapras.plan.json
+frlg 129-lapras from anywhere outdoors: 16 game_action, 12 route, 1 heal
+lapras.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+lapras.off_aide_row: [run] route to VermilionCity (15, 8) south
+lapras.east_on_row_8: [run] route to VermilionCity (27, 8) east
+lapras.south_past_woman: [run] route to VermilionCity (27, 14) south
+lapras.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+lapras.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+lapras.to_east_shore: [run] route to FourIsland (39, 23) north
+lapras.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+lapras.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
+lapras.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
+lapras.below_falls: [run] route to FourIsland_IcefallCave_Entrance (17, 21) north
+lapras.climb_falls: [waterfall] game_action {} => FourIsland_IcefallCave_Entrance (17, 13) north
+lapras.to_shore: [run] route to FourIsland_IcefallCave_Back (12, 14) north
+lapras.surf: [surf] game_action {} => FourIsland_IcefallCave_Back (12, 13) north
+lapras.save_before: [save_game] game_action {}
+lapras.catch: [wild_rng] game_action {"method":"surf","species":"lapras","location":"icefall_cave_back_cavern","ball":"luxury-ball","catch_mode":"spore_ball"}
+lapras.step_off: [surf_off] game_action {"direction":"south"} => FourIsland_IcefallCave_Back (12, 14) south
+lapras.save_in_cave: [save_game] game_action {}
+lapras.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+lapras.save_catch: [save_game] game_action {}
+lapras.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+lapras.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+lapras.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+lapras.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+lapras.evolve: [evolve_catch] game_action {"species":"lapras"} time_limit_s 1200
+lapras.deposit: [pc_deposit] game_action {"species":["lapras"],"evolved":true,"to":"living_dex_stage"}
+lapras.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+lapras.heal: heal
+lapras.outside: [run] route to VermilionCity (15, 7) south
+retries 3
+postconditions:
+none
+no repeat
 == dex/collection/plans/13-meowth.plan.json
 frlg 13-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
@@ -3050,22 +3139,20 @@ retries 3
 postconditions:
 none
 no repeat
-== dex/collection/plans/23-0-clefairy-to-counter.plan.json
-frlg 23-0-clefairy-to-counter from anywhere outdoors: 1 game_action, 1 route
-clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
-clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-retries 3
-postconditions:
-none
-no repeat
 == dex/collection/plans/23-clefairy.plan.json
-frlg 23-clefairy from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-clefairy.claim: [gift_rng] game_action {"species":"clefairy"}
-clefairy.save_claim: [save_game] game_action {}
-clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+frlg 23-clefairy from anywhere outdoors: 7 game_action, 4 route, 1 heal
+clefairy.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
+clefairy.to_spot: [run] route to MtMoon_B2F (31, 12) south fighting trainers
+clefairy.save_before: [save_game] game_action {}
+clefairy.catch: [wild_rng] game_action {"method":"grass","species":"clefairy","location":"mt_moon_b2f"}
+clefairy.save_in_cave: [save_game] game_action {}
+clefairy.escape_rope: [use_item] game_action {"item":"escape-rope"} => Route4 (19, 6) south
+clefairy.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
 clefairy.evolve: [evolve_catch] game_action {"species":"clefairy"} time_limit_s 1200
 clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"],"evolved":true,"to":"living_dex_stage"}
-clefairy.outside: [run] route to CeladonCity (39, 21) south
+clefairy.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
+clefairy.heal: heal
+clefairy.outside: [run] route to Route4 (12, 6) south
 retries 3
 postconditions:
 none
@@ -3329,22 +3416,19 @@ retries 3
 postconditions:
 none
 no repeat
-== dex/collection/plans/45-0-abra-to-counter.plan.json
-frlg 45-0-abra-to-counter from anywhere outdoors: 1 game_action, 1 route
-abra.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
-abra.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-retries 3
-postconditions:
-none
-no repeat
 == dex/collection/plans/45-abra.plan.json
-frlg 45-abra from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-abra.claim: [gift_rng] game_action {"species":"abra"}
-abra.save_claim: [save_game] game_action {}
-abra.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+frlg 45-abra from anywhere outdoors: 6 game_action, 4 route, 1 heal
+abra.fly: [fly] game_action {"town":"CeruleanCity"} => CeruleanCity (22, 20) south skip_if on_map:CeruleanCity
+abra.to_spot: [run] route to Route24 (3, 19) south fighting trainers
+abra.save_before: [save_game] game_action {}
+abra.catch: [wild_rng] game_action {"method":"grass","species":"abra","location":"route_24","ball":"luxury-ball","catch_mode":"spore_ball"}
+abra.save_catch: [save_game] game_action {}
+abra.to_pc: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north fighting trainers
 abra.evolve: [evolve_catch] game_action {"species":"abra"} time_limit_s 1200
 abra.deposit: [pc_deposit] game_action {"species":["abra"],"evolved":true,"to":"living_dex_stage"}
-abra.outside: [run] route to CeladonCity (39, 21) south
+abra.to_nurse: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+abra.heal: heal
+abra.outside: [run] route to CeruleanCity (22, 20) south
 retries 3
 postconditions:
 none

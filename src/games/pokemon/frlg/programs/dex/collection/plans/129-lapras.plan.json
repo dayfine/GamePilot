@@ -1,0 +1,152 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "129-lapras",
+    "title": "From anywhere outdoors in Kanto: a wild Lapras surfing at the back of Icefall Cave (1%, Lv 30-45) over the Seagallop, timed for the Switch, put to sleep and caught in a Luxury Ball, deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "lapras",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "lapras",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "FourIsland",
+          "harbor": "four_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "lapras",
+        "fragment": "four_island_to_icefall_cave"
+      },
+      {
+        "id": "lapras.below_falls",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland_IcefallCave_Entrance",
+            "tiles": [
+              [17, 21]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North over the Entrance's water to the tile below the falls."
+      },
+      {
+        "id": "lapras.climb_falls",
+        "kind": "game_action",
+        "action": "waterfall",
+        "args": {},
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Entrance",
+          "tiles": [
+            [17, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "Up the falls to the water above them."
+      },
+      {
+        "id": "lapras.to_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "icefall_cave_back_shore"
+          }
+        },
+        "why": "West ashore, through 1F's north part and up to the Back's water."
+      },
+      {
+        "id": "lapras.surf",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Back",
+          "tiles": [
+            [12, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "Surf north onto the water, where the encounters are."
+      },
+      {
+        "id": "lapras.save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save on the water so the RNG reset boots here."
+      },
+      {
+        "id": "lapras.catch",
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "surf",
+          "species": "lapras",
+          "location": "icefall_cave_back_cavern",
+          "ball": "luxury-ball",
+          "catch_mode": "spore_ball"
+        },
+        "why": "Lapras is the 1% slot; its catch rate is 45: Spore, then Luxury Balls."
+      },
+      {
+        "id": "lapras.step_off",
+        "kind": "game_action",
+        "action": "surf_off",
+        "args": {
+          "direction": "south"
+        },
+        "declared_after": {
+          "map": "FourIsland_IcefallCave_Back",
+          "tiles": [
+            [12, 14]
+          ],
+          "facing": "south"
+        },
+        "why": "Back onto the shore, where the Escape Rope is used."
+      },
+      {
+        "id": "lapras",
+        "fragment": "sevii_cave_escape",
+        "args": {
+          "exit": "icefall_cave_mouth_outside",
+          "species": "lapras"
+        }
+      },
+      {
+        "id": "lapras",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "FourIsland",
+          "landing": "four_island_center_outside",
+          "harbor": "four_island_harbor_sailor",
+          "species": "lapras"
+        }
+      },
+      {
+        "id": "lapras",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "lapras"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Silph Co.'s gift Lapras is always in a Poke Ball; this is the only wild one. Needs Lorelei's scene done (Sevii Story 14), the Rainbow Pass, the Volcano Badge, Surf, Waterfall and Fly among five members with Spore first and Sweet Scent last, an Escape Rope and plenty of Luxury Balls: about one in eight holds a sleeping Lapras at full HP."
+  }
+}
