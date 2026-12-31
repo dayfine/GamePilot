@@ -74,7 +74,9 @@ let wild_pokemon ground rng start n =
 (* What goes on beside the walk's own code. *)
 type course = {
   mutable looked : (float * Ground.look) option;  (** the last picture, when *)
-  mutable strange : int;  (** pictures in a row that did not fit *)
+  mutable ran : (float * World.vec) list;
+      (** where the player was after how long of running, the last first *)
+  mutable strange : int;  (** pictures in a row off the known ground *)
   mutable met : World.vec list;  (** the battles, the last first *)
   mutable menu_at : float;
   turned_by_a_battle : unit -> float;
@@ -83,6 +85,23 @@ type course = {
 exception Ended of ended
 
 let look_ms = 208.
+
+(* As Sv_ground_shape.Distance_gained tells it, but from the true places. *)
+let gained course =
+  let kept_ms = Sv_ground_shape.Distance_gained.kept_ms in
+  match course.ran with
+  | (now, here) :: before when now >= kept_ms ->
+      let farthest far (at, place) =
+        if now -. at > kept_ms then far
+        else Float.max far (World.distance here place)
+      in
+      Some (List.fold_left farthest 0. before)
+  | _ -> None
+
+let runs_on course at ~since_ms =
+  let so_far = match course.ran with (ran, _) :: _ -> ran | [] -> 0. in
+  course.ran <- (so_far +. since_ms, at) :: course.ran
+
 let most_strange = 14
 let most_battles = 8
 
@@ -94,12 +113,14 @@ let looks ground rng course (m : M.t) =
     let seen = look ~after in
     course.looked <- Some (now, seen);
     course.strange <-
-      (if Ground.fits seen at ~camera then 0 else course.strange + 1);
+      (if Ground.is_known ground at then 0 else course.strange + 1);
     if course.strange > most_strange then raise (Ended Off_the_known_ground)
   in
   match course.looked with
   | Some (last, _) when now -. last < look_ms -> ()
-  | Some (_, seen) -> see (Some seen)
+  | Some (last, seen) ->
+      runs_on course at ~since_ms:(now -. last);
+      see (Some seen)
   | None -> see None
 
 (* The one that was met is gone after the battle. *)
@@ -141,7 +162,7 @@ let plays (m : M.t) route course (start : start) =
   let read ~leg:_ estimate _ =
     let shown (at_ms, look) =
       let believed = (Sv_place.Walk_estimate.at estimate ~t_ms:at_ms).heading in
-      Ground.shows look ~believed ~at_ms
+      { (Ground.shows look ~believed ~at_ms) with gained = gained course }
     in
     Option.map shown course.looked
   in
@@ -162,6 +183,7 @@ let walk ?turned_by_a_battle ground route rng ~wild (start : start) =
   let course =
     {
       looked = None;
+      ran = [];
       strange = 0;
       met = [];
       menu_at = infinity;

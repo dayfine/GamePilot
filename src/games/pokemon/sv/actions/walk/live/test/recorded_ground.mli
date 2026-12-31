@@ -37,14 +37,15 @@ val look :
     taken nearest to here. The ground close ahead is another picture's: one
     taken where rock and edges lay about as they do here. *)
 
-val fits : look -> World.vec -> camera:float -> bool
-(** Whether it was taken near enough to tell what a player here sees. *)
+val is_known : t -> World.vec -> bool
+(** Whether a walk came near enough to tell where rock and edges are here. *)
 
 val shows : look -> believed:float -> at_ms:float -> Sv_ways.Way_shown.t
 (** What it shows, as if taken then, to a walk that believes the camera's
     heading is [believed]. As on the console, a heading is this one and how far
     to its side the thing is seen, so a turn that the walk did not see moves
-    them all. *)
+    them all. Where no walk looked this way from here, only the ground underfoot
+    and close ahead shows. *)
 
 val random_place : t -> Random.State.t -> World.vec
 (** Where one of the pictures was taken. *)
