@@ -970,10 +970,6 @@ unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 outside: ok, on VermilionCity (15, 7) south
-== dex/collection/plans/126-old-copies-aside.plan.json
-to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
-heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
-outside: ok, on VermilionCity (15, 7) south
 == dex/collection/plans/127-unown-h-home.plan.json
 unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1792,4 +1788,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1500 route events: 1339 ok, 30 failed, 131 not walked
+== 1497 route events: 1336 ok, 30 failed, 131 not walked

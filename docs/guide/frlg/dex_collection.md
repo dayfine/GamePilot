@@ -100,21 +100,17 @@ Runs on: mGBA, the Switch (in its GBA app).
 - A gift, a prize or a hatched Pokemon is always in a Poke Ball, and the Safari Zone allows only
   Safari Balls, so these are caught wild in a Luxury Ball instead. Bring Luxury Balls and a free
   party slot; no repel is needed.
-  - `23-clefairy`: Mt. Moon B2F (6%). Bring an Escape Rope. Run it again for Clefable with
+  - Clefairy: Mt. Moon B2F (6%). Bring an Escape Rope. Run it again for Clefable with
     `--options stage=clefable --options evolve=clefable:moon-stone` and a Moon Stone.
-  - `45-abra`: Route 24 (15%). Abra Teleports away on its first turn, so the lead must know Spore as
+  - Abra: Route 24 (15%). Abra Teleports away on its first turn, so the lead must know Spore as
     its first move and be faster (a high-level Parasect is). If Abra wakes and leaves, the hunt
     starts over. Run it again for Kadabra (`stage=kadabra`) and Alakazam (`stage=alakazam`, then a
     link trade), both with `evolve=kadabra:16` and Rare Candies.
-  - `65-magikarp`: the Super Rod in Celadon City's pond.
-  - `128-exeggcute`: Berry Forest on Three Island (5%). Bring the Tri-Pass or Rainbow Pass.
-  - `129-lapras`: the water at the back of Icefall Cave (1%), after Lorelei's scene there
-    ([Sevii Story](sevii_story.md) `14`). Bring Surf, Waterfall, an Escape Rope, a Spore lead and
+  - Magikarp: the Super Rod in Celadon City's pond.
+  - Exeggcute: Berry Forest on Three Island (5%). Bring the Tri-Pass or Rainbow Pass.
+  - Lapras: the water at the back of Icefall Cave (1%), after Lorelei's scene there
+    ([Sevii Story](sevii_story.md)). Bring Surf, Waterfall, an Escape Rope, a Spore lead and
     plenty of Luxury Balls: a sleeping Lapras stays in about one in eight.
-- `126-old-copies-aside` is for one save, whose nine of these are in the wrong ball: it moves them
-  from their living-dex slots to Box 1's slots 21 to 29 (counted from 1), which must be empty, so the
-  new ones find their slots free. It releases nothing. Catch the new ones before running
-  [living dex](living_dex.md) again, which would move the old ones back.
 - `108-diglett` and `109-dugtrio` fly to Vermilion and walk east onto Route 11,
   into Diglett's Cave and down its south ladder to B1F's floor. Dugtrio (5%, Lv 29-31) is
   caught wild, not raised from a second Diglett with Rare Candies. A missed try saves the
@@ -135,8 +131,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - Catch C first (`--options letter=c`), then D (`--options letter=d`). The trip home stores by that order,
   in C's and D's slots, and does not check the letters: if the log named another letter, or put them in
   the other order, store them by hand instead.
-- For an Unown H (14%, Liptoo Chamber only), run the hunt once with `--options letter=h` and go home
-  with `127-unown-h-home`, which stores one Unown in H's slot.
+- For an Unown H (14%, Liptoo Chamber only), run the hunt once with `--options letter=h`, then the
+  trip home for H, which stores one Unown in H's slot.
 - A hunt that fails leaves the save inside the chamber: run the hunt again from there. The other five
   chambers have no checkpoint yet.
 
@@ -267,7 +263,6 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 123-liptoo-chamber | From outside Seven Island's Pokemon Center through Sevault Canyon and over the Tanoby Ruins' sea into Liptoo Chamber |
 | 124-unown-liptoo | On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party |
 | 125-unown-c-d-home | From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 7 |
-| 126-old-copies-aside | From anywhere outdoors: the nine shinies in the wrong ball moved from their living-dex slots to Box 1, so their Luxury Ball copies find the slots free |
 | 127-unown-h-home | From Liptoo Chamber to Vermilion's Pokemon Center: one Unown H, stored by letter in Box 7 |
 | 128-exeggcute | From anywhere outdoors in Kanto: a wild Exeggcute in Three Island's Berry Forest (5% grass, Lv 35) over the Seagallop, timed for the Switch, caught in a Luxury Ball, deposited and healed at Vermilion |
 | 129-lapras | From anywhere outdoors in Kanto: a wild Lapras surfing at the back of Icefall Cave (1%, Lv 30-45) over the Seagallop, timed for the Switch, put to sleep and caught in a Luxury Ball, deposited and healed at Vermilion |
@@ -356,7 +351,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 521ab8069375 -->
+<!-- plans: 38096b1e4dfa -->
 <!-- /generated -->
 
 
@@ -405,7 +400,6 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 123-liptoo-chamber | a member knows surf (surf); the soul badge (surf); at the start, SevenIsland |
 | 124-unown-liptoo | a member knows sweet-scent (party_swap); the lead's move 1 is spore (wild_rng); luxury-ball at least x14 (wild_rng); at the start, SevenIsland_TanobyRuins_LiptooChamber |
 | 125-unown-c-d-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
-| 126-old-copies-aside | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 127-unown-h-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
 | 128-exeggcute | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 129-lapras | a member knows fly (fly); a member knows surf (surf); a member knows waterfall (waterfall); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); the volcano badge (waterfall); luxury-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |

@@ -87,6 +87,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Wild, so it can be in a Luxury Ball: a Game Corner prize is always in a Poke Ball. Needs Spore as the lead's first move with the lead faster than a Lv 13 Abra (Parasect Lv 95 is), Sweet Scent on the last of five members, Luxury Balls and Fly. An Abra that wakes may still Teleport: the attempt is lost and the same target is timed again. Run it once per stage; the copy for Kadabra or Alakazam takes --options stage=kadabra or stage=alakazam with --options evolve=kadabra:16 and Rare Candies, and Alakazam then needs a link trade."
+    "notes": "Wild, so it can be in a Luxury Ball: a Game Corner prize is always in a Poke Ball. Needs Spore as the lead's first move with the lead faster than a Lv 13 Abra, Sweet Scent on the last of five members, Luxury Balls and Fly. An Abra that wakes may still Teleport: the attempt is lost and the same target is timed again. Run it once per stage; the copy for Kadabra or Alakazam takes --options stage=kadabra or stage=alakazam with --options evolve=kadabra:16 and Rare Candies, and Alakazam then needs a link trade."
   }
 }

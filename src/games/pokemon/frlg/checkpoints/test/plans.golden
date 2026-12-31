@@ -2870,18 +2870,6 @@ retries 3
 postconditions:
 position VermilionCity (15, 7) south
 no repeat
-== dex/collection/plans/126-old-copies-aside.plan.json
-frlg 126-old-copies-aside from anywhere outdoors: 2 game_action, 3 route, 1 heal
-fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
-to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-move_aside: [move_pokemon] game_action {"moves":[{"from":[7,11],"to":[1,20],"species":"unown"},{"from":[9,4],"to":[1,21],"species":"clefairy"},{"from":[9,5],"to":[1,22],"species":"clefable"},{"from":[10,2],"to":[1,23],"species":"abra"},{"from":[10,3],"to":[1,24],"species":"kadabra"},{"from":[10,4],"to":[1,25],"species":"alakazam"},{"from":[11,11],"to":[1,26],"species":"exeggcute"},{"from":[12,8],"to":[1,27],"species":"magikarp"},{"from":[12,10],"to":[1,28],"species":"lapras"}],"intake_box":4} => VermilionCity_PokemonCenter_1F (11, 2) north time_limit_s 600
-heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
-heal: heal
-outside: [run] route to VermilionCity (15, 7) south
-retries 0
-postconditions:
-position VermilionCity (15, 7) south
-no repeat
 == dex/collection/plans/127-unown-h-home.plan.json
 frlg 127-unown-h-home from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 5 game_action, 4 route, 1 branch, 1 heal
 unown.out_of_chamber: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_TanobyRuins (103, 11) south
