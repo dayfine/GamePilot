@@ -7,23 +7,21 @@
     exits (Overworld/PokemonFRLG_CodedRooms). Unlike the fork, a warp is read as
     {!Room_legs} reads it, not by comparing whole frames. *)
 
-type lift = Rocket_hideout | Dept_store
+(** One of FireRed's two lifts, re-exported from {!Frlg_places.Lift_stops}. *)
+type lift = Frlg_places.Lift_stops.lift = Rocket_hideout | Dept_store
 
 type ride = {
   lift : lift;
   from : int;  (** The menu row the cursor starts on: the floor stood at. *)
   to_ : int;  (** The row of the floor ridden to. *)
 }
+(** A lift ride between two menu rows. *)
 
 val menu : lift -> string list
-(** The panel's menu, top first: B1F, B2F, B4F, EXIT (pokefirered
-    sMultichoiceList_RocketHideoutElevator); 5F, 4F, 3F, 2F, 1F, EXIT
-    (sMultichoiceList_DeptStoreElevator). *)
+(** {!Frlg_places.Lift_stops.menu}. *)
 
 val exits : lift -> Pokemon_engine.Pose.grid list
-(** Where the lift lets the player out for each floor of its menu, top first: a
-    tile south of the floor's lift door, facing south (the game walks the player
-    off it). *)
+(** {!Frlg_places.Lift_stops.exits}. *)
 
 val ride_of_floors : from:string -> to_:string -> ride option
 (** The ride between two floors as the panel names them; [None] when no one
@@ -34,6 +32,7 @@ val ride_of_args : Json_field.obj -> (ride, Pokemon_engine.Failure.cause) result
 (** A ["lift_floor"] action's ["from"] and ["to"]; [bad_args] otherwise. *)
 
 type presses = { direction : Grid_geometry.Direction.t; count : int }
+(** The D-pad direction and press count that select a floor. *)
 
 val menu_presses : ride -> presses
 (** The fewest D-pad presses that move the cursor from [from] to [to_]. A
