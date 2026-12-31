@@ -36,6 +36,7 @@ let held_claim ?(kind = R.Session) id =
             watch_port = Some 47910;
             watch_token = None;
             log_dir = "/tmp";
+            daemon_mtime = None;
           };
       args = [];
     }
