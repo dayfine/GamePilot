@@ -294,3 +294,4 @@ module Frame_sheet = Frame_sheet
 module Runs_gc_policy = Runs_gc_policy
 module Runs_gc = Runs_gc
 module Kept_files = Kept_files
+module Disk_floor = Disk_floor
