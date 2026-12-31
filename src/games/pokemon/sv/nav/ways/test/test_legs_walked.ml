@@ -249,9 +249,7 @@ let test_a_landmark_lost_ahead_is_not_passed _ =
        [ (1, tree 10. 30.); (1, tree 0. 20.); (9, nothing) ])
     (is "tree")
 
-(* The side is told from where the camera looks, across the circle's cut. *)
-(* A rock hides the tree, and the camera has turned to where the tree was: walk
-   15 across the slope of Area Zero took it for passed there. *)
+(* A rock hides the tree, and the camera has turned to where the tree was. *)
 let test_a_landmark_hidden_by_a_rock_is_not_passed _ =
   let lost_with_the_camera camera =
     after (past_tree Right) [ (1, tree 33. 41.); (9, { nothing with camera }) ]
@@ -259,6 +257,7 @@ let test_a_landmark_hidden_by_a_rock_is_not_passed _ =
   assert_that (lost_with_the_camera 25.) (is "tree");
   assert_that (lost_with_the_camera 0.) (is "last")
 
+(* The side is told from where the camera looks, across the circle's cut. *)
 let test_a_side_from_where_the_camera_looks _ =
   let turned = { (tree (-175.) (-165.)) with camera = 170. } in
   assert_that
