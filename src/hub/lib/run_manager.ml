@@ -50,10 +50,8 @@ let claim st (c : Console_config.console) =
   | Error _ -> Claim.Free
 
 let append_log entry line =
-  (if entry.watch_url = None then
-     match Ui_api.extract_watch_url line with
-     | Some u -> entry.watch_url <- Some u
-     | None -> ());
+  if entry.watch_url = None then
+    entry.watch_url <- Ui_api.extract_watch_url line;
   let updated = entry.logs @ [ line ] in
   let extra = List.length updated - max_log_lines in
   entry.logs <-
@@ -86,12 +84,11 @@ let finish_entry entry st =
     | Unix.WSIGNALED _ -> "stopped"
     | _ -> "failed")
 
-let poll_running entry =
-  Option.iter (drain_fd entry) entry.fd;
-  let pid, st = Unix.waitpid [ Unix.WNOHANG ] entry.pid in
-  if pid <> 0 then finish_entry entry st
-
-let reap_entry entry = if entry.status = "running" then poll_running entry
+let reap_entry entry =
+  if entry.status = "running" then (
+    Option.iter (drain_fd entry) entry.fd;
+    let pid, st = Unix.waitpid [ Unix.WNOHANG ] entry.pid in
+    if pid <> 0 then finish_entry entry st)
 
 (* A background child still running stays in the list. *)
 let child_running pid =
@@ -142,10 +139,12 @@ let active_for_console st ext (c : Console_config.console) =
   | Some _ as r -> r
   | None -> external_entry_for st ext c
 
+let load_consoles st = Console_config.load ~path:st.config_path ()
+
 let all_runs_json st =
   let ext = detect_external () in
   let ext_json =
-    match Console_config.load ~path:st.config_path () with
+    match load_consoles st with
     | Error _ -> []
     | Ok consoles -> List.filter_map (external_entry_for st ext) consoles
   in
@@ -166,14 +165,13 @@ let spawn_to st ~gp argv ~env ~out =
   Unix.close out_fd;
   pid
 
-let run_log_path n =
-  let name = Printf.sprintf "gamepilot-hub-run-%d-%d.log" (Unix.getpid ()) n in
-  Filename.concat (Filename.get_temp_dir_name ()) name
-
 (* Log to a file rather than a pipe so hub restarts never SIGPIPE a child. *)
 let launch_process st ~console ~program ~env gp argv =
   st.next_id <- st.next_id + 1;
-  let log_path = run_log_path st.next_id in
+  let log_name =
+    Printf.sprintf "gamepilot-hub-run-%d-%d.log" (Unix.getpid ()) st.next_id
+  in
+  let log_path = Filename.concat (Filename.get_temp_dir_name ()) log_name in
   let pid = spawn_to st ~gp argv ~env ~out:log_path in
   let r_fd = Unix.openfile log_path [ Unix.O_RDONLY ] 0 in
   Unix.set_close_on_exec r_fd;
@@ -227,9 +225,7 @@ let check_console_free st console =
 
 let spawn_argv st ~console_id ~build ~admit =
   reap_all st;
-  let* cs =
-    map_err http_server_error (Console_config.load ~path:st.config_path ())
-  in
+  let* cs = map_err http_server_error (load_consoles st) in
   let* console =
     Option.to_result
       ~none:(http_not_found, "unknown console " ^ console_id)
@@ -247,23 +243,23 @@ let spawn_argv st ~console_id ~build ~admit =
   in
   launch_process st ~console:console_id ~program ~env gp argv
 
-let build_run st (req : Ui_api.launch_request) ~gamepilot ~console =
-  Ui_api.build_run_argv ~gamepilot ?listen:st.listen ~runs_dir:st.runs_dir
-    ~console req
-  |> Result.map (fun args -> (req.program_id, args))
-
 let spawn st ~admit (req : Ui_api.launch_request) =
-  spawn_argv st ~console_id:req.console_id ~build:(build_run st req) ~admit
-
-let kill_external_for console =
-  Option.iter
-    (fun (d : External_runs.t) -> Unix.kill d.pid Sys.sigterm)
-    (External_runs.match_console (detect_external ()) console)
+  let build ~gamepilot ~console =
+    Ui_api.build_run_argv ~gamepilot ?listen:st.listen ~runs_dir:st.runs_dir
+      ~console req
+    |> Result.map (fun args -> (req.program_id, args))
+  in
+  spawn_argv st ~console_id:req.console_id ~build ~admit
 
 let stop_matching_daemon st console_id =
-  match Console_config.load ~path:st.config_path () with
-  | Ok cs -> Option.iter kill_external_for (Console_config.find cs console_id)
+  match load_consoles st with
   | Error _ -> ()
+  | Ok cs ->
+      let ext = detect_external () in
+      Option.bind
+        (Console_config.find cs console_id)
+        (External_runs.match_console ext)
+      |> Option.iter (fun (d : External_runs.t) -> Unix.kill d.pid Sys.sigterm)
 
 let stop st id =
   reap_all st;
