@@ -57,9 +57,9 @@ in Liptoo.
 | A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing at once and the in-game offset when misses agree | done |
 | The letter of a catch (`Unown_catch`) | nature and stats, read after the star, give the PID and so the letter; the log says when it is in doubt | done |
 | Asking for a letter | `--options letter=c`; a letter the chamber does not have is refused at the start | done |
-| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it; a trip's plan home names the slots in the order of the catches | a way to know the letter of a catch stored by a later checkpoint |
+| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it | done |
 | Places (`places.json`) | Monean and Liptoo | the other five chambers |
-| Plans | Monean's, and Liptoo's: into the chamber, one letter a run with a save after it, and home | the same for the other chambers |
+| Plans | Monean's, and Liptoo's: into the chamber, then one letter a run, caught and stored in one checkpoint | the same for the other chambers |
 | Tests | every chamber's letters, and the caught shiny A | a shiny in each of the other chambers |
 
 ## 4. What mGBA can test
@@ -87,29 +87,18 @@ there first.
 3. Solve the puzzle if needed (Strength in the party).
 4. Free Box 7 positions 5-29 and Box 2 positions 28 and 29.
 
-**Each trip:** a party of three (a Spore lead, a Surf user, a Sweet Scent user) leaves three free slots.
-Catch three, saving in the chamber after each, then store them from Seven Island's Pokémon Center.
-
-| Trip | Chambers | Forms |
-|---|---|---|
-| 1 | Monean, Liptoo | A, C, D |
-| 2 | Liptoo | H, U, O |
-| 3 | Weepth | N, S, I |
-| 4 | Dilford | P, L, J |
-| 5 | Dilford, Scufib | R, Q, T |
-| 6 | Scufib | Y, G, F |
-| 7 | Rixy | V, W, X |
-| 8 | Rixy, Viapois | M, Z, B |
-| 9 | Scufib, Viapois | K, ! |
-| 10 | Weepth, Monean | E, ? |
+**Each trip:** one letter. A party of five (a Spore lead, Fly, Surf, a Sweet Scent user last) leaves one free
+slot. The catch leaves by Escape Rope, sails back and is stored in its letter's slot from Vermilion's
+Pokémon Center, all in the checkpoint that caught it, since only that checkpoint knows the letter.
+Section 1 says which chamber has each letter.
 
 A comes first because it fills a living-dex slot. The others follow the remaining living-dex work.
 
 ## 6. Time
 
 Catching: about 12 hours, at 25 minutes each. That is the average of 37 shiny Sweet Scent catches on the
-Switch, not of Unown: wide letters should be quicker, B, E, O, U, `!` and `?` slower. Ten round trips,
-the trainers and the puzzle are not measured. Budget again after the first trip.
+Switch, not of Unown: wide letters should be quicker, B, E, O, U, `!` and `?` slower. A round trip
+for each letter, the trainers and the puzzle are not measured. Budget again after the first trip.
 
 ## 7. PRs
 
@@ -117,4 +106,4 @@ the trainers and the puzzle are not measured. Budget again after the first trip.
 2. The letter of a catch and the letter option, with unit tests: done. The mGBA catch is left.
 3. A slot for each form: done. The Box 2 extras are left.
 4. The Tanoby Key plan, run on mGBA.
-5. The six chambers' places and the trip plans, run on mGBA, then trip 1 on the Switch.
+5. The six chambers' places and catch plans, run on mGBA, then the first catch on the Switch.

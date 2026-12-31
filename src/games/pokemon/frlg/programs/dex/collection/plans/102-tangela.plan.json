@@ -46,18 +46,9 @@
         "why": "Walk south on foot into Route 21 North's grass (100% Tangela)."
       },
       {
-        "id": "tangela.save_before",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Save at route21_grass so the RNG reset boots here."
-      },
-      {
-        "id": "tangela.catch",
-        "kind": "game_action",
-        "action": "wild_rng",
-        "args": {"method": "grass", "species": "tangela", "location": "route_21"},
-        "why": "Timed Wild RNG encounter and shiny catch for tangela."
+        "id": "tangela",
+        "fragment": "timed_catch_here",
+        "args": {"method": "grass", "species": "tangela", "location": "route_21", "catch_mode": "throw_only"}
       },
       {
         "id": "tangela.save_catch",

@@ -2649,7 +2649,7 @@ tanoby.to_mouth: wild battle: 15 variants, 1 fail; first: wild step 41 (SevenIsl
 tanoby.to_mouth: wild battle, flash missed: 15 variants, 10 fail; first: wild step 16 (SevenIsland_TanobyRuins (74, 11)): FAILED: on SevenIsland_TanobyRuins (104, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
 tanoby.to_mouth: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SevenIsland_TanobyRuins (101, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
 tanoby.to_mouth: wild battle, flash seen late: 8 variants, 5 fail; first: wild step 19 (SevenIsland_TanobyRuins (77, 11)): FAILED: on SevenIsland_TanobyRuins (102, 11) south, reckoned on SevenIsland_TanobyRuins (103, 11) south
-== dex/collection/plans/125-unown-c-d-home.plan.json
+== dex/collection/plans/124-unown-liptoo.plan.json
 unown.to_harbor: late warp fade: 1 variants, 0 fail
 unown.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_harbor: warp no-op once: 1 variants, 0 fail
@@ -2660,12 +2660,88 @@ unown.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_pc: warp no-op once: 1 variants, 0 fail
 unown.to_pc: warp no-op: 1 variants, 0 fail
 unown.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-heal.walk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
-outside: late warp fade: 1 variants, 0 fail
-outside: slow fade-in after every warp: 1 variants, 0 fail
-outside: warp no-op once: 1 variants, 0 fail
-outside: warp no-op: 1 variants, 0 fail
-outside: dropped turn tap: 1 variants, 0 fail
+unown.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+unown.outside: late warp fade: 1 variants, 0 fail
+unown.outside: slow fade-in after every warp: 1 variants, 0 fail
+unown.outside: warp no-op once: 1 variants, 0 fail
+unown.outside: warp no-op: 1 variants, 0 fail
+unown.outside: dropped turn tap: 1 variants, 0 fail
+== dex/collection/plans/128-exeggcute.plan.json
+exeggcute.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+exeggcute.south_past_woman: dropped turn tap: 1 variants, 0 fail
+exeggcute.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+exeggcute.to_spot: wild battle: 12 variants, 1 fail; first: wild step 10 (ThreeIsland_BondBridge (76, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_spot: wild battle, flash missed: 12 variants, 1 fail; first: wild step 33 (ThreeIsland_BerryForest (31, 37)): FAILED: walk_uncounted: west 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+exeggcute.to_spot: late warp fade: 1 variants, 0 fail
+exeggcute.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_spot: warp no-op once: 2 variants, 0 fail
+exeggcute.to_spot: warp no-op: 2 variants, 0 fail
+exeggcute.to_spot: dropped turn tap: 12 variants, 4 fail; first: turn tap 16: FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_spot: wild battle, flash seen late: 7 variants, 0 fail
+exeggcute.to_spot: wild battle seen after a hold to a wall: 4 variants, 0 fail
+exeggcute.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 2 (ThreeIsland -> ThreeIsland_BondBridge): FAILED: walk_blocked: 0 of 8 tiles walked west after 6 holds again: something stands in the way.
+exeggcute.to_harbor: late warp fade: 1 variants, 0 fail
+exeggcute.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_harbor: warp no-op once: 1 variants, 0 fail
+exeggcute.to_harbor: warp no-op: 1 variants, 0 fail
+exeggcute.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_pc: late warp fade: 1 variants, 0 fail
+exeggcute.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_pc: warp no-op once: 1 variants, 0 fail
+exeggcute.to_pc: warp no-op: 1 variants, 0 fail
+exeggcute.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: late warp fade: 1 variants, 0 fail
+exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.outside: warp no-op once: 1 variants, 0 fail
+exeggcute.outside: warp no-op: 1 variants, 0 fail
+exeggcute.outside: dropped turn tap: 1 variants, 0 fail
+== dex/collection/plans/129-lapras.plan.json
+lapras.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+lapras.south_past_woman: dropped turn tap: 1 variants, 0 fail
+lapras.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+lapras.to_east_shore: late warp fade: 1 variants, 0 fail
+lapras.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
+lapras.to_east_shore: warp no-op once: 1 variants, 0 fail
+lapras.to_east_shore: warp no-op: 1 variants, 0 fail
+lapras.to_east_shore: dropped turn tap: 4 variants, 0 fail
+lapras.into_icefall_cave: wild battle: 4 variants, 0 fail
+lapras.into_icefall_cave: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (FourIsland (38, 16)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+lapras.into_icefall_cave: late warp fade: 1 variants, 0 fail
+lapras.into_icefall_cave: slow fade-in after every warp: 1 variants, 0 fail
+lapras.into_icefall_cave: warp no-op once: 1 variants, 0 fail
+lapras.into_icefall_cave: warp no-op: 1 variants, 0 fail
+lapras.into_icefall_cave: dropped turn tap: 2 variants, 0 fail
+lapras.into_icefall_cave: wild battle, flash seen late: 3 variants, 0 fail
+lapras.into_icefall_cave: wild battle seen after a hold to a wall: 1 variants, 0 fail
+lapras.below_falls: wild battle: 3 variants, 0 fail
+lapras.below_falls: wild battle, flash missed: 3 variants, 0 fail
+lapras.below_falls: wild battle, flash seen late: 2 variants, 0 fail
+lapras.to_shore: wild battle: 10 variants, 0 fail
+lapras.to_shore: wild battle, flash missed: 10 variants, 1 fail; first: wild step 13 (FourIsland_IcefallCave_Entrance (9, 8)): FAILED: a violation on the way: the D-pad held north into a battle.
+lapras.to_shore: late warp fade: 1 variants, 0 fail
+lapras.to_shore: slow fade-in after every warp: 1 variants, 0 fail
+lapras.to_shore: warp no-op once: 2 variants, 0 fail
+lapras.to_shore: warp no-op: 2 variants, 0 fail
+lapras.to_shore: dropped turn tap: 4 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+lapras.to_shore: wild battle, flash seen late: 6 variants, 0 fail
+lapras.to_shore: wild battle seen after a hold to a wall: 2 variants, 0 fail
+lapras.to_harbor: late warp fade: 1 variants, 0 fail
+lapras.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+lapras.to_harbor: warp no-op once: 1 variants, 0 fail
+lapras.to_harbor: warp no-op: 1 variants, 0 fail
+lapras.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+lapras.to_pc: late warp fade: 1 variants, 0 fail
+lapras.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+lapras.to_pc: warp no-op once: 1 variants, 0 fail
+lapras.to_pc: warp no-op: 1 variants, 0 fail
+lapras.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+lapras.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+lapras.outside: late warp fade: 1 variants, 0 fail
+lapras.outside: slow fade-in after every warp: 1 variants, 0 fail
+lapras.outside: warp no-op once: 1 variants, 0 fail
+lapras.outside: warp no-op: 1 variants, 0 fail
+lapras.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/13-meowth.plan.json
 meowth.to_spot: wild battle: 1 variants, 0 fail
 meowth.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
@@ -2814,18 +2890,27 @@ dratini.outside: slow fade-in after every warp: 1 variants, 0 fail
 dratini.outside: warp no-op once: 1 variants, 0 fail
 dratini.outside: warp no-op: 1 variants, 0 fail
 dratini.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex/collection/plans/23-0-clefairy-to-counter.plan.json
-clefairy.to_counter: late warp fade: 1 variants, 0 fail
-clefairy.to_counter: slow fade-in after every warp: 1 variants, 0 fail
-clefairy.to_counter: warp no-op once: 1 variants, 0 fail
-clefairy.to_counter: warp no-op: 1 variants, 0 fail
-clefairy.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == dex/collection/plans/23-clefairy.plan.json
+clefairy.to_spot: wild battle: 26 variants, 0 fail
+clefairy.to_spot: wild battle, flash missed: 26 variants, 9 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: walk_uncounted: north 11: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+clefairy.to_spot: late warp fade: 1 variants, 0 fail
+clefairy.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+clefairy.to_spot: warp no-op once: 3 variants, 0 fail
+clefairy.to_spot: warp no-op: 3 variants, 0 fail
+clefairy.to_spot: dropped turn tap: 4 variants, 4 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+clefairy.to_spot: wild battle, flash seen late: 14 variants, 1 fail; first: wild step 55 (MtMoon_1F (25, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
+clefairy.to_spot: wild battle seen after a hold to a wall: 3 variants, 1 fail; first: wild step 65 (MtMoon_1F (19, 13)): FAILED: a violation on the way: the D-pad held south into a battle.
+clefairy.to_pc: late warp fade: 1 variants, 0 fail
+clefairy.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+clefairy.to_pc: warp no-op once: 1 variants, 0 fail
+clefairy.to_pc: warp no-op: 1 variants, 0 fail
+clefairy.to_pc: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+clefairy.to_nurse: dropped turn tap: 2 variants, 0 fail
 clefairy.outside: late warp fade: 1 variants, 0 fail
 clefairy.outside: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.outside: warp no-op once: 1 variants, 0 fail
 clefairy.outside: warp no-op: 1 variants, 0 fail
-clefairy.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
+clefairy.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/24-jigglypuff.plan.json
 jigglypuff.to_spot: wild battle: 1 variants, 0 fail
 jigglypuff.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -3015,18 +3100,23 @@ spearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 spearow.outside: warp no-op once: 1 variants, 0 fail
 spearow.outside: warp no-op: 1 variants, 0 fail
 spearow.outside: dropped turn tap: 1 variants, 0 fail
-== dex/collection/plans/45-0-abra-to-counter.plan.json
-abra.to_counter: late warp fade: 1 variants, 0 fail
-abra.to_counter: slow fade-in after every warp: 1 variants, 0 fail
-abra.to_counter: warp no-op once: 1 variants, 0 fail
-abra.to_counter: warp no-op: 1 variants, 0 fail
-abra.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == dex/collection/plans/45-abra.plan.json
+abra.to_spot: wild battle: 1 variants, 0 fail
+abra.to_spot: wild battle, flash missed: 1 variants, 0 fail
+abra.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on CeruleanCity (8, 21) south, reckoned on Route24 (3, 19) south
+abra.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+abra.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: on Route24 (10, 21) south, reckoned on Route24 (3, 19) south
+abra.to_pc: late warp fade: 1 variants, 0 fail
+abra.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+abra.to_pc: warp no-op once: 1 variants, 0 fail
+abra.to_pc: warp no-op: 1 variants, 0 fail
+abra.to_pc: dropped turn tap: 2 variants, 0 fail
+abra.to_nurse: dropped turn tap: 2 variants, 0 fail
 abra.outside: late warp fade: 1 variants, 0 fail
 abra.outside: slow fade-in after every warp: 1 variants, 0 fail
 abra.outside: warp no-op once: 1 variants, 0 fail
 abra.outside: warp no-op: 1 variants, 0 fail
-abra.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
+abra.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/46-electabuzz.plan.json
 electabuzz.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 electabuzz.to_spot: wild battle: 1 variants, 0 fail
@@ -5051,16 +5141,16 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== wild battle: 2255 variants, 198 fail, on 97 route events
-== wild battle, flash missed: 2255 variants, 316 fail, on 104 route events
-== late warp fade: 575 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 575 variants, 0 fail, on 0 route events
-== warp no-op once: 767 variants, 51 fail, on 35 route events
-== warp no-op: 767 variants, 0 fail, on 0 route events
-== dropped turn tap: 2915 variants, 1310 fail, on 831 route events
-== wild battle, flash seen late: 1353 variants, 90 fail, on 43 route events
-== wild battle seen after a hold to a wall: 440 variants, 4 fail, on 4 route events
-== map-seam optical-flow drop: 76 variants, 56 fail, on 54 route events
+== wild battle: 2311 variants, 199 fail, on 98 route events
+== wild battle, flash missed: 2311 variants, 328 fail, on 108 route events
+== late warp fade: 586 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 586 variants, 0 fail, on 0 route events
+== warp no-op once: 782 variants, 51 fail, on 35 route events
+== warp no-op: 782 variants, 0 fail, on 0 route events
+== dropped turn tap: 2971 variants, 1331 fail, on 842 route events
+== wild battle, flash seen late: 1386 variants, 91 fail, on 44 route events
+== wild battle seen after a hold to a wall: 450 variants, 5 fail, on 5 route events
+== map-seam optical-flow drop: 78 variants, 58 fail, on 56 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1183 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1204 variants, 32 fail, on 32 route events
 == repel budget: 186 variants, 9 fail, on 9 route events

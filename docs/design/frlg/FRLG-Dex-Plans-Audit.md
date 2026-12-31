@@ -103,7 +103,7 @@ manifests), so subfolders inside `dex/collection/plans/` would need an engine ch
 | dex | `20-sell-rare-candies` | anywhere outdoors | `celadon_dept_store_west_door_outside` |  | no | utility, no catch; no save |
 | dex | `21-game-corner-coins` | anywhere outdoors | `celadon_prize_room_outside` |  | no | utility, no catch; no save |
 | dex | `22-dratini` | anywhere outdoors | `celadon_prize_room_outside` |  | yes, 4 steps before end | catch |
-| dex | `23-clefairy` | anywhere outdoors | `celadon_prize_room_outside` |  | yes, 4 steps before end | catch |
+| dex | `23-clefairy` | anywhere outdoors | `route4_center_outside` |  | before the catch | catch |
 | dex | `24-jigglypuff` | anywhere outdoors | `route4_center_outside` |  | before the catch | catch |
 | dex | `25-horsea` | anywhere outdoors | `vermilion_center_outside` |  | before the catch | catch |
 | dex | `26-seafoam-west-entrance` | anywhere outdoors | `seafoam_1f_west_entrance (indoor)` |  | no | nav only; ends **indoors** (Seafoam 1F) |
@@ -125,7 +125,7 @@ manifests), so subfolders inside `dex/collection/plans/` would need an engine ch
 | dex | `42-zubat` | anywhere outdoors | `route4_center_outside` |  | before the catch | catch |
 | dex | `43-geodude` | anywhere outdoors | `route4_center_outside` |  | before the catch | catch |
 | dex | `44-spearow` | anywhere outdoors | `route10_center_outside` |  | before the catch | catch |
-| dex | `45-abra` | anywhere outdoors | `celadon_prize_room_outside` |  | yes, 4 steps before end | catch |
+| dex | `45-abra` | anywhere outdoors | `cerulean_center_outside` |  | before the catch | catch |
 | dex | `46-electabuzz` | anywhere outdoors | `lavender_center_outside` |  | before the catch | catch |
 | dex | `47-gastly` | anywhere outdoors | `lavender_center_outside` |  | before the catch | catch |
 | dex | `48-haunter` | anywhere outdoors | `lavender_center_outside` |  | before the catch | catch |

@@ -3,25 +3,57 @@
   "game": "frlg",
   "checkpoint": {
     "id": "23-clefairy",
-    "title": "Facing the Celadon prize clerk (23-0-clefairy-to-counter's save): shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited",
+    "title": "From anywhere outdoors: a wild Clefairy on Mt. Moon B2F (6% cave), timed for the Switch, caught in a Luxury Ball, deposited and healed at Route 4",
     "start": {
-      "map": "CeladonCity_GameCorner_PrizeRoom",
-      "tiles": [
-        [
-          4,
-          4
-        ]
-      ],
-      "facing": "north"
+      "anywhere": "outdoors"
     },
     "events": [
       {
-        "id": "clefairy",
-        "fragment": "gift_rng_prize",
+        "id": "clefairy.fly",
+        "kind": "game_action",
+        "action": "fly",
         "args": {
-          "town": "celadon",
-          "counter": "celadon_prize_room_mon_clerk",
-          "end": "celadon_prize_room_outside",
+          "town": "Route4"
+        },
+        "skip_if": ["on_map:Route4"],
+        "declared_after": {
+          "place": "route4_center_outside"
+        },
+        "why": "Fly to Route 4's Pokemon Center, west of Mt. Moon's main entrance."
+      },
+      {
+        "id": "clefairy",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "mt_moon_b2f_ladder_floor",
+          "location": "mt_moon_b2f",
+          "species": "clefairy"
+        }
+      },
+      {
+        "id": "clefairy",
+        "fragment": "sevii_cave_escape",
+        "args": {
+          "exit": "mt_moon_mouth_outside",
+          "species": "clefairy"
+        }
+      },
+      {
+        "id": "clefairy.to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_pc"
+          }
+        },
+        "why": "West to Route 4's Pokemon Center PC."
+      },
+      {
+        "id": "clefairy",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "route4",
           "species": "clefairy"
         }
       }
@@ -29,5 +61,9 @@
   },
   "execution": {
     "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Wild, so it can be in a Luxury Ball: a Game Corner prize is always in a Poke Ball. B2F has 6%, 1F only 1%. The two sevii_ fragments name no island: a walk, save and catch, then a save and an Escape Rope, which spares the walk back over two floors of cave encounters. Needs Sweet Scent on the last of five members, Luxury Balls, an Escape Rope and Fly. The copy for Clefable takes --options stage=clefable --options evolve=clefable:moon-stone and a Moon Stone."
   }
 }
