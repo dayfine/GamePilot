@@ -12,7 +12,13 @@ let console_a : Console_config.console =
   {
     id = "console-a";
     name = "Console A";
-    backend = Switch { serial = Some "/dev/cu.board-a"; capture = "0" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.board-a";
+          capture = "0";
+          capture_fourcc = None;
+        };
     watch_port = None;
   }
 
@@ -26,8 +32,38 @@ let mgba : Console_config.console =
 
 let consoles = [ console_a; mgba ]
 
-let switch ?(capture = "0") serial : Daemon_process.backend =
-  Switch { serial; frames = Capture capture }
+let switch ?(capture = "0") ?fourcc serial : Daemon_process.backend =
+  Switch { serial; frames = Capture { device = capture; fourcc } }
+
+let test_backend_of_console_propagates_fourcc _ =
+  let with_fourcc : Console_config.console =
+    {
+      console_a with
+      backend =
+        Switch
+          {
+            serial = Some "/dev/cu.board-a";
+            capture = "/dev/video0";
+            capture_fourcc = Some "YUYV";
+          };
+    }
+  in
+  assert_that
+    (Console_hold.backend_of_console with_fourcc)
+    (equal_to
+       (Daemon_process.Switch
+          {
+            serial = Some "/dev/cu.board-a";
+            frames = Capture { device = "/dev/video0"; fourcc = Some "YUYV" };
+          }));
+  assert_that
+    (Console_hold.backend_of_console console_a)
+    (equal_to
+       (Daemon_process.Switch
+          {
+            serial = Some "/dev/cu.board-a";
+            frames = Capture { device = "0"; fourcc = None };
+          }))
 
 let temp_root () =
   let root = Filename.temp_file "console_hold_" "" in
@@ -185,6 +221,8 @@ let () =
   run_test_tt_main
     ("console_hold"
     >::: [
+           "backend_of_console propagates capture_fourcc"
+           >:: test_backend_of_console_propagates_fourcc;
            "a configured board is its console's ID, any capture card"
            >:: test_configured_switch;
            "an unconfigured board is its serial's key"

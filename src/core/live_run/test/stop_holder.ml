@@ -7,7 +7,11 @@
 open Console_claim
 
 let backend : Live_run.Daemon_process.backend =
-  Switch { serial = Some "/dev/cu.test-board"; frames = Capture "0" }
+  Switch
+    {
+      serial = Some "/dev/cu.test-board";
+      frames = Capture { device = "0"; fourcc = None };
+    }
 
 let through_console_hold ~root ~wedged =
   let body target =

@@ -69,7 +69,9 @@ let () =
                let s = Option.value serial ~default:"none" in
                let fr =
                  match frames with
-                 | Capture d -> "Capture " ^ d
+                 | Capture { device; fourcc = None } -> "Capture " ^ device
+                 | Capture { device; fourcc = Some f } ->
+                     "Capture " ^ device ^ " " ^ f
                  | Replay v -> "Replay " ^ v
                in
                Printf.sprintf "Ok (Switch serial=%s %s)" s fr
@@ -107,7 +109,10 @@ let () =
     ~expected:
       (Ok
          (Live_run.Daemon_process.Switch
-            { serial = Some "/dev/ttyUSB0"; frames = Capture "/dev/video0" }))
+            {
+              serial = Some "/dev/ttyUSB0";
+              frames = Capture { device = "/dev/video0"; fourcc = None };
+            }))
     [
       "--backend";
       "switch";
@@ -116,6 +121,39 @@ let () =
       "--capture";
       "/dev/video0";
       "--close-game";
+    ];
+  check_backend "capture-fourcc accepted on switch capture"
+    ~expected:
+      (Ok
+         (Live_run.Daemon_process.Switch
+            {
+              serial = Some "/dev/ttyUSB0";
+              frames = Capture { device = "/dev/video0"; fourcc = Some "YUYV" };
+            }))
+    [
+      "--backend";
+      "switch";
+      "--serial";
+      "/dev/ttyUSB0";
+      "--capture";
+      "/dev/video0";
+      "--capture-fourcc";
+      "YUYV";
+    ];
+  check_backend "capture-fourcc rejected without --capture"
+    ~expected:(Error "--capture-fourcc needs --capture")
+    [ "--backend"; "switch"; "--replay"; "run.mp4"; "--capture-fourcc"; "YUYV" ];
+  check_backend "capture-fourcc rejected when invalid"
+    ~expected:(Error "bad --capture-fourcc MJPGX")
+    [
+      "--backend";
+      "switch";
+      "--serial";
+      "/dev/ttyUSB0";
+      "--capture";
+      "/dev/video0";
+      "--capture-fourcc";
+      "MJPGX";
     ];
   check_backend "close-game accepted on switch replay"
     ~expected:
@@ -128,7 +166,10 @@ let () =
     ~expected:
       (Ok
          (Live_run.Daemon_process.Switch
-            { serial = Some "/dev/ttyUSB0"; frames = Capture "/dev/video0" }))
+            {
+              serial = Some "/dev/ttyUSB0";
+              frames = Capture { device = "/dev/video0"; fourcc = None };
+            }))
     [
       "--backend";
       "switch";

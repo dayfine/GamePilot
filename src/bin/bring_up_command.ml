@@ -23,7 +23,12 @@ let rec parse f = function
   | [] -> Ok f
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
   | "--capture" :: v :: rest ->
-      parse { f with frames = Some (Daemon_process.Capture v) } rest
+      parse
+        {
+          f with
+          frames = Some (Daemon_process.Capture { device = v; fourcc = None });
+        }
+        rest
   | "--replay" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Replay v) } rest
   | "--program" :: v :: rest -> parse { f with program = Some v } rest

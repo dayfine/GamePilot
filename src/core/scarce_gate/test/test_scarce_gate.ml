@@ -10,7 +10,9 @@ let console_a : Console_config.console =
   {
     id = "console-a";
     name = "Console A";
-    backend = Switch { serial = Some "/dev/serial-a"; capture = "0" };
+    backend =
+      Switch
+        { serial = Some "/dev/serial-a"; capture = "0"; capture_fourcc = None };
     watch_port = None;
   }
 
@@ -18,7 +20,9 @@ let console_b : Console_config.console =
   {
     id = "console-b";
     name = "Console B";
-    backend = Switch { serial = Some "/dev/serial-b"; capture = "1" };
+    backend =
+      Switch
+        { serial = Some "/dev/serial-b"; capture = "1"; capture_fourcc = None };
     watch_port = None;
   }
 

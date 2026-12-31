@@ -10,7 +10,7 @@ let make_switch id serial capture : Console_config.console =
   {
     id;
     name = id;
-    backend = Switch { serial = Some serial; capture };
+    backend = Switch { serial = Some serial; capture; capture_fourcc = None };
     watch_port = None;
   }
 
@@ -22,7 +22,8 @@ let consoles =
   ]
 
 let sw serial : Daemon_process.backend =
-  Switch { serial = Some serial; frames = Capture "0" }
+  Switch
+    { serial = Some serial; frames = Capture { device = "0"; fourcc = None } }
 
 let req slot serial : Multi_hold.slot_request = { slot; backend = sw serial }
 

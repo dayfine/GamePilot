@@ -36,7 +36,13 @@ let sample_console : Console_config.console =
   {
     id = "console-a";
     name = "Console A";
-    backend = Switch { serial = Some "/dev/cu.usbserial-1"; capture = "0" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.usbserial-1";
+          capture = "0";
+          capture_fourcc = None;
+        };
     watch_port = None;
   }
 
@@ -316,6 +322,23 @@ let build_run_cases =
       ("gamepilot run frlg.supplies --backend switch --capture 0 --serial \
         /dev/cu.usbserial-1 --preflight --from 01-mail-and-repels --options \
         retro-mail=100 --options super-repel=5" ^ medicine_defaults);
+    build_run_case "includes console capture_fourcc when configured"
+      ~console:
+        {
+          sample_console with
+          backend =
+            Switch
+              {
+                serial = Some "/dev/cu.usbserial-1";
+                capture = "/dev/video0";
+                capture_fourcc = Some "YUYV";
+              };
+        }
+      {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","options":{"retro-mail":"20","super-repel":"0"}}|}
+      ("gamepilot run frlg.supplies --backend switch --capture /dev/video0 \
+        --capture-fourcc YUYV --serial /dev/cu.usbserial-1 --from \
+        01-mail-and-repels --to 01-mail-and-repels --mode testing --watch \
+        --options retro-mail=20 --options super-repel=0" ^ medicine_defaults);
     build_run_case "includes console watch_port when configured"
       ~console:{ sample_console with watch_port = Some 47910 }
       {|{"console":"console-a","program":"frlg.supplies","from":"01-mail-and-repels","to":"01-mail-and-repels","options":{"retro-mail":"20","super-repel":"0"}}|}

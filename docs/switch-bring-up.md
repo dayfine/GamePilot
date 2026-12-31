@@ -131,7 +131,10 @@ some USB cards send seconds of black after opening in MJPG) and prints how many 
 - on Linux, list the card's formats with `v4l2-ctl -d /dev/videoN --list-formats-ext`, then ask
   for another one with `--capture-fourcc`: the daemon asks for `MJPG` by default, while players
   such as VLC often use `YUYV`. Try `--capture-fourcc YUYV` (expect a lower frame rate at 1080p on
-  USB 2.0) and, if it works, say so in an issue with the card's name and its format list;
+  USB 2.0); to keep that format on every run without passing the flag, add
+  `"capture_fourcc": "YUYV"` to the console's entry in `consoles.json` (or pass
+  `--capture-fourcc YUYV` to `gamepilot setup --add-switch`), and say so in an issue with the
+  card's name and its format list;
 - close any other program that has the card open (VLC, OBS): a second reader may get black frames.
 
 A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
