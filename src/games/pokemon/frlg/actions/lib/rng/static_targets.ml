@@ -51,7 +51,7 @@ let roamers =
         place = "anywhere in Kanto, released by Celio";
         trigger = Give_sapphire;
       })
-    [ "raikou"; "entei"; "suicune" ]
+    Frlg_rng.Pokemon_generation.roamers
 
 let ids = List.map (fun t -> t.species) all
 let roamer_ids = List.map (fun t -> t.species) roamers

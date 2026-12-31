@@ -216,5 +216,4 @@ val make :
 (** Live {!Wild_rng.game_steps} calibrated across misses from [calibrator]
     (default empty), avoiding [excluded]; [on_exclude] is told each target set
     aside. [shiny_ball_row] as {!policy_catch_for}'s; [read_foe] reads the foe's
-    name for [keeps_shiny]; [finish_catch] ends a calibration catch's dialogs.
-*)
+    name; [finish_catch] ends a calibration catch's dialogs. *)
