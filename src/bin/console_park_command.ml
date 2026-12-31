@@ -120,9 +120,7 @@ let on_port_result ~port ~owner which =
 
 let on_port ~port ~owner which = exit_code (on_port_result ~port ~owner which)
 
-(* A daemon of its own on the board and the card for the step, the caller
-   holding the console's claim (Console_hold); the step's error. *)
-let with_daemon ~daemon ~target ~log_dir which =
+let with_own_daemon ~daemon ~target ~log_dir which =
   let name = name which in
   let folder = Daemon_process.session_folder ~log_dir name in
   let file f = Filename.concat folder f in
@@ -137,6 +135,13 @@ let with_daemon ~daemon ~target ~log_dir which =
       Fun.protect
         ~finally:(fun () -> Daemon_process.stop d)
         (fun () -> on_port_result ~port:d.port ~owner:(owner which) which)
+
+(* Runs [which] on the attached console session when present, else in a
+   short-lived daemon on the held claim. *)
+let with_daemon ~daemon ~target ~log_dir which =
+  match Daemon_process.target_session target with
+  | Some session -> on_port_result ~port:session.port ~owner:(owner which) which
+  | None -> with_own_daemon ~daemon ~target ~log_dir which
 
 type flags = {
   cli : Console_cli.t;
@@ -196,8 +201,8 @@ let run_park_or_resume (which : [ `Park | `Resume ]) f =
   match (f.cli.console, f.frames) with
   | Some id, None ->
       Console_session.with_console f.session ~console_id:(Some id)
-        ~checkpoint:(name which) (fun d ->
-          Ok (on_port ~port:d.port ~owner:(owner which) which))
+        ~checkpoint:(name which) (fun port ->
+          Ok (on_port ~port ~owner:(owner which) which))
   | _, Some frames -> on_board which f frames
   | None, None ->
       Error "--console ID, --capture DEVICE, or --replay VIDEO is required"
