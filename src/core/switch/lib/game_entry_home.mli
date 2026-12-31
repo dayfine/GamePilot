@@ -1,7 +1,6 @@
 (** Shared HOME-menu steps, screen readings and press timings for {!Game_entry}:
-    ported from the fork's NintendoSwitch_Settings.cpp (ConsoleSettings' button
-    and scroll defaults) and NintendoSwitch_GameEntry.cpp (ensure_at_home and
-    go_home).
+    ported from the fork's NintendoSwitch_Settings.cpp and
+    NintendoSwitch_GameEntry.cpp.
 
     Differs, deliberately: a dimmed HOME counts as HOME (a HOME press there
     would resume the game). *)
@@ -17,7 +16,7 @@ type press_timings = {
   settings_to_home_delay_ms : int;
       (** Total duration after HOME to return focus to tile 1 (ms). *)
 }
-(** ConsoleSettings' Pro Controller button and scroll timings. *)
+(** Pro Controller button and scroll timings for Switch HOME navigation. *)
 
 val press : press_timings
 (** Default button and scroll timings for {!Game_entry}. *)
