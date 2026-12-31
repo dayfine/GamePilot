@@ -8,7 +8,8 @@
    [stuck] keeps it on a fade whatever is pressed. [late_list] puts "Which PC
    should be accessed?" between the boot message and the PC list: a message
    still printing, the list behind it at the next press, which a B lands on
-   and cancels, turning the PC off (console B, 2026-11-25). *)
+   and cancels, turning the PC off (console B, 2026-11-25). [turns_off] has the
+   first B on the boot message do that. *)
 
 open Frlg_actions
 module S = Frlg_readers.Pc_screen
@@ -26,13 +27,14 @@ type pc = {
   mutable item_list : bool;
   mutable presses : string list;
   mutable which_pc : bool;  (** "Which PC should be accessed?" printing. *)
+  mutable turns_off : bool;  (** The next B on a message closes the PC. *)
   stuck : bool;
   late_list : bool;
   box : S.screen;  (** What the box screen reads as. *)
 }
 
-let pc ?(stuck = false) ?(late_list = false) ?(cursor = 0) ?(box = S.Box_grid)
-    ?menu screen =
+let pc ?(stuck = false) ?(late_list = false) ?(turns_off = false) ?(cursor = 0)
+    ?(box = S.Box_grid) ?menu screen =
   {
     screen;
     cursor;
@@ -40,6 +42,7 @@ let pc ?(stuck = false) ?(late_list = false) ?(cursor = 0) ?(box = S.Box_grid)
     item_list = false;
     presses = [];
     which_pc = false;
+    turns_off;
     stuck;
     late_list;
     box;
@@ -93,6 +96,9 @@ let press g (p : P.press) =
         g.item_list <- true
     | Text, B when g.menu = Some "WITHDRAW ITEM" -> menu g "ITEM STORAGE"
     | Text, B when g.menu <> None -> go g Pc_list 1
+    | Text, B when g.turns_off ->
+        g.turns_off <- false;
+        go g Overworld 0
     | Text, B when g.late_list -> g.which_pc <- true
     | Text, B -> go g Pc_list 0
     | Pc_list, A when g.cursor = 0 -> go g Storage_menu 0
@@ -126,6 +132,9 @@ let walk_cases =
     case "open: a message with the PC list behind it gets a wait, not B"
       (walk Pc_box.to_box_screen (pc ~late_list:true Overworld))
       (S.screen_name Box_grid ^ " after [A wait B wait A DOWN DOWN A]");
+    case "open: a PC that B turned off is turned on again"
+      (walk Pc_box.to_box_screen (pc ~turns_off:true Overworld))
+      (S.screen_name Box_grid ^ " after [A wait B wait A wait B A DOWN DOWN A]");
     case "open: the storage menu's cursor below MOVE POKéMON goes up"
       (walk Pc_box.to_box_screen (pc ~cursor:3 Storage_menu))
       (S.screen_name Box_grid ^ " after [UP A]");
@@ -177,6 +186,9 @@ let withdraw_cases =
     case "withdraw: a message with the PC list behind it gets a wait, not B"
       (item_list (pc ~late_list:true Overworld))
       "item list true after [A wait B wait DOWN A A A]";
+    case "withdraw: a PC that B turned off is turned on again"
+      (item_list (pc ~turns_off:true Overworld))
+      "item list true after [A wait B wait A wait B DOWN A A A]";
     case "withdraw: a screen that never settles fails after the looks"
       (item_list (pc ~stuck:true Overworld))
       (failure "WITHDRAW ITEM's list did not open");
@@ -224,6 +236,9 @@ let next_cases =
     case "next: the PC list after a message: the second look starts over"
       (next { booted with message_seen = true } (look_at ~cursor:1 Pc_list))
       "UP (booted true, chosen false, message seen false)";
+    case "next: the overworld after a message: the second look starts over"
+      (next { booted with message_seen = true } (look_at Overworld))
+      "wait (booted true, chosen false, message seen false)";
     case "next: MOVE POKéMON's row with its label unread: no A"
       (next Pc_box.opening (look_at ~cursor:2 Storage_menu))
       "UP (booted true, chosen false, message seen false)";

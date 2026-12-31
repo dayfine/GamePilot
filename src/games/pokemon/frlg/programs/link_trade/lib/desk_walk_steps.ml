@@ -1,16 +1,19 @@
-let ( let* ) = Result.bind
 let tutorial_wait_ms = 2500
 let column_wait_ms = 1000
 let tap_hold_ms = 100
 let tap_settle_ms = 450
 
-let run_plan ~world ~options json =
-  let* plan =
-    Frlg_checkpoints.Plan_file.decode ~source:"frlg.link_trade desk walk" json
-  in
-  Frlg_checkpoints.Checkpoint_run.run options world plan
-  |> Result.map ignore
-  |> Result.map_error Pokemon_engine.Failure.to_string
+let walk_room_legs ~log facing legs =
+  Frlg_actions.Menu_input.run (fun () ->
+      List.iter (Frlg_actions.Room_legs.walk_leg ~log facing) legs)
+
+let walk_legs ~log ~facing legs =
+  walk_room_legs ~log (ref facing) legs
+  |> Result.map_error Pokemon_engine.Failure.cause_to_string
+
+let clear_scene ~log () =
+  Frlg_actions.Talk.scene ~log ()
+  |> Result.map_error Pokemon_engine.Failure.cause_to_string
 
 let holds_within ms pred =
   match Effects.await ~timeout_ms:ms pred with
@@ -33,14 +36,14 @@ let tap_command direction =
 
 let tap direction = ignore (Effects.submit [ tap_command direction ])
 
-let make ~world ~(options : Frlg_checkpoints.Checkpoint_run.options) :
-    Desk_walk.game_steps =
+let make ~log : Desk_walk.game_steps =
   {
-    run_plan = run_plan ~world ~options;
+    walk_legs = walk_legs ~log;
     dialog_up;
+    clear_scene = clear_scene ~log;
     read_column;
     tap;
-    log = options.log;
+    log;
   }
 
 let with_probes f =
@@ -116,18 +119,14 @@ let door_step_tries = 3
 
 let walk_out ~log () =
   let facing = ref Grid_geometry.Direction.East in
-  let walk legs =
-    Frlg_actions.Menu_input.run (fun () ->
-        List.iter (Frlg_actions.Room_legs.walk_leg ~log facing) legs)
-  in
   let rec again tries = function
     | Error (cause : Pokemon_engine.Failure.cause)
       when cause.code = "no_warp_fade" && tries > 0 ->
         log "[Door] no fade: another step south";
-        again (tries - 1) (walk one_more_step)
+        again (tries - 1) (walk_room_legs ~log facing one_more_step)
     | outcome -> outcome
   in
-  again door_step_tries (walk exit_legs)
+  again door_step_tries (walk_room_legs ~log facing exit_legs)
   |> Result.map_error Pokemon_engine.Failure.cause_to_string
 
 let door_steps ~log : Door_walk.game_steps =

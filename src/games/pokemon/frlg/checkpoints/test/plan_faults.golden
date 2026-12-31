@@ -165,7 +165,7 @@ b2f_south: unwatched trainer sightline: 1 variants, 1 fail; first: step 24 (MtMo
 b2f_south: repel budget: 63 unrepelled wild steps (first: MtMoon_B2F (40, 28))
 == autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: wild battle: 75 variants, 6 fail; first: wild step 16 (MtMoon_B2F (11, 36)): FAILED: no_warp_fade: no fade after the hold onto the warp
-ready_for_miguel: wild battle, flash missed: 75 variants, 33 fail; first: wild step 4 (MtMoon_B2F (11, 24)): FAILED: walk_uncounted: south 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+ready_for_miguel: wild battle, flash missed: 75 variants, 24 fail; first: wild step 7 (MtMoon_B2F (11, 27)): FAILED: walk_uncounted: south 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 ready_for_miguel: late warp fade: 1 variants, 0 fail
 ready_for_miguel: slow fade-in after every warp: 1 variants, 0 fail
 ready_for_miguel: warp no-op once: 4 variants, 0 fail
@@ -552,7 +552,7 @@ rock_tunnel_1f: warp no-op once: 1 variants, 0 fail
 rock_tunnel_1f: warp no-op: 1 variants, 0 fail
 rock_tunnel_1f: dropped turn tap: 1 variants, 0 fail
 above_ashton_line: wild battle: 15 variants, 0 fail
-above_ashton_line: wild battle, flash missed: 15 variants, 2 fail; first: wild step 28 (RockTunnel_1F (37, 8)): FAILED: walk_uncounted: west 11: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+above_ashton_line: wild battle, flash missed: 15 variants, 1 fail; first: wild step 37 (RockTunnel_1F (28, 8)): FAILED: walk_uncounted: west 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 above_ashton_line: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on RockTunnel_1F (22, 8) west, reckoned on RockTunnel_1F (24, 9) west
 above_ashton_line: wild battle, flash seen late: 8 variants, 1 fail; first: wild step 37 (RockTunnel_1F (28, 8)): FAILED: walk_blocked: 0 of 1 tiles walked south after 6 holds again: something stands in the way.
 above_ashton_line: wild battle seen after a hold to a wall: 3 variants, 0 fail
@@ -579,7 +579,7 @@ below_martha_line [then]: wild battle, flash missed: 3 variants, 0 fail
 below_martha_line [then]: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RockTunnel_B1F (16, 37) north, reckoned on RockTunnel_B1F (16, 35) north
 below_martha_line [then]: wild battle, flash seen late: 2 variants, 0 fail
 below_martha_line: wild battle: 6 variants, 0 fail
-below_martha_line: wild battle, flash missed: 6 variants, 3 fail; first: wild step 1 (RockTunnel_B1F (28, 37)): FAILED: walk_uncounted: west 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+below_martha_line: wild battle, flash missed: 6 variants, 2 fail; first: wild step 10 (RockTunnel_B1F (19, 37)): FAILED: walk_uncounted: west 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 below_martha_line: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RockTunnel_B1F (16, 37) north, reckoned on RockTunnel_B1F (16, 35) north
 below_martha_line: wild battle, flash seen late: 4 variants, 0 fail
 below_allen_line: wild battle: 17 variants, 0 fail
@@ -1015,7 +1015,7 @@ past_spencer_east: dropped turn tap: 2 variants, 0 fail
 past_spencer_east: wild battle, flash seen late: 6 variants, 0 fail
 past_spencer_east: wild battle seen after a hold to a wall: 2 variants, 0 fail
 land_middle_sand_bar: wild battle: 11 variants, 0 fail
-land_middle_sand_bar: wild battle, flash missed: 11 variants, 8 fail; first: wild step 10 (Route21_South (12, 5)): FAILED: walk_uncounted: south 20: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+land_middle_sand_bar: wild battle, flash missed: 11 variants, 6 fail; first: wild step 16 (Route21_South (12, 11)): FAILED: walk_uncounted: south 22: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 land_middle_sand_bar: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route21_South (14, 14) south, reckoned on Route21_South (7, 25) south
 land_middle_sand_bar: wild battle, flash seen late: 6 variants, 2 fail; first: wild step 19 (Route21_South (12, 14)): FAILED: on Route21_South (6, 24) south, reckoned on Route21_South (7, 25) south
 land_middle_sand_bar: repel budget: 1 unrepelled wild steps (first: Route21_South (12, 25))
@@ -1026,7 +1026,7 @@ land_south_sand_bar: wild battle, flash seen late: 3 variants, 0 fail
 land_south_sand_bar: wild battle seen after a hold to a wall: 1 variants, 0 fail
 land_south_sand_bar: repel budget: 10 unrepelled wild steps (first: Route21_South (7, 27))
 land_beach: wild battle: 3 variants, 1 fail; first: wild step 7 (Route21_South (8, 47)): FAILED: on Route21_South (8, 48) east, reckoned on Route21_South (8, 49) east
-land_beach: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (Route21_South (8, 41)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+land_beach: wild battle, flash missed: 3 variants, 1 fail; first: wild step 7 (Route21_South (8, 47)): FAILED: walk_uncounted: south 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 land_beach: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route21_South (8, 49) south, not the target
 land_beach: wild battle, flash seen late: 2 variants, 1 fail; first: wild step 7 (Route21_South (8, 47)): FAILED: on Route21_South (8, 48) east, reckoned on Route21_South (8, 49) east
 land_beach: repel budget: 7 unrepelled wild steps (first: Route21_South (8, 41))
@@ -1045,7 +1045,7 @@ mansion_2f_east_wall: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: F
 mansion_2f_east_wall: wild battle, flash seen late: 7 variants, 0 fail
 mansion_2f_east_wall: wild battle seen after a hold to a wall: 2 variants, 0 fail
 mansion_3f: wild battle: 8 variants, 0 fail
-mansion_3f: wild battle, flash missed: 8 variants, 4 fail; first: wild step 1 (PokemonMansion_2F (17, 16)): FAILED: walk_uncounted: north 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+mansion_3f: wild battle, flash missed: 8 variants, 2 fail; first: wild step 7 (PokemonMansion_2F (17, 10)): FAILED: walk_uncounted: north 11: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 mansion_3f: late warp fade: 1 variants, 0 fail
 mansion_3f: slow fade-in after every warp: 1 variants, 0 fail
 mansion_3f: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -1096,7 +1096,7 @@ above_b1f_barrier3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAI
 above_b1f_barrier3: wild battle, flash seen late: 5 variants, 1 fail; first: wild step 13 (PokemonMansion_B1F (27, 23)): FAILED: walk_blocked: 0 of 6 tiles walked west after 6 holds again: something stands in the way.
 above_b1f_barrier3: wild battle seen after a hold to a wall: 1 variants, 0 fail
 to_elixir: wild battle: 19 variants, 2 fail; first: wild step 37 (PokemonMansion_B1F (32, 22)): FAILED: on PokemonMansion_B1F (33, 22) east, reckoned on PokemonMansion_B1F (34, 5) east
-to_elixir: wild battle, flash missed: 19 variants, 7 fail; first: wild step 10 (PokemonMansion_B1F (15, 28)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_elixir: wild battle, flash missed: 19 variants, 5 fail; first: wild step 16 (PokemonMansion_B1F (15, 22)): FAILED: walk_uncounted: north 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_elixir: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (25, 24) east, reckoned on PokemonMansion_B1F (34, 5) east
 to_elixir: wild battle, flash seen late: 10 variants, 2 fail; first: wild step 43 (PokemonMansion_B1F (33, 15)): FAILED: on PokemonMansion_B1F (34, 6) east, reckoned on PokemonMansion_B1F (34, 5) east
 to_elixir: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -1115,7 +1115,7 @@ face_b1f_north_statue: wild battle, flash missed: 5 variants, 0 fail
 face_b1f_north_statue: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (29, 6) north, reckoned on PokemonMansion_B1F (27, 6) north
 face_b1f_north_statue: wild battle, flash seen late: 3 variants, 0 fail
 east_of_b1f_barrier: wild battle: 9 variants, 1 fail; first: wild step 7 (PokemonMansion_B1F (30, 10)): FAILED: on PokemonMansion_B1F (14, 10) west, reckoned on PokemonMansion_B1F (14, 11) west
-east_of_b1f_barrier: wild battle, flash missed: 9 variants, 5 fail; first: wild step 10 (PokemonMansion_B1F (28, 11)): FAILED: walk_uncounted: west 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+east_of_b1f_barrier: wild battle, flash missed: 9 variants, 3 fail; first: wild step 19 (PokemonMansion_B1F (19, 11)): FAILED: walk_uncounted: west 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 east_of_b1f_barrier: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on PokemonMansion_B1F (26, 6) west, reckoned on PokemonMansion_B1F (14, 11) west
 east_of_b1f_barrier: wild battle, flash seen late: 5 variants, 1 fail; first: wild step 19 (PokemonMansion_B1F (19, 11)): FAILED: on PokemonMansion_B1F (15, 11) west, reckoned on PokemonMansion_B1F (14, 11) west
 == autostory/plans/14.01-cinnabar-gym-quiz.plan.json
@@ -1303,7 +1303,7 @@ out_of_lavender_mart: warp no-op: 1 variants, 0 fail
 out_of_lavender_mart: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/19.02-route22-approach.plan.json
 route22_east_of_trigger: wild battle: 3 variants, 0 fail
-route22_east_of_trigger: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+route22_east_of_trigger: wild battle, flash missed: 3 variants, 0 fail
 route22_east_of_trigger: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
 route22_east_of_trigger: wild battle, flash seen late: 2 variants, 0 fail
 == autostory/plans/19.04-route22-gate.plan.json
@@ -1327,12 +1327,12 @@ soul_guard_approach: wild battle: 2 variants, 0 fail
 soul_guard_approach: wild battle, flash missed: 2 variants, 0 fail
 soul_guard_approach: wild battle, flash seen late: 2 variants, 0 fail
 marsh_guard_approach: wild battle: 9 variants, 0 fail
-marsh_guard_approach: wild battle, flash missed: 9 variants, 6 fail; first: wild step 4 (Route23 (15, 110)): FAILED: walk_uncounted: north 15: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+marsh_guard_approach: wild battle, flash missed: 9 variants, 4 fail; first: wild step 10 (Route23 (15, 104)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 marsh_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (9, 95) west, not the target
 marsh_guard_approach: wild battle, flash seen late: 5 variants, 1 fail; first: wild step 13 (Route23 (15, 101)): FAILED: on Route23 (9, 96) north, reckoned on Route23 (9, 95) north
 marsh_guard_approach: wild battle seen after a hold to a wall: 1 variants, 0 fail
 land_below_volcano: wild battle: 6 variants, 0 fail
-land_below_volcano: wild battle, flash missed: 6 variants, 6 fail; first: wild step 1 (Route23 (9, 93)): FAILED: walk_uncounted: north 15: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+land_below_volcano: wild battle, flash missed: 6 variants, 4 fail; first: wild step 7 (Route23 (9, 87)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 land_below_volcano: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (15, 77) north, reckoned on Route23 (17, 77) north
 land_below_volcano: wild battle, flash seen late: 4 variants, 0 fail
 volcano_guard_approach: wild battle: 2 variants, 0 fail
@@ -1496,7 +1496,7 @@ hole_way_1: wild battle, flash missed: 1 variants, 0 fail
 hole_way_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (6, 7) north, reckoned on VictoryRoad_3F (6, 6) north
 hole_way_1: wild battle, flash seen late: 1 variants, 0 fail
 hole_way_2: wild battle: 13 variants, 2 fail; first: wild step 25 (VictoryRoad_3F (28, 3)): FAILED: on VictoryRoad_3F (24, 3) west, reckoned on VictoryRoad_3F (25, 8) west
-hole_way_2: wild battle, flash missed: 13 variants, 5 fail; first: wild step 10 (VictoryRoad_3F (13, 3)): FAILED: walk_uncounted: east 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+hole_way_2: wild battle, flash missed: 13 variants, 3 fail; first: wild step 19 (VictoryRoad_3F (22, 3)): FAILED: walk_uncounted: east 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 hole_way_2: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VictoryRoad_3F (10, 8) west, reckoned on VictoryRoad_3F (25, 8) west
 hole_way_2: wild battle, flash seen late: 7 variants, 2 fail; first: wild step 19 (VictoryRoad_3F (22, 3)): FAILED: walk_blocked: 0 of 5 tiles walked south after 6 holds again: something stands in the way.
 hole_way_2: wild battle seen after a hold to a wall: 3 variants, 0 fail
@@ -1518,7 +1518,7 @@ drop_to_2f: slow fade-in after every warp: 1 variants, 0 fail
 drop_to_2f: warp no-op once: 1 variants, 0 fail
 drop_to_2f: warp no-op: 1 variants, 0 fail
 exit_way_1: wild battle: 6 variants, 0 fail
-exit_way_1: wild battle, flash missed: 6 variants, 5 fail; first: wild step 1 (VictoryRoad_2F (16, 19)): FAILED: walk_uncounted: east 15: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+exit_way_1: wild battle, flash missed: 6 variants, 3 fail; first: wild step 10 (VictoryRoad_2F (25, 19)): FAILED: walk_uncounted: east 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 exit_way_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_2F (29, 19) east, reckoned on VictoryRoad_2F (31, 19) east
 exit_way_1: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (VictoryRoad_2F (28, 19)): FAILED: on VictoryRoad_2F (30, 19) east, reckoned on VictoryRoad_2F (31, 19) east
 exit_route23: wild battle: 6 variants, 0 fail
@@ -1636,7 +1636,7 @@ pace_east: dropped turn tap: 1 variants, 0 fail
 pace_west_again: dropped turn tap: 1 variants, 0 fail
 pace_east_again: dropped turn tap: 1 variants, 0 fail
 to_lostelle: wild battle: 17 variants, 0 fail
-to_lostelle: wild battle, flash missed: 17 variants, 5 fail; first: wild step 34 (ThreeIsland_BerryForest (10, 23)): FAILED: walk_uncounted: east 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_lostelle: wild battle, flash missed: 17 variants, 1 fail; first: wild step 37 (ThreeIsland_BerryForest (19, 23)): FAILED: walk_uncounted: east 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_lostelle: dropped turn tap: 10 variants, 4 fail; first: turn tap 13: FAILED: on ThreeIsland_BerryForest (39, 29) north, reckoned on ThreeIsland_BerryForest (4, 9) north
 to_lostelle: wild battle, flash seen late: 9 variants, 1 fail; first: wild step 37 (ThreeIsland_BerryForest (19, 23)): FAILED: on ThreeIsland_BerryForest (9, 13) north, reckoned on ThreeIsland_BerryForest (4, 9) north
 to_lostelle: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -1666,7 +1666,7 @@ to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
 to_kindle_south_shore: warp no-op: 1 variants, 0 fail
 to_kindle_south_shore: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_mid_landing: wild battle, flash missed: 5 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
@@ -1675,7 +1675,7 @@ to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: 
 to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_north_landing: wild battle, flash missed: 14 variants, 4 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -1696,7 +1696,7 @@ into_ruby_path: dropped turn tap: 2 variants, 0 fail
 into_ruby_path: wild battle, flash seen late: 1 variants, 0 fail
 == autostory/sevii_story/plans/09-ruby-path.plan.json
 to_b2f_boulder: wild battle: 26 variants, 1 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b2f_boulder: wild battle, flash missed: 26 variants, 4 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 15)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b2f_boulder: wild battle, flash missed: 26 variants, 3 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 9)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_b2f_boulder: late warp fade: 1 variants, 0 fail
 to_b2f_boulder: slow fade-in after every warp: 1 variants, 0 fail
 to_b2f_boulder: warp no-op once: 2 variants, 0 fail
@@ -1855,7 +1855,7 @@ west_column_south: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAIL
 west_column_south: wild battle, flash seen late: 3 variants, 0 fail
 west_column_south: wild battle seen after a hold to a wall: 1 variants, 0 fail
 up_the_west_stairs: wild battle: 7 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
-up_the_west_stairs: wild battle, flash missed: 7 variants, 2 fail; first: wild step 4 (SixIsland_RuinValley (12, 25)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+up_the_west_stairs: wild battle, flash missed: 7 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: walk_uncounted: south 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 up_the_west_stairs: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on SixIsland_RuinValley (13, 29) north, reckoned on SixIsland_RuinValley (15, 19) north
 up_the_west_stairs: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 7 (SixIsland_RuinValley (12, 31)): FAILED: on SixIsland_RuinValley (11, 20) north, reckoned on SixIsland_RuinValley (15, 19) north
 up_the_west_stairs: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -1943,7 +1943,7 @@ route24_bank: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: o
 route24_bank: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: walk_short: west 3: the screen moved 1 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 route24_bank: unwatched trainer sightline: 1 variants, 1 fail; first: step 60 (Route24 (11, 31)): FAILED: seen by bug_catcher at Route24 (12, 31)
 beside_guard_tile: wild battle: 19 variants, 1 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: on CeruleanCity (4, 12) west, reckoned on CeruleanCity (2, 13) west
-beside_guard_tile: wild battle, flash missed: 19 variants, 3 fail; first: wild step 46 (CeruleanCity (4, 6)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+beside_guard_tile: wild battle, flash missed: 19 variants, 2 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 beside_guard_tile: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (3, 13) west, reckoned on CeruleanCity (2, 13) west
 beside_guard_tile: wild battle, flash seen late: 10 variants, 0 fail
 beside_guard_tile: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -1959,7 +1959,7 @@ onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: o
 onto_1f_bank: wild battle, flash seen late: 3 variants, 0 fail
 onto_1f_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
 to_b1f_stairs: wild battle: 64 variants, 3 fail; first: wild step 49 (CeruleanCave_1F (11, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b1f_stairs: wild battle, flash missed: 64 variants, 7 fail; first: wild step 61 (CeruleanCave_1F (15, 17)): FAILED: walk_uncounted: east 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_stairs: wild battle, flash missed: 64 variants, 5 fail; first: wild step 70 (CeruleanCave_1F (24, 17)): FAILED: walk_uncounted: east 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_b1f_stairs: late warp fade: 1 variants, 0 fail
 to_b1f_stairs: slow fade-in after every warp: 1 variants, 0 fail
 to_b1f_stairs: warp no-op once: 3 variants, 0 fail
@@ -1969,7 +1969,7 @@ to_b1f_stairs: wild battle, flash seen late: 33 variants, 1 fail; first: wild st
 to_b1f_stairs: wild battle seen after a hold to a wall: 22 variants, 0 fail
 to_b1f_stairs: repel budget: 3 unrepelled wild steps (first: CeruleanCave_B1F (13, 3))
 to_b1f_bank: wild battle: 30 variants, 4 fail; first: wild step 7 (CeruleanCave_B1F (18, 3)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
-to_b1f_bank: wild battle, flash missed: 30 variants, 5 fail; first: wild step 31 (CeruleanCave_B1F (33, 10)): FAILED: walk_uncounted: south 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_bank: wild battle, flash missed: 30 variants, 4 fail; first: wild step 34 (CeruleanCave_B1F (33, 13)): FAILED: walk_uncounted: south 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_b1f_bank: dropped turn tap: 8 variants, 3 fail; first: turn tap 7: FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
 to_b1f_bank: wild battle, flash seen late: 16 variants, 2 fail; first: wild step 37 (CeruleanCave_B1F (33, 16)): FAILED: walk_blocked: 0 of 3 tiles walked west after 6 holds again: something stands in the way.
 to_b1f_bank: wild battle seen after a hold to a wall: 11 variants, 0 fail
@@ -1980,7 +1980,7 @@ below_mewtwo: wild battle, flash seen late: 4 variants, 0 fail
 below_mewtwo: wild battle seen after a hold to a wall: 1 variants, 0 fail
 == dex/catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_mt_moon_b1f_paras: wild battle, flash missed: 13 variants, 3 fail; first: wild step 22 (MtMoon_1F (26, 23)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_mt_moon_b1f_paras: wild battle, flash missed: 13 variants, 2 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_mt_moon_b1f_paras: late warp fade: 1 variants, 0 fail
 to_mt_moon_b1f_paras: slow fade-in after every warp: 1 variants, 0 fail
 to_mt_moon_b1f_paras: warp no-op once: 2 variants, 0 fail
@@ -2123,7 +2123,7 @@ unown.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FA
 unown.south_past_woman: dropped turn tap: 1 variants, 0 fail
 unown.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 unown.to_tanoby_shore: wild battle: 24 variants, 0 fail
-unown.to_tanoby_shore: wild battle, flash missed: 24 variants, 1 fail; first: wild step 58 (SevenIsland_SevaultCanyon (12, 53)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+unown.to_tanoby_shore: wild battle, flash missed: 24 variants, 0 fail
 unown.to_tanoby_shore: late warp fade: 1 variants, 0 fail
 unown.to_tanoby_shore: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_tanoby_shore: warp no-op once: 1 variants, 0 fail
@@ -2281,7 +2281,7 @@ ponyta.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
 ponyta.to_kindle_south_shore: warp no-op: 1 variants, 0 fail
 ponyta.to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
 ponyta.to_spot: wild battle: 6 variants, 0 fail
-ponyta.to_spot: wild battle, flash missed: 6 variants, 3 fail; first: wild step 7 (OneIsland_KindleRoad (10, 131)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+ponyta.to_spot: wild battle, flash missed: 6 variants, 2 fail; first: wild step 13 (OneIsland_KindleRoad (10, 125)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 ponyta.to_spot: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (10, 115) north, reckoned on OneIsland_KindleRoad (10, 113) north
 ponyta.to_spot: wild battle, flash seen late: 4 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (10, 125)): FAILED: on OneIsland_KindleRoad (10, 115) north, reckoned on OneIsland_KindleRoad (10, 113) north
 ponyta.to_harbor: late warp fade: 1 variants, 0 fail
@@ -2374,7 +2374,7 @@ dugtrio.outside: warp no-op: 1 variants, 0 fail
 dugtrio.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/11-paras.plan.json
 to_spot: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_spot: wild battle, flash missed: 13 variants, 3 fail; first: wild step 22 (MtMoon_1F (26, 23)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_spot: wild battle, flash missed: 13 variants, 2 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_spot: late warp fade: 1 variants, 0 fail
 to_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_spot: warp no-op once: 2 variants, 0 fail
@@ -2604,7 +2604,7 @@ togepi.to_west_shore: warp no-op once: 1 variants, 0 fail
 togepi.to_west_shore: warp no-op: 1 variants, 0 fail
 togepi.to_west_shore: dropped turn tap: 2 variants, 0 fail
 to_gentleman: wild battle: 30 variants, 1 fail; first: wild step 87 (FiveIsland_WaterLabyrinth (18, 12)): FAILED: on FiveIsland_WaterLabyrinth (15, 12) north, reckoned on FiveIsland_WaterLabyrinth (14, 12) north
-to_gentleman: wild battle, flash missed: 30 variants, 8 fail; first: wild step 4 (FiveIsland (7, 6)): FAILED: walk_uncounted: north 21: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_gentleman: wild battle, flash missed: 30 variants, 7 fail; first: wild step 7 (FiveIsland (7, 3)): FAILED: walk_uncounted: north 25: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_gentleman: dropped turn tap: 5 variants, 2 fail; first: turn tap 1: FAILED: on FiveIsland_WaterLabyrinth (44, 9) north, reckoned on FiveIsland_WaterLabyrinth (14, 12) north
 to_gentleman: wild battle, flash seen late: 16 variants, 0 fail
 to_gentleman: wild battle seen after a hold to a wall: 8 variants, 0 fail
@@ -2640,7 +2640,7 @@ below_aide_row: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED:
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
 == dex/collection/plans/123-liptoo-chamber.plan.json
 tanoby.to_tanoby_shore: wild battle: 24 variants, 0 fail
-tanoby.to_tanoby_shore: wild battle, flash missed: 24 variants, 1 fail; first: wild step 58 (SevenIsland_SevaultCanyon (12, 53)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+tanoby.to_tanoby_shore: wild battle, flash missed: 24 variants, 0 fail
 tanoby.to_tanoby_shore: dropped turn tap: 15 variants, 1 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; no sign on the maps is ahead: off the route
 tanoby.to_tanoby_shore: wild battle, flash seen late: 13 variants, 0 fail
 tanoby.to_tanoby_shore: wild battle seen after a hold to a wall: 6 variants, 0 fail
@@ -2666,99 +2666,6 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
-== dex/collection/plans/127-unown-h-home.plan.json
-unown.to_harbor: late warp fade: 1 variants, 0 fail
-unown.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
-unown.to_harbor: warp no-op once: 1 variants, 0 fail
-unown.to_harbor: warp no-op: 1 variants, 0 fail
-unown.to_harbor: dropped turn tap: 2 variants, 0 fail
-unown.to_pc: late warp fade: 1 variants, 0 fail
-unown.to_pc: slow fade-in after every warp: 1 variants, 0 fail
-unown.to_pc: warp no-op once: 1 variants, 0 fail
-unown.to_pc: warp no-op: 1 variants, 0 fail
-unown.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-heal.walk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
-outside: late warp fade: 1 variants, 0 fail
-outside: slow fade-in after every warp: 1 variants, 0 fail
-outside: warp no-op once: 1 variants, 0 fail
-outside: warp no-op: 1 variants, 0 fail
-outside: dropped turn tap: 1 variants, 0 fail
-== dex/collection/plans/128-exeggcute.plan.json
-exeggcute.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
-exeggcute.south_past_woman: dropped turn tap: 1 variants, 0 fail
-exeggcute.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
-exeggcute.to_spot: wild battle: 12 variants, 1 fail; first: wild step 10 (ThreeIsland_BondBridge (76, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-exeggcute.to_spot: wild battle, flash missed: 12 variants, 1 fail; first: wild step 33 (ThreeIsland_BerryForest (31, 37)): FAILED: walk_uncounted: west 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-exeggcute.to_spot: late warp fade: 1 variants, 0 fail
-exeggcute.to_spot: slow fade-in after every warp: 1 variants, 0 fail
-exeggcute.to_spot: warp no-op once: 2 variants, 0 fail
-exeggcute.to_spot: warp no-op: 2 variants, 0 fail
-exeggcute.to_spot: dropped turn tap: 12 variants, 4 fail; first: turn tap 16: FAILED: no_warp_fade: no fade after the hold onto the warp
-exeggcute.to_spot: wild battle, flash seen late: 7 variants, 0 fail
-exeggcute.to_spot: wild battle seen after a hold to a wall: 4 variants, 0 fail
-exeggcute.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 2 (ThreeIsland -> ThreeIsland_BondBridge): FAILED: walk_blocked: 0 of 8 tiles walked west after 6 holds again: something stands in the way.
-exeggcute.to_harbor: late warp fade: 1 variants, 0 fail
-exeggcute.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
-exeggcute.to_harbor: warp no-op once: 1 variants, 0 fail
-exeggcute.to_harbor: warp no-op: 1 variants, 0 fail
-exeggcute.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-exeggcute.to_pc: late warp fade: 1 variants, 0 fail
-exeggcute.to_pc: slow fade-in after every warp: 1 variants, 0 fail
-exeggcute.to_pc: warp no-op once: 1 variants, 0 fail
-exeggcute.to_pc: warp no-op: 1 variants, 0 fail
-exeggcute.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-exeggcute.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
-exeggcute.outside: late warp fade: 1 variants, 0 fail
-exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
-exeggcute.outside: warp no-op once: 1 variants, 0 fail
-exeggcute.outside: warp no-op: 1 variants, 0 fail
-exeggcute.outside: dropped turn tap: 1 variants, 0 fail
-== dex/collection/plans/129-lapras.plan.json
-lapras.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
-lapras.south_past_woman: dropped turn tap: 1 variants, 0 fail
-lapras.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
-lapras.to_east_shore: late warp fade: 1 variants, 0 fail
-lapras.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
-lapras.to_east_shore: warp no-op once: 1 variants, 0 fail
-lapras.to_east_shore: warp no-op: 1 variants, 0 fail
-lapras.to_east_shore: dropped turn tap: 4 variants, 0 fail
-lapras.into_icefall_cave: wild battle: 4 variants, 0 fail
-lapras.into_icefall_cave: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (FourIsland (38, 16)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-lapras.into_icefall_cave: late warp fade: 1 variants, 0 fail
-lapras.into_icefall_cave: slow fade-in after every warp: 1 variants, 0 fail
-lapras.into_icefall_cave: warp no-op once: 1 variants, 0 fail
-lapras.into_icefall_cave: warp no-op: 1 variants, 0 fail
-lapras.into_icefall_cave: dropped turn tap: 2 variants, 0 fail
-lapras.into_icefall_cave: wild battle, flash seen late: 3 variants, 0 fail
-lapras.into_icefall_cave: wild battle seen after a hold to a wall: 1 variants, 0 fail
-lapras.below_falls: wild battle: 3 variants, 0 fail
-lapras.below_falls: wild battle, flash missed: 3 variants, 0 fail
-lapras.below_falls: wild battle, flash seen late: 2 variants, 0 fail
-lapras.to_shore: wild battle: 10 variants, 0 fail
-lapras.to_shore: wild battle, flash missed: 10 variants, 1 fail; first: wild step 13 (FourIsland_IcefallCave_Entrance (9, 8)): FAILED: a violation on the way: the D-pad held north into a battle.
-lapras.to_shore: late warp fade: 1 variants, 0 fail
-lapras.to_shore: slow fade-in after every warp: 1 variants, 0 fail
-lapras.to_shore: warp no-op once: 2 variants, 0 fail
-lapras.to_shore: warp no-op: 2 variants, 0 fail
-lapras.to_shore: dropped turn tap: 4 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-lapras.to_shore: wild battle, flash seen late: 6 variants, 0 fail
-lapras.to_shore: wild battle seen after a hold to a wall: 2 variants, 0 fail
-lapras.to_harbor: late warp fade: 1 variants, 0 fail
-lapras.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
-lapras.to_harbor: warp no-op once: 1 variants, 0 fail
-lapras.to_harbor: warp no-op: 1 variants, 0 fail
-lapras.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-lapras.to_pc: late warp fade: 1 variants, 0 fail
-lapras.to_pc: slow fade-in after every warp: 1 variants, 0 fail
-lapras.to_pc: warp no-op once: 1 variants, 0 fail
-lapras.to_pc: warp no-op: 1 variants, 0 fail
-lapras.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-lapras.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
-lapras.outside: late warp fade: 1 variants, 0 fail
-lapras.outside: slow fade-in after every warp: 1 variants, 0 fail
-lapras.outside: warp no-op once: 1 variants, 0 fail
-lapras.outside: warp no-op: 1 variants, 0 fail
-lapras.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/13-meowth.plan.json
 meowth.to_spot: wild battle: 1 variants, 0 fail
 meowth.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
@@ -2907,27 +2814,18 @@ dratini.outside: slow fade-in after every warp: 1 variants, 0 fail
 dratini.outside: warp no-op once: 1 variants, 0 fail
 dratini.outside: warp no-op: 1 variants, 0 fail
 dratini.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
+== dex/collection/plans/23-0-clefairy-to-counter.plan.json
+clefairy.to_counter: late warp fade: 1 variants, 0 fail
+clefairy.to_counter: slow fade-in after every warp: 1 variants, 0 fail
+clefairy.to_counter: warp no-op once: 1 variants, 0 fail
+clefairy.to_counter: warp no-op: 1 variants, 0 fail
+clefairy.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == dex/collection/plans/23-clefairy.plan.json
-clefairy.to_spot: wild battle: 26 variants, 0 fail
-clefairy.to_spot: wild battle, flash missed: 26 variants, 12 fail; first: wild step 22 (MtMoon_1F (26, 23)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
-clefairy.to_spot: late warp fade: 1 variants, 0 fail
-clefairy.to_spot: slow fade-in after every warp: 1 variants, 0 fail
-clefairy.to_spot: warp no-op once: 3 variants, 0 fail
-clefairy.to_spot: warp no-op: 3 variants, 0 fail
-clefairy.to_spot: dropped turn tap: 4 variants, 4 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-clefairy.to_spot: wild battle, flash seen late: 14 variants, 1 fail; first: wild step 55 (MtMoon_1F (25, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-clefairy.to_spot: wild battle seen after a hold to a wall: 3 variants, 1 fail; first: wild step 65 (MtMoon_1F (19, 13)): FAILED: a violation on the way: the D-pad held south into a battle.
-clefairy.to_pc: late warp fade: 1 variants, 0 fail
-clefairy.to_pc: slow fade-in after every warp: 1 variants, 0 fail
-clefairy.to_pc: warp no-op once: 1 variants, 0 fail
-clefairy.to_pc: warp no-op: 1 variants, 0 fail
-clefairy.to_pc: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-clefairy.to_nurse: dropped turn tap: 2 variants, 0 fail
 clefairy.outside: late warp fade: 1 variants, 0 fail
 clefairy.outside: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.outside: warp no-op once: 1 variants, 0 fail
 clefairy.outside: warp no-op: 1 variants, 0 fail
-clefairy.outside: dropped turn tap: 1 variants, 0 fail
+clefairy.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
 == dex/collection/plans/24-jigglypuff.plan.json
 jigglypuff.to_spot: wild battle: 1 variants, 0 fail
 jigglypuff.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -3117,18 +3015,18 @@ spearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 spearow.outside: warp no-op once: 1 variants, 0 fail
 spearow.outside: warp no-op: 1 variants, 0 fail
 spearow.outside: dropped turn tap: 1 variants, 0 fail
+== dex/collection/plans/45-0-abra-to-counter.plan.json
+abra.to_counter: late warp fade: 1 variants, 0 fail
+abra.to_counter: slow fade-in after every warp: 1 variants, 0 fail
+abra.to_counter: warp no-op once: 1 variants, 0 fail
+abra.to_counter: warp no-op: 1 variants, 0 fail
+abra.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == dex/collection/plans/45-abra.plan.json
-abra.to_spot: wild battle: 1 variants, 0 fail
-abra.to_spot: wild battle, flash missed: 1 variants, 0 fail
-abra.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on CeruleanCity (8, 21) south, reckoned on Route24 (3, 19) south
-abra.to_spot: wild battle, flash seen late: 1 variants, 0 fail
-abra.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: on Route24 (10, 21) south, reckoned on Route24 (3, 19) south
-abra.to_nurse: dropped turn tap: 2 variants, 0 fail
 abra.outside: late warp fade: 1 variants, 0 fail
 abra.outside: slow fade-in after every warp: 1 variants, 0 fail
 abra.outside: warp no-op once: 1 variants, 0 fail
 abra.outside: warp no-op: 1 variants, 0 fail
-abra.outside: dropped turn tap: 1 variants, 0 fail
+abra.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
 == dex/collection/plans/46-electabuzz.plan.json
 electabuzz.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
 electabuzz.to_spot: wild battle: 1 variants, 0 fail
@@ -3434,7 +3332,7 @@ magikarp.outside: warp no-op: 1 variants, 0 fail
 magikarp.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/66-poliwag.plan.json
 poliwag.to_shore: wild battle: 3 variants, 0 fail
-poliwag.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+poliwag.to_shore: wild battle, flash missed: 3 variants, 0 fail
 poliwag.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
 poliwag.to_shore: wild battle, flash seen late: 2 variants, 0 fail
 poliwag.to_nurse: dropped turn tap: 2 variants, 0 fail
@@ -3445,7 +3343,7 @@ poliwag.outside: warp no-op: 1 variants, 0 fail
 poliwag.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/67-poliwhirl.plan.json
 poliwhirl.to_shore: wild battle: 3 variants, 0 fail
-poliwhirl.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+poliwhirl.to_shore: wild battle, flash missed: 3 variants, 0 fail
 poliwhirl.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
 poliwhirl.to_shore: wild battle, flash seen late: 2 variants, 0 fail
 poliwhirl.to_nurse: dropped turn tap: 2 variants, 0 fail
@@ -3456,7 +3354,7 @@ poliwhirl.outside: warp no-op: 1 variants, 0 fail
 poliwhirl.outside: dropped turn tap: 1 variants, 0 fail
 == dex/collection/plans/68-gyarados.plan.json
 gyarados.to_shore: wild battle: 3 variants, 0 fail
-gyarados.to_shore: wild battle, flash missed: 3 variants, 1 fail; first: wild step 1 (Route22 (36, 13)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+gyarados.to_shore: wild battle, flash missed: 3 variants, 0 fail
 gyarados.to_shore: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: leg_blocked: north: a message at every hold; more than one sign could be ahead
 gyarados.to_shore: wild battle, flash seen late: 2 variants, 0 fail
 gyarados.to_nurse: dropped turn tap: 2 variants, 0 fail
@@ -3561,7 +3459,7 @@ magmar.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
 magmar.to_kindle_south_shore: warp no-op: 1 variants, 0 fail
 magmar.to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
 magmar.to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-magmar.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+magmar.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 magmar.to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 magmar.to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 magmar.to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
@@ -3570,7 +3468,7 @@ magmar.to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn 
 magmar.to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 magmar.to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 magmar.to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-magmar.to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+magmar.to_kindle_north_landing: wild battle, flash missed: 14 variants, 4 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 magmar.to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
 magmar.to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 magmar.to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -3722,7 +3620,7 @@ spinarak.to_surf_shore: warp no-op once: 1 variants, 0 fail
 spinarak.to_surf_shore: warp no-op: 1 variants, 0 fail
 spinarak.to_surf_shore: dropped turn tap: 3 variants, 0 fail
 spinarak.land_north: wild battle: 11 variants, 0 fail
-spinarak.land_north: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SixIsland_WaterPath (13, 54)): FAILED: walk_uncounted: north 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+spinarak.land_north: wild battle, flash missed: 11 variants, 7 fail; first: wild step 7 (SixIsland_WaterPath (13, 48)): FAILED: walk_uncounted: north 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 spinarak.land_north: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_WaterPath (6, 27) north, reckoned on SixIsland_WaterPath (7, 25) north
 spinarak.land_north: wild battle, flash seen late: 6 variants, 0 fail
 spinarak.land_north: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -3759,7 +3657,7 @@ ledyba.to_surf_shore: warp no-op once: 1 variants, 0 fail
 ledyba.to_surf_shore: warp no-op: 1 variants, 0 fail
 ledyba.to_surf_shore: dropped turn tap: 3 variants, 0 fail
 ledyba.land_north: wild battle: 11 variants, 0 fail
-ledyba.land_north: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SixIsland_WaterPath (13, 54)): FAILED: walk_uncounted: north 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+ledyba.land_north: wild battle, flash missed: 11 variants, 7 fail; first: wild step 7 (SixIsland_WaterPath (13, 48)): FAILED: walk_uncounted: north 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 ledyba.land_north: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_WaterPath (6, 27) north, reckoned on SixIsland_WaterPath (7, 25) north
 ledyba.land_north: wild battle, flash seen late: 6 variants, 0 fail
 ledyba.land_north: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -3796,7 +3694,7 @@ heracross.to_surf_shore: warp no-op once: 1 variants, 0 fail
 heracross.to_surf_shore: warp no-op: 1 variants, 0 fail
 heracross.to_surf_shore: dropped turn tap: 3 variants, 0 fail
 heracross.land_north: wild battle: 11 variants, 0 fail
-heracross.land_north: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SixIsland_WaterPath (13, 54)): FAILED: walk_uncounted: north 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+heracross.land_north: wild battle, flash missed: 11 variants, 7 fail; first: wild step 7 (SixIsland_WaterPath (13, 48)): FAILED: walk_uncounted: north 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 heracross.land_north: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_WaterPath (6, 27) north, reckoned on SixIsland_WaterPath (7, 25) north
 heracross.land_north: wild battle, flash seen late: 6 variants, 0 fail
 heracross.land_north: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -4089,7 +3987,7 @@ slugma.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
 slugma.to_kindle_south_shore: warp no-op: 1 variants, 0 fail
 slugma.to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
 slugma.to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-slugma.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+slugma.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 slugma.to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 slugma.to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 slugma.to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
@@ -4098,12 +3996,12 @@ slugma.to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn 
 slugma.to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 slugma.to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 slugma.to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-slugma.to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+slugma.to_kindle_north_landing: wild battle, flash missed: 14 variants, 4 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 slugma.to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
 slugma.to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 slugma.to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
 slugma.to_spot: wild battle: 24 variants, 1 fail; first: wild step 67 (MtEmber_RubyPath_B2F (2, 7)): FAILED: on MtEmber_RubyPath_B2F (2, 7) east, reckoned on MtEmber_RubyPath_B2F (3, 7) east
-slugma.to_spot: wild battle, flash missed: 24 variants, 3 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 16)): FAILED: walk_uncounted: north 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+slugma.to_spot: wild battle, flash missed: 24 variants, 2 fail; first: wild step 7 (MtEmber_RubyPath_1F (22, 10)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 slugma.to_spot: late warp fade: 1 variants, 0 fail
 slugma.to_spot: slow fade-in after every warp: 1 variants, 0 fail
 slugma.to_spot: warp no-op once: 4 variants, 0 fail
@@ -4331,7 +4229,7 @@ to_beach: warp no-op: 1 variants, 0 fail
 to_beach: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on Route19 (16, 8) east, not the target
 to_beach: map-seam optical-flow drop: 1 variants, 0 fail
 to_plateau: wild battle: 35 variants, 1 fail; first: wild step 103 (Route20 (78, 6)): FAILED: on Route20 (78, 6) west, reckoned on Route20 (77, 6) west
-to_plateau: wild battle, flash missed: 35 variants, 19 fail; first: wild step 1 (Route19 (16, 10)): FAILED: walk_uncounted: south 11: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_plateau: wild battle, flash missed: 35 variants, 12 fail; first: wild step 7 (Route19 (16, 16)): FAILED: walk_uncounted: south 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_plateau: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route20 (98, 4) west, reckoned on Route20 (77, 6) west
 to_plateau: wild battle, flash seen late: 18 variants, 5 fail; first: wild step 67 (Route20 (110, 10)): FAILED: on Route20 (78, 6) west, reckoned on Route20 (77, 6) west
 to_plateau: wild battle seen after a hold to a wall: 5 variants, 1 fail; first: wild step 11 (Route19 (16, 20)): FAILED: walk_uncounted: south 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
@@ -4352,7 +4250,7 @@ below_first: wild battle, flash missed: 2 variants, 0 fail
 below_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (22, 12) north, reckoned on SeafoamIslands_1F (21, 13) north
 below_first: wild battle, flash seen late: 2 variants, 0 fail
 to_west_cave_top: wild battle: 11 variants, 0 fail
-to_west_cave_top: wild battle, flash missed: 11 variants, 2 fail; first: wild step 7 (SeafoamIslands_1F (20, 15)): FAILED: walk_uncounted: west 11: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_west_cave_top: wild battle, flash missed: 11 variants, 1 fail; first: wild step 16 (SeafoamIslands_1F (11, 15)): FAILED: walk_uncounted: west 12: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_west_cave_top: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (15, 8) north, reckoned on SeafoamIslands_1F (9, 3) north
 to_west_cave_top: wild battle, flash seen late: 6 variants, 0 fail
 to_west_cave_top: wild battle seen after a hold to a wall: 1 variants, 0 fail
@@ -4375,7 +4273,7 @@ to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
 to_east_boulder: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (29, 8) west, reckoned on SeafoamIslands_B1F (31, 8) west
 to_east_boulder: wild battle, flash seen late: 2 variants, 0 fail
 up_to_1f: wild battle: 22 variants, 0 fail
-up_to_1f: wild battle, flash missed: 22 variants, 8 fail; first: wild step 22 (SeafoamIslands_1F (23, 5)): FAILED: walk_uncounted: west 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+up_to_1f: wild battle, flash missed: 22 variants, 5 fail; first: wild step 31 (SeafoamIslands_1F (14, 5)): FAILED: walk_uncounted: west 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 up_to_1f: late warp fade: 1 variants, 0 fail
 up_to_1f: slow fade-in after every warp: 1 variants, 0 fail
 up_to_1f: warp no-op once: 1 variants, 0 fail
@@ -4407,7 +4305,7 @@ up_to_b1f_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED
 up_to_b1f_ledge: wild battle, flash seen late: 5 variants, 0 fail
 up_to_b1f_ledge: wild battle seen after a hold to a wall: 1 variants, 0 fail
 down_b1f_west_side: wild battle: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
-down_b1f_west_side: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+down_b1f_west_side: wild battle, flash missed: 4 variants, 2 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: walk_uncounted: south 8: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 down_b1f_west_side: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (3, 10) south, reckoned on SeafoamIslands_B1F (3, 12) south
 down_b1f_west_side: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
 to_b1f_stairs: wild battle: 3 variants, 1 fail; first: wild step 4 (SeafoamIslands_B1F (7, 12)): FAILED: on SeafoamIslands_B1F (7, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
@@ -4494,7 +4392,7 @@ to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
 to_kindle_south_shore: warp no-op: 1 variants, 0 fail
 to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
 to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash missed: 5 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: walk_uncounted: north 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_mid_landing: wild battle, flash missed: 5 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: walk_uncounted: north 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 1 fail; first: wild step 13 (OneIsland_KindleRoad (9, 124)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
@@ -4503,7 +4401,7 @@ to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: 
 to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash missed: 14 variants, 6 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: walk_uncounted: north 16: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_kindle_north_landing: wild battle, flash missed: 14 variants, 4 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: walk_uncounted: north 17: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle, flash seen late: 8 variants, 3 fail; first: wild step 31 (OneIsland_KindleRoad (10, 29)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -4579,7 +4477,7 @@ route24_bank: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: o
 route24_bank: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (CeruleanCity -> Route24): FAILED: walk_short: west 3: the screen moved 1 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 route24_bank: unwatched trainer sightline: 1 variants, 1 fail; first: step 60 (Route24 (11, 31)): FAILED: seen by bug_catcher at Route24 (12, 31)
 beside_guard_tile: wild battle: 19 variants, 1 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: on CeruleanCity (4, 12) west, reckoned on CeruleanCity (2, 13) west
-beside_guard_tile: wild battle, flash missed: 19 variants, 3 fail; first: wild step 46 (CeruleanCity (4, 6)): FAILED: walk_uncounted: south 7: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+beside_guard_tile: wild battle, flash missed: 19 variants, 2 fail; first: wild step 52 (CeruleanCity (4, 12)): FAILED: walk_uncounted: south 9: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 beside_guard_tile: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeruleanCity (3, 13) west, reckoned on CeruleanCity (2, 13) west
 beside_guard_tile: wild battle, flash seen late: 10 variants, 0 fail
 beside_guard_tile: wild battle seen after a hold to a wall: 2 variants, 0 fail
@@ -4595,7 +4493,7 @@ onto_1f_bank: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: o
 onto_1f_bank: wild battle, flash seen late: 3 variants, 0 fail
 onto_1f_bank: wild battle seen after a hold to a wall: 1 variants, 0 fail
 to_b1f_stairs: wild battle: 64 variants, 3 fail; first: wild step 49 (CeruleanCave_1F (11, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_b1f_stairs: wild battle, flash missed: 64 variants, 7 fail; first: wild step 61 (CeruleanCave_1F (15, 17)): FAILED: walk_uncounted: east 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_stairs: wild battle, flash missed: 64 variants, 5 fail; first: wild step 70 (CeruleanCave_1F (24, 17)): FAILED: walk_uncounted: east 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_b1f_stairs: late warp fade: 1 variants, 0 fail
 to_b1f_stairs: slow fade-in after every warp: 1 variants, 0 fail
 to_b1f_stairs: warp no-op once: 3 variants, 0 fail
@@ -4605,7 +4503,7 @@ to_b1f_stairs: wild battle, flash seen late: 33 variants, 1 fail; first: wild st
 to_b1f_stairs: wild battle seen after a hold to a wall: 22 variants, 0 fail
 to_b1f_stairs: repel budget: 3 unrepelled wild steps (first: CeruleanCave_B1F (13, 3))
 to_b1f_bank: wild battle: 30 variants, 4 fail; first: wild step 7 (CeruleanCave_B1F (18, 3)): FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
-to_b1f_bank: wild battle, flash missed: 30 variants, 5 fail; first: wild step 31 (CeruleanCave_B1F (33, 10)): FAILED: walk_uncounted: south 10: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_b1f_bank: wild battle, flash missed: 30 variants, 4 fail; first: wild step 34 (CeruleanCave_B1F (33, 13)): FAILED: walk_uncounted: south 13: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_b1f_bank: dropped turn tap: 8 variants, 3 fail; first: turn tap 7: FAILED: on CeruleanCave_B1F (9, 5) south, reckoned on CeruleanCave_B1F (17, 19) south
 to_b1f_bank: wild battle, flash seen late: 16 variants, 2 fail; first: wild step 37 (CeruleanCave_B1F (33, 16)): FAILED: walk_blocked: 0 of 3 tiles walked west after 6 holds again: something stands in the way.
 to_b1f_bank: wild battle seen after a hold to a wall: 11 variants, 0 fail
@@ -4786,7 +4684,7 @@ to_route16_grass: wild battle, flash seen late: 2 variants, 0 fail
 to_route6_pond_wall: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (20, 7) north, reckoned on Route6 (10, 38) north
 to_route6_pond_wall: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route6): FAILED: on VermilionCity (22, 0) north, reckoned on Route6 (10, 38) north
 to_route6_sitrus_berry: wild battle: 4 variants, 0 fail
-to_route6_sitrus_berry: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route6 (15, 26)): FAILED: walk_uncounted: north 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+to_route6_sitrus_berry: wild battle, flash missed: 4 variants, 2 fail; first: wild step 7 (Route6 (15, 17)): FAILED: walk_uncounted: north 15: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 to_route6_sitrus_berry: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route6 (5, 8) north, reckoned on Route6 (5, 6) north
 to_route6_sitrus_berry: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (Route6 (15, 17)): FAILED: on Route6 (5, 7) north, reckoned on Route6 (5, 6) north
 to_route6_sitrus_berry: unwatched trainer sightline: 1 variants, 1 fail; first: step 5 (Route6 (10, 33)): FAILED: seen by camper at Route6 (13, 33)
@@ -5003,7 +4901,7 @@ six_island.south_past_woman: dropped turn tap: 1 variants, 0 fail
 six_island.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 == team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: wild battle: 4 variants, 0 fail
-face_route6_rare_candy: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route6 (15, 26)): FAILED: walk_uncounted: north 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+face_route6_rare_candy: wild battle, flash missed: 4 variants, 2 fail; first: wild step 7 (Route6 (15, 17)): FAILED: walk_uncounted: north 15: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
 face_route6_rare_candy: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (10, 5) north, reckoned on Route6 (19, 6) north
 face_route6_rare_candy: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (Route6 (15, 17)): FAILED: on Route6 (19, 7) north, reckoned on Route6 (19, 6) north
 face_route6_rare_candy: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route6): FAILED: walk_short: north 4: the screen moved 2 of 4 tiles: the walk ended short of the leg's end, and no one wanders onto it.
@@ -5013,16 +4911,16 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== wild battle: 2219 variants, 164 fail, on 94 route events
-== wild battle, flash missed: 2219 variants, 414 fail, on 109 route events
-== late warp fade: 573 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 573 variants, 0 fail, on 0 route events
-== warp no-op once: 755 variants, 41 fail, on 32 route events
-== warp no-op: 755 variants, 0 fail, on 0 route events
-== dropped turn tap: 2906 variants, 1303 fail, on 829 route events
-== wild battle, flash seen late: 1333 variants, 91 fail, on 44 route events
-== wild battle seen after a hold to a wall: 424 variants, 5 fail, on 5 route events
-== map-seam optical-flow drop: 72 variants, 53 fail, on 51 route events
+== wild battle: 2163 variants, 163 fail, on 93 route events
+== wild battle, flash missed: 2163 variants, 309 fail, on 99 route events
+== late warp fade: 560 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 560 variants, 0 fail, on 0 route events
+== warp no-op once: 738 variants, 41 fail, on 32 route events
+== warp no-op: 738 variants, 0 fail, on 0 route events
+== dropped turn tap: 2843 variants, 1279 fail, on 816 route events
+== wild battle, flash seen late: 1300 variants, 90 fail, on 43 route events
+== wild battle seen after a hold to a wall: 414 variants, 4 fail, on 4 route events
+== map-seam optical-flow drop: 70 variants, 51 fail, on 49 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1202 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1177 variants, 32 fail, on 32 route events
 == repel budget: 186 variants, 9 fail, on 9 route events

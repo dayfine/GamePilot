@@ -202,14 +202,20 @@ let prepare_target ~log st () =
       log (st.label () ^ ": " ^ tgt.description ^ ".");
       Ok tgt
 
+let exclude_target st pair =
+  if not (List.mem pair !(st.excluded)) then (
+    st.excluded := pair :: !(st.excluded);
+    st.on_exclude pair;
+    true)
+  else false
+
 let skip_parity_locked ~log st (tgt : rng_target) next_cal =
   log
     (Printf.sprintf
        "%s: parity lock detected on seed %04X advance %d — skipping target and \
         resetting advance history."
        (st.label ()) tgt.seed tgt.advance);
-  st.excluded := (tgt.seed, tgt.advance) :: !(st.excluded);
-  st.on_exclude (tgt.seed, tgt.advance);
+  ignore (exclude_target st (tgt.seed, tgt.advance) : bool);
   st.calibrator := RC.reset next_cal
 
 let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
@@ -223,16 +229,17 @@ let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
 (* An aim a miss left unchanged tends to land on the same state again: time
    another target ({!RC.exclusions_after_miss}). *)
 let keep_aim_moving ~log st (tgt : rng_target) est =
+  let pair = (tgt.seed, tgt.advance) in
   let before = !(st.excluded) in
-  st.excluded :=
-    RC.exclusions_after_miss ~excluded:before ~target:(tgt.seed, tgt.advance)
+  let after =
+    RC.exclusions_after_miss ~excluded:before ~target:pair
       ~used_boot_offset_ms:!(st.boot_offset_ms)
-      ~used_ingame_offset:!(st.ingame_offset) est;
-  if List.length !(st.excluded) > List.length before then (
-    st.on_exclude (tgt.seed, tgt.advance);
+      ~used_ingame_offset:!(st.ingame_offset) est
+  in
+  if List.length after > List.length before && exclude_target st pair then
     log
       (Printf.sprintf "%s: aim unchanged; next, a target other than %04X / %d."
-         (st.label ()) tgt.seed tgt.advance))
+         (st.label ()) tgt.seed tgt.advance)
 
 type read_summary =
   log:(string -> unit) ->

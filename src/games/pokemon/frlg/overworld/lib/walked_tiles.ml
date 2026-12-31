@@ -290,10 +290,10 @@ let count_hold ~log ~may_be_blocked ~wild ~late_battle ~hold
       Ok (Some { spec = rest; before = after; holds = holds + 1 })
 
 let walk_rest ~log ~may_be_blocked ~wild ~late_battle ~hold held =
-  let rec go held =
+  let rec go ~late_battle held =
     match count_hold ~log ~may_be_blocked ~wild ~late_battle ~hold held with
     | Ok None -> Ok ()
-    | Ok (Some held) -> go held
+    | Ok (Some held) -> go ~late_battle:false held
     | Error cause -> Error cause
   in
-  go held
+  go ~late_battle held

@@ -192,7 +192,7 @@ let expand_search ?(max_radius = max_advances_radius) ~check ~delays ~seeds
     in
     (* Nothing in the window: double the advances, up to the cap. *)
     if hits <> [] || adv_radius >= max_radius then hits
-    else expand (min max_radius (adv_radius * 2))
+    else expand (min max_radius (max 1 (adv_radius * 2)))
   in
   expand (max 0 advances_radius)
 

@@ -455,8 +455,63 @@ let route3_nidoran_search_cases =
            (0x7E92, 1608)) );
   ]
 
+let parity_locked_calibrator () =
+  let module RC = Frlg_rng.Rolling_calibrator in
+  let step cal delta =
+    match
+      RC.record cal ~used_boot_offset_ms:0 ~used_ingame_offset:0
+        ~used_csf_offset:0.0
+        ~hits:[ (0, delta) ]
+    with
+    | Updated { state; _ } -> state
+    | Nothing_matched | Tied _ -> failwith "expected updated calibrator"
+  in
+  List.fold_left step RC.empty [ -1; 1; -1 ]
+
+let parity_exclusion_cases =
+  [
+    ( "a parity-locked unchanged aim excludes its target once" >:: fun _ ->
+      let seen_exclusions = ref [] and told = ref [] in
+      let locked = parity_locked_calibrator () in
+      assert_that (Frlg_rng.Rolling_calibrator.parity_locked locked) (bool true);
+      let est : Frlg_rng.Rolling_calibrator.estimate =
+        {
+          boot_offset_ms = 0;
+          ingame_offset = 0;
+          csf_offset = 0.5;
+          sample_count = 3;
+        }
+      in
+      let spec = uncaught_spec ~seen_exclusions in
+      let steps =
+        Rng_calibrated_steps.make ~log:ignore ~show_counters:ignore
+          ~on_exclude:(fun pair -> told := pair :: !told)
+          ~read_summary:(fun ~log:_ ~target:_ ~species:_ ~slot:_ ~read_miss:_ ->
+            plain (Some "onix"))
+          {
+            spec with
+            calibrate_miss =
+              (fun ~label:_
+                ~slot:_
+                ~target:_
+                ~calibrator:_
+                ~used_boot_offset_ms:_
+                ~used_ingame_offset:_
+                ~used_csf_offset:_
+                _
+              -> (locked, Some est));
+          }
+      in
+      let catch = Option.get steps.policy_catch in
+      ignore (catch.find_encounter () : bool);
+      ignore (steps.summary_at 1 : Wild_rng.summary_reading);
+      ignore (catch.find_encounter () : bool);
+      assert_that !told (pairs [ (0x1E44, 1705) ]);
+      assert_that !seen_exclusions (pairs [ (0x1E44, 1705) ]) );
+  ]
+
 let () =
   run_test_tt_main
     ("wild miss calibration"
     >::: catch_cases @ uncaught_cases @ not_kept_cases @ keep_plain_cases
-         @ gender_cases @ route3_nidoran_search_cases)
+         @ gender_cases @ route3_nidoran_search_cases @ parity_exclusion_cases)

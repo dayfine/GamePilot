@@ -1,18 +1,15 @@
-(** The live {!Desk_walk.game_steps} of one console slot: plans through the
-    FireRed checkpoint engine ({!Frlg_checkpoints.Checkpoint_run}), the text box
-    and 2F column read from the slot's frames, taps on its D-pad. Called inside
-    the slot's {!Effects} session. *)
+(** The live {!Desk_walk.game_steps} and {!Door_walk.game_steps} of one console
+    slot: room legs ({!Frlg_actions.Room_legs}), tutorial scene
+    ({!Frlg_actions.Talk.scene}), the text box and floor columns read from the
+    slot's frames, and taps on its D-pad. Called inside the slot's {!Effects}
+    session. *)
 
 val tutorial_wait_ms : int
 (** How long after arriving on 2F the first visit's tutorial text may take to
     show. *)
 
-val make :
-  world:Frlg_overworld.Frlg_steps.world ->
-  options:Frlg_checkpoints.Checkpoint_run.options ->
-  Desk_walk.game_steps
-(** The steps over [world]'s maps, plans run with [options] (their log, the
-    console's id). *)
+val make : log:(string -> unit) -> Desk_walk.game_steps
+(** The live {!Desk_walk.game_steps}, logging progress to [log]. *)
 
 val with_probes : (unit -> 'a) -> 'a
 (** Runs the walk with the text box's and the 2F column's probes subscribed. *)
