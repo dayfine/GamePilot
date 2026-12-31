@@ -20,6 +20,8 @@ type 'game flags = {
   backend : string;  (** mgba or switch *)
   serial : string option;
   capture : string option;
+  capture_fourcc : string option;
+      (** Optional 4-character pixel format passed as [--capture-fourcc]. *)
   replay : string option;  (** A recorded video for a dry run (fake board). *)
   save_after_pass : bool;
       (** Save in the game at a passing checkpoint's end, in its run

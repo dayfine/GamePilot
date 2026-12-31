@@ -76,7 +76,11 @@ let ground m : Legs.ground option =
     (Floor_underfoot.on_grass m)
 
 let read t (m : Effects.measurements) =
-  let estimate = !(t.estimate) in
+  let ground_ahead, estimate =
+    Ground_ahead.look t.ground_ahead !(t.estimate) m
+  in
+  t.ground_ahead <- ground_ahead;
+  t.estimate := estimate;
   let shown_ms = Estimate.shown_ms estimate m.t_ms in
   let camera = (Estimate.at estimate ~t_ms:shown_ms).heading in
   let landmarks = Landmarks_ahead.look t.landmarks ~named:t.named ~camera m in
@@ -89,7 +93,6 @@ let read t (m : Effects.measurements) =
     |> Option.map (fun aside -> Sv_rules.Goal_route.wrap (camera +. aside))
   in
   t.landmarks <- landmarks;
-  t.ground_ahead <- Ground_ahead.look t.ground_ahead estimate m;
   t.newest <-
     Some
       {
@@ -101,6 +104,7 @@ let read t (m : Effects.measurements) =
           { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
         riverbed = beyond Beyond_grass.riverbed;
         near = Ground_ahead.near t.ground_ahead;
+        gained = Ground_ahead.gained t.ground_ahead;
       }
 
 (* A battle's screen shows no way, though the sticks still run. *)

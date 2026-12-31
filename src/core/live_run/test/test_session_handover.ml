@@ -13,12 +13,22 @@ let console_a : Console_config.console =
   {
     id = "console-a";
     name = "Console A";
-    backend = Switch { serial = Some "/dev/cu.board-a"; capture = "0" };
+    backend =
+      Switch
+        {
+          serial = Some "/dev/cu.board-a";
+          capture = "0";
+          capture_fourcc = None;
+        };
     watch_port = Some 47911;
   }
 
 let board : Daemon_process.backend =
-  Switch { serial = Some "/dev/cu.board-a"; frames = Capture "0" }
+  Switch
+    {
+      serial = Some "/dev/cu.board-a";
+      frames = Capture { device = "0"; fourcc = None };
+    }
 
 let temp_root () =
   let root = Filename.temp_file "session_handover_" "" in

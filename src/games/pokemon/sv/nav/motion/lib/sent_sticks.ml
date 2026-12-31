@@ -2,11 +2,12 @@ module Walk = Sv_rules.Walk_args
 
 type batch = { asked_ms : float; from_ms : float; moves : Walk.stick_move list }
 type span = { from_ms : float; to_ms : float }
+type turn = { during : span; deg : float }
 
-(* Both latest first. *)
-type t = { batches : batch list; held : span list }
+(* All latest first. *)
+type t = { batches : batch list; held : span list; turns : turn list }
 
-let none = { batches = []; held = [] }
+let none = { batches = []; held = []; turns = [] }
 let add t batch = { t with batches = batch :: t.batches }
 let let_go t ~at_ms = add t { asked_ms = at_ms; from_ms = at_ms; moves = [] }
 
@@ -15,11 +16,19 @@ let held t ~from_ms ~to_ms =
   let others = List.filter (fun (s : span) -> s.from_ms <> from_ms) t.held in
   { t with held = { from_ms; to_ms } :: others }
 
+let turned t ~from_ms ~to_ms ~deg =
+  if to_ms <= from_ms then t
+  else { t with turns = { during = { from_ms; to_ms }; deg } :: t.turns }
+
 let first_ms = List.fold_left (fun _ (b : batch) -> Some b.from_ms) None
 let began t = first_ms (List.filter (fun b -> b.moves <> []) t.batches)
 
 let asked_by t ms =
-  { t with batches = List.filter (fun b -> b.asked_ms <= ms) t.batches }
+  {
+    t with
+    batches = List.filter (fun b -> b.asked_ms <= ms) t.batches;
+    turns = List.filter (fun turn -> turn.during.to_ms <= ms) t.turns;
+  }
 
 let rec without_first ms : Walk.stick_move list -> Walk.stick_move list =
   function
@@ -32,6 +41,12 @@ let rec first ms : Walk.stick_move list -> Walk.stick_move list = function
   | [] -> [ Stick_moves.still ms ]
   | m :: rest ->
       { m with hold_ms = min ms m.hold_ms } :: first (ms - m.hold_ms) rest
+
+(* No more than there is. *)
+let rec up_to ms : Walk.stick_move list -> Walk.stick_move list = function
+  | m :: rest when ms > 0 ->
+      { m with hold_ms = min ms m.hold_ms } :: up_to (ms - m.hold_ms) rest
+  | _ -> []
 
 let whole ms = int_of_float (Float.round ms)
 
@@ -89,8 +104,44 @@ let answered_at t ms =
   | (m : Walk.stick_move) :: _ -> (m.x, m.y)
   | [] -> (0., 0.)
 
+(* The moves from a time on, the right stick pushed in each turn seen, the first
+   one first, as far as turns the camera so. *)
+let rec as_seen motion turns ~from_ms moves =
+  match turns with
+  | [] -> moves
+  | _ when moves = [] -> []
+  | { during; deg } :: rest ->
+      let before_ms = whole (Float.max 0. (during.from_ms -. from_ms)) in
+      let start_ms = from_ms +. float_of_int before_ms in
+      let turn_ms = whole (Float.max 0. (during.to_ms -. start_ms)) in
+      let push =
+        deg /. (Motion.turn_rate motion 1. *. (during.to_ms -. during.from_ms))
+      in
+      let turn (m : Walk.stick_move) =
+        { m with right_stick = (push, snd m.right_stick) }
+      in
+      let from_turn = without_first before_ms moves in
+      up_to before_ms moves
+      @ List.map turn (up_to turn_ms from_turn)
+      @ as_seen motion rest
+          ~from_ms:(start_ms +. float_of_int turn_ms)
+          (without_first turn_ms from_turn)
+
+let turns_since t from_ms =
+  let rec later turns = function
+    | turn :: earlier when turn.during.to_ms > from_ms ->
+        later (turn :: turns) earlier
+    | _ -> turns
+  in
+  later [] t.turns
+
+(* No moves come before the first batch, so the turns seen count from there. *)
 let run_on t motion ~from_ms pose ~to_ms =
+  let from_ms =
+    Float.max from_ms (Option.value (first_ms t.batches) ~default:from_ms)
+  in
   moving t t.held ~from_ms ~to_ms
+  |> as_seen motion (turns_since t from_ms) ~from_ms
   |> Motion.pose_after motion ~before:(answered_at t from_ms) pose
 
 (* Sticks let go before any were sent count: the battle was then. *)

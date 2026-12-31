@@ -1,33 +1,11 @@
 open Frlg_overworld
-open Checkpoint_state
+include Checkpoint_state
 open Checkpoint_walks
 open Checkpoint_travel
 open Checkpoint_trees
 open Checkpoint_battle_actions
 open Checkpoint_rng_actions
 module Failure = Pokemon_engine.Failure
-
-type config = Checkpoint_state.config = {
-  world : Frlg_steps.world;
-  gait : Route_legs.gait;
-  flee : unit -> (unit, Failure.cause) result;
-  flags : string -> bool;
-  party : Party_roster.t option;
-  grind_cap : int option;
-  center : Pokemon_engine.Pose.grid option;
-  reload : unit -> (unit, Failure.cause) result;
-  program_options : Run_options.t;
-  default_frame_model : string;
-  rng_reset_mode : Rng_reset.mode;
-  console_id : string option;
-  open_stage : string -> (string option, string) result;
-  log : string -> unit;
-}
-
-type t = Checkpoint_state.t
-
-let create = Checkpoint_state.create
-let party = Checkpoint_state.party
 
 let not_implemented what =
   Error (Failure.cause ~repeats:true "not_implemented" what)
@@ -59,16 +37,16 @@ let check_lead_needs_nurse steps =
     ignore (Party_heal.run steps ready_heal_cfg);
     not (lead_ok ~floor:nurse_hp_floor (steps.read_party_health ())))
 
-let walk_and_heal t ~log pose =
-  Result.bind (walk_to ~gait:Route_legs.Walking t pose) (fun () ->
-      Menu_input.run (Heal_and_save.heal_at_nurse ~log))
+let walk_and_heal ?gait t pose =
+  Result.bind (walk_to ?gait t pose) (fun () ->
+      Menu_input.run (Heal_and_save.heal_at_nurse ~log:t.config.log))
 
 let ready t ~log pose =
   let steps = Party_heal.live_game_steps ~log in
   let needs_nurse = ref false in
   let check () = needs_nurse := check_lead_needs_nurse steps in
   Result.bind (Menu_input.run check) (fun () ->
-      if !needs_nurse then walk_and_heal t ~log pose
+      if !needs_nurse then walk_and_heal ~gait:Route_legs.Walking t pose
       else (
         log "Ready: lead is healthy; staying put.";
         Ok ()))
@@ -92,12 +70,7 @@ let builtin t (event : Pokemon_engine.Plan.event) =
 
 (* Ready/Heal/Save keep moves; Talk/Answer read them when a battle is ahead. *)
 let run_builtin t (event : Pokemon_engine.Plan.event) =
-  let run () =
-    regrowing t (fun () ->
-        let outcome = builtin t event in
-        if Result.is_ok outcome then adopt_declared t event;
-        outcome)
-  in
+  let run () = regrowing t (fun () -> builtin t event |> declared t event) in
   match event.kind with
   | Game (Ready _) | Game Heal | Save -> run ()
   | Talk | Answer _ ->
@@ -111,9 +84,7 @@ let run_builtin t (event : Pokemon_engine.Plan.event) =
 let heal t () =
   match t.config.center with
   | None -> not_implemented "heal with no Center configured"
-  | Some nurse ->
-      Result.bind (walk_to t nurse) (fun () ->
-          Menu_input.run (Heal_and_save.heal_at_nurse ~log:t.config.log))
+  | Some nurse -> walk_and_heal t nurse
 
 (* The game saved from the Start menu, as between loop rounds: what a hard
    reset ({!Effects.reset}) boots from. *)
@@ -136,13 +107,9 @@ let action_context t : Game_actions.context =
    says, as the fork's StoryStepRunner takes a step's declared pose when its
    outcome reports none (Engine/Pokemon_StoryStepRunner.cpp). *)
 let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
-  let adopted event args =
-    regrowing t (fun () ->
-        let outcome = handler event args in
-        if Result.is_ok outcome then adopt_declared t event;
-        outcome)
-  in
-  (name, adopted)
+  ( name,
+    fun event args ->
+      regrowing t (fun () -> handler event args |> declared t event) )
 
 (* "walk" or "bike" overrides the run's gait (as move_speed in
    PokemonFRLG_AutoStoryItemUse.cpp); any other action uses the run's gait. *)

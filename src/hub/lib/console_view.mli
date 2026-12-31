@@ -22,7 +22,11 @@ type facts = {
 type source =
   | Running of int  (** a GamePilot daemon's watch page, at that port *)
   | Window of Console_occupant.t  (** the outside app's window *)
-  | Capture of string  (** the capture card, with no controller board *)
+  | Capture of {
+      device : string;  (** the capture card device name or index *)
+      fourcc : string option;
+          (** optional 4-character pixel format for [--capture-fourcc] *)
+    }  (** the capture card, with no controller board *)
 
 val choose : facts -> (source, string) result
 (** The source for the facts, in the order above; [Error] for an mGBA console

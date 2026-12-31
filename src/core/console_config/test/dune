@@ -1,3 +1,9 @@
-(tests
- (names test_console_config)
+(test
+ (name test_console_config)
+ (modules test_console_config)
  (libraries gamepilot.table_test gamepilot.console_config yojson))
+
+(test
+ (name test_capture_fourcc)
+ (modules test_capture_fourcc)
+ (libraries ounit2 matchers gamepilot.console_config yojson))

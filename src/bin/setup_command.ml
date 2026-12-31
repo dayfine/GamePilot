@@ -7,8 +7,8 @@ let ( let* ) = Result.bind
 let setup_usage =
   "  gamepilot setup [--config FILE]\n"
   ^ "  gamepilot setup --discover [--write] [--config FILE]\n"
-  ^ "  gamepilot setup --add-switch ID --capture DEVICE [--serial PORT] \
-     [--name NAME] [--watch-port PORT] [--config FILE]\n"
+  ^ "  gamepilot setup --add-switch ID --capture DEVICE [--capture-fourcc \
+     FOURCC] [--serial PORT] [--name NAME] [--watch-port PORT] [--config FILE]\n"
   ^ "  gamepilot setup --add-mgba ID [--mgba-port PORT] [--name NAME] \
      [--watch-port PORT] [--config FILE]\n"
   ^ "  gamepilot setup --remove ID [--config FILE]\n"
@@ -23,6 +23,7 @@ type setup_action =
       id : string;
       name : string option;
       capture : string option;
+      capture_fourcc : string option;
       serial : string option;
       watch_port : int option;
     }
@@ -55,6 +56,19 @@ let set_capture action capture =
   | Add_switch s -> Ok (Add_switch { s with capture = Some capture })
   | _ -> Error "--capture requires --add-switch"
 
+let bad_fourcc fourcc =
+  Printf.sprintf
+    "--capture-fourcc %S must be a 4-character ASCII code (e.g. YUYV, MJPG)"
+    fourcc
+
+let set_capture_fourcc action fourcc =
+  match action with
+  | Add_switch s when Console_config.valid_capture_fourcc fourcc ->
+      Ok (Add_switch { s with capture_fourcc = Some fourcc })
+  | Add_switch _ -> Error (bad_fourcc fourcc)
+  | Show | Discover _ | Add_mgba _ | Remove _ ->
+      Error "--capture-fourcc requires --add-switch"
+
 let set_serial action serial =
   match action with
   | Add_switch s -> Ok (Add_switch { s with serial = Some serial })
@@ -80,7 +94,14 @@ let set_watch_port action raw =
 
 let add_switch_action id =
   Add_switch
-    { id; name = None; capture = None; serial = None; watch_port = None }
+    {
+      id;
+      name = None;
+      capture = None;
+      capture_fourcc = None;
+      serial = None;
+      watch_port = None;
+    }
 
 let add_mgba_action id =
   Add_mgba
@@ -111,6 +132,9 @@ let rec parse_setup f = function
       parse_setup { f with action } rest
   | "--capture" :: v :: rest ->
       let* action = set_capture f.action v in
+      parse_setup { f with action } rest
+  | "--capture-fourcc" :: v :: rest ->
+      let* action = set_capture_fourcc f.action v in
       parse_setup { f with action } rest
   | "--serial" :: v :: rest ->
       let* action = set_serial f.action v in
@@ -158,7 +182,12 @@ let print_discovered ~serials ~captures =
         captures
 
 let suggested_console (id, name, serial, capture) : Console_config.console =
-  { id; name; backend = Switch { serial; capture }; watch_port = None }
+  {
+    id;
+    name;
+    backend = Switch { serial; capture; capture_fourcc = None };
+    watch_port = None;
+  }
 
 let run_discover ~path ~write =
   let serials = Console_config.Device_discovery.discover_serial_ports () in
@@ -211,10 +240,17 @@ let run_setup f =
   | Discover { write } -> run_discover ~path ~write
   | Add_switch { capture = None; _ } ->
       Error "--add-switch requires --capture DEVICE"
-  | Add_switch { id; name; capture = Some capture; serial; watch_port } ->
+  | Add_switch
+      { id; name; capture = Some capture; capture_fourcc; serial; watch_port }
+    ->
       let name = Option.value name ~default:id in
       save_console ~path
-        { id; name; backend = Switch { serial; capture }; watch_port }
+        {
+          id;
+          name;
+          backend = Switch { serial; capture; capture_fourcc };
+          watch_port;
+        }
   | Add_mgba { id; name; port; watch_port } ->
       let name = Option.value name ~default:id in
       save_console ~path { id; name; backend = Mgba { port }; watch_port }

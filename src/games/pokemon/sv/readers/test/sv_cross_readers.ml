@@ -183,6 +183,8 @@ let not_run =
     );
     ( "Station_huts",
       "its probe needs the grass edge of the same picture: a second pass" );
+    ( "Lawn_edge",
+      "how far the lawn goes in each direction, on any picture with grass" );
     ("Grass_ahead", "shares of grass by direction, not a yes or no");
     ( "Beyond_grass",
       "any dark or light faintly blue thing, asked for only on a known leg" );

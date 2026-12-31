@@ -46,9 +46,10 @@ val run_session :
   failed:(Daemon_run.failed -> 'o) ->
   (Wire.backend -> 'o) ->
   'o
-(** Starts a daemon for [checkpoint] in [record] and runs the live session
-    through {!Live_run.Daemon_run.with_daemon} and
-    {!Live_run.Daemon_run.run_live}. *)
+(** Runs the live session for [checkpoint] in [record]: connects through
+    {!Live_run.Daemon_run.run_attached} when [setup.target] is an attached
+    session, else starts a per-run daemon via {!Live_run.Daemon_run.with_daemon}
+    and {!Live_run.Daemon_run.run_live}. *)
 
 val with_run_log :
   Run_record.t -> finish:('a option -> unit) -> ((string -> unit) -> 'a) -> unit

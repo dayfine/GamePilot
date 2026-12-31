@@ -19,7 +19,7 @@ let switch_console id serial capture : Console_config.console =
   {
     id;
     name = id;
-    backend = Switch { serial = Some serial; capture };
+    backend = Switch { serial = Some serial; capture; capture_fourcc = None };
     watch_port = None;
   }
 

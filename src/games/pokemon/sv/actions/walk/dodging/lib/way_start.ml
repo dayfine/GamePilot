@@ -41,3 +41,19 @@ let is_begun estimate ~t_ms ~at_ms =
 let find estimate ~from_ms ~until_ms =
   straight_from (Walk_estimate.sticks estimate) ~from_ms ~to_ms:until_ms
   |> Option.map (start_at estimate)
+
+(* A smaller turn waits for the next stretch. *)
+let least_turn_deg = 5.
+
+let leads_elsewhere estimate ~t_ms heading =
+  let { Sv_motion.Loop_limits.on_one_picture_ms; _ } = limits estimate in
+  let then_ =
+    Sv_place.Walk_estimate.at estimate ~t_ms:(t_ms +. on_one_picture_ms)
+  in
+  Float.abs (Sv_rules.Goal_route.wrap (heading -. then_.heading))
+  >= least_turn_deg
+
+let runs_out estimate ~t_ms =
+  let { Sv_motion.Loop_limits.runs_out_ms; _ } = limits estimate in
+  let sticks = Sv_place.Walk_estimate.sticks estimate in
+  Sv_motion.Sent_sticks.stands_within sticks ~from_ms:t_ms ~ms:runs_out_ms

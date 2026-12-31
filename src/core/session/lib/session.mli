@@ -38,18 +38,20 @@ val client_name : string
 
 val run :
   ?client:string ->
+  ?run:Wire.Hello_run.t ->
   ?lease:string * int option ->
   ?take_over:bool ->
   transport ->
   (unit -> 'a) ->
   'a
-(** Sends [hello] (as [client], default {!client_name}), takes the input lease
-    when [lease] gives its owner and ttl ([take_over]: from another holder too),
-    then runs the program with the effects handled. Raises [Effects.Rpc_error],
-    [Effects.Disconnected] or [Protocol_error]. *)
+(** Sends [hello] (as [client], default {!client_name}; [run] routes the
+    connection's records on a shared daemon), takes [lease] when given
+    ([take_over]: from another holder), then handles effects. Raises
+    [Effects.Rpc_error], [Effects.Disconnected] or [Protocol_error]. *)
 
 val run_with_backend :
   ?client:string ->
+  ?run:Wire.Hello_run.t ->
   ?lease:string * int option ->
   ?take_over:bool ->
   transport ->

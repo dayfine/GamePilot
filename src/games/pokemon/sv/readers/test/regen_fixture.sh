@@ -410,9 +410,13 @@
 # images/grass-ahead (Violet's Area Zero run frames of 2026-12-27, 1280x720:
 # grass, gravel and rock) and the pictures listed below probed with
 # Grass_ahead's probes (write_probe_spec.exe grass-ahead), the same way.
+# And fixtures/lawn-edge.probes.jsonl: images/lawn-edge (Violet's Area Zero run
+# frames of 2026-12-26 to 2026-12-29, 1280x720: the lawn after the first bend)
+# probed with Lawn_edge's probes (write_probe_spec.exe lawn-edge); three of them
+# in shifted colours, .shifted.probes.jsonl.
 # And fixtures/lone-tree.probes.jsonl and its .shifted.probes.jsonl:
-# images/lone-tree (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
-# 1280x720: one tree far and near) and the pictures listed below probed with
+# images/lone-tree (Violet's Area Zero run frames of 2026-12-27, 2026-12-28 and
+# 2026-12-30, 1280x720: one tree far and near, and lawn beyond a river) and the pictures listed below probed with
 # Lone_tree's probes (write_probe_spec.exe lone-tree), the same way.
 # And fixtures/bare-patch.probes.jsonl and its .shifted.probes.jsonl:
 # images/bare-patch (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
@@ -829,6 +833,23 @@ bp_images="
 (cd "$bp_dir/shifted" && "$tool" --spec "$bp_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/bare-patch.shifted.probes.jsonl"
+
+le_dir="$work/lawn-edge"
+mkdir -p "$le_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" lawn-edge > "$le_dir/spec.json"
+le_images="$(cd "$here" && ls images/lawn-edge/*.jpg)"
+le_shifted="
+  images/lawn-edge/cliff-close-on-the-right.jpg
+  images/lawn-edge/sunlit-corner-left.jpg
+  images/lawn-edge/wall-ahead-river-left.jpg
+"
+(cd "$here" && "$tool" --spec "$le_dir/spec.json" --viewport native $le_images) \
+  > "$here/fixtures/lawn-edge.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$le_dir/shifted" $le_shifted)
+(cd "$le_dir/shifted" && "$tool" --spec "$le_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/lawn-edge.shifted.probes.jsonl"
 
 lt_dir="$work/lone-tree"
 mkdir -p "$lt_dir/shifted"

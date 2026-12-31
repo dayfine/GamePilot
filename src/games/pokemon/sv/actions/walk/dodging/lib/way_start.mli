@@ -31,3 +31,10 @@ val holds :
 val is_begun : Sv_place.Walk_estimate.t -> t_ms:float -> at_ms:float -> bool
 (** Whether a way that was to begin at [at_ms] runs at [t_ms] if it was taken at
     all ({!Sv_motion.Loop_limits.t}'s [taken_by_ms]). *)
+
+val leads_elsewhere : Sv_place.Walk_estimate.t -> t_ms:float -> float -> bool
+(** Whether this heading is another one than where the sticks sent so far will
+    have turned the camera: a stretch given may not have been taken. *)
+
+val runs_out : Sv_place.Walk_estimate.t -> t_ms:float -> bool
+(** Whether the sticks sent so far soon let the player stand. *)

@@ -35,12 +35,19 @@ let check_switch_serial name port capture =
 let check_console (c : Console_config.console) =
   let label = "console:" ^ c.id in
   match c.backend with
-  | Switch { serial = Some port; capture } ->
+  | Switch { serial = Some port; capture; capture_fourcc } ->
       let ok, detail = check_switch_serial c.name port capture in
-      check_line ~ok label detail
-  | Switch { serial = None; capture } ->
+      let suffix =
+        Option.fold ~none:"" ~some:(( ^ ) ", capture_fourcc=") capture_fourcc
+      in
+      check_line ~ok label (detail ^ suffix)
+  | Switch { serial = None; capture; capture_fourcc } ->
+      let suffix =
+        Option.fold ~none:"" ~some:(( ^ ) ", capture_fourcc=") capture_fourcc
+      in
       check_line ~ok:true label
-        (Printf.sprintf "%s (switch, capture=%s, no serial)" c.name capture)
+        (Printf.sprintf "%s (switch, capture=%s%s, no serial)" c.name capture
+           suffix)
   | Mgba { port } ->
       check_line ~ok:true label
         (Printf.sprintf "%s (mgba, port=%d)" c.name port)

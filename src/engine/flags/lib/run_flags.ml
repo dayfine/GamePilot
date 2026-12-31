@@ -16,6 +16,7 @@ type 'game flags = {
   backend : string;
   serial : string option;
   capture : string option;
+  capture_fourcc : string option;
   replay : string option;
   save_after_pass : bool;
   close_game : bool;
@@ -55,6 +56,7 @@ let defaults game =
     backend = "mgba";
     serial = None;
     capture = None;
+    capture_fourcc = None;
     replay = None;
     save_after_pass = true;
     close_game = false;
@@ -101,6 +103,11 @@ let options_flag f text =
     (fun pair -> { f with options = f.options @ [ pair ] })
     (Run_options.pair text)
 
+let fourcc_flag f v =
+  if Console_config.valid_capture_fourcc v then
+    Ok { f with capture_fourcc = Some v }
+  else Error ("bad --capture-fourcc " ^ v)
+
 (* One flag with its value, or [None] for a flag that takes none or an
    unknown one. *)
 let valued f name v =
@@ -120,6 +127,7 @@ let valued f name v =
   | "--backend" -> Some (Ok { f with backend = v })
   | "--serial" -> Some (Ok { f with serial = Some v })
   | "--capture" -> Some (Ok { f with capture = Some v })
+  | "--capture-fourcc" -> Some (fourcc_flag f v)
   | "--replay" -> Some (Ok { f with replay = Some v })
   | "--max-rounds" ->
       Some (int_flag ~min:1 name v (fun n -> { f with max_rounds = Some n }))
@@ -216,29 +224,9 @@ let required name = function
 
 (* The daemon's backend from the flags; replay dry runs only in testing mode. *)
 let daemon_backend f mode =
-  match (f.backend, f.serial, f.capture, f.replay, mode) with
-  | "mgba", None, None, None, _ ->
-      if f.close_game then Error "--close-game needs --backend switch"
-      else Ok (Daemon_process.Mgba { port = f.mgba_port })
-  | "mgba", _, _, _, _ ->
-      Error "--serial, --capture and --replay need --backend switch"
-  | ( "switch",
-      Some serial,
-      Some capture,
-      None,
-      Checkpoint_trials.(Testing | Verification) ) ->
-      Ok
-        (Daemon_process.Switch
-           { serial = Some serial; frames = Capture capture })
-  | "switch", None, None, Some video, Checkpoint_trials.Testing ->
-      Ok (Daemon_process.Switch { serial = None; frames = Replay video })
-  | "switch", None, None, Some _, Checkpoint_trials.Verification ->
-      Error "--replay runs only --mode testing"
-  | "switch", _, _, _, _ ->
-      Error
-        "--backend switch needs --serial and --capture, or --replay alone (a \
-         dry run on the fake board)"
-  | b, _, _, _, _ -> Error ("bad --backend " ^ b)
+  Backend_selection.select ~backend:f.backend ~mgba_port:f.mgba_port
+    ~serial:f.serial ~capture:f.capture ~fourcc:f.capture_fourcc
+    ~replay:f.replay ~close_game:f.close_game mode
 
 let no_game_flags : unit game_flags =
   {

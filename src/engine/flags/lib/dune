@@ -5,6 +5,7 @@
   (:standard -open Live_run))
  (libraries
   gamepilot.repo_io
+  gamepilot.console_config
   gamepilot.live_run
   gamepilot.run_record
   gamepilot.engine_run

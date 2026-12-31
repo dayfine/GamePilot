@@ -191,7 +191,7 @@ let run_with_own_daemon f id cmd =
   let port = if f.explicit_port then f.port else 0 in
   let session = { f.session with port } in
   Console_session.with_console session ~console_id:(Some id)
-    ~checkpoint:("ctl-" ^ id) (fun d -> dispatch { f with port = d.port } cmd)
+    ~checkpoint:("ctl-" ^ id) (fun port -> dispatch { f with port } cmd)
 
 (* A console whose watch session is up: its daemon, as [console watch] printed
    it; else a daemon of ctl's own on the console while the command runs. *)

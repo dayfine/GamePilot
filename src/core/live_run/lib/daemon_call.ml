@@ -23,3 +23,11 @@ let request ~port ~timeout_s line =
   in
   ignore (Repo_io.File_io.result (fun () -> Unix.close fd));
   Result.join reply
+
+let decode_reply of_json line =
+  match Wire.message_of_string line with
+  | Ok (Response { outcome = Ok result; _ }) ->
+      Result.map_error (fun e -> "daemon: " ^ e) (of_json result)
+  | Ok (Response { outcome = Error e; _ }) -> Error ("daemon: " ^ e.message)
+  | Ok _ -> Error "daemon: unexpected reply"
+  | Error e -> Error ("daemon: " ^ e)

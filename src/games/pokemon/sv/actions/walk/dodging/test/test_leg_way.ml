@@ -20,6 +20,7 @@ let nothing : Shown.t =
     walls = { on_left = None; on_right = None };
     riverbed = None;
     near = None;
+    gained = None;
   }
 
 let sees name heading : Shown.sight =
@@ -55,10 +56,10 @@ let answers_ahead ?batches t times look =
   List.map answer times
 
 (* The same with every stretch it gives taken, and all that was sent then. *)
-let taken t times look =
+let taken_as t times look_at =
   let sent = ref running in
   let answer t_ms =
-    let answer = sees_at ~batches:!sent t t_ms look in
+    let answer = sees_at ~batches:!sent t t_ms (look_at t_ms) in
     let take run =
       let { moves; worked_out } = laid t run in
       sent := !sent @ [ batch ~from_ms:worked_out.start_ms moves ]
@@ -68,6 +69,8 @@ let taken t times look =
   in
   let answers = List.map answer times in
   (answers, !sent)
+
+let taken t times look = taken_as t times (fun _ -> look)
 
 (* The heading of a straight path. *)
 let leads (path : Sv_ways.Planned_path.t) =
@@ -122,6 +125,73 @@ let open_ground ~at_ms : Shown.near =
   in
   let ways = List.init 25 (fun i -> way ((float_of_int i *. 5.) -. 60.)) in
   { at_ms; camera = 0.; ways; grass = 0. }
+
+(* Held by a rock for 25 s of running: back, a look to its left, ahead and to its
+   right, then on. The wall seen behind meanwhile does not lead it. *)
+let gets_out_when_held _ =
+  let held = { nothing with gained = Some 2. } in
+  let along = route [ leg "along" ~left:Wall on_grass_again ] in
+  let by_wall (look : Shown.t) heading =
+    { look with walls = { look.walls with on_left = Some heading } }
+  in
+  let wall_behind t_ms =
+    if t_ms < 25_000. then by_wall held 0.
+    else if t_ms > 28_000. && t_ms < 31_000. then
+      by_wall { held with camera = 180. } 160.
+    else held
+  in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:40_000. in
+  let headings look_at =
+    let to_ = function
+      | Source.Run { stretch = Path path; _ } -> Some (leads path)
+      | _ -> None
+    in
+    let once kept heading =
+      match kept with
+      | last :: _ when Float.abs (last -. heading) < 1. -> kept
+      | _ -> heading :: kept
+    in
+    fst (taken_as (lead along) times look_at)
+    |> List.filter_map to_ |> List.fold_left once [] |> List.rev
+  in
+  let deg = float_equal ~epsilon:0.5 in
+  let back = matching (fun heading -> Some (Float.abs heading)) (deg 180.) in
+  let out_and_on = elements_are [ back; deg (-90.); deg 0.; deg 90.; deg 0. ] in
+  assert_that (headings (fun _ -> held)) out_and_on;
+  assert_that (headings wall_behind) out_and_on
+
+(* Running back up the slope, the river is on his right. *)
+let sides_swap_on_the_way_back _ =
+  let held = { nothing with gained = Some 2. } in
+  let named : Legs.beside = { left = Some River; right = Some Wall } in
+  let slope =
+    { over_there with toward = None; slope = Some Down; beside = named }
+  in
+  let after to_ms =
+    let t = lead (route [ slope ]) in
+    let times = every_100_ms ~from_ms:1_000. ~to_ms in
+    ignore (taken t times held : Source.answer list * _);
+    (t.source.downhill, t.source.beside)
+  in
+  assert_that (after 20_000.) (equal_to (true, named));
+  assert_that (after 28_000.)
+    (equal_to (false, { Legs.left = Some Wall; right = Some River }))
+
+(* A turn right about on the run swings wide: over a ledge beside him. *)
+let runs_back_at_once_when_held _ =
+  let held = { nothing with gained = Some 2. } in
+  let camera times look =
+    let camera_of = function
+      | Source.Run { stretch = Path path; _ } -> Some path.camera
+      | _ -> None
+    in
+    fst (taken (lead two_legs) times look) |> List.filter_map camera_of
+  in
+  let on_the_way = camera [ 1_000.; 1_100.; 1_200. ] (tree_at 20.) in
+  assert_that on_the_way (elements_are [ equal_to Sv_ways.Planned_path.Turns ]);
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:26_500. in
+  let last = List.rev (camera times held) in
+  assert_that (List.hd last) (equal_to Sv_ways.Planned_path.Follows)
 
 let runs_back_to_its_wall _ =
   let turns_by right =
@@ -611,6 +681,9 @@ let () =
            "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
            "a wall that is not close is left out"
            >:: a_wall_that_is_not_close_is_left_out;
+           "it gets out when held" >:: gets_out_when_held;
+           "it runs back at once when held" >:: runs_back_at_once_when_held;
+           "the sides swap on the way back" >:: sides_swap_on_the_way_back;
            "one turn at a time" >:: one_turn_at_a_time;
            "a turn not taken is given again" >:: a_turn_not_taken_is_given_again;
            "a turn from elsewhere is not waited for"

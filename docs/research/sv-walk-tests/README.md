@@ -16,7 +16,7 @@ on a console. What is counted over these cases, and the target of each count, is
 |---|---|---|
 | Entrance to Station 1 | 13:30-15:40 | `99.92-entrance-to-station-1-maps` |
 | Station 1 to 2 | 19:30-21:20 | `99.97-area-zero-station-1-to-2` |
-| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-8 |
+| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-13 |
 | Station 3 to the cavern | 35:50-36:26 | `20.10-station-3-to-cavern` |
 | Cavern to Station 4 | 37:59-39:52 | `20.11-cavern-to-station-4` |
 
@@ -62,10 +62,16 @@ been: elsewhere the outcome is unknown.
 | 6 | pinned in a pocket between a boulder and the wall | `test_turn_from_wall` and `test_planned_turn`, on made-up readings; the pocket itself only in the picture simulation |
 | 7 | ran into a boulder at the wall after a battle, took its shaded face for the riverbed, and followed the later legs in the wrong place | none |
 | 8 | the huts were in view before the leg to them began, but it began with a turn away from them, into a corner of rock | "it begins to what was seen early" in `test_leg_way`, on made-up readings |
+| 9 | a pale Pokémon was read as the river, which turned him into the cliff wall; later he ran off the slope's edge twice | none |
+| 10 | at the bend he drifted right, away from the way between wall and river; then he was held at a rock corner and at the cliff by the river, where he kept running back to the old heading | none |
+| 11 | after a battle the camera stayed too level to show the slope, and he slid off its left edge beside a boulder | the camera: "down again after a battle on a slope" in `test_camera_leveller`; the edge itself: none |
+| 12 | he steered by ground seen before a battle, and by a heading that was off after running along a wall; more than eight battles ended the walk | `test_way_ahead` for the ground, `test_sent_sticks` and `test_ground_ahead` for the heading, on made-up readings; the battles: none |
+| 13 | with wall and river both known he turned to the far wall, was held along it, came out far left and ran off the lawn's far edge | none |
 
 ## Not covered
 
 - Pictures and sticks together, in CI.
+- The falls of failed walks 9, 11 and 13: no simulated picture shows where the lawn ends.
 - The fall of failed walk 3 and the first boulder of walk 7: the walks on recorded ground run the
   same way but have not repeated them.
 - Station 1 to 2 by legs: the first lawn is unsolved.

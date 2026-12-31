@@ -107,16 +107,76 @@ let finish t ~runs_dir run ~summary ending =
   Daemon_run.finish ~runs_dir run ~summary ending;
   Series_watch.run_ended t.watched run ending
 
+let viewport_of_flags flags =
+  let rec go acc = function
+    | "--viewport" :: v :: rest -> go (Some v) rest
+    | _ :: rest -> go acc rest
+    | [] -> acc
+  in
+  go None flags
+
+let record_of_flags flags =
+  let rec go acc = function
+    | "--no-record" :: rest -> go Wire.Hello_run.No_record rest
+    | "--record" :: rest -> go Wire.Hello_run.Frames rest
+    | "--record-on-input" :: rest -> go Wire.Hello_run.On_input rest
+    | _ :: rest -> go acc rest
+    | [] -> acc
+  in
+  go Wire.Hello_run.Frames flags
+
+let keepawake_of_parts secs key =
+  match (secs, key) with
+  | None, None -> None
+  | _ ->
+      let seconds =
+        Option.value secs
+          ~default:Console_claim.Keepawake_toggle.default_seconds
+      in
+      let key =
+        Option.value key ~default:Console_claim.Keepawake_toggle.default_key
+      in
+      Some { Wire.Keepawake.seconds; key }
+
+let parse_keepawake_secs prev v =
+  Option.value (int_of_string_opt v) ~default:(-1) |> fun n ->
+  if n >= 0 then Some n else prev
+
+let keepawake_of_flags flags =
+  let rec go secs key = function
+    | "--keepawake" :: v :: rest -> go (parse_keepawake_secs secs v) key rest
+    | "--keepawake-key" :: v :: rest -> go secs (Some v) rest
+    | _ :: rest -> go secs key rest
+    | [] -> keepawake_of_parts secs key
+  in
+  go None None flags
+
+let run_attached t (session : Daemon_process.attached) ~failed
+    (run : Run_record.run) ~n ~log body =
+  Series_watch.run_started t.watched run ~n;
+  if Daemon_process.stop_asked t.target then failed stopped
+  else
+    Daemon_run.run_attached
+      ?viewport:(viewport_of_flags t.flags)
+      ?keepawake:(keepawake_of_flags t.flags)
+      ~record:(record_of_flags t.flags) ~failed ~dir:run.record.dir
+      ~checkpoint:run.checkpoint ~session (body ~log)
+
 let run_live_in ~failed (run : Run_record.run) ~log body
     (daemon : Daemon_process.t) =
   Daemon_run.run_live ~failed ~dir:run.record.dir ~port:daemon.port (body ~log)
+
+let run_on_target t ~failed run ~n ~log body =
+  match Daemon_process.target_session t.target with
+  | Some session -> run_attached t session ~failed run ~n ~log body
+  | None -> with_daemon t ~failed run ~n (run_live_in ~failed run ~log body)
 
 let run_in t ~runs_dir ~failed ~ending ~banner (run : Run_record.run) ~n body =
   let log, close = Run_record.run_log run.record in
   let outcome =
     Fun.protect ~finally:close (fun () ->
         log banner;
-        with_daemon t ~failed run ~n (run_live_in ~failed run ~log body))
+        run_on_target t ~failed run ~n ~log body)
   in
   let summary, run_ending = ending outcome in
   finish t ~runs_dir run ~summary run_ending;
@@ -146,14 +206,8 @@ let close_game_action ~close_game ~backend ~passed =
   | true, Daemon_process.Switch _, false -> Skip_failed_run
   | false, _, _ | true, Daemon_process.Mgba _, _ -> No_close
 
-let run_ephemeral_session t ~checkpoint body =
-  let folder =
-    Daemon_process.session_folder
-      ~log_dir:(Filename.get_temp_dir_name ())
-      checkpoint
-  in
+let run_ephemeral_own t ~folder ~checkpoint ~failed body =
   let file name = Filename.concat folder name in
-  let failed ({ reason; _ } : Daemon_run.failed) = Error reason in
   let started =
     Daemon_process.start
       ~flags:(t.flags @ [ "--no-record" ])
@@ -163,6 +217,19 @@ let run_ephemeral_session t ~checkpoint body =
   Daemon_run.with_daemon ~failed started (fun daemon ->
       Daemon_run.in_session ~failed ~dir:folder (fun () ->
           Live.run_with_backend ~port:daemon.port body))
+
+let run_ephemeral_session t ~checkpoint body =
+  let folder =
+    Daemon_process.session_folder
+      ~log_dir:(Filename.get_temp_dir_name ())
+      checkpoint
+  in
+  let failed ({ reason; _ } : Daemon_run.failed) = Error reason in
+  match Daemon_process.target_session t.target with
+  | Some session ->
+      Daemon_run.run_attached ~record:Wire.Hello_run.No_record ~failed
+        ~dir:folder ~checkpoint ~session body
+  | None -> run_ephemeral_own t ~folder ~checkpoint ~failed body
 
 let close_game_now t ?tile () =
   let step (b : Wire.backend) =

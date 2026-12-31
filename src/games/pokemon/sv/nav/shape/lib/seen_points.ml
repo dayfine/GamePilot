@@ -180,3 +180,23 @@ let read s =
   let size = size_of s in
   let matches = matches size s in
   camera_move size matches |> Option.map (placed s size matches)
+
+(* On the ground, so that a few wrong ones do not move their middle one. *)
+let least_points = 40
+
+(* Nearer the camera than this, what shows is no ground. *)
+let least_below = 0.05
+
+(* The player ran as much slower than the pace as the ground then seems lower. *)
+let ran_under { move; ran = right, ahead; points; _ } ~height =
+  let below ((p : Space.vector), low) =
+    if low then Some ((p.y *. cos move.dip) +. (p.z *. sin move.dip)) else None
+  in
+  let ground = List.filter_map below points in
+  match Middle_value.median ground with
+  | Some seems when List.length ground >= least_points && seems > least_below ->
+      let share = height /. seems and aside, back = swing move.turn in
+      Some
+        ( ((right +. aside) *. share) -. aside,
+          ((ahead +. back) *. share) -. back )
+  | Some _ | None -> None

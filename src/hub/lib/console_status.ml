@@ -131,25 +131,29 @@ let status ?(occupied = false) ?slot ~claim ~ready ~active () =
 
 let health (c : Console_config.console) =
   match c.backend with
-  | Switch { serial = Some port; capture } ->
+  | Switch { serial = Some port; capture; _ } ->
       let ok = Sys.win32 || Sys.file_exists port in
       let msg =
         if ok then Printf.sprintf "serial %s, capture %s" port capture
         else Printf.sprintf "serial port %s not connected" port
       in
       (ok, msg)
-  | Switch { serial = None; capture } ->
+  | Switch { serial = None; capture; _ } ->
       (true, Printf.sprintf "capture %s (no serial)" capture)
   | Mgba { port } -> (true, Printf.sprintf "mGBA bridge port %d" port)
 
+let fourcc_fields =
+  Option.fold ~none:[] ~some:(fun f -> [ ("capture_fourcc", `String f) ])
+
 let backend_fields (c : Console_config.console) =
   match c.backend with
-  | Switch { serial; capture } ->
+  | Switch { serial; capture; capture_fourcc } ->
       [
         ("backend", `String "switch");
         ("capture", `String capture);
         ("serial", opt_json (fun s -> `String s) serial);
       ]
+      @ fourcc_fields capture_fourcc
   | Mgba { port } -> [ ("backend", `String "mgba"); ("mgba_port", `Int port) ]
 
 let json ~active_run ~claim ?(slot = fun _ -> None) ~keepawake

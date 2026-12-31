@@ -1,5 +1,9 @@
 type backend =
-  | Switch of { serial : string option; capture : string }
+  | Switch of {
+      serial : string option;
+      capture : string;
+      capture_fourcc : string option;
+    }
   | Mgba of { port : int }
 
 type console = {
@@ -12,74 +16,41 @@ type console = {
 type t = console list
 
 let ( let* ) = Result.bind
-let default_mgba_port = 47810
+let default_mgba_port = Console_fields.default_mgba_port
 let console_id_env = "GAMEPILOT_CONSOLE_ID"
 let dir_perm = 0o755
-let max_port = 65535
 
 let default_path () =
   Filename.concat
     (Repo_io.Repo_files.data_dir "GAMEPILOT_CONFIG" "config")
     "consoles.json"
 
-let is_id_char = function
-  | 'a' .. 'z' | '0' .. '9' | '-' | '_' -> true
-  | _ -> false
-
-let valid_id s = s <> "" && String.for_all is_id_char s
-
-let req_string ~where key fields =
-  match List.assoc_opt key fields with
-  | Some (`String s) when String.trim s <> "" -> Ok (String.trim s)
-  | Some (`String _) -> Error (where ^ key ^ " is empty")
-  | Some _ -> Error (where ^ key ^ " is not a string")
-  | None -> Error (where ^ "missing " ^ key)
-
-let opt_string ~where key fields =
-  match List.assoc_opt key fields with
-  | None | Some `Null -> Ok None
-  | Some (`String s) when String.trim s = "" -> Ok None
-  | Some (`String s) -> Ok (Some (String.trim s))
-  | Some _ -> Error (where ^ key ^ " is not a string")
-
-let opt_port ~where fields =
-  match List.assoc_opt "mgba_port" fields with
-  | None | Some `Null -> Ok default_mgba_port
-  | Some (`Int p) when p > 0 && p <= max_port -> Ok p
-  | Some (`Int p) ->
-      Error (Printf.sprintf "%smgba_port is %d, not 1..%d" where p max_port)
-  | Some _ -> Error (where ^ "mgba_port is not an integer")
-
-let opt_watch_port ~where fields =
-  match List.assoc_opt "watch_port" fields with
-  | None | Some `Null -> Ok None
-  | Some (`Int p) when p > 0 && p <= max_port -> Ok (Some p)
-  | Some (`Int p) ->
-      Error (Printf.sprintf "%swatch_port is %d, not 1..%d" where p max_port)
-  | Some _ -> Error (where ^ "watch_port is not an integer")
+let valid_id = Console_fields.valid_id
+let valid_capture_fourcc = Console_fields.valid_capture_fourcc
 
 let decode_backend ~where fields =
-  let* kind = req_string ~where "backend" fields in
+  let* kind = Console_fields.req_string ~where "backend" fields in
   match kind with
   | "switch" ->
-      let* capture = req_string ~where "capture" fields in
-      let* serial = opt_string ~where "serial" fields in
-      Ok (Switch { serial; capture })
+      let* capture = Console_fields.req_string ~where "capture" fields in
+      let* serial = Console_fields.opt_string ~where "serial" fields in
+      let* capture_fourcc = Console_fields.opt_capture_fourcc ~where fields in
+      Ok (Switch { serial; capture; capture_fourcc })
   | "mgba" ->
-      let* port = opt_port ~where fields in
-      Ok (Mgba { port })
+      let* port = Console_fields.opt_port_field ~where "mgba_port" fields in
+      Ok (Mgba { port = Option.value port ~default:default_mgba_port })
   | other -> Error (where ^ "unknown backend " ^ other)
 
 let decode_console_fields ~where fields =
-  let* id = req_string ~where "id" fields in
+  let* id = Console_fields.req_string ~where "id" fields in
   let* () =
     if valid_id id then Ok ()
     else
       Error (where ^ "id " ^ id ^ " must use lowercase letters, digits, - or _")
   in
-  let* name = req_string ~where "name" fields in
+  let* name = Console_fields.req_string ~where "name" fields in
   let* backend = decode_backend ~where fields in
-  let* watch_port = opt_watch_port ~where fields in
+  let* watch_port = Console_fields.opt_port_field ~where "watch_port" fields in
   Ok { id; name; backend; watch_port }
 
 let decode_console i = function
@@ -110,21 +81,19 @@ let of_json = function
       | None -> Error "missing consoles field")
   | _ -> Error "consoles.json: expected a JSON object"
 
+let opt_field k f = Option.fold ~none:[] ~some:(fun v -> [ (k, f v) ])
+
 let encode_console c =
   let base = [ ("id", `String c.id); ("name", `String c.name) ] in
   let extra =
     match c.backend with
-    | Switch { serial; capture } ->
-        let s =
-          match serial with Some v -> [ ("serial", `String v) ] | None -> []
-        in
-        [ ("backend", `String "switch"); ("capture", `String capture) ] @ s
+    | Switch { serial; capture; capture_fourcc } ->
+        [ ("backend", `String "switch"); ("capture", `String capture) ]
+        @ opt_field "serial" (fun v -> `String v) serial
+        @ opt_field "capture_fourcc" (fun v -> `String v) capture_fourcc
     | Mgba { port } -> [ ("backend", `String "mgba"); ("mgba_port", `Int port) ]
   in
-  let watch =
-    match c.watch_port with Some p -> [ ("watch_port", `Int p) ] | None -> []
-  in
-  `Assoc (base @ extra @ watch)
+  `Assoc (base @ extra @ opt_field "watch_port" (fun p -> `Int p) c.watch_port)
 
 let to_json consoles =
   `Assoc [ ("consoles", `List (List.map encode_console consoles)) ]
@@ -158,11 +127,14 @@ let remove consoles id =
   let kept = List.filter (fun x -> x.id <> id) consoles in
   (kept, List.length kept <> List.length consoles)
 
+let opt_arg flag = Option.fold ~none:[] ~some:(fun v -> [ flag; v ])
+
 let to_run_args c =
   match c.backend with
-  | Switch { serial; capture } ->
-      let s = match serial with Some v -> [ "--serial"; v ] | None -> [] in
-      [ "--backend"; "switch"; "--capture"; capture ] @ s
+  | Switch { serial; capture; capture_fourcc } ->
+      [ "--backend"; "switch"; "--capture"; capture ]
+      @ opt_arg "--capture-fourcc" capture_fourcc
+      @ opt_arg "--serial" serial
   | Mgba { port } -> [ "--backend"; "mgba"; "--mgba-port"; string_of_int port ]
 
 let lookup = Console_name.lookup ~id:(fun c -> c.id) ~name:(fun c -> c.name)
@@ -273,18 +245,21 @@ let expand_console_flag ?path ?env_console_id args =
       let* c = resolve ?path chosen in
       Ok (as_console c rest)
 
+let fourcc_text = Option.fold ~none:"" ~some:(( ^ ) ", capture_fourcc=")
+
+let describe_backend = function
+  | Switch { serial = Some s; capture; capture_fourcc } ->
+      Printf.sprintf "switch, serial=%s, capture=%s%s" s capture
+        (fourcc_text capture_fourcc)
+  | Switch { serial = None; capture; capture_fourcc } ->
+      Printf.sprintf "switch, capture=%s%s (no serial)" capture
+        (fourcc_text capture_fourcc)
+  | Mgba { port } -> Printf.sprintf "mgba, port=%d" port
+
 let describe c =
-  let base =
-    match c.backend with
-    | Switch { serial = Some s; capture } ->
-        Printf.sprintf "%s (%s): switch, serial=%s, capture=%s" c.id c.name s
-          capture
-    | Switch { serial = None; capture } ->
-        Printf.sprintf "%s (%s): switch, capture=%s (no serial)" c.id c.name
-          capture
-    | Mgba { port } -> Printf.sprintf "%s (%s): mgba, port=%d" c.id c.name port
+  let watch =
+    Option.fold ~none:"" ~some:(Printf.sprintf ", watch_port=%d") c.watch_port
   in
-  base
-  ^ Option.fold ~none:"" ~some:(Printf.sprintf ", watch_port=%d") c.watch_port
+  Printf.sprintf "%s (%s): %s%s" c.id c.name (describe_backend c.backend) watch
 
 module Device_discovery = Device_discovery

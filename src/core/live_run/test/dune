@@ -71,7 +71,11 @@
  (libraries
   ounit2
   matchers
+  threads
+  unix
   gamepilot.live_run
+  gamepilot.live
+  gamepilot.effects
   gamepilot.console_claim
   gamepilot.console_config))
 
@@ -117,6 +121,22 @@
   (pps ppx_deriving.show ppx_test_matcher)))
 
 (test
+ (name test_daemon_viewport)
+ (modules test_daemon_viewport)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  matchers
+  threads
+  gamepilot.live_run
+  gamepilot.wire
+  unix
+  yojson)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
+
+(test
  (name test_session_folder)
  (modules test_session_folder)
  (flags
@@ -134,6 +154,20 @@
   gamepilot.live_run
   gamepilot.console_claim
   gamepilot.console_config))
+
+(test
+ (name test_series_daemons_attach)
+ (modules test_series_daemons_attach)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  matchers
+  threads
+  unix
+  gamepilot.live_run
+  gamepilot.run_record
+  gamepilot.wire))
 
 (test
  (name test_left_daemon)

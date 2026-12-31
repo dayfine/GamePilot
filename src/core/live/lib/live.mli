@@ -10,17 +10,19 @@ val default_port : int
 val run :
   ?port:int ->
   ?client:string ->
+  ?run:Wire.Hello_run.t ->
   ?lease:string * int option ->
   ?take_over:bool ->
   (unit -> 'a) ->
   'a
-(** Connects, runs the program under {!Session.run} (with its [client], [lease]
-    and [take_over]) and closes the connection, which ends any lease it held.
-    Raises [Unix.Unix_error] if the daemon is not listening. *)
+(** Connects, runs the program under {!Session.run} (with its [client], [run],
+    [lease] and [take_over]) and closes the connection, which ends any lease it
+    held. Raises [Unix.Unix_error] if the daemon is not listening. *)
 
 val run_with_backend :
   ?port:int ->
   ?client:string ->
+  ?run:Wire.Hello_run.t ->
   ?lease:string * int option ->
   ?take_over:bool ->
   (Wire.backend -> 'a) ->

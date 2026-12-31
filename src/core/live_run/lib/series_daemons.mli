@@ -112,9 +112,9 @@ val run_in :
   (log:(string -> unit) -> Wire.backend -> 'o) ->
   'o
 (** [run_in t ~runs_dir ~failed ~ending ~banner run ~n body] opens the run's
-    log, writes [banner], runs [body ~log] inside {!with_daemon} and
-    {!Daemon_run.run_live}, closes the log, and finishes the run with
-    [ending outcome] via {!finish}. *)
+    log, writes [banner], runs [body ~log] either attached to the console's
+    watch session ({!Daemon_run.run_attached}) or in a per-run daemon
+    ({!with_daemon}), closes the log, and finishes via {!finish}. *)
 
 val finish :
   t ->
@@ -156,8 +156,8 @@ val close_game_after_pass :
   unit ->
   bool
 (** When [--close-game] is set on a passing Switch series, closes the running
-    game from HOME ({!Switch.Console_park.park_and_close}) through a short-lived
-    daemon. [false] only when closing the game failed. *)
+    game from HOME ({!Switch.Console_park.park_and_close}) on the attached
+    console session (or a short-lived daemon). [false] only on failure. *)
 
 val finish_series :
   t ->
