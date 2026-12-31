@@ -120,19 +120,20 @@ let set_threshold c key v =
       Ok { c with max_item_doc_lines = n }
   | _ -> Error (Printf.sprintf "unknown key '%s'" key)
 
+let set_max_waivers c check v =
+  let ( let* ) = Result.bind in
+  let* n = int_value ("max_waivers " ^ check) v in
+  if n < 0 then
+    Error (Printf.sprintf "max_waivers %s: '%s' must be non-negative" check v)
+  else Ok { c with max_waivers = c.max_waivers @ [ (check, n) ] }
+
 let apply_line c = function
   | [ "root"; dir ] -> Ok { c with roots = c.roots @ [ dir ] }
   | [ "skip_dir"; name ] -> Ok { c with skip_dirs = c.skip_dirs @ [ name ] }
   | [ "test_dir"; name ] -> Ok { c with test_dirs = c.test_dirs @ [ name ] }
   | [ "library_dir"; name ] -> Ok { c with library_dir = name }
   | [ "exceptions"; file ] -> Ok { c with exceptions_file = Some file }
-  | [ "max_waivers"; check; v ] ->
-      let ( let* ) = Result.bind in
-      let* n = int_value ("max_waivers " ^ check) v in
-      if n < 0 then
-        Error
-          (Printf.sprintf "max_waivers %s: '%s' must be non-negative" check v)
-      else Ok { c with max_waivers = c.max_waivers @ [ (check, n) ] }
+  | [ "max_waivers"; check; v ] -> set_max_waivers c check v
   | [ "no_exceptions"; dir ] ->
       Ok { c with no_exceptions_roots = c.no_exceptions_roots @ [ dir ] }
   | [ "interface_docs"; dir ] ->
