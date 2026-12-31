@@ -116,11 +116,11 @@ let opening t (pose : Sv_motion.Goal_walk.pose) =
 let back t =
   let times_back = t.times_back + 1 in
   let walked = Walked.back t.walked ~by:times_back in
-  let lost = Option.value t.lost ~default:{ at = t.walked; before = t.ended } in
+  let left = Option.value t.lost ~default:{ at = t.walked; before = t.ended } in
+  let lost = if Walked.leg walked = leg t then t.lost else Some left in
   let rec again = function
-    | first :: ended when Walked.leg walked = Some first.leg ->
-        let on_leg = on walked ~came:first.came in
-        { t with walked; times_back; lost = Some lost; ended; on_leg }
+    | { leg; came; _ } :: ended when Walked.leg walked = Some leg ->
+        { t with walked; times_back; lost; ended; on_leg = on walked ~came }
     | _ :: ended -> again ended
     | [] -> t
   in

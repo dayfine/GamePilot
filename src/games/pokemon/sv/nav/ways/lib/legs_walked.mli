@@ -15,8 +15,8 @@ val look : t -> Way_shown.t -> t
 
 val back : t -> by:int -> t
 (** On the leg this many before, or else on the first, as if it began here.
-    Never back over a leg that ended as the player came onto other ground: that
-    one did not end too early. *)
+    Never back over a leg whose end names the ground that comes first ([after]):
+    the player ran from that onto the other, so it did not end too early. *)
 
 val leg : t -> Sv_rules.Route_legs.leg option
 (** The leg the player is on; [None] after the last one's end. *)
