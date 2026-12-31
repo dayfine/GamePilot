@@ -153,10 +153,10 @@ let main args =
   let* viewport = viewport f in
   match f.frames with
   | Some frames ->
-      (* The claim for all three checks: the board, the resume and the
-         capture each start a daemon of their own on the console. *)
+      (* Exclusive claim: --board-check and --capture-check open the raw serial
+         port and capture card directly, so bring-up cannot share a session. *)
       Result.join
-        (Console_hold.with_target
+        (Console_hold.with_target ~attach:false
            (Daemon_process.Switch { serial = f.serial; frames })
            ~kind:Console_claim.Claim_record.Run
            ~id:(Console_hold.run_id "bring-up")

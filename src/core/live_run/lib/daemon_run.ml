@@ -29,6 +29,41 @@ let run_live ?run ~failed ~dir ~port body =
   | exception e ->
       failed { at = "raised"; reason = Printexc.to_string e; repeats = false }
 
+let default_viewport = "native"
+
+let default_keepawake : Wire.Keepawake.setting =
+  {
+    seconds = Console_claim.Keepawake_toggle.default_seconds;
+    key = Console_claim.Keepawake_toggle.default_key;
+  }
+
+let absolute_path path =
+  if Filename.is_relative path then Filename.concat (Sys.getcwd ()) path
+  else path
+
+let restore_session ~port ~viewport ~keepawake () =
+  if viewport <> default_viewport then
+    ignore (Daemon_viewport.set ~port default_viewport);
+  Option.iter
+    (fun _ -> ignore (Daemon_keepawake.set ~port default_keepawake))
+    keepawake
+
+let run_attached ?viewport ?keepawake ?(record = Wire.Hello_run.Frames) ~failed
+    ~dir ~checkpoint ~(session : Daemon_process.attached) body =
+  let vp = Option.value viewport ~default:default_viewport in
+  match Daemon_viewport.set ~port:session.port vp with
+  | Error reason -> failed { at = "viewport"; reason; repeats = false }
+  | Ok _ ->
+      Option.iter
+        (fun s -> ignore (Daemon_keepawake.set ~port:session.port s))
+        keepawake;
+      let run : Wire.Hello_run.t =
+        { folder = absolute_path dir; checkpoint; record }
+      in
+      Fun.protect
+        ~finally:(restore_session ~port:session.port ~viewport:vp ~keepawake)
+        (fun () -> run_live ~run ~failed ~dir ~port:session.port body)
+
 let guard_session ~on_stop ~on_raised body =
   match body () with
   | outcome -> outcome

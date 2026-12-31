@@ -95,7 +95,7 @@ let watch_step (q : Q.t) (st : S.t) ~n action (step : Q.step) =
     ()
 
 (* One checkpoint run, its outcome read from its exit and its runs' endings. *)
-let run_checkpoint ~base_flags ~held (q : Q.t) st ~n action step =
+let run_checkpoint ~base_flags ~target (q : Q.t) st ~n action step =
   Printf.printf "[Queue] run %d: %s (%s %s)\n%!" n (action_label action)
     (Q.target_name step.Q.target)
     step.checkpoint;
@@ -109,26 +109,26 @@ let run_checkpoint ~base_flags ~held (q : Q.t) st ~n action step =
           (watch_step q st ~n action step)
           body)
   in
-  Sequence_command.clear_daemon_opt held;
+  Sequence_command.clear_daemon target;
   match result with
-  | _ when Sequence_command.stop_requested_opt held -> S.Stop_asked
+  | _ when Sequence_command.stop_requested target -> S.Stop_asked
   | Error e -> S.Hard e
   | Ok exit ->
       S.classify ~miss_reasons:q.miss_reasons ~exit
         ~endings:(failure_texts endings)
 
-let game_steps ~base_flags ~held q st : Runner.game_steps =
+let game_steps ~base_flags ~target q st : Runner.game_steps =
   let n = ref 0 and saved = ref st in
   {
     run_step =
       (fun action step ->
         incr n;
-        run_checkpoint ~base_flags ~held q !saved ~n:!n action step);
+        run_checkpoint ~base_flags ~target q !saved ~n:!n action step);
     save_progress =
       (fun st ->
         saved := st;
         save_state st);
-    stop_requested = (fun () -> Sequence_command.stop_requested_opt held);
+    stop_requested = (fun () -> Sequence_command.stop_requested target);
   }
 
 let report (st : S.t) ending =
@@ -148,14 +148,11 @@ let execute ~base_flags q st =
   let st = S.run_by ~pid:(Unix.getpid ()) st in
   let* backend = Sequence_command.backend_from_flags base_flags in
   let run_with target =
-    let held = Daemon_process.target_claim target in
-    let body () =
-      let st, ending = Runner.run (game_steps ~base_flags ~held q st) q st in
-      report st ending
-    in
-    match held with
-    | Some h -> Console_hold.with_inherited_claim h body
-    | None -> body ()
+    Console_hold.with_inherited_target target (fun () ->
+        let st, ending =
+          Runner.run (game_steps ~base_flags ~target q st) q st
+        in
+        report st ending)
   in
   Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run
     ~id:st.S.run_id

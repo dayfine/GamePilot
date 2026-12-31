@@ -34,6 +34,25 @@ val run_live :
     unexpected exception into a non-repeating failure at ["raised"] so the run
     folder and watch run always close. *)
 
+val default_keepawake : Wire.Keepawake.setting
+(** Default Switch keep-awake setting (180 s idle, ["RStickNudge"]) restored on
+    session daemons when a run finishes or clears a manual toggle. *)
+
+val run_attached :
+  ?viewport:string ->
+  ?keepawake:Wire.Keepawake.setting ->
+  ?record:Wire.Hello_run.record ->
+  failed:(failed -> 'o) ->
+  dir:string ->
+  checkpoint:string ->
+  session:Daemon_process.attached ->
+  (Wire.backend -> 'o) ->
+  'o
+(** Runs a live session against an attached console session daemon: pushes
+    [viewport] (default ["native"]) and [keepawake] before connecting with
+    [hello.run], restores defaults best-effort on exit, and leaves the session
+    daemon running. *)
+
 val guard_session :
   on_stop:(string -> 'o) -> on_raised:(exn -> 'o) -> (unit -> 'o) -> 'o
 (** [guard_session ~on_stop ~on_raised body] runs [body ()] inside a live
