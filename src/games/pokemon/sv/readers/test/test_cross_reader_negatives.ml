@@ -187,6 +187,8 @@ let minimap_overlaps =
     ball "station-huts" (All_but [ "close-from-below" ]);
     north "grass-ahead" All;
     north "beyond-grass" All;
+    ball "lawn-edge" All;
+    north "lawn-edge" All;
     north "lone-tree" All;
     north "bare-patch" All;
     north "map-place-menu" All;
@@ -205,6 +207,8 @@ let alert_overlaps =
          ]);
     overlap "Alert_mark" "a wild Pokémon's alert mark" "cave-pokemon"
       (Only [ "garganacl-near-and-far" ]);
+    overlap "Alert_mark" "a wild Pokémon's alert mark" "lawn-edge"
+      (Only [ "river-behind-near-boulder"; "braviary-at-the-end" ]);
   ]
 
 let battle_overlaps =
@@ -251,6 +255,7 @@ let known_defects =
         ("bare-patch", 1);
         ("floor-underfoot", 2);
         ("grass-ahead", 1);
+        ("lawn-edge", 1);
         ("map_app", 2);
         ("overworld", 4);
         ("remember-moves", 1);
@@ -286,6 +291,7 @@ let known_defects =
         ("alert-mark-shade", 2);
         ("beyond-grass", 4);
         ("cave-pokemon", 1);
+        ("lawn-edge", 4);
         ("overworld", 1);
         ("standout-pokemon", 8);
         ("station-huts", 1);
