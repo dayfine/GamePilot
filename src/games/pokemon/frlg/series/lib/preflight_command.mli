@@ -26,6 +26,7 @@ type setup = {
   full_party_read : bool;
       (** --full-party-read: read every member, the kept party unused. *)
 }
+(** Shared daemon, target, and option setup for pre-flight and [--make-room]. *)
 
 val reload :
   setup ->
@@ -38,22 +39,52 @@ val reload :
     the Switch, {!Switch.Initial_screen.check} against [expectation] over
     [picture] followed by the soft reset. In the effect context. *)
 
+val run_session :
+  setup ->
+  Run_record.t ->
+  checkpoint:string ->
+  failed:(Daemon_run.failed -> 'o) ->
+  (Wire.backend -> 'o) ->
+  'o
+(** Starts a daemon for [checkpoint] in [record] and runs the live session
+    through {!Live_run.Daemon_run.with_daemon} and
+    {!Live_run.Daemon_run.run_live}. *)
+
+val with_run_log :
+  Run_record.t -> finish:('a option -> unit) -> ((string -> unit) -> 'a) -> unit
+(** Opens the run's story log, passes the logger to [body], closes the log, and
+    always calls [finish] ([Some] outcome, or [None] if aborted). *)
+
 val chain_plans :
+  ?route:string ->
   options:Run_options.t ->
   plan_dir:string ->
   from_id:string ->
   to_id:string option ->
+  unit ->
   (Pokemon_engine.Plan.t list, string) result
-(** The plans of the checkpoints a run covers, loaded with the run's [options]
-    (Plan_dir.load_plan), whose party room is judged: [from_id] through [to_id],
-    or to the folder's end with no [to_id]. *)
+(** The plans from [from_id] through [to_id] (or the folder's end), loaded with
+    [options] and [route] (default {!Plan_dir.route_of_options}). *)
+
+val needs :
+  ?route:string ->
+  options:Run_options.t ->
+  plan_dir:string ->
+  to_id:string option ->
+  string ->
+  ( Frlg_checkpoints.Preflight.need list * Frlg_checkpoints.Party_room.need,
+    string )
+  result
+(** What the save needs at [from_id] and the party room over [from_id] through
+    [to_id], following [route] (default {!Plan_dir.route_of_options}). *)
 
 val run :
+  ?route:string ->
   plan_dir:string ->
   from_id:string ->
   ?to_id:string ->
   setup ->
   (int, string) result
-(** The pre-flight of checkpoint [from_id]; its party room judged over the
-    checkpoints through [to_id] ({!chain_plans}). Exit code 1 on a mismatch or a
-    need not read. *)
+(** The pre-flight of [from_id] over [route] (default
+    {!Plan_dir.route_of_options}); party room is judged through [to_id]
+    ({!chain_plans}). Exit code 1 on a mismatch or a need not read. *)

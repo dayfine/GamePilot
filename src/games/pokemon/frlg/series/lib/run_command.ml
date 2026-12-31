@@ -199,12 +199,14 @@ let dispatch_series ~program ~plan_dir ~f ~mode ~policy ~setup_for ~run_series
 
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport ~console_id backend target =
+  let route = Plan_dir.route_of_options ~plan_dir program.options in
   let* plan_dir, from_id =
-    Make_room_command.with_room ~plan_dir ~from_id ~to_id f.game.make_room
+    Make_room_command.with_room ?route ~plan_dir ~from_id ~to_id
+      f.game.make_room
       (preflight_setup program plan_dir f target ~viewport ~from_id ~console_id)
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
-  let route = Plan_dir.route_of_pairs ~plan_dir f.options in
+  let route = Plan_dir.route_of_options ~plan_dir program.options in
   let* range = Plan_dir.select_range_for ~route ~plan_dir ~from_id ~to_id in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
   let info =
@@ -228,7 +230,7 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   let* mode, to_id = mode_and_to f ~from_id in
   let* () = check_from_event f mode ~checkpoints:1 in
   let* backend = daemon_backend f mode in
-  let route = Plan_dir.route_of_pairs ~plan_dir f.options in
+  let route = Plan_dir.route_of_options ~plan_dir program.options in
   let* () =
     check_letter ~route ~options:program.options ~plan_dir ~from_id ~to_id ()
   in
@@ -240,8 +242,9 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
 
 let preflight program plan_dir f =
   let* from_id = required "--from" f.from_id in
+  let route = Plan_dir.route_of_options ~plan_dir program.options in
   let* () =
-    check_letter ~options:program.options ~plan_dir ~from_id
+    check_letter ~route ~options:program.options ~plan_dir ~from_id
       ~to_id:(Option.value f.to_id ~default:from_id)
       ()
   in
@@ -250,10 +253,10 @@ let preflight program plan_dir f =
   (* No configured console: nothing kept, every member read. *)
   let console_id =
     Result.value ~default:None
-      (console_id ~plan_dir ~from_id ~to_id:from_id backend)
+      (console_id_for ~route ~plan_dir ~from_id ~to_id:from_id backend)
   in
   on_console program plan_dir backend (fun target ->
-      Preflight_command.run ~plan_dir ~from_id ?to_id:f.to_id
+      Preflight_command.run ?route ~plan_dir ~from_id ?to_id:f.to_id
         (preflight_setup program plan_dir f target ~viewport ~from_id
            ~console_id))
 

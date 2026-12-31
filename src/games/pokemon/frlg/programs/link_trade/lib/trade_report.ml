@@ -1,9 +1,15 @@
 module W = Wire.Watch
 
+type slot_state = {
+  mutable page : Watch_report.t option;
+  mutable last_step : string option;
+  mutable failed : bool;
+}
+
 type t = {
   log : string -> unit;
   steps : string list;
-  pages : (string * Watch_report.t option ref) list;
+  slots : (string * slot_state) list;
       (** Each touched by its own slot's session only. *)
   failure : (string * string) option Atomic.t;
 }
@@ -26,25 +32,26 @@ let make ~log ~slots steps =
   {
     log;
     steps;
-    pages = List.map (fun slot -> (slot, ref None)) slots;
+    slots =
+      List.map
+        (fun slot -> (slot, { page = None; last_step = None; failed = false }))
+        slots;
     failure = Atomic.make None;
   }
 
 let failure t = Atomic.get t.failure
+let slot_state t slot = List.assoc_opt slot t.slots
 
 (* The slot's page, shown at its first use; [None] for an unknown slot. *)
 let page t slot =
-  let shown =
-    match List.assoc_opt slot t.pages with
-    | None -> None
-    | Some { contents = Some page } -> Some page
-    | Some cell ->
-        let page = Watch_report.create ~checkpoint:watch_name t.steps in
-        Watch_report.start_run page ~mode:watch_mode;
-        cell := Some page;
-        !cell
-  in
-  shown
+  match slot_state t slot with
+  | None -> None
+  | Some { page = Some page; _ } -> Some page
+  | Some st ->
+      let page = Watch_report.create ~checkpoint:watch_name t.steps in
+      Watch_report.start_run page ~mode:watch_mode;
+      st.page <- Some page;
+      st.page
 
 let log t ~slot line =
   Watch_report.log t.log (Printf.sprintf "[%s] %s" slot line)
@@ -58,14 +65,26 @@ let end_run t ~slot ~passed =
   Option.iter (Watch_report.end_run ~passed) (page t slot)
 
 let start t ~slot id =
+  Option.iter (fun st -> st.last_step <- Some id) (slot_state t slot);
   set t ~slot id W.Current "";
   log t ~slot ("[Step] " ^ id)
 
 let failed t ~slot id why =
+  Option.iter (fun st -> st.failed <- true) (slot_state t slot);
   ignore (Atomic.compare_and_set t.failure None (Some (slot, id)));
   set t ~slot id W.Failed why;
   log t ~slot (Printf.sprintf "[Step] %s failed: %s" id why);
   end_run t ~slot ~passed:false
+
+let fail_slot t ~slot why =
+  match slot_state t slot with
+  | Some { failed = true; _ } -> ()
+  | Some { last_step; _ } ->
+      let id = Option.value last_step ~default:"run" in
+      failed t ~slot id why
+  | None ->
+      ignore (Atomic.compare_and_set t.failure None (Some (slot, "run")));
+      log t ~slot (Printf.sprintf "[Step] run failed: %s" why)
 
 let is_last t id = List.nth_opt (List.rev t.steps) 0 = Some id
 

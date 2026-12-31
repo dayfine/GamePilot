@@ -14,54 +14,60 @@ type setup = {
   runs_dir : string;
   daemon : string;
   target : Daemon_process.target;
-      (** The console, its claim held by the command (Console_hold). *)
   viewport : string option;
-      (** The Switch daemon's --viewport: the program's
-          (Program_registry.check_viewport). *)
   home_tile : Switch.Home_screen.tile_color option;
   options : Run_options.t;
   info : Run_record.info;
   watch : Daemon_process.watch option;
   party_save : Census_cache.save option;
-      (** The console's save, whose kept party (Party_upkeep) the party read
-          uses and keeps; [None] on mGBA. *)
   full_party_read : bool;
-      (** --full-party-read: read every member, the kept party unused. *)
 }
 
 let ( let* ) = Result.bind
 
+let resolve_route ?route ~plan_dir options =
+  match route with
+  | Some _ as r -> r
+  | None -> Plan_dir.route_of_options ~plan_dir options
+
 (* The checkpoints a run covers: [from_id] through [to_id], or to the folder's
    end with no [to_id]. *)
-let chain_ids ~plan_dir ~from_id = function
+let chain_ids ~route ~plan_dir ~from_id = function
   | None ->
-      Result.map
-        (Plan_dir.drop_until from_id)
-        (Plan_dir.checkpoint_ids plan_dir)
+      let* all = Plan_dir.checkpoint_ids_for ~route plan_dir in
+      let* from_id = Plan_dir.resolve all from_id in
+      Ok (Plan_dir.drop_until from_id all)
   | Some to_id ->
       Result.map
         (fun (r : Plan_dir.selection) -> r.selected)
-        (Plan_dir.select_range ~plan_dir ~from_id ~to_id)
+        (Plan_dir.select_range_for ~route ~plan_dir ~from_id ~to_id)
 
-let chain_plans ~options ~plan_dir ~from_id ~to_id =
-  let* ids = chain_ids ~plan_dir ~from_id to_id in
-  List.fold_left
-    (fun acc id ->
-      let* acc = acc in
-      let* p = Plan_dir.load_plan ~options ~plan_dir id in
-      Ok (acc @ [ p ]))
-    (Ok []) ids
+let load_chain ~route ~options ~plan_dir ~from_id ~to_id =
+  let* ids = chain_ids ~route ~plan_dir ~from_id to_id in
+  let load ~plan_dir id = Plan_dir.load_plan ?route ~options ~plan_dir id in
+  Result.map (fun plans -> (ids, plans)) (Plan_dir.load_all ~load ~plan_dir ids)
 
-let needs ~options ~plan_dir ~to_id from_id =
-  let* plan = Plan_dir.load_plan ~options ~plan_dir from_id in
-  let* before = Plan_dir.promised_before ~options ~plan_dir from_id in
+let chain_plans ?route ~options ~plan_dir ~from_id ~to_id () =
+  let route = resolve_route ?route ~plan_dir options in
+  Result.map snd (load_chain ~route ~options ~plan_dir ~from_id ~to_id)
+
+let load_needs ?route ~options ~plan_dir ~to_id from_id =
+  let route = resolve_route ?route ~plan_dir options in
+  let* ids, plans = load_chain ~route ~options ~plan_dir ~from_id ~to_id in
+  let* id, plan, rest =
+    match (ids, plans) with
+    | id :: _, p :: rest -> Ok (id, p, rest)
+    | _ -> Error ("no checkpoint " ^ from_id)
+  in
+  let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
   let* stocks = Frlg_actions.Mart_plan.load () in
-  let* plans = chain_plans ~options ~plan_dir ~from_id ~to_id in
   let* needs = Pf.needs ~options stocks ~before plan in
-  (* A later catch's catcher: no checkpoint before it trains one. *)
-  let* catchers = Pf.catchers (match plans with _ :: l -> l | [] -> []) in
+  let* catchers = Pf.catchers rest in
   let* room = Frlg_checkpoints.Party_room.chain_need plans in
-  Ok (needs @ catchers, room)
+  Ok ((needs @ catchers, room), (id, plan))
+
+let needs ?route ~options ~plan_dir ~to_id from_id =
+  Result.map fst (load_needs ?route ~options ~plan_dir ~to_id from_id)
 
 (* Back to what the save holds. *)
 let reload setup ~picture ~expectation id log =
@@ -99,23 +105,11 @@ let place setup id start log =
       Option.map (Frlg_readers.Start_frame.compare ~reference) frame
   | None -> None
 
-(* The party is read on its summaries (species, level, moves): the room and
-   the field moves are judged on them. *)
-let without_party (p : Pokemon_engine.Postconditions.t) =
-  { p with party = None }
-
 let party_of (members : Room_policy.member list) =
   List.map
     (fun (m : Room_policy.member) ->
       if m.species = "?" then None else Some m.species)
     members
-
-(* The frame where the pre-flight stopped; a refusal is logged, not fatal. *)
-let save_failure record log =
-  match Effects.save_frame (Run_record.path record "failure.png") with
-  | (_ : int) -> log "[Preflight] saved failure.png"
-  | exception Effects.Rpc_error e ->
-      log ("[Preflight] could not save failure.png: " ^ e.message)
 
 type verdict = Rows of Pf.row list | Stopped of string
 
@@ -137,33 +131,33 @@ let soft_reset setup ~picture record id reads log () =
   with
   | Ok () -> Ok ()
   | Error e ->
-      save_failure record log;
+      Daemon_run.save_failure ~log record ~save_states:false;
       reads.verdict <- Stopped ("could not return to the save: " ^ e);
       Error (Failure.cause ~repeats:true "not_back" e)
 
+let read_of reads (o : Pokemon_engine.Postcondition_check.observed) =
+  {
+    Pf.observed = { o with party = Option.map party_of reads.members };
+    place = reads.place;
+    members = reads.members;
+    card = reads.card;
+  }
+
 (* The table of what was read; a mismatch fails the step. *)
 let judge record (needs, room) reads log () =
-  let read =
-    {
-      Pf.observed =
-        (match reads.observed with
-        | Some o -> { o with party = Option.map party_of reads.members }
-        | None -> invalid_arg "verdict before read_trainer_card");
-      place = reads.place;
-      members = reads.members;
-      card = reads.card;
-    }
-  in
-  let rows = Pf.compare needs read @ [ Pf.room room read ] in
-  reads.verdict <- Rows rows;
-  if Pf.passed rows then Ok ()
-  else (
-    save_failure record log;
-    Error (Failure.cause "mismatch" "the save does not hold what it needs"))
-
-let check_start setup id start reads log () =
-  reads.place <- place setup id start log;
-  Ok ()
+  match reads.observed with
+  | None ->
+      let why = "verdict before read_trainer_card" in
+      reads.verdict <- Stopped why;
+      Error (Failure.cause ~repeats:true "order" why)
+  | Some o ->
+      let read = read_of reads o in
+      let rows = Pf.compare needs read @ [ Pf.room room read ] in
+      reads.verdict <- Rows rows;
+      if Pf.passed rows then Ok ()
+      else (
+        Daemon_run.save_failure ~log record ~save_states:false;
+        Error (Failure.cause "mismatch" "the save does not hold what it needs"))
 
 let read_party setup record reads log () =
   reads.members <-
@@ -174,10 +168,9 @@ let read_party setup record reads log () =
   Ok ()
 
 let read_trainer_card needs reads log () =
+  let to_read = { (Pf.to_read needs) with party = None } in
   reads.observed <-
-    Some
-      (Frlg_checkpoints.Postcondition_reads.observe ~log
-         (without_party (Pf.to_read needs)));
+    Some (Frlg_checkpoints.Postcondition_reads.observe ~log to_read);
   if Pf.reads_card needs then
     reads.card <- Frlg_checkpoints.Postcondition_reads.trainer_card ~log;
   Ok ()
@@ -188,19 +181,31 @@ let read_trainer_card needs reads log () =
 let actions setup ~picture record id start ((needs, _) as all) reads log =
   [
     ("soft_reset", action (soft_reset setup ~picture record id reads log));
-    ("check_start", action (check_start setup id start reads log));
+    ( "check_start",
+      action (fun () ->
+          reads.place <- place setup id start log;
+          Ok ()) );
     ("read_party", action (read_party setup record reads log));
     ("read_trainer_card", action (read_trainer_card needs reads log));
     ("verdict", action (judge record all reads log));
   ]
 
-let shadow_plan id =
-  Frlg_checkpoints.Shadow_plan.plan ~id ~title:("pre-flight of " ^ id)
-    Frlg_checkpoints.Shadow_plan.preflight_steps
+let run_shadow setup ~picture record id start needs world reads log () =
+  let plan =
+    Frlg_checkpoints.Shadow_plan.plan ~id ~title:("pre-flight of " ^ id)
+      Frlg_checkpoints.Shadow_plan.preflight_steps
+  in
+  match
+    Frlg_checkpoints.Plan_watch.run_shadow ~mode:"preflight" ~log world plan
+      (actions setup ~picture record id start needs reads)
+  with
+  | Ok () -> reads.verdict
+  | Error f ->
+      if reads.verdict = Stopped "" then Stopped (Failure.to_string f)
+      else reads.verdict
 
 (* The pre-flight as a plan through the checkpoint runner, on the page. *)
 let session setup record id start needs world log (backend : Wire.backend) =
-  let picture = backend.viewport in
   let reads =
     {
       place = None;
@@ -210,16 +215,13 @@ let session setup record id start needs world log (backend : Wire.backend) =
       verdict = Stopped "";
     }
   in
-  match
-    Frlg_checkpoints.Plan_watch.run_shadow ~mode:"preflight" ~log world
-      (shadow_plan id)
-      (actions setup ~picture record id start needs reads)
-  with
-  | Ok () -> reads.verdict
-  | Error f -> (
-      match reads.verdict with
-      | Stopped "" -> Stopped (Failure.to_string f)
-      | v -> v)
+  Daemon_run.guard_session
+    ~on_stop:(fun reason ->
+      log ("[Preflight] " ^ reason);
+      Stopped reason)
+    ~on_raised:(fun e -> Stopped ("raised: " ^ Printexc.to_string e))
+    (run_shadow setup ~picture:backend.viewport record id start needs world
+       reads log)
 
 (* The table (none when nothing was read), the verdict line, the result. *)
 let ending_of id = function
@@ -236,8 +238,8 @@ let ending_of id = function
         id ^ ": " ^ why,
         { result = "fail"; at = "preflight"; reason = why } )
 
-let with_daemon setup record id body =
-  match
+let run_session setup record ~checkpoint ~failed body =
+  let started =
     Daemon_process.start ?watch:setup.watch
       ~flags:
         (Daemon_process.viewport_args
@@ -246,44 +248,49 @@ let with_daemon setup record id body =
       ~daemon:setup.daemon ~target:setup.target ~port:0
       ~wire_log:(Run_record.path record "wire.jsonl")
       ~out_file:(Run_record.path record "daemon.out")
-      ~checkpoint:id ()
-  with
-  | Error e -> Stopped ("daemon: " ^ e)
-  | Ok daemon ->
-      Fun.protect
-        ~finally:(fun () -> Daemon_process.stop daemon)
-        (fun () -> body daemon)
-
-let in_daemon setup record id start needs world log (d : Daemon_process.t) =
-  match
-    Live.run_with_backend ~port:d.port
-      (session setup record id start needs world log)
-  with
-  | verdict -> verdict
-  | exception Effects.Disconnected e -> Stopped ("disconnected: " ^ e)
-
-let run ~plan_dir ~from_id ?to_id setup =
-  let* needs = needs ~options:setup.options ~plan_dir ~to_id from_id in
-  let* plan = Plan_dir.load_plan ~options:setup.options ~plan_dir from_id in
-  let start = plan.checkpoint.start in
-  let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
-  let* run =
-    Run_record.start ~runs_dir:setup.runs_dir setup.info ~checkpoint:from_id
-      ~mode:"preflight"
+      ~checkpoint ()
   in
-  let record = run.record in
+  Daemon_run.with_daemon ~failed started (fun daemon ->
+      Daemon_run.run_live ~failed ~dir:record.dir ~port:daemon.port body)
+
+let with_run_log record ~finish body =
   let log, close = Run_record.run_log record in
-  print_endline ("[Preflight] " ^ record.dir);
-  let verdict =
-    with_daemon setup record from_id
-      (in_daemon setup record from_id start needs world log)
-  in
+  let outcome = ref None in
+  let run_body () = outcome := Some (body log) in
+  Fun.protect
+    ~finally:(fun () -> finish !outcome)
+    (fun () -> Fun.protect ~finally:close run_body)
+
+let failed_verdict ({ at; reason; _ } : Daemon_run.failed) =
+  Stopped (if at = "session" then reason else at ^ ": " ^ reason)
+
+let finish_run setup run from_id verdict =
   let table, line, ending = ending_of from_id verdict in
   Option.iter print_endline table;
   Printf.printf "[Preflight] %s\n%!" line;
-  close ();
   let summary =
     String.concat "\n" (Option.to_list table @ [ "PREFLIGHT " ^ line ])
   in
   Run_record.finish ~runs_dir:setup.runs_dir run ~summary ending;
-  Ok (if ending.result = "pass" then 0 else 1)
+  if ending.result = "pass" then 0 else 1
+
+let run ?route ~plan_dir ~from_id ?to_id setup =
+  let* needs, (id, plan) =
+    load_needs ?route ~options:setup.options ~plan_dir ~to_id from_id
+  in
+  let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
+  let* run =
+    Run_record.start ~runs_dir:setup.runs_dir setup.info ~checkpoint:id
+      ~mode:"preflight"
+  in
+  let code = ref 1 in
+  let finish outcome =
+    code :=
+      finish_run setup run id
+        (Option.value outcome ~default:(Stopped "aborted"))
+  in
+  with_run_log run.record ~finish (fun log ->
+      print_endline ("[Preflight] " ^ run.record.dir);
+      run_session setup run.record ~checkpoint:id ~failed:failed_verdict
+        (session setup run.record id plan.checkpoint.start needs world log));
+  Ok !code

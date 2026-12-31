@@ -19,5 +19,5 @@ val hits_all : Move_powers.t -> foes:string list -> string -> bool
     foes: [tackle] does not affect a Ghost. *)
 
 val foes_from_text : string -> string list
-(** Extracts known Kanto species slugs mentioned in a battle event's [why] text
+(** Extracts known species slugs mentioned in a battle event's [why] text
     (case-insensitive word match). *)

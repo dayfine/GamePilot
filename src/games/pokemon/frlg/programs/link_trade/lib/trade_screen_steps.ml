@@ -67,42 +67,87 @@ let yes_on_confirm c m =
 let confirm c () =
   poll c ~timeout_ms:c.screen_timeout_ms ~label:"confirm" (yes_on_confirm c)
 
+type move_prompt =
+  | Asking_delete
+  | Waiting_delete_close
+  | Expecting_stop
+  | Waiting_stop_close
+
 type wait = {
   allow_evolution : bool;
   mutable away : bool;  (** The trade screen has gone (the trade started). *)
   mutable evolved : bool;
-  mutable yes_nos : int;
+  mutable move_prompt : move_prompt;
+  mutable last_prompt_press : float;
 }
 
-(* A YES/NO in the scenes is a move to learn: "Delete a move?" NO, then "Stop
-   learning?" YES. *)
-let learn_move_answer c w =
-  w.yes_nos <- w.yes_nos + 1;
-  text c (if w.yes_nos mod 2 = 1 then Wire.B else Wire.A)
+let tap_prompt c w btn =
+  ignore
+    (Effects.submit [ Wire.press ~hold_ms:c.hold_ms ~cooldown_ms:0 [ btn ] ]);
+  w.last_prompt_press <- Effects.now ()
+
+let can_press_prompt c w =
+  Effects.now () -. w.last_prompt_press >= float_of_int c.text_gap_ms
+
+let answer_stop c w ~on_yes =
+  if on_yes then (
+    w.move_prompt <- Waiting_stop_close;
+    tap_prompt c w Wire.A)
+  else tap_prompt c w Wire.Up
+
+(* A YES/NO in the scenes is a move to learn: "Delete a move?" NO (B), then
+   once the box closes and reopens for "Stop learning?", YES (A). Repeated
+   frames of the same prompt retry the same button instead of toggling. *)
+let learn_move_answer c w ~on_yes =
+  if not (can_press_prompt c w) then ()
+  else
+    match w.move_prompt with
+    | Asking_delete | Waiting_delete_close ->
+        w.move_prompt <- Waiting_delete_close;
+        tap_prompt c w Wire.B
+    | Expecting_stop | Waiting_stop_close -> answer_stop c w ~on_yes
+
+let clear_prompt w =
+  match w.move_prompt with
+  | Waiting_delete_close -> w.move_prompt <- Expecting_stop
+  | Waiting_stop_close -> w.move_prompt <- Asking_delete
+  | Asking_delete | Expecting_stop -> ()
 
 let wait_step c w m =
-  match TC.classify m with
+  let screen = TC.classify m in
+  (match screen with
+  | TC.Dialog_prompt { yes_no = Some _; _ } -> ()
+  | _ -> clear_prompt w);
+  match screen with
   | TC.Trade_table (Some _) when w.away -> Done w.evolved
   | TC.Trade_table _ | TC.Action_menu | TC.Confirm -> Continue
   | TC.Evolution ->
       w.away <- true;
-      w.evolved <- true;
+      if w.allow_evolution then w.evolved <- true;
       text c (if w.allow_evolution then Wire.A else Wire.B);
       Continue
   | TC.Scene_text | TC.Dialog_prompt { advance_arrow = true; yes_no = None } ->
       w.away <- true;
       text c Wire.A;
       Continue
-  | TC.Dialog_prompt { yes_no = Some _; _ } ->
+  | TC.Dialog_prompt { yes_no = Some on_yes; _ } ->
       w.away <- true;
-      learn_move_answer c w;
+      learn_move_answer c w ~on_yes;
       Continue
   | TC.Dialog_prompt _ | TC.Black_fade | TC.Other ->
       w.away <- true;
       Continue
 
 let wait_trade c ~allow_evolution =
-  let w = { allow_evolution; away = false; evolved = false; yes_nos = 0 } in
+  let w =
+    {
+      allow_evolution;
+      away = false;
+      evolved = false;
+      move_prompt = Asking_delete;
+      last_prompt_press = neg_infinity;
+    }
+  in
   poll c ~timeout_ms:c.trade_timeout_ms ~label:"wait_trade" (wait_step c w)
 
 (* CANCEL is under the partner's grid only (pret trade.c,

@@ -264,3 +264,20 @@
   gamepilot.engine_series
   gamepilot.pokemon_engine
   gamepilot.frlg_series))
+
+(test
+ (name test_preflight_make_room)
+ (modules test_preflight_make_room)
+ (libraries
+  ounit2
+  matchers
+  unix
+  gamepilot.run_options
+  gamepilot.run_record
+  gamepilot.repo_io
+  gamepilot.room_policy
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  gamepilot.frlg_places
+  gamepilot.frlg_checkpoints
+  gamepilot.frlg_series))
