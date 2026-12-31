@@ -7,6 +7,7 @@ module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 module Cursor = Battle_party_cursor
 module MC = Medicine_cursor
+module MP = Medicine_pocket_rows
 
 type bag_layout = {
   ball_pocket_steps : int;
@@ -40,6 +41,7 @@ type config = {
 
 let poll_slice_ms = 500
 let forced_switch_party_open_ms = 2000
+let ( let* ) = Result.bind
 
 let default_timing : timing =
   {
@@ -58,14 +60,15 @@ let default_timing : timing =
 let tap t btn =
   P.press ~hold_ms:t.press_hold_ms ~cooldown_ms:t.press_cooldown_ms btn
 
+let confirm t () = tap t Wire.A
+
 let nav_repeat t btn count =
   for _ = 1 to max 0 count do
     P.press ~hold_ms:t.press_hold_ms ~cooldown_ms:t.nav_cooldown_ms btn
   done
 
-let move_pockets t steps =
-  if steps > 0 then nav_repeat t Wire.Right steps
-  else if steps < 0 then nav_repeat t Wire.Left (-steps)
+let nav_signed t ~pos ~neg delta =
+  nav_repeat t (if delta >= 0 then pos else neg) (abs delta)
 
 let select_party_row t row =
   nav_repeat t Wire.Down row;
@@ -84,13 +87,13 @@ type tracker = {
   cursor : Cursor.t;
 }
 
+let subscribe specs = ignore (Effects.subscribe specs : string list)
+
 let ensure_probes cfg tr =
   if not tr.subscribed then (
-    ignore
-      (Effects.subscribe
-         (Hud.all_battle_probes ~picture:cfg.picture
-         @ Exp_panel.probes ~picture:cfg.picture)
-        : string list);
+    subscribe
+      (Hud.all_battle_probes ~picture:cfg.picture
+      @ Exp_panel.probes ~picture:cfg.picture);
     tr.subscribed <- true)
 
 (* A catch only on the caught Pokémon's screen, never on the black screen or
@@ -114,8 +117,7 @@ let action_menu_event cfg tr m =
     ~active_slot:(Cursor.active_slot tr.cursor)
     ~balls_thrown:tr.balls_thrown m
   |> Option.map (fun (s : CS.t) ->
-         let medicines_left = Medicine_pocket_rows.held tr.medicines in
-         Ok (CR.Action_menu { s with medicines_left }))
+         Ok (CR.Action_menu { s with medicines_left = MP.held tr.medicines }))
 
 let inspect_frame ~log cfg tr m =
   let t = cfg.timing in
@@ -162,13 +164,10 @@ let finish_turn t tr =
   settle_after_action t;
   Ok CR.Done
 
-let ( let* ) = Result.bind
-
 let open_submenu t row =
   Battle_action_menu.open_row ~timeout_ms:t.event_timeout_ms
-    ~navigate:(nav_repeat t)
-    ~confirm:(fun () -> tap t Wire.A)
-    ~settle_ms:t.menu_settle_ms row
+    ~navigate:(nav_repeat t) ~confirm:(confirm t) ~settle_ms:t.menu_settle_ms
+    row
 
 let use_move ~log cfg tr move_slot =
   let t = cfg.timing and from_row = Cursor.last_move tr.cursor in
@@ -191,28 +190,26 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
   in
   tap t Wire.A;
   (* A catch needs a ball: the caught screen's probes from the first one. *)
-  if tr.balls_thrown = 0 then
-    ignore (Effects.subscribe (End.probes ~picture:cfg.picture) : string list);
+  if tr.balls_thrown = 0 then subscribe (End.probes ~picture:cfg.picture);
   tr.last_ball <- Some name;
   tr.balls_thrown <- tr.balls_thrown + 1;
   finish_turn t tr
 
 (* The list's rows before the swap, for a reader of the log to lay beside the
    screen. *)
-let rows_text tr =
-  String.concat "," (List.map string_of_int (Cursor.rows tr.cursor))
+let swap_party_row ~log tr ~label slot =
+  let before = Cursor.rows tr.cursor in
+  let row = Cursor.swap_to tr.cursor slot in
+  let rows = String.concat "," (List.map string_of_int before) in
+  log (Printf.sprintf "BDSP: %s -> slot %d (row %d of %s)" label slot row rows);
+  row
 
 let open_medicine_pocket ~log cfg tr ~what =
   let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
   log (Printf.sprintf "BDSP: Bag -> %s on slot %d" what slot);
   let* () = open_submenu t 2 in
-  move_pockets t cfg.bag.heal_pocket_steps;
+  nav_signed t ~pos:Wire.Right ~neg:Wire.Left cfg.bag.heal_pocket_steps;
   Ok ()
-
-let use_highlighted cfg ~check =
-  let t = cfg.timing in
-  Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
-    ~timeout_ms:t.event_timeout_ms ~check (fun () -> tap t Wire.A)
 
 (* The unnamed heal: nothing reads it, so the cursor moves from the row it
    was left on. *)
@@ -220,44 +217,40 @@ let heal_from_row ~log cfg tr row =
   let t = cfg.timing and from = tr.bag_row in
   let* () = open_medicine_pocket ~log cfg tr ~what:"heal" in
   log (Printf.sprintf "BDSP: Medicine row %d -> %d" from row);
-  if row > from then nav_repeat t Wire.Down (row - from)
-  else nav_repeat t Wire.Up (from - row);
+  nav_signed t ~pos:Wire.Down ~neg:Wire.Up (row - from);
   tr.bag_row <- row;
-  let* () = use_highlighted cfg ~check:(fun () -> Ok ()) in
+  let* () =
+    Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+      ~timeout_ms:t.event_timeout_ms ~check:(Fun.const (Ok ())) (confirm t)
+  in
   finish_turn t tr
 
-let press_list t = function
-  | MC.Up -> nav_repeat t Wire.Up 1
-  | MC.Down -> nav_repeat t Wire.Down 1
+let press_list t dir =
+  nav_repeat t (match dir with MC.Up -> Wire.Up | MC.Down -> Wire.Down) 1
 
 (* Read the list onto the medicine, and check it before each A. *)
 let use_medicine ~log cfg tr name =
   let t = cfg.timing in
-  match Medicine_pocket_rows.row tr.medicines name with
-  | None -> Error ("BDSP: no " ^ name ^ " left in the Medicine pocket")
-  | Some row ->
-      let* icon = Medicine_icons.template tr.icons name in
-      let* () = open_medicine_pocket ~log cfg tr ~what:name in
-      let steps = MC.live_game_steps ~press:(press_list t) ~log name in
-      let first = MC.toward ~cursor_row:tr.bag_row ~item_row:row in
-      let* () =
-        Battle_medicine.use_named ~picture:cfg.picture
-          ~settle_ms:t.menu_settle_ms ~timeout_ms:t.event_timeout_ms ~icon steps
-          ~name ~first (fun () -> tap t Wire.A)
-      in
-      tr.bag_row <- row;
-      tr.medicines <- Medicine_pocket_rows.use tr.medicines name;
-      finish_turn t tr
+  let none = "BDSP: no " ^ name ^ " left in the Medicine pocket" in
+  let* row = Option.to_result ~none (MP.row tr.medicines name) in
+  let* icon = Medicine_icons.template tr.icons name in
+  let* () = open_medicine_pocket ~log cfg tr ~what:name in
+  let steps = MC.live_game_steps ~press:(press_list t) ~log name in
+  let first = MC.toward ~cursor_row:tr.bag_row ~item_row:row in
+  let* () =
+    Battle_medicine.use_named ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+      ~timeout_ms:t.event_timeout_ms ~icon steps ~name ~first (confirm t)
+  in
+  tr.bag_row <- row;
+  tr.medicines <- MP.use tr.medicines name;
+  finish_turn t tr
 
 let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Use_move move_slot -> use_move ~log cfg tr move_slot
   | CS.Switch_to slot ->
-      let t = cfg.timing and rows = rows_text tr in
+      let t = cfg.timing in
       let* () = open_submenu t 1 in
-      let row = Cursor.swap_to tr.cursor slot in
-      log
-        (Printf.sprintf "BDSP: Pokémon -> slot %d (row %d of %s)" slot row rows);
-      select_party_row t row;
+      select_party_row t (swap_party_row ~log tr ~label:"Pokémon" slot);
       finish_turn t tr
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
   | CS.Heal_active -> heal_from_row ~log cfg tr cfg.bag.heal_row
@@ -268,11 +261,8 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log cfg tr slot =
-  let t = cfg.timing and rows = rows_text tr in
-  let row = Cursor.swap_to tr.cursor slot in
-  log
-    (Printf.sprintf "BDSP: forced switch -> slot %d (row %d of %s)" slot row
-       rows);
+  let t = cfg.timing in
+  let row = swap_party_row ~log tr ~label:"forced switch" slot in
   P.wait t.menu_settle_ms;
   tap t Wire.A;
   P.wait forced_switch_party_open_ms;
