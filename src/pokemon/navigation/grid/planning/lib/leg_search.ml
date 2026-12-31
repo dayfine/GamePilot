@@ -82,32 +82,23 @@ let extends_leg current direction ~plain (step : _ Leg.step) =
   && current.facing = Some direction
   && plain && not step.starts_leg
 
+let next_run ~extends current =
+  if extends then min (current.run + 1) Step_model.max_counted_run else 1
+
 (* Where pressing [direction] from [current] leads. *)
 let next_node (model : _ Step_model.t) current direction (step : _ Leg.step) =
   let plain = Option.is_none step.special_step in
-  let moving = plain && not step.ends_leg in
-  if extends_leg current direction ~plain step then
-    {
-      state = step.next;
-      facing = Some step.facing;
-      moving;
-      wild = current.wild || step.wild;
-      connection = current.connection || step.connection;
-      tap_from_wall = false;
-      tapped = current.tapped;
-      run = min (current.run + 1) Step_model.max_counted_run;
-    }
-  else
-    {
-      state = step.next;
-      facing = Some step.facing;
-      moving;
-      wild = step.wild;
-      connection = step.connection;
-      tap_from_wall = held_at_wall model current;
-      tapped = current.tapped || current.tap_from_wall;
-      run = 1;
-    }
+  let extends = extends_leg current direction ~plain step in
+  {
+    state = step.next;
+    facing = Some step.facing;
+    moving = plain && not step.ends_leg;
+    wild = (extends && current.wild) || step.wild;
+    connection = (extends && current.connection) || step.connection;
+    tap_from_wall = (not extends) && held_at_wall model current;
+    tapped = current.tapped || ((not extends) && current.tap_from_wall);
+    run = next_run ~extends current;
+  }
 
 let step_cost model (costs : Leg_costs.t) current direction (step : _ Leg.step)
     =
