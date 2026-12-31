@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "PA 038, PokemonSV_AutoStory_Segment_17.cpp (checkpoint_38), up to Nemona's talk; the lifts as 02.30 rides them",
-    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends. Flies to Cascarrafa (North), the north-west Center, (444, 263), which lands on the same spot every time, then straight legs between landmarks on the cascarrafa map, each turned to its exact heading by the minimap's N and held straight for a measured time, each followed by one map read at its end (a step back only when off): east to the court's west stairs, up them, across the court onto the tall wall's lift, along the plaza's north side, south to the waterwheel lift and up it to the Gym's lawn, then one leg at 150 degrees through the Gym's doors into the lobby. There Nemona asks for a pre-Gym warm-up battle (its prompt answered with A) and takes the player out to the battle court; after the battle her talk and the lobby's scene with Hassel and Rika are cleared to the overworld. Where it differs from the fork: the fork walks from the south-west Center (on foot, ride to the lift, 12.8 s toward the Gym), whose timed legs end in the barber's or on shop walls; 02.30's waypoint weave can stop on the planter east of the court's stairs. Ends in the Gym's lobby after the scene."
+    "notes": "Starts at Cascarrafa (West) Pokecenter's Mart counter, where 07.05 ends. Flies to Cascarrafa (North), the north-west Center, (444, 263), which lands on the same spot every time, then straight legs between landmarks on the cascarrafa map, each turned to its exact heading by the minimap's N and held straight for a measured time, each followed by one map read at its end (a step back only when off): east to the court's west stairs, up them, across the court onto the tall wall's lift, along the plaza's north side, south to the waterwheel lift and up it to the Gym's lawn, then one leg at 150 degrees through the Gym's doors into the lobby. There Nemona asks for a pre-Gym warm-up battle (its prompt answered with A) and takes the player out to the battle court; after the battle her talk and the lobby's scene with Hassel and Rika are cleared to the overworld. Where it differs from the fork: the fork walks from the south-west Center (on foot, ride to the lift, 12.8 s toward the Gym), whose timed legs end in the barber's or on shop walls. Ends in the Gym's lobby after the scene."
   },
   "checkpoint": {
     "id": "07.06-cascarrafa-gym-nemona",
@@ -57,7 +57,7 @@
       {
         "id": "ride_up_west_stairs",
         "kind": "walk",
-        "why": "up the court's wide west stairs, between their two lamp pillars (foot about (478, 287)), dead ahead at 194 degrees from (482, 272); 2 s ends on the court at (476, 298). A diagonal from the Center, as 02.30's waypoints, stops on the planter east of the stairs",
+        "why": "up the court's wide west stairs, between their two lamp pillars (foot about (478, 287)), dead ahead at 194 degrees from (482, 272); 2 s ends on the court at (476, 298). A diagonal from the Center stops on the planter east of the stairs",
         "args": {
           "by": "ride",
           "legs": [
