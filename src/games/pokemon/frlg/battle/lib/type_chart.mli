@@ -18,6 +18,10 @@ val matchups : move_type:string -> defender:string list -> matchup list
 (** The entries a move of [move_type] meets on a defender of these types (one or
     two; a repeated type counts once), in the table's order. *)
 
+val multiplier : move_type:string -> defender:string list -> float
+(** Combined attacking-vs-defending multiplier ([0.0], [0.25], [0.5], [1.0],
+    [2.0], [4.0]) across the defender's types. *)
+
 val is_physical : string -> bool
 (** Physical in Gen 3: Normal, Fighting, Flying, Poison, Ground, Rock, Bug,
     Ghost, Steel ([IS_TYPE_PHYSICAL]); the others are special. *)

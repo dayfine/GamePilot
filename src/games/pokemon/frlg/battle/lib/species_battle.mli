@@ -22,3 +22,10 @@ val of_string : string -> (t, string) result
 
 val find : t -> string -> species option
 (** This slug's data; [None] for a slug the file does not list. *)
+
+val slugs : t -> string list
+(** Every species slug in the table, in file order. *)
+
+val embedded : t
+(** FireRed's committed species table ([species_battle.txt]), compiled in for
+    pure lookups. *)
