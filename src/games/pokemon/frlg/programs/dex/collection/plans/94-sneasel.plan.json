@@ -19,18 +19,9 @@
         "why": "Walk to icefall_cave_1f_floor for sneasel."
       },
       {
-        "id": "save_before",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Save at icefall_cave_1f_floor so the RNG reset boots here."
-      },
-      {
-        "id": "catch",
-        "kind": "game_action",
-        "action": "wild_rng",
-        "args": {"method": "grass", "species": "sneasel", "location": "icefall_cave_1f"},
-        "why": "Timed Wild RNG encounter and shiny catch for sneasel (LeafGreen encounter table)."
+        "id": "sneasel",
+        "fragment": "timed_catch_here",
+        "args": {"method": "grass", "species": "sneasel", "location": "icefall_cave_1f", "catch_mode": "throw_only"}
       },
       {"id": "sneasel", "fragment": "sevii_cave_escape", "args": {"exit": "icefall_cave_mouth_outside", "species": "sneasel"}},
       {

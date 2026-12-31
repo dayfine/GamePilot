@@ -57,9 +57,9 @@ in Liptoo.
 | A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing at once and the in-game offset when misses agree | done |
 | The letter of a catch (`Unown_catch`) | nature and stats, read after the star, give the PID and so the letter; the log says when it is in doubt | done |
 | Asking for a letter | `--options letter=c`; a letter the chamber does not have is refused at the start | done |
-| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it; a trip's plan home names the slots in the order of the catches | a way to know the letter of a catch stored by a later checkpoint |
+| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it | done |
 | Places (`places.json`) | Monean and Liptoo | the other five chambers |
-| Plans | Monean's, and Liptoo's: into the chamber, one letter a run with a save after it, and home | the same for the other chambers |
+| Plans | Monean's, and Liptoo's: into the chamber, then one letter a run, caught and stored in one checkpoint | the same for the other chambers |
 | Tests | every chamber's letters, and the caught shiny A | a shiny in each of the other chambers |
 
 ## 4. What mGBA can test

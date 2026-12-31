@@ -19,18 +19,9 @@
         "why": "Walk to ruin_valley_east_grass for marill."
       },
       {
-        "id": "save_before",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Save at ruin_valley_east_grass so the RNG reset boots here."
-      },
-      {
-        "id": "catch",
-        "kind": "game_action",
-        "action": "wild_rng",
-        "args": {"method": "grass", "species": "marill", "location": "ruin_valley"},
-        "why": "Timed Wild RNG encounter and shiny catch for marill (LeafGreen encounter table)."
+        "id": "marill",
+        "fragment": "timed_catch_here",
+        "args": {"method": "grass", "species": "marill", "location": "ruin_valley", "catch_mode": "throw_only"}
       },
       {
         "id": "marill",

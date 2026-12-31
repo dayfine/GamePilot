@@ -79,24 +79,14 @@
         "why": "Surf north onto the water, where the encounters are."
       },
       {
-        "id": "lapras.save_before",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Save on the water so the RNG reset boots here."
-      },
-      {
-        "id": "lapras.catch",
-        "kind": "game_action",
-        "action": "wild_rng",
+        "id": "lapras",
+        "fragment": "timed_catch_here",
         "args": {
           "method": "surf",
           "species": "lapras",
           "location": "icefall_cave_back_cavern",
-          "ball": "luxury-ball",
           "catch_mode": "spore_ball"
-        },
-        "why": "Lapras is the 1% slot; its catch rate is 45: Spore, then Luxury Balls."
+        }
       },
       {
         "id": "lapras.step_off",

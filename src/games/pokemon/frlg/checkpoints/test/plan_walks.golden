@@ -965,16 +965,11 @@ to_center_outside: ok, on VermilionCity (15, 7) south
 == dex/collection/plans/123-liptoo-chamber.plan.json
 tanoby.to_tanoby_shore: ok (no trainer on the sim), on SevenIsland_TanobyRuins (64, 4) south
 tanoby.to_mouth: ok (no trainer on the sim), on SevenIsland_TanobyRuins (103, 11) south
-== dex/collection/plans/125-unown-c-d-home.plan.json
+== dex/collection/plans/124-unown-liptoo.plan.json
 unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
-heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
-outside: ok, on VermilionCity (15, 7) south
-== dex/collection/plans/127-unown-h-home.plan.json
-unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
-unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
-heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
-outside: ok, on VermilionCity (15, 7) south
+unown.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+unown.outside: ok, on VermilionCity (15, 7) south
 == dex/collection/plans/128-exeggcute.plan.json
 exeggcute.off_aide_row: ok, on VermilionCity (15, 8) south
 exeggcute.east_on_row_8: ok, on VermilionCity (27, 8) east
@@ -1134,7 +1129,7 @@ spearow.to_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
 spearow.outside: ok, on Route10 (13, 21) south
 == dex/collection/plans/45-abra.plan.json
 abra.to_spot: ok (no trainer on the sim), on Route24 (3, 19) south
-abra.to_pc: not walked: no start pose: abra.catch (wild_rng) declares no single-tile end
+abra.to_pc: ok (no trainer on the sim), on CeruleanCity_PokemonCenter_1F (11, 2) north
 abra.to_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 abra.outside: ok, on CeruleanCity (22, 20) south
 == dex/collection/plans/46-electabuzz.plan.json
@@ -1788,4 +1783,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1497 route events: 1336 ok, 30 failed, 131 not walked
+== 1493 route events: 1333 ok, 30 failed, 130 not walked

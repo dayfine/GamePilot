@@ -879,10 +879,13 @@
         }
       ]
     },
-    "tanoby_chamber_catch": {
-      "notes": "On a chamber's encounter floor, Sweet Scent user last: save there and catch an Unown by the wild RNG. No save after the catch: the series runner saves after the pass.",
+    "timed_catch_here": {
+      "notes": "Where the player stands (grass, a cave floor or water): save, then a timed shiny catch there. The save after it is the caller's. catch_mode: throw_only, or spore_ball when the lead must put it to sleep first.",
       "params": {
-        "location": "string"
+        "method": "string",
+        "species": "string",
+        "location": "string",
+        "catch_mode": "string"
       },
       "events": [
         {
@@ -890,50 +893,14 @@
           "kind": "game_action",
           "action": "save_game",
           "args": {},
-          "why": "Each RNG reset boots here, inside the chamber."
+          "why": "Save here so the RNG reset boots here."
         },
         {
           "id": "catch",
           "kind": "game_action",
           "action": "wild_rng",
-          "args": {"method": "grass", "species": "unown", "location": "{location}"},
-          "why": "Timed encounter and shiny catch."
-        }
-      ]
-    },
-    "tanoby_chamber_leave": {
-      "notes": "From a chamber's encounter floor out to its mouth in the ruins, where Fly works: tanoby_chamber_enter's steps back, no Escape Rope.",
-      "params": {
-        "mouth": "place"
-      },
-      "events": [
-        {
-          "id": "out_of_chamber",
-          "kind": "game_action",
-          "action": "scripted_walk",
-          "args": {"steps": [{"direction": "south", "tiles": 1}, {"direction": "south", "tiles": 1, "warp": true, "warp_settle_ms": 2500}]},
-          "declared_after": {"place": "{mouth}"},
-          "why": "Down onto the warp tile (11, 15), then south through it to {mouth}."
-        }
-      ]
-    },
-    "sweet_scent_after_unown": {
-      "notes": "With an Unown in the party: move the Sweet Scent user to slot 5. A party of four whose last member knows Sweet Scent then keeps the first Unown in slot 4 and the user fifth, last again for the next hunt; a second Unown joins sixth. Nothing without an Unown, and no change the second time.",
-      "params": {},
-      "events": [
-        {
-          "id": "sweet_scent_fifth",
-          "kind": "branch",
-          "when": "party_has_species:unown",
-          "then": [
-            {
-              "id": "swap",
-              "kind": "game_action",
-              "action": "party_swap",
-              "args": {"knows": ["sweet-scent"], "target_slot": 5},
-              "why": "The hunt uses the last member's Sweet Scent."
-            }
-          ]
+          "args": {"method": "{method}", "species": "{species}", "location": "{location}", "catch_mode": "{catch_mode}"},
+          "why": "Timed Wild RNG encounter and shiny catch for {species}."
         }
       ]
     },

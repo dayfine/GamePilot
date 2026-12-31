@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "124-unown-liptoo",
-    "title": "On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party",
+    "title": "On Liptoo Chamber's floor: a shiny Unown (C 50%, D 30%, H 14%, U 5%, O 1%) timed for the Switch, stored in its letter's slot and healed at Vermilion",
     "start": {
       "map": "SevenIsland_TanobyRuins_LiptooChamber",
       "tiles": [
@@ -14,13 +14,38 @@
     "events": [
       {
         "id": "unown",
-        "fragment": "sweet_scent_after_unown"
+        "fragment": "timed_catch_here",
+        "args": {
+          "method": "grass",
+          "species": "unown",
+          "location": "tanoby_ruins_liptoo_chamber",
+          "catch_mode": "throw_only"
+        }
       },
       {
         "id": "unown",
-        "fragment": "tanoby_chamber_catch",
+        "fragment": "sevii_cave_escape",
         "args": {
-          "location": "tanoby_ruins_liptoo_chamber"
+          "exit": "tanoby_liptoo_chamber_mouth",
+          "species": "unown"
+        }
+      },
+      {
+        "id": "unown",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SevenIsland",
+          "landing": "seven_island_center_outside",
+          "harbor": "seven_island_harbor_sailor",
+          "species": "unown"
+        }
+      },
+      {
+        "id": "unown",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "unown"
         }
       }
     ]
@@ -32,13 +57,13 @@
     "phase": "testing",
     "postconditions": {
       "position": {
-        "map": "SevenIsland_TanobyRuins_LiptooChamber",
+        "map": "VermilionCity",
         "tiles": [
-          [11, 14]
+          [15, 7]
         ],
-        "facing": "north"
+        "facing": "south"
       }
     },
-    "notes": "Ends where it starts, so a second hunt can follow and a failed one can run again. Needs a party of four, Spore leading and Sweet Scent last: it holds two Unown, a third hunt stops on a full party."
+    "notes": "Pick the letter with --options letter=h. It starts in the chamber, apart from the walk there, so a failed hunt runs again from its save. Catch and deposit stay in one checkpoint: only the timed catch tells the letter, and so the slot. Party of five, Spore leading and Sweet Scent last; needs Fly, the Rainbow Pass and an Escape Rope."
   }
 }

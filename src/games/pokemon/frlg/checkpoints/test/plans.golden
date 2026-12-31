@@ -2352,7 +2352,7 @@ tangela.surf: [surf] game_action {} => PalletTown (8, 17) south
 tangela.land_route21: [run] route to Route21_North (11, 3) south fighting trainers
 tangela.to_spot: [run] route to Route21_North (11, 8) south fighting trainers
 tangela.save_before: [save_game] game_action {}
-tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"}
+tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21","catch_mode":"throw_only"}
 tangela.save_catch: [save_game] game_action {}
 tangela.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 tangela.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
@@ -2844,45 +2844,21 @@ postconditions:
 position SevenIsland_TanobyRuins_LiptooChamber (11, 14) north
 no repeat
 == dex/collection/plans/124-unown-liptoo.plan.json
-frlg 124-unown-liptoo from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 1 branch, 2 game_action
-unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
+frlg 124-unown-liptoo from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 9 game_action, 4 route, 1 heal
 unown.save_before: [save_game] game_action {}
-unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_liptoo_chamber"}
-retries 3
-postconditions:
-position SevenIsland_TanobyRuins_LiptooChamber (11, 14) north
-no repeat
-== dex/collection/plans/125-unown-c-d-home.plan.json
-frlg 125-unown-c-d-home from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 5 game_action, 4 route, 2 branch, 1 heal
-unown.out_of_chamber: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_TanobyRuins (103, 11) south
+unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_liptoo_chamber","catch_mode":"throw_only"}
+unown.save_in_cave: [save_game] game_action {}
+unown.escape_rope: [use_item] game_action {"item":"escape-rope"} => SevenIsland_TanobyRuins (103, 11) south
 unown.save_catch: [save_game] game_action {}
 unown.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
 unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
-store_first: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":7,"pos":6}}
-second_catch: branch when party_has_species:unown { then: [store_second: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":5}],"to":{"box":7,"pos":7}}]; else: [] }
-heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
-heal: heal
-outside: [run] route to VermilionCity (15, 7) south
-retries 3
-postconditions:
-position VermilionCity (15, 7) south
-no repeat
-== dex/collection/plans/127-unown-h-home.plan.json
-frlg 127-unown-h-home from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 5 game_action, 4 route, 1 branch, 1 heal
-unown.out_of_chamber: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_TanobyRuins (103, 11) south
-unown.save_catch: [save_game] game_action {}
-unown.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
-unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
-unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
-unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
-store_h: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":7,"pos":11}}
-heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
-heal: heal
-outside: [run] route to VermilionCity (15, 7) south
+unown.evolve: [evolve_catch] game_action {"species":"unown"} time_limit_s 1200
+unown.deposit: [pc_deposit] game_action {"species":["unown"],"evolved":true,"to":"living_dex_stage"}
+unown.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+unown.heal: heal
+unown.outside: [run] route to VermilionCity (15, 7) south
 retries 3
 postconditions:
 position VermilionCity (15, 7) south
@@ -2929,7 +2905,7 @@ lapras.climb_falls: [waterfall] game_action {} => FourIsland_IcefallCave_Entranc
 lapras.to_shore: [run] route to FourIsland_IcefallCave_Back (12, 14) north
 lapras.surf: [surf] game_action {} => FourIsland_IcefallCave_Back (12, 13) north
 lapras.save_before: [save_game] game_action {}
-lapras.catch: [wild_rng] game_action {"method":"surf","species":"lapras","location":"icefall_cave_back_cavern","ball":"luxury-ball","catch_mode":"spore_ball"}
+lapras.catch: [wild_rng] game_action {"method":"surf","species":"lapras","location":"icefall_cave_back_cavern","catch_mode":"spore_ball"}
 lapras.step_off: [surf_off] game_action {"direction":"south"} => FourIsland_IcefallCave_Back (12, 14) south
 lapras.save_in_cave: [save_game] game_action {}
 lapras.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
@@ -3405,12 +3381,13 @@ postconditions:
 none
 no repeat
 == dex/collection/plans/45-abra.plan.json
-frlg 45-abra from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 45-abra from anywhere outdoors: 7 game_action, 4 route, 1 heal
 abra.fly: [fly] game_action {"town":"CeruleanCity"} => CeruleanCity (22, 20) south skip_if on_map:CeruleanCity
 abra.to_spot: [run] route to Route24 (3, 19) south fighting trainers
 abra.save_before: [save_game] game_action {}
-abra.catch: [wild_rng] game_action {"method":"grass","species":"abra","location":"route_24","ball":"luxury-ball","catch_mode":"spore_ball"}
+abra.catch: [wild_rng] game_action {"method":"grass","species":"abra","location":"route_24","catch_mode":"spore_ball"}
 abra.save_catch: [save_game] game_action {}
+abra.fly_back: [fly] game_action {"town":"CeruleanCity"} => CeruleanCity (22, 20) south
 abra.to_pc: [run] route to CeruleanCity_PokemonCenter_1F (11, 2) north fighting trainers
 abra.evolve: [evolve_catch] game_action {"species":"abra"} time_limit_s 1200
 abra.deposit: [pc_deposit] game_action {"species":["abra"],"evolved":true,"to":"living_dex_stage"}
@@ -4446,8 +4423,8 @@ sneasel.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
 sneasel.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north
 sneasel.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
 to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
-save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"sneasel","location":"icefall_cave_1f"}
+sneasel.save_before: [save_game] game_action {}
+sneasel.catch: [wild_rng] game_action {"method":"grass","species":"sneasel","location":"icefall_cave_1f","catch_mode":"throw_only"}
 sneasel.save_in_cave: [save_game] game_action {}
 sneasel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 sneasel.save_catch: [save_game] game_action {}
@@ -4473,8 +4450,8 @@ marill.south_past_woman: [run] route to VermilionCity (27, 14) south
 marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers time_limit_s 1500
-save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"marill","location":"ruin_valley"}
+marill.save_before: [save_game] game_action {}
+marill.catch: [wild_rng] game_action {"method":"grass","species":"marill","location":"ruin_valley","catch_mode":"throw_only"}
 marill.save_catch: [save_game] game_action {}
 marill.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 marill.to_harbor: [run] route to SixIsland_Harbor (8, 5) south

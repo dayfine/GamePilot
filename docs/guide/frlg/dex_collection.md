@@ -125,14 +125,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - Each letter has its own box slot: A in Box 5, slot 28; B to Z in Box 7, slots 6 to 30; `!` and `?` in
   Box 2, slots 29 and 30 (slots counted from 1). Keep those free. The deposit stops, with the Unown still in the
   party, when the slot is held or the letter is in doubt: store it by hand.
-- Liptoo Chamber is hunted by trip. One checkpoint goes there from Seven Island, the next catches a
-  shiny Unown and stays, so run it once per catch, and the last carries them to Vermilion's Center.
-  Bring a party of four with the Spore user first and the Sweet Scent user last: it has room for two.
-- Catch C first (`--options letter=c`), then D (`--options letter=d`). The trip home stores by that order,
-  in C's and D's slots, and does not check the letters: if the log named another letter, or put them in
-  the other order, store them by hand instead.
-- For an Unown H (14%, Liptoo Chamber only), run the hunt once with `--options letter=h`, then the
-  trip home for H, which stores one Unown in H's slot.
+- Liptoo Chamber takes two checkpoints: one goes there from Seven Island, the next catches a shiny
+  Unown, leaves by Escape Rope and stores it in its letter's slot. Pick the letter with
+  `--options letter=h`. Bring a party of five with the Spore user first and the Sweet Scent user last.
 - A hunt that fails leaves the save inside the chamber: run the hunt again from there. The other five
   chambers have no checkpoint yet.
 
