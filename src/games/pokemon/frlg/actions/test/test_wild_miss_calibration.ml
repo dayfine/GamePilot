@@ -431,26 +431,35 @@ let met_at ~species location =
           {|{"species": "%s", "location": "%s", "frame_model": "switch", "ball": "ultra-ball", "balls": 10}|}
           species location))
   |> Result.get_ok |> Wild_foe.species
-  |> Option.fold ~none:"unread" ~some:(String.concat " ")
 
-let text = equal_to ~printer:Fun.id
+let foe = equal_to ~printer:[%show: string option]
+let foes = equal_to ~printer:[%show: string list option]
 
 let foe_read_cases =
   [
     ( "a miss's catch is told the foe read_foe reads" >:: fun _ ->
-      assert_that
-        (Option.value ~default:"none" (miss_told (Some "gyarados")))
-        (text "gyarados") );
+      assert_that (miss_told (Some "gyarados")) (foe (Some "gyarados")) );
     ( "Route 24's grass: its species and the roamers" >:: fun _ ->
       assert_that
         (met_at ~species:"abra" "route_24")
-        (text
-           "abra caterpie entei kakuna metapod oddish pidgey raikou suicune \
-            weedle") );
+        (foes
+           (Some
+              [
+                "abra";
+                "caterpie";
+                "entei";
+                "kakuna";
+                "metapod";
+                "oddish";
+                "pidgey";
+                "raikou";
+                "suicune";
+                "weedle";
+              ])) );
     ( "an Unown chamber: the battle names no letter" >:: fun _ ->
       assert_that
         (met_at ~species:"unown-h" "tanoby_ruins_liptoo_chamber")
-        (text "entei raikou suicune unown") );
+        (foes (Some [ "entei"; "raikou"; "suicune"; "unown" ])) );
   ]
 
 let route3_nidoran_search_cases =

@@ -39,9 +39,9 @@ val opening_line : Frlg_text.Species_names.t -> string -> string
 
 val read_foe_species : ?among:string list -> unit -> string option
 (** The species on the battle's opening page ("Wild GYARADOS appeared!") once
-    the page waits for its button (within 3 s): one of [among], else of every
-    species, whose hundreds of probes hold the page for seconds. [None] when no
-    page waits or none reads. *)
+    the page waits for its button (within 3 s): only [among] when given, or
+    every species, whose hundreds of probes hold the page for seconds. [None]
+    when no page waits or none of those reads. *)
 
 val mark_timeout_ms : int
 (** 2 s for the caught mark's probes to measure on the action menu; a mark not
