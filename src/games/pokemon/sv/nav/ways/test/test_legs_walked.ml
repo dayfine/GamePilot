@@ -278,34 +278,42 @@ let test_none_after_the_last_end _ =
   assert_that (after [ leg (In_sight "huts") ] [ (5, huts) ]) is_none;
   assert_that (after [ leg (In_sight "huts") ] [ (9, huts) ]) is_none
 
+(* Two legs that may have begun on the ground they end on. *)
+let may_end_early =
+  let on name ground = leg ~name (On_ground { ground; after = None }) in
+  [ on "down" Bare; on "over" Grass; last ]
+
+let back_from legs pictures by =
+  Walked.back (watch Walked.look (Walked.start legs) ~step_ms:200. pictures) ~by
+  |> name
+
 let test_back _ =
-  let back pictures by =
-    Walked.back
-      (watch Walked.look (Walked.start river) ~step_ms:200. pictures)
-      ~by
-  in
-  let on_last = [ (1, grass); (6, bare); (5, grass) ] in
-  assert_that (name (back on_last 0)) (is "last");
-  assert_that (name (back on_last 1)) (is "river");
-  assert_that (name (back on_last 2)) (is "slope");
-  assert_that (name (back on_last 9)) (is "slope");
-  assert_that (name (back [] 1)) (is "slope")
+  let on_last = [ (5, bare); (5, grass) ] in
+  let back = back_from may_end_early in
+  assert_that (back on_last 0) (is "last");
+  assert_that (back on_last 1) (is "over");
+  assert_that (back on_last 2) (is "down");
+  assert_that (back on_last 9) (is "down");
+  assert_that (back [] 1) (is "down")
+
+let test_never_back_over_a_change_of_ground _ =
+  let over_the_river = [ (1, grass); (6, bare); (5, grass) ] in
+  assert_that (back_from river over_the_river 1) (is "last");
+  assert_that (back_from river over_the_river 9) (is "last");
+  let then_the_tree = List.filteri (fun i _ -> i < 2) river @ past_tree Right in
+  let past = over_the_river @ [ (1, tree 10. 30.); (5, nothing) ] in
+  assert_that (back_from then_the_tree past 0) (is "last");
+  assert_that (back_from then_the_tree past 1) (is "tree");
+  assert_that (back_from then_the_tree past 3) (is "tree")
 
 let test_on_again_after_going_back _ =
-  let t =
-    watch Walked.look ~step_ms:200. (Walked.start river)
-      [ (1, grass); (6, bare); (5, grass) ]
-  in
-  let again pictures =
-    watch Walked.look ~step_ms:200. (Walked.back t ~by:1) pictures |> name
-  in
-  let first = watch Walked.look ~step_ms:200. in
-  let slope =
-    Walked.back (first (Walked.start river) [ (1, grass); (4, bare) ]) ~by:1
-  in
-  assert_that (name (first slope [ (9, bare) ])) (is "slope");
-  assert_that (again [ (9, grass) ]) (is "river");
-  assert_that (again [ (1, bare); (5, grass) ]) (is "last")
+  let watch = watch Walked.look ~step_ms:200. in
+  let past = List.nth (past_tree Right) 0 in
+  let legs = [ past; leg ~name:"on" (In_sight "huts"); last ] in
+  let passed = [ (1, tree 10. 30.); (5, nothing) ] in
+  let again = Walked.back (watch (Walked.start legs) passed) ~by:1 in
+  assert_that (name (watch again [ (9, nothing) ])) (is "tree");
+  assert_that (name (watch again passed)) (is "on")
 
 let () =
   run_test_tt_main
@@ -353,5 +361,7 @@ let () =
            >:: test_a_scene_is_not_ended_by_pictures;
            "none after the last end" >:: test_none_after_the_last_end;
            "back by so many legs" >:: test_back;
+           "never back over a change of ground"
+           >:: test_never_back_over_a_change_of_ground;
            "on again after going back" >:: test_on_again_after_going_back;
          ])
