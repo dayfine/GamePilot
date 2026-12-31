@@ -5,9 +5,16 @@ module Text = Frlg_text
 type target = Move_pokemon | Withdraw_item
 type look = { pc : Steps.look; menu_top : string option; item_list : bool }
 type game_steps = { look : target -> look; press : Steps.press -> unit }
-type opening = { booted : bool; chosen : bool; message_seen : bool }
 
-let opening = { booted = false; chosen = false; message_seen = false }
+type opening = {
+  booted : bool;
+  chosen : bool;
+  message_seen : bool;
+  off_seen : bool;
+}
+
+let opening =
+  { booted = false; chosen = false; message_seen = false; off_seen = false }
 
 type next = Opened | Press of Steps.press * opening
 
@@ -35,6 +42,13 @@ let on_message o =
   if o.message_seen then Press (B, { o with message_seen = false })
   else Press (Wait, { o with message_seen = true })
 
+(* The overworld after A went in at the PC: a frame between two menus, or a PC
+   that a B on its last message turned off. A second look tells them apart;
+   then A turns it on again. *)
+let on_overworld o =
+  if o.booted && not o.off_seen then Press (Wait, { o with off_seen = true })
+  else Press (A, { opening with booted = true })
+
 let pc_top (l : Steps.look) =
   List.exists (fun t -> l.label = Some t) Steps.pc_list_tops
 
@@ -58,12 +72,12 @@ let storage_menu_next on (l : Steps.look) =
    box screen with a Pokémon's data shown, and one read as the box chooser is a
    box with a yellow-green wallpaper (Savanna): nothing opens a chooser here. *)
 let move_next o (l : Steps.look) =
-  let on = { o with booted = true; message_seen = false } in
+  let on = { opening with booted = true; chosen = o.chosen } in
   match l.view.screen with
   | Box_grid -> Opened
   | (Overworld | Box_chooser) when o.chosen -> Opened
-  | Overworld when not o.booted -> Press (A, on)
-  | Text -> on_message { o with booted = true }
+  | Overworld -> on_overworld o
+  | Text -> on_message { o with booted = true; off_seen = false }
   | Pc_list -> pc_list_next on l
   | Storage_menu -> storage_menu_next on l
   | _ -> Press (Wait, on)
@@ -77,13 +91,13 @@ let withdraw_text o on = function
   | Some top when top = item_storage -> Press (A, on)
   | Some top when top = withdraw_item -> Press (A, { on with chosen = true })
   | _ when o.chosen -> Press (Wait, on)
-  | _ -> on_message { o with booted = true }
+  | _ -> on_message { o with booted = true; off_seen = false }
 
 let withdraw_next o l =
-  let on = { o with booted = true; message_seen = false } in
+  let on = { opening with booted = true; chosen = o.chosen } in
   match (l.pc.view.screen, l.pc.view.cursor) with
   | _ when l.item_list -> Opened
-  | Overworld, _ when not o.booted -> Press (A, on)
+  | Overworld, _ when not o.chosen -> on_overworld o
   | Pc_list, Some r -> Press (to_player_pc r, on)
   | Storage_menu, _ -> Press (B, opening)
   | Text, _ -> withdraw_text o on l.menu_top

@@ -52,6 +52,10 @@ type opening = {
   message_seen : bool;
       (** The last look read a message, and a wait went in: B goes on a message
           only at the second look. *)
+  off_seen : bool;
+      (** The last look read the overworld after A went in at the PC, and a wait
+          went in: a second one means the PC was turned off, and A goes in
+          again. *)
 }
 (** Where {!open_menu} is, from what it pressed so far. *)
 
