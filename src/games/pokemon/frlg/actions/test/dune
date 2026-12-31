@@ -1072,3 +1072,23 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_story_slope)
+ (modules test_story_slope)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
