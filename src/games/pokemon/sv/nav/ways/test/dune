@@ -91,7 +91,8 @@
   test_landmarks_seen
   test_slow_lean
   test_open_beside
-  test_wall_beside)
+  test_wall_beside
+  test_when_lost)
  (modules
   test_legs_walked
   test_leg_lead
@@ -99,6 +100,7 @@
   test_slow_lean
   test_open_beside
   test_wall_beside
+  test_when_lost
   made_up_legs)
  (libraries
   ounit2

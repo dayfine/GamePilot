@@ -87,9 +87,9 @@ exception Ended of ended
 let look_ms = 208.
 
 (* As Sv_ground_shape.Distance_gained tells it, but from the true places. *)
-let gained course =
+let gained ran =
   let kept_ms = Sv_ground_shape.Distance_gained.kept_ms in
-  match course.ran with
+  match ran with
   | (now, here) :: before when now >= kept_ms ->
       let farthest far (at, place) =
         if now -. at > kept_ms then far
@@ -162,7 +162,7 @@ let plays (m : M.t) route course (start : start) =
   let read ~leg:_ estimate _ =
     let shown (at_ms, look) =
       let believed = (Sv_place.Walk_estimate.at estimate ~t_ms:at_ms).heading in
-      { (Ground.shows look ~believed ~at_ms) with gained = gained course }
+      { (Ground.shows look ~believed ~at_ms) with gained = gained course.ran }
     in
     Option.map shown course.looked
   in

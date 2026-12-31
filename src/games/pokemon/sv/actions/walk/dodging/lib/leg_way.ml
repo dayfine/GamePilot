@@ -10,6 +10,7 @@ module Wall = Sv_ways.Wall_beside
 module Open = Sv_ways.Open_beside
 module Path = Sv_ways.Planned_path
 module Walked = Sv_ways.Legs_walked
+module Held = Sv_ways.When_lost
 
 type read = leg:Legs.leg -> Estimate.t -> Effects.measurements -> Shown.t option
 
@@ -36,6 +37,7 @@ type t = {
   ended : on_leg list;  (** the last first *)
   times_back : int;
   lost : lost option;  (** until it is on that leg again *)
+  held : Held.t;
   shown_ms : float;  (** when the newest picture read was taken *)
   counted_ms : float option;
       (** until when the leg's time is counted; [None] before the first picture
@@ -51,9 +53,6 @@ let longest_leg_ms = 120_000.
 (* Each time a leg further back: a leg that ended too early may have taken the
    next with it. *)
 let most_times_back = 3
-
-(* A smaller turn waits for the next stretch. *)
-let least_turn_deg = 5.
 
 let begin_leg ?seen ~came leg =
   {
@@ -80,6 +79,7 @@ let make (route : Legs.t) ~read ~heading =
     ended = [];
     times_back = 0;
     lost = None;
+    held = Held.start;
     shown_ms = Float.neg_infinity;
     counted_ms = None;
     laid = None;
@@ -89,6 +89,11 @@ let leg t = Option.map (fun on_leg -> on_leg.leg) t.on_leg
 
 (* Where the leg leads, but nearer its wall if the player strayed from it. *)
 let wanted { lead; lean; _ } = Lean.heading lean ~lead:(Lead.heading lead)
+let is_out held = Option.is_some (Held.heading held)
+
+(* The way out of where it is held comes before the leg's. *)
+let wanted_now t on_leg =
+  Option.value (Held.heading t.held) ~default:(wanted on_leg)
 
 let leaning wall (look : Shown.t) on_leg =
   let lead = Lead.heading on_leg.lead in
@@ -96,17 +101,16 @@ let leaning wall (look : Shown.t) on_leg =
   { on_leg with lean = Lean.look on_leg.lean ~at_ms:look.at_ms ~lead ~wanted }
 
 let on_the_way t on_leg =
-  Option.value (Rock.heading t.rock ~at_ms:t.shown_ms) ~default:(wanted on_leg)
+  Rock.heading t.rock ~at_ms:t.shown_ms
+  |> Option.value ~default:(wanted_now t on_leg)
 
 let heading t = Option.map (on_the_way t) t.on_leg
-
-let straight (pose : Sv_motion.Goal_walk.pose) ~heading ~for_ms =
-  Path.straight Turns pose ~heading ~for_ms:(Float.to_int for_ms)
 
 let opening t (pose : Sv_motion.Goal_walk.pose) =
   let delays = Sv_motion.Loop_delays.on_console in
   let heading = Option.value (heading t) ~default:pose.heading in
-  straight pose ~heading ~for_ms:(Limits.of_delays delays).on_one_picture_ms
+  let for_ms = Float.to_int (Limits.of_delays delays).on_one_picture_ms in
+  Path.straight Turns pose ~heading ~for_ms
 
 (* The leg before began too early if what this one leads to is not there. *)
 let back t =
@@ -127,7 +131,8 @@ let begin_next t (look : Shown.t) walked =
     Option.bind (Walked.leg walked) (Seen.lead t.seen ~at_ms:look.at_ms)
   in
   let ended = Option.to_list t.on_leg @ t.ended in
-  { t with walked; ended; on_leg = on ?seen walked ~came:look.camera }
+  let on_leg = on ?seen walked ~came:look.camera in
+  { t with walked; ended; on_leg; held = Held.start }
 
 (* The leg it went back from, once what that one leads to shows after all. *)
 let found_again t (look : Shown.t) =
@@ -143,7 +148,6 @@ let on_lost_leg t =
   match t.lost with Some { at; _ } -> Walked.leg at = leg t | None -> false
 
 let next_leg t (look : Shown.t) =
-  let t = { t with seen = Seen.look t.seen look } in
   let walked = Walked.look t.walked look in
   match (found_again t look, t.on_leg) with
   | Some t, _ -> t
@@ -155,16 +159,38 @@ let next_leg t (look : Shown.t) =
       let t = begin_next t look walked in
       if on_lost_leg t then { t with lost = None } else t
 
+(* On the way out it looks only for the leg's landmark: a wall or river seen
+   while it runs back would lead it back. What shows then leads as at the leg's start. *)
+let way_out t (look : Shown.t) on_leg =
+  let seen = Seen.lead t.seen on_leg.leg ~at_ms:look.at_ms in
+  let known = Option.is_some seen in
+  let held = Held.look t.held look ~wanted:(wanted on_leg) ~known in
+  let is_shown_the_way = known && is_out t.held && not (is_out held) in
+  let on_leg =
+    if is_shown_the_way then
+      let leg = begin_leg ?seen ~came:look.camera on_leg.leg in
+      { leg with came = on_leg.came; run_ms = on_leg.run_ms }
+    else on_leg
+  in
+  { t with held; on_leg = Some on_leg }
+
+let along_the_leg t (look : Shown.t) =
+  let wall = Wall.look t.wall look in
+  let t = next_leg { t with wall } look in
+  { t with on_leg = Option.map (leaning wall look) t.on_leg }
+
 let take_in t (look : Shown.t) =
-  let opened = Open.look t.opened look and wall = Wall.look t.wall look in
-  let t = next_leg t look in
-  let t = { t with on_leg = Option.map (leaning wall look) t.on_leg } in
+  let t = { t with seen = Seen.look t.seen look } in
+  let opened = Open.look t.opened look in
+  let t = Option.fold ~none:t ~some:(way_out t look) t.on_leg in
+  let t = if is_out t.held then t else along_the_leg t look in
   let rock =
     match (look.near, t.on_leg) with
-    | Some near, Some on_leg -> Rock.look t.rock near ~wanted:(wanted on_leg)
+    | Some near, Some on_leg ->
+        Rock.look t.rock near ~wanted:(wanted_now t on_leg)
     | None, _ | _, None -> t.rock
   in
-  { t with rock; wall; opened; shown_ms = look.at_ms }
+  { t with rock; opened; shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =
@@ -185,24 +211,15 @@ let run t estimate ~t_ms heading : Way_source.answer * t =
   | None -> (Way_source.camera_still_turns, t)
   | Some start ->
       let start_ms = start.at_ms in
+      (* The way out turns right about: on a curve he would run over a ledge
+         beside him, where back is the ground he came by. *)
+      let camera = if is_out t.held then Path.Follows else Turns in
+      let for_ms = Float.to_int on_one_picture_ms in
       let stretch =
-        Way_source.Path (straight start.pose ~heading ~for_ms:on_one_picture_ms)
+        Way_source.Path (Path.straight camera start.pose ~heading ~for_ms)
       in
       ( Run { stretch; worked_out = { asked_ms = t_ms; start_ms } },
         { t with laid = Some { start_ms; from = start.pose } } )
-
-(* Where the sticks sent so far will have turned the camera: a stretch given may
-   not have been taken. *)
-let leads_elsewhere estimate ~t_ms heading =
-  let { Limits.on_one_picture_ms; _ } = Way_start.limits estimate in
-  let then_ = Estimate.at estimate ~t_ms:(t_ms +. on_one_picture_ms) in
-  Float.abs (Sv_rules.Goal_route.wrap (heading -. then_.heading))
-  >= least_turn_deg
-
-let runs_out estimate ~t_ms =
-  let { Limits.runs_out_ms; _ } = Way_start.limits estimate in
-  Sv_motion.Sent_sticks.stands_within (Estimate.sticks estimate) ~from_ms:t_ms
-    ~ms:runs_out_ms
 
 let waits_to_begin t estimate ~t_ms =
   match t.laid with
@@ -224,7 +241,9 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
   | Some on_leg ->
       let heading = on_the_way t on_leg in
       if waits_to_begin t estimate ~t_ms then (Nothing_new, t)
-      else if leads_elsewhere estimate ~t_ms heading || runs_out estimate ~t_ms
+      else if
+        Way_start.leads_elsewhere estimate ~t_ms heading
+        || Way_start.runs_out estimate ~t_ms
       then run t estimate ~t_ms heading
       else (Nothing_new, t)
 
@@ -235,14 +254,14 @@ let on_level_ground t =
   | None -> false
 
 let downhill t =
-  Option.fold ~none:false
-    ~some:(fun { leg; _ } -> leg.Legs.slope = Some Down)
-    t.on_leg
+  let falls { leg; _ } = leg.slope = Some Down && Held.runs_as_wanted t.held in
+  Option.fold ~none:false ~some:falls t.on_leg
 
 let beside t =
   Option.fold ~none:Legs.nothing_beside
     ~some:(fun { leg; _ } ->
-      Open.without t.opened ~at_ms:t.shown_ms leg.Legs.beside)
+      Held.beside t.held leg.Legs.beside
+      |> Open.without t.opened ~at_ms:t.shown_ms)
     t.on_leg
 
 let hears t estimate (event : Way_source.event) : Way_source.answer * t =

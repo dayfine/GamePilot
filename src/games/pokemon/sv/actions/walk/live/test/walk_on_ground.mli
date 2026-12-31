@@ -1,7 +1,7 @@
 (** A walk by a route's legs over {!Recorded_ground}: the live race, the dodge,
     the flee and the push off a rock are the ones a console walk runs. What the
-    legs need of a picture comes from the recorded ones, five a second, but how
-    far the player really came from where it was; the wild Pokémon are the
+    legs need of a picture comes from the recorded ones, five a second; how far
+    the player came is told from his true places; the wild Pokémon are the
     simulated world's, and the dodge sees those as in {!Scripted_meadow}, but no
     rock before the player runs against it. *)
 
@@ -32,6 +32,10 @@ type t = {
   dodges : int list;  (** each turn of a dodge, in degrees, right positive *)
   lines : string list;  (** its log *)
 }
+
+val gained : (float * World.vec) list -> float option
+(** {!Sv_ways.Way_shown.t}'s [gained] by the true places: where the player was
+    after how long of running, in ms, the last first. *)
 
 val sharp : t -> int
 (** The dodges' turns of 30 degrees and more. *)
