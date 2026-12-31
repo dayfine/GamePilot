@@ -52,7 +52,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (modules
   test_route_target
   test_route_walk
@@ -76,7 +77,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
