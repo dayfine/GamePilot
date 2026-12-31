@@ -27,4 +27,6 @@ val actions :
 (** Travel actions registered on {!Checkpoint_game}. *)
 
 val party_moves_kept : string list
-(** Story action names that leave the party's moves unchanged. *)
+(** Story action names whose cached [party_moves] must stay intact on entry
+    (either because the action leaves party moves unchanged, or because it
+    consumes the cache and forgets it itself on exit). *)
