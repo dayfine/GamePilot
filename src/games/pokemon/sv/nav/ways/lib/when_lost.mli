@@ -11,9 +11,9 @@ val start : t
 
 val look : t -> Way_shown.t -> wanted:float -> known:bool -> t
 (** After this picture, with the player wanted on this heading: lost once it has
-    gained next to no distance in all that running. What the leg looks for being
-    [known] ends the look round, not the way back: a rock may stand before it.
-    Neither runs on toward where the ground was just seen to end close by. *)
+    run for long and [gained] of {!Way_shown.t} is next to nothing. What the leg
+    looks for being [known] ends the look round, not the way back: a rock may
+    stand before it. Neither runs on toward ground just seen to end close by. *)
 
 val heading : t -> float option
 (** Where to run on the way out; [None] while not lost. *)

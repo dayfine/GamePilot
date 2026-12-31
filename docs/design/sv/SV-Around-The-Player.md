@@ -57,8 +57,8 @@ The belief says what is there. It does not say where to run: that stays with the
 
 The walk is lost when, for a while, no leg has ended and the player has gained no distance, even
 with what the leg looks for in view: a rock may stand before it. The time runs on through a step
-back to an earlier leg. He then goes to open ground, looks all the way round, and runs to the first
-landmark known, going on with the leg that leads there.
+back to an earlier leg. He then goes back to open ground. With no landmark known he looks all the
+way round from there. He runs to the first one known, going on with the leg that leads there.
 
 ## Order
 
