@@ -30,4 +30,4 @@ val leave : t -> t
 (** Something else leads: there is no way to follow until the next [follow]. *)
 
 val heading : t -> float option
-(** Where to run. [None] before the first [follow] and after [leave]. *)
+(** Where to run. [None] until a leg's first [follow], and after [leave]. *)
