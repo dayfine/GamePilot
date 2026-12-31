@@ -1034,3 +1034,24 @@
  (name test_heal_item_search)
  (modules test_heal_item_search)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_game_save)
+ (modules test_game_save)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.pokemon_engine
+  gamepilot.frlg_readers
+  gamepilot.frlg_actions
+  grid_sim_fixtures
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
