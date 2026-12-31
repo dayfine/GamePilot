@@ -12,7 +12,8 @@ val make :
   Sv_rules.Route_legs.t ->
   Sv_place.Walk_estimate.t ref ->
   (t, string) result
-(** Of a game shown in this box of the picture; the estimate is the walk's own.
+(** Of a game shown in this box of the picture; the estimate is the walk's own,
+    and the {!listener} tells it how far the pictures show the camera turned.
     [Error] names a landmark that none of the readers finds, or a leg with a
     wall on the left, which nothing reads yet. *)
 

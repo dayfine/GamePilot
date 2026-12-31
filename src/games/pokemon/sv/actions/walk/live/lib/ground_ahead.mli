@@ -16,9 +16,15 @@ val held : t -> Wire.probe_spec list
 val probes : t -> Wire.probe_spec list
 (** What else {!look} reads. *)
 
-val look : t -> Sv_place.Walk_estimate.t -> Effects.measurements -> t
-(** After this picture of the overworld. Movement counts only between two
-    pictures no older than the first since the start or since {!hidden}. *)
+val look :
+  t ->
+  Sv_place.Walk_estimate.t ->
+  Effects.measurements ->
+  t * Sv_place.Walk_estimate.t
+(** After this picture of the overworld, and the estimate told how far the
+    camera was seen to turn, where most of the picture agrees on it. Movement
+    counts only between two pictures no older than the first since the start or
+    since {!hidden}. *)
 
 val hidden : t -> t
 (** After a picture that shows no overworld, as in a battle: the ground seen
