@@ -12,11 +12,7 @@ type held_slot = {
   target : Daemon_process.target;
 }
 
-type acquired = {
-  key : string;
-  held : Claim.held;
-  stopped : Session_handover.session option;
-}
+type acquired = { key : string; held : Claim.held }
 
 let interrupted = 130
 
@@ -47,30 +43,25 @@ let ask_all_stop ~owner slots =
         (Daemon_process.target_claim s.target))
     slots
 
-let release_all handover acquired_rev =
-  List.iter (fun a -> Claim.release a.held) acquired_rev;
-  List.iter
-    (fun a -> Session_handover.give_back handover a.stopped)
-    acquired_rev
+let release_all acquired_rev =
+  List.iter (fun a -> Claim.release a.held) acquired_rev
 
-let take_one ?args ~root ~handover ~kind ~id ~owner ~override key =
+let take_one ?args ~root ~kind ~id ~owner ~override key =
   let* () = Console_claim.Console_access.admit ~root key ~owner ~override in
-  let* held, stopped =
-    Session_handover.take handover ?args ~root key ~kind ~id ~owner
-  in
-  Ok { key; held; stopped }
+  let* held = Claim.take ?args ~root key ~kind ~id ~owner in
+  Ok { key; held }
 
-let acquire_one ?args ~root ~handover ~kind ~id ~owner ~override acc (key, _) =
-  match take_one ?args ~root ~handover ~kind ~id ~owner ~override key with
+let acquire_one ?args ~root ~kind ~id ~owner ~override acc (key, _) =
+  match take_one ?args ~root ~kind ~id ~owner ~override key with
   | Ok item -> Ok (item :: acc)
   | Error e ->
-      release_all handover acc;
+      release_all acc;
       Error e
 
-let acquire_all ?args ~root ~handover ~kind ~id ~owner ~override ordered =
+let acquire_all ?args ~root ~kind ~id ~owner ~override ordered =
   let step acc entry =
     Result.bind acc (fun rev ->
-        acquire_one ?args ~root ~handover ~kind ~id ~owner ~override rev entry)
+        acquire_one ?args ~root ~kind ~id ~owner ~override rev entry)
   in
   List.fold_left step (Ok []) ordered
 
@@ -121,23 +112,20 @@ let on_ctrl_c slots ~owner =
         ask_all_stop ~owner:(owner ^ " (Ctrl-C)") slots;
         prerr_endline "[Console] stopping; Ctrl-C again to end at once"))
 
-let run_held ~handover ~owner acquired_rev slots body =
+let run_held ~owner acquired_rev slots body =
   let previous = Sys.signal Sys.sigint (on_ctrl_c slots ~owner) in
   Fun.protect
     ~finally:(fun () ->
       Sys.set_signal Sys.sigint previous;
-      release_all handover acquired_rev)
+      release_all acquired_rev)
     (fun () ->
       Live.with_run_stop
         ~requested:(fun () -> any_stop_requested slots)
         ~request:(fun () -> ask_all_stop ~owner:"the watch page" slots)
         (fun () -> body slots))
 
-let with_targets ?root ?consoles ?handover ?args requests ~kind ~id ~busy body =
+let with_targets ?root ?consoles ?args requests ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
-  let handover =
-    Option.value handover ~default:(Session_handover.console_steps ~root)
-  in
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
   in
@@ -148,11 +136,9 @@ let with_targets ?root ?consoles ?handover ?args requests ~kind ~id ~busy body =
   | _ -> (
       let owner = Console_claim.Owner.current () in
       let override = Console_claim.Console_access.override_requested () in
-      match
-        acquire_all ?args ~root ~handover ~kind ~id ~owner ~override ordered
-      with
+      match acquire_all ?args ~root ~kind ~id ~owner ~override ordered with
       | Error e -> Ok (busy e)
       | Ok acquired_rev ->
           prepare_acquired ~root ~kind ~id (List.rev acquired_rev);
           let slots = build_held_slots consoles acquired_rev requests in
-          Ok (run_held ~handover ~owner acquired_rev slots body))
+          Ok (run_held ~owner acquired_rev slots body))

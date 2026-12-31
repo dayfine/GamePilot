@@ -1106,6 +1106,26 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_story_travel)
+ (modules test_story_travel)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.room_policy
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
  (name test_checkpoint_battles)
  (modules test_checkpoint_battles)
  (deps

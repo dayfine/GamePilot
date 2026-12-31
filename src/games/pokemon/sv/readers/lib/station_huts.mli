@@ -22,10 +22,10 @@ val probe : picture:Wire.box -> Grass_edge.line -> Wire.probe_spec list
 *)
 
 val read : Grass_edge.line -> Effects.measurements -> row option
-(** The huts in view on this edge, the one {!probe} was given or one the
-    camera's turn has moved it to; [None] when no two panels make a row there,
-    when half or more of what is right above the row is grass, or without the
-    probe. *)
+(** The huts in view on this edge ({!probe}'s, or where the camera's turn moved
+    it) or on grass seen past a rock the edge stops at; [None] when no two
+    panels make a row there, when half or more of what is right above the row is
+    grass, or without the probe. *)
 
 val degrees_right : row -> float
 (** The direction to the middle of the panels read, in degrees right of the

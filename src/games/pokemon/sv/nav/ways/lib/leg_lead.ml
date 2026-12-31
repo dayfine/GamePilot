@@ -291,3 +291,8 @@ let look t (look : Way_shown.t) =
 
 let heading t = t.heading
 let in_vain t = t.in_vain
+let is_turning t = Option.is_some t.turning
+
+let leads_alone t =
+  is_turning t || Option.is_some t.search
+  || Option.is_some (led_by t.recent Landmark)

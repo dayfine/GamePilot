@@ -73,10 +73,9 @@ val spawn_argv :
     (string * string list, string) result) ->
   admit:(Console_config.t -> string list -> (string list, int * string) result) ->
   (Yojson.Safe.t, int * string) result
-(** Checks that [console_id] exists and is free, gets [(label, argv)] from
-    [build] and the run's added environment from [admit consoles argv]
-    (Run_gate.admit; its [Error] is the answer), and spawns the child, tracked
-    in the run table, with {!Run_gate.inherited_env} beside it. *)
+(** Checks that [console_id] exists and is free, builds [(label, argv)], checks
+    [admit consoles argv] and the runs-folder disk floor (507 when full), and
+    spawns the child with {!Run_gate.inherited_env}. *)
 
 val stop : t -> string -> (Yojson.Safe.t, int * string) result
 (** Sends [SIGTERM] to a hub-launched run and any child [gamepilot_daemon]

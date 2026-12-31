@@ -133,6 +133,13 @@ let edge_behind_player m row x =
   | [] -> row
   | top :: others -> List.fold_left Float.min top others
 
+let begins_at m ~within ~from ~upto row =
+  let is_near (b : Wire.Blob_find.blob) = Float.abs (b.y -. row) <= within in
+  let is_under x = from <= float_of_int x && float_of_int x <= upto in
+  let under = List.filter is_under strips in
+  let begins x = List.exists is_near (blobs m (strip_name x)) in
+  under <> [] && List.for_all begins under
+
 let line_through m edges =
   let middle x = float_of_int (x + (rule.strip_width / 2)) in
   let beside = List.map (fun (x, edge) -> (middle x, edge)) edges in
