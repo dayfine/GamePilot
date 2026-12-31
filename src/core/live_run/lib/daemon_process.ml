@@ -155,7 +155,7 @@ let rec wait_ready t deadline =
 
 (* The claim says which daemon the holder runs now, so a Stop from anywhere
    can reach it. *)
-let record_daemon ?watch t =
+let record_daemon ?watch ~daemon_mtime t =
   let daemon : Console_claim.Claim_record.daemon =
     {
       pid = t.pid;
@@ -163,6 +163,7 @@ let record_daemon ?watch t =
       watch_port = t.watch_port;
       watch_token = Option.map (fun w -> w.token) watch;
       log_dir = Filename.dirname t.out_file;
+      daemon_mtime;
     }
   in
   match t.claim with
@@ -219,12 +220,12 @@ let session_folder ~log_dir name =
   Run_record.make_dirs dir;
   dir
 
-let await_started ?watch ~target ~port ~out_file pid =
+let await_started ?watch ~daemon_mtime ~target ~port ~out_file pid =
   let claim = target_claim target in
   let init = { pid; out_file; port; watch_port = None; claim } in
   Result.bind
     (wait_ready init (Unix.gettimeofday () +. ready_timeout_s))
-    (record_daemon ?watch)
+    (record_daemon ?watch ~daemon_mtime)
   |> Result.map tell_keepawake
   |> Result.map_error (ended_unusable pid)
 
@@ -241,12 +242,13 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
       @ watch_args ~checkpoint watch
       @ holder_args () @ ocr_args () @ flags)
   in
+  let daemon_mtime = Stale_session.file_mtime daemon in
   let flags = [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] in
   let out = Unix.openfile out_file flags out_perm in
   match Unix.create_process daemon args Unix.stdin out out with
   | pid ->
       Unix.close out;
-      await_started ?watch ~target ~port ~out_file pid
+      await_started ?watch ~daemon_mtime ~target ~port ~out_file pid
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)

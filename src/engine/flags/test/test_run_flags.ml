@@ -103,6 +103,12 @@ let () =
     (match parse [ "--close-game" ] with
     | Ok f -> f.close_game
     | Error _ -> false);
+  check_bool "keep-session default is false" ~expected:false
+    (match parse [] with Ok f -> f.keep_session | Error _ -> true);
+  check_bool "keep-session flag sets true" ~expected:true
+    (match parse [ "--keep-session" ] with
+    | Ok f -> f.keep_session
+    | Error _ -> false);
   check_backend "close-game rejected on mgba"
     ~expected:(Error "--close-game needs --backend switch") [ "--close-game" ];
   check_backend "close-game accepted on switch capture"

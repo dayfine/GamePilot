@@ -126,6 +126,7 @@ let hold_with_watch dir =
                 watch_port = Some 47913;
                 watch_token = None;
                 log_dir = dir;
+                daemon_mtime = None;
               }));
       held
   | Error e -> failwith e
@@ -189,6 +190,7 @@ let session : Claim.state =
                 watch_port = Some 47913;
                 watch_token = None;
                 log_dir = "/tmp/sess";
+                daemon_mtime = None;
               };
           args = [];
         };

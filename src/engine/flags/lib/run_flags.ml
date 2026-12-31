@@ -20,6 +20,7 @@ type 'game flags = {
   replay : string option;
   save_after_pass : bool;
   close_game : bool;
+  keep_session : bool;
   preflight : bool;
   max_rounds : int option;
   from_event : string option;
@@ -60,6 +61,7 @@ let defaults game =
     replay = None;
     save_after_pass = true;
     close_game = false;
+    keep_session = false;
     preflight = false;
     max_rounds = None;
     from_event = None;
@@ -189,26 +191,23 @@ let finish_watch f enabled =
 let watch_selection name watch =
   if name = "--watch-port" || name = "--listen" then Some true else watch
 
+let switch_flag game f = function
+  | "--save-after-pass" -> Some { f with save_after_pass = true }
+  | "--no-save-after-pass" -> Some { f with save_after_pass = false }
+  | "--close-game" -> Some { f with close_game = true }
+  | "--keep-session" -> Some { f with keep_session = true }
+  | "--preflight" -> Some { f with preflight = true }
+  | ("--record" | "--no-record") as flag ->
+      Some { f with daemon_flags = f.daemon_flags @ [ flag ] }
+  | name ->
+      Option.map (fun g -> { f with game = g }) (game.game_switch f.game name)
+
 let rec parse_flags game f watch = function
   | [] -> Ok (finish_watch f watch)
   | "--watch" :: rest -> parse_flags game f (Some true) rest
   | "--no-watch" :: rest -> parse_flags game f (Some false) rest
-  | "--save-after-pass" :: rest ->
-      parse_flags game { f with save_after_pass = true } watch rest
-  | "--no-save-after-pass" :: rest ->
-      parse_flags game { f with save_after_pass = false } watch rest
-  | "--close-game" :: rest ->
-      parse_flags game { f with close_game = true } watch rest
-  | "--preflight" :: rest ->
-      parse_flags game { f with preflight = true } watch rest
-  | (("--record" | "--no-record") as flag) :: rest ->
-      parse_flags game
-        { f with daemon_flags = f.daemon_flags @ [ flag ] }
-        watch rest
-  | name :: rest when Option.is_some (game.game_switch f.game name) ->
-      parse_flags game
-        { f with game = Option.get (game.game_switch f.game name) }
-        watch rest
+  | name :: rest when Option.is_some (switch_flag game f name) ->
+      parse_flags game (Option.get (switch_flag game f name)) watch rest
   | name :: v :: rest when Option.is_some (valued game f name v) ->
       let watch = watch_selection name watch in
       Result.bind
