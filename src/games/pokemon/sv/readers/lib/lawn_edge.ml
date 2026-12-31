@@ -4,8 +4,7 @@ let box_px = 32
 let step_px = 16
 
 (* How far a box's colour may lie from the lawn's, in logarithms of colour
-   ratios, and how much of its brightness its colours may vary by. Chosen on
-   seven pictures marked by hand, checked on eight others. *)
+   ratios, and how much of its brightness its colours may vary by. *)
 let tint_off = 0.4
 let rough = 0.3
 

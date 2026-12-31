@@ -34,7 +34,7 @@ let expected =
         Some 110;
         Some 158;
       ] );
-    ( "tropius-at-the-end",
+    ( "braviary-at-the-end",
       [
         Some 320;
         Some 328;

@@ -1,7 +1,7 @@
 (** Where the lawn the player stands on ends, up the picture in each direction
-    ahead: where neither the lawn's colour, in the sun or in shade, nor its
-    smoothness goes on. A shadow across the lawn is lawn; leaves, rock and far
-    scenery are not. In daylight only. GamePilot's own. *)
+    ahead: where its colour, in the sun or in shade, or its smoothness stops. A
+    shadow across the lawn is lawn; leaves, rock and far scenery are not. In
+    daylight only. GamePilot's own. *)
 
 type edge = {
   degrees_right : float;  (** of where the camera looks; negative left *)
