@@ -95,5 +95,5 @@ val miss_config :
   Wild_rng_plan.catch_mode ->
   Battle_catch_steps.config
 (** Catch config for a visual miss: in the Safari Zone, picks the turn table of
-    [foe_species] (falling back to the plan's), matching the fork's
-    [auto_catch_safari] in [PokemonFRLG_WildRng.cpp]. *)
+    [foe_species] (falling back to the plan's), matching
+    [PokemonFRLG_WildRng.cpp]. *)
