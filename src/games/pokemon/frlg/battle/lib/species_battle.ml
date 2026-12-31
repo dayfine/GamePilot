@@ -27,3 +27,7 @@ let of_string text =
   |> Result.map List.rev
 
 let find t slug = List.assoc_opt slug t
+let slugs t = List.map fst t
+
+let embedded =
+  match of_string Species_battle_data.text with Ok t -> t | Error _ -> []
