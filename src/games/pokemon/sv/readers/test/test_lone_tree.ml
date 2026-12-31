@@ -40,6 +40,12 @@ let expected =
     ("none-white-flowers", No_tree);
     ("rock-wall-ahead", No_tree);
     ("sunlit-meadow-open", No_tree);
+    ("lawn-by-boulder-and-cliff", No_tree);
+    ("lawn-strip-over-river-1", No_tree);
+    ("lawn-strip-over-river-2", No_tree);
+    ("lawn-strip-over-river-3", No_tree);
+    ("lawn-strip-over-river-4", No_tree);
+    ("lawn-strip-over-river-5", No_tree);
   ]
 
 let shifts = 9
@@ -74,7 +80,20 @@ let test_picture p =
   | Either_tree places -> one_of places
   | Missed_tree | No_tree -> assert_that seen is_none
 
-let test_shifted_none p = fst p >:: fun _ -> assert_that (read (snd p)) is_none
+(* Arven's green backpack at the left edge, which two of the shifts turn into
+   leaf colour. *)
+let backpack_read =
+  List.map
+    (fun shift -> shift ^ "/images/lone-tree/lawn-strip-over-river-1.jpg")
+    [ "gplus12"; "rminus12" ]
+
+let test_shifted_none p =
+  fst p >:: fun _ ->
+  let seen = read (snd p) in
+  if List.mem (fst p) backpack_read then
+    assert_bool (shown seen)
+      (Option.fold ~none:false ~some:(stands (0, 65)) seen)
+  else assert_that seen is_none
 
 (* Shifted colours can part a crown or join it to the lawn. *)
 let left_edge_within = 100
@@ -178,6 +197,14 @@ let test_not_smooth _ =
   beside 900. 60.;
   beside 900. 510.
 
+let test_no_strip _ =
+  let wide w = blob 900. 300. w 80. in
+  starts_at 900 (read_patches [ small; wide 400. ]);
+  starts_at 100 (read_patches [ small; wide 401. ]);
+  (* Nor is one joined to a crown. *)
+  let strip = blob 1350. 300. 501. 100. in
+  assert_that (read_patches [ large; strip ]) (box 900 300 400 200)
+
 let print_headroom () =
   Printf.printf
     "lone-tree: with shifted colours the crown's left edge stays within %d \
@@ -201,6 +228,7 @@ let () =
            "only leaves are joined" >:: test_only_leaves_are_joined;
            "a crown is above the waist" >:: test_above_the_waist;
            "a smooth patch is no tree" >:: test_not_smooth;
+           "a flat strip is no tree" >:: test_no_strip;
            ( "nothing without the probes" >:: fun _ ->
              assert_that (read []) is_none );
          ])

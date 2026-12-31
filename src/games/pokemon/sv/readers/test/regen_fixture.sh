@@ -411,8 +411,8 @@
 # grass, gravel and rock) and the pictures listed below probed with
 # Grass_ahead's probes (write_probe_spec.exe grass-ahead), the same way.
 # And fixtures/lone-tree.probes.jsonl and its .shifted.probes.jsonl:
-# images/lone-tree (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,
-# 1280x720: one tree far and near) and the pictures listed below probed with
+# images/lone-tree (Violet's Area Zero run frames of 2026-12-27, 2026-12-28 and
+# 2026-12-30, 1280x720: one tree far and near, and lawn beyond a river) and the pictures listed below probed with
 # Lone_tree's probes (write_probe_spec.exe lone-tree), the same way.
 # And fixtures/bare-patch.probes.jsonl and its .shifted.probes.jsonl:
 # images/bare-patch (Violet's Area Zero run frames of 2026-12-27 and 2026-12-28,

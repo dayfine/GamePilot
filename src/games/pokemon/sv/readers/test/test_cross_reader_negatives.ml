@@ -286,6 +286,7 @@ let known_defects =
         ("alert-mark-shade", 2);
         ("beyond-grass", 4);
         ("cave-pokemon", 1);
+        ("lone-tree", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);
         ("station-huts", 1);

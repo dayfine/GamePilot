@@ -13,6 +13,10 @@ let most_solid = 0.8
 (* A crown hangs above the player's waist; the lawn reaches lower. *)
 let lowest_foot = 750.
 
+(* A crown, even one cut off by the top of the picture, is less flat than this;
+   a strip of lawn beyond a river or a rise is flatter. *)
+let most_width_for_height = 5.
+
 (* The trunk and the branches cut a crown into pieces this close together. *)
 let widest_cut = 100.
 
@@ -44,6 +48,8 @@ let is_smooth solid patch =
   List.fold_left (fun sum b -> sum +. Standout_shapes.pixels b) 0. parts
   > most_solid *. Standout_shapes.pixels patch
 
+let is_strip (b : Wire.Blob_find.blob) = b.w > most_width_for_height *. b.h
+
 let joined (a : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
   let x = Float.min a.x b.x and y = Float.min a.y b.y in
   let right = Float.max (a.x +. a.w) (b.x +. b.w) in
@@ -64,7 +70,7 @@ let rec whole_crown (piece : Wire.Blob_find.blob) others =
 let read m =
   let solid = Switch.Find_probe.read m solid_id in
   let is_crown (b : Wire.Blob_find.blob) =
-    b.y +. b.h <= lowest_foot && not (is_smooth solid b)
+    b.y +. b.h <= lowest_foot && (not (is_strip b)) && not (is_smooth solid b)
   in
   let largest_first =
     Switch.Find_probe.read m patches_id
