@@ -3,7 +3,8 @@
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
    (fixtures/overworld.shifted.probes.jsonl), plus 01.03-pick-starter's
    remaining non-overworld, non-main-menu frame (images/starter,
-   fixtures/starter*.probes.jsonl: Clavell's grey box). *)
+   fixtures/starter*.probes.jsonl: Clavell's grey box) and a white Pokémon that
+   fills the screen (fixtures/cross.probes.jsonl). *)
 
 open OUnit2
 open Matchers
@@ -127,6 +128,16 @@ let overworld_shifted_case (path, probes) =
       assert_that (reading probes) (equal_to ~printer:show_reading want)
 
 (* The auto-heal tutorial's two pages, plain and in the 9 colour shifts. *)
+(* An Altaria's white body over the whole screen: as pale and plain as a card,
+   and not cream. *)
+let white_is_no_card _ =
+  let name = "altaria-fills-the-screen" in
+  assert_that
+    (Option.map
+       (fun (_, probes) -> (reading probes).tutorial)
+       (find_frame (fixture "cross") name))
+    (is_some_and (equal_to ~printer:string_of_bool false))
+
 let every_card_read _ =
   let pages = [ "auto-heal-card-page-2"; "auto-heal-card-page-3" ] in
   let plain =
@@ -249,6 +260,7 @@ let () =
            >:: every_frame_expected;
            "every non-overworld starter frame shifted 9 ways"
            >:: every_frame_shifted;
+           "a white screen is no tutorial card" >:: white_is_no_card;
            "a white stair is no grey box" >:: white_stair;
            "Blueberry's lit party card is the menu"
            >:: test_blueberry_party_card;

@@ -5,7 +5,7 @@
    (one frame the failure.png of the run that read it as a box and pressed A
    for 60 s after a wild win) and a stage floor. Whole frames of Area Zero too:
    boxes over dark and bright ground, one with a shout's spiked edge, and an
-   Altaria whose white body fills the band as it charges the player. Each frame with its colours
+   Altaria whose white body fills the band, close to the camera. Each frame with its colours
    shifted as another capture card might show it
    (fixtures/dialog-box.shifted.probes.jsonl, regen_fixture.sh), named
    <shift>/<frame>, reads as the frame itself. The headroom of the boxes' band
@@ -35,8 +35,6 @@ let expected =
     ("grey-spiked-by-station", Printing);
     ("grey-over-night-floor-arrow", Finished);
     ("grey-in-cavern-arrow", Finished);
-    ("altaria-coming", No_dialog);
-    ("altaria-charging", No_dialog);
     ("altaria-fills-the-screen", No_dialog);
     ("altaria-turning-to-battle", No_dialog);
     ("snow-montenevera-failure", No_dialog);

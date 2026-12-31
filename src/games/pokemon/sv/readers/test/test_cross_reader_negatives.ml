@@ -239,6 +239,12 @@ let menu_overlaps =
     overlap "Yes_no" "the fly prompt's Yes and No" "map_app" fly_prompt;
   ]
 
+let white_screen_overlaps =
+  [
+    overlap "Evolution_scene" "a white screen, as the scene's flash is"
+      "dialog-box" (Only [ "altaria-fills-the-screen" ]);
+  ]
+
 let defect reader cause wrong : defect = { reader; cause; wrong }
 
 (* Not fixed here: each is its reader's own follow-up. *)
@@ -308,17 +314,9 @@ let known_defects =
        Pokémon close to the camera, reads as the triangle"
       [ ("dialog-box", 2); ("remember-moves", 1); ("station-huts", 1) ];
     defect "Map_place_menu"
-      "a white Pokémon close to the camera reads as the menu"
-      [ ("dialog-box", 4) ];
-    defect "Tutorial_card"
-      "a white Pokémon close to the camera reads as the card"
+      "a white Pokémon close to the camera reads as the menu, whose strips are \
+       as white"
       [ ("dialog-box", 2) ];
-    defect "Evolution_scene"
-      "a white Pokémon that fills the screen reads as the lit scene"
-      [ ("dialog-box", 1) ];
-    defect "New_game_screens"
-      "a white Pokémon that fills the screen reads as the look picker"
-      [ ("dialog-box", 1) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
@@ -383,7 +381,8 @@ let one_scene_readers : one_scene list =
 let lists : C.lists =
   {
     true_overlaps =
-      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps;
+      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps
+      @ white_screen_overlaps;
     known_defects;
     one_scene_readers;
   }

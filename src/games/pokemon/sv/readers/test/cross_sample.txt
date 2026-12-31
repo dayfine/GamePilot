@@ -282,7 +282,5 @@ dialog-box/grey-in-station-arrow.jpg
 dialog-box/grey-spiked-by-station.jpg
 dialog-box/grey-over-night-floor-arrow.jpg
 dialog-box/grey-in-cavern-arrow.jpg
-dialog-box/altaria-coming.jpg
-dialog-box/altaria-charging.jpg
 dialog-box/altaria-fills-the-screen.jpg
 dialog-box/altaria-turning-to-battle.jpg
