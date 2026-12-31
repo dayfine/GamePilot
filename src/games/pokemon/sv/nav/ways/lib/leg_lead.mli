@@ -45,5 +45,5 @@ val is_turning : t -> bool
     yet the leg's. *)
 
 val leads_alone : t -> bool
-(** Turning, looking for the leg's landmark, or led by it: the way between the
-    sides does not count. *)
+(** Turning, looking for the leg's landmark, or led by it or to the grass the
+    leg ends on: the way between the sides does not count. *)
