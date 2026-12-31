@@ -1,7 +1,8 @@
 (* Sv_readers.Station_huts on real pictures of the huts of Research Stations 2
    and 3 far and near, in the sun and in shade, Scarlet and Violet, and on
-   rocks, cliffs, other station walls and menus; then on each with its colours
-   shifted nine ways. Each picture is probed near the grass edge found in it. *)
+   rocks, cliffs, cliff behind a fence, other station walls and menus; then on
+   each with its colours shifted nine ways. Each picture is probed near the
+   grass edge found in it. *)
 open OUnit2
 open Matchers
 open Sv_readers
@@ -30,10 +31,13 @@ let expected =
     ("station-2-from-terrace", Huts (514, 756));
     ("station-2-over-sunlit-lawn", Huts (618, 997));
     ("station-2-near", Huts (980, 1680));
+    ("station-3-past-the-tree", Huts (1370, 1690));
     ("girafarig-low-in-sun", Missed_huts);
     ("venomoth-and-arven-leaping", Missed_huts);
     ("venomoth-before-station", Missed_huts);
     ("none-pale-cliff-foot", No_huts);
+    ("none-cliff-behind-fence", No_huts);
+    ("none-cliff-close-behind-fence", No_huts);
     ("q-cliff-grey", No_huts);
     ("battle-menu", No_huts);
     ("shaded-cliff", No_huts);
@@ -192,7 +196,8 @@ let test_on_the_grass _ =
   reads (row 29.) 2;
   reads (row 31.) 0;
   let low top =
-    List.map (fun q -> { q with Wire.Upright_quads.top }) [ a; b ]
+    let narrow = [ quad 100. 140.; quad 150. 190. ] in
+    List.map (fun q -> { q with Wire.Upright_quads.top }) narrow
   in
   reads (low (460., 460.)) 2;
   reads (low (462., 462.)) 0;
@@ -201,6 +206,12 @@ let test_on_the_grass _ =
   in
   reads (under 0.98) 2;
   reads (under 1.) 0
+
+let test_no_wider_than_tall _ =
+  let two width = [ quad 100. (100. +. width); quad 230. (230. +. width) ] in
+  reads (two 114.) 2;
+  reads (two 116.) 0;
+  reads (a :: b :: two 116.) 2
 
 let test_degrees_right _ =
   let degrees left right =
@@ -274,6 +285,7 @@ let () =
            "panels joined side by side" >:: test_joined;
            "the longest row, then the widest" >:: test_which_row;
            "panels standing where the grass ends" >:: test_on_the_grass;
+           "panels no wider than tall" >:: test_no_wider_than_tall;
            "the direction to their middle" >:: test_degrees_right;
            "the probe tells the grass over a panel" >:: test_grass_over_asked;
            "nothing without the probe" >:: test_no_probe;
