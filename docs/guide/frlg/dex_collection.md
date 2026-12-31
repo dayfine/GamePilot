@@ -141,7 +141,6 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows fly (fly)
 - a member knows surf (surf)
 - a member knows strength (push_boulder)
-- a member knows sweet-scent (party_swap)
 - a member knows waterfall (waterfall)
 - the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
@@ -152,7 +151,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - safari-ball at least x240 (wild_rng)
 - rare-candy at least x1 (mart_sell)
 - luxury-ball at least x2993 (wild_rng)
-- escape-rope at least x15 (use_item)
+- escape-rope at least x16 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -256,9 +255,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 120-togepi | From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, hatched on Four Island's Day Care lap and stored in Box 4, saved outside Four Island's Pokemon Center |
 | 122-up-grade | From anywhere outdoors in Kanto: the Up-Grade item ball in Five Island's Rocket Warehouse over the Seagallop, back outside Vermilion's Pokemon Center |
 | 123-liptoo-chamber | From outside Seven Island's Pokemon Center through Sevault Canyon and over the Tanoby Ruins' sea into Liptoo Chamber |
-| 124-unown-liptoo | On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party |
-| 125-unown-c-d-home | From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 7 |
-| 127-unown-h-home | From Liptoo Chamber to Vermilion's Pokemon Center: one Unown H, stored by letter in Box 7 |
+| 124-unown-liptoo | On Liptoo Chamber's floor: a shiny Unown (C 50%, D 30%, H 14%, U 5%, O 1%) timed for the Switch, stored in its letter's slot and healed at Vermilion |
 | 128-exeggcute | From anywhere outdoors in Kanto: a wild Exeggcute in Three Island's Berry Forest (5% grass, Lv 35) over the Seagallop, timed for the Switch, caught in a Luxury Ball, deposited and healed at Vermilion |
 | 129-lapras | From anywhere outdoors in Kanto: a wild Lapras surfing at the back of Icefall Cave (1%, Lv 30-45) over the Seagallop, timed for the Switch, put to sleep and caught in a Luxury Ball, deposited and healed at Vermilion |
 | 13-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
@@ -289,7 +286,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 42-zubat | From anywhere outdoors: Zubat in Mt. Moon 1F (69% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 43-geodude | From anywhere outdoors: Geodude in Mt. Moon 1F (25% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 44-spearow | From anywhere outdoors: Spearow on Route 10 (35% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
-| 45-abra | From anywhere outdoors: a wild Abra in Route 24's grass (15%, Lv 8-13), timed for the Switch, put to sleep by Spore before it can Teleport, caught in a Luxury Ball, deposited and healed at Cerulean |
+| 45-abra | From anywhere outdoors: a wild Abra in Route 24's grass (15%, Lv 8-12), timed for the Switch, put to sleep by Spore before it can Teleport, caught in a Luxury Ball, deposited and healed at Cerulean |
 | 46-electabuzz | From anywhere outdoors: Electabuzz in the Power Plant (5% floor, FireRed exclusive), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 47-gastly | From anywhere outdoors: Gastly in Pokemon Tower 3F (90% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 48-haunter | From anywhere outdoors: Haunter in Pokemon Tower 7F (15% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -346,7 +343,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 38096b1e4dfa -->
+<!-- plans: a02169ef77a2 -->
 <!-- /generated -->
 
 
@@ -393,9 +390,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 120-togepi | togepi in the party (pc_deposit); togepi holds no Mail (pc_deposit); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 122-up-grade | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 123-liptoo-chamber | a member knows surf (surf); the soul badge (surf); at the start, SevenIsland |
-| 124-unown-liptoo | a member knows sweet-scent (party_swap); the lead's move 1 is spore (wild_rng); luxury-ball at least x14 (wild_rng); at the start, SevenIsland_TanobyRuins_LiptooChamber |
-| 125-unown-c-d-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
-| 127-unown-h-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
+| 124-unown-liptoo | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, SevenIsland_TanobyRuins_LiptooChamber |
 | 128-exeggcute | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 129-lapras | a member knows fly (fly); a member knows surf (surf); a member knows waterfall (waterfall); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); the volcano badge (waterfall); luxury-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
