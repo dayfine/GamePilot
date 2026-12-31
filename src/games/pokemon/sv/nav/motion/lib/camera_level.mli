@@ -20,3 +20,7 @@ val step_if_horizon :
     level. It can be if it is at most 7 degrees below the horizon of a camera
     that looks down by [tilt] in the picture. On [Level] ground grass to the
     picture's top counts from any tilt. *)
+
+val step_down_to : float -> tilt:float -> float
+(** The tilt that brings a camera that looks down by [tilt] toward one that
+    looks down so far, and never up. *)

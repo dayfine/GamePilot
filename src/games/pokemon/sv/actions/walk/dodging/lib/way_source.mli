@@ -51,11 +51,12 @@ type camera = {
   wish :
     Sv_place.Walk_estimate.t ->
     on_level_ground:(t_ms:float -> bool) ->
+    downhill:bool ->
     t_ms:float ->
     start_ms:float ->
     Sv_ways.Path_sticks.camera_wish * camera;
       (** What it wishes, asked at [t_ms], of the sticks that start at
-          [start_ms]. *)
+          [start_ms]; [on_level_ground] and [downhill] are the source's. *)
 }
 (** What the way wishes of the walk's camera. *)
 
@@ -74,7 +75,7 @@ type t = {
   downhill : bool;
       (** Whether the ground is known to fall the way the walk runs: a wild
           Pokémon ahead then stands farther off than its feet show on level
-          ground. *)
+          ground, and a level camera looks along the ground. *)
   beside : Sv_rules.Route_legs.beside;
       (** What is known to lie beside the way: a dodge gets no room beyond the
           walk's line on a side to fall from, and a push off a rock goes away

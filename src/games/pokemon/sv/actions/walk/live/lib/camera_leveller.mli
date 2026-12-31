@@ -22,13 +22,14 @@ val wish :
   t ->
   Sv_place.Walk_estimate.t ->
   on_level_ground:(t_ms:float -> bool) ->
+  downhill:bool ->
   t_ms:float ->
   start_ms:float ->
   Sv_ways.Path_sticks.camera_wish * t
-(** Asked at [t_ms], for sticks that start at [start_ms]; a wish counts as done.
-    [As_it_is] too by an old picture, by one without grass, or soon after a
-    tilt. Grass that fills the picture of a camera that looks far down has it
-    look up only on ground that is level or taken for it. *)
+(** Asked at [t_ms], for sticks from [start_ms]; a wish counts as done. It looks
+    up at grass to the picture's top, from far down only where the ground is
+    level. [downhill] it only looks down again, to
+    {!Sv_place.Walk_estimate.lowered_tilt}, whatever the pictures show. *)
 
 val camera : t -> Sv_dodging.Way_source.camera
 (** All of this, for a source. *)
