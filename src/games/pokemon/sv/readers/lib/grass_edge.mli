@@ -38,10 +38,10 @@ val begins_at :
   upto:float ->
   float ->
   bool
-(** Whether grass begins this near below the row in every strip between the two
-    columns, with or without other ground between it and the player: a rock
-    close to him hides the lawn's middle, and {!line} ends at the rock. [false]
-    with no strip there. *)
+(** Whether grass begins this near the row, above or below, in every strip of
+    {!probes} between the two columns, joined to the player's feet or not: at a
+    rock close to the player {!line} ends, and grass goes on past it. [false]
+    with no such strip there, as behind the player. *)
 
 val degrees_below : float -> float
 (** This row, in degrees below the picture's middle; negative above it. *)
