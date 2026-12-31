@@ -31,5 +31,17 @@ val line : Effects.measurements -> line option
 val row_at : line -> float -> float option
 (** The line's row in this column; [None] for a line of no points. *)
 
+val begins_at :
+  Effects.measurements ->
+  within:float ->
+  from:float ->
+  upto:float ->
+  float ->
+  bool
+(** Whether grass begins this near below the row in every strip between the two
+    columns, with or without other ground between it and the player: a rock close
+    to him hides the lawn's middle, and {!line} ends at the rock. [false] with
+    no strip there. *)
+
 val degrees_below : float -> float
 (** This row, in degrees below the picture's middle; negative above it. *)
