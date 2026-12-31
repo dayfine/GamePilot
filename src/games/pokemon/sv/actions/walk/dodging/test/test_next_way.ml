@@ -323,9 +323,9 @@ let what_it_passes_on _ =
   let box : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let probe id = Wire.color_stats_probe ~id ~box ~delivery:Latest in
   let tilt = Sv_ways.Path_sticks.Tilt { by = -6.; from = 24. } in
-  let wish _ ~on_level_ground ~t_ms ~start_ms =
+  let wish _ ~on_level_ground ~downhill ~t_ms ~start_ms =
     let asked =
-      on_level_ground ~t_ms:7. && t_ms = 1_000. && start_ms = 1_160.
+      on_level_ground ~t_ms:7. && downhill && t_ms = 1_000. && start_ms = 1_160.
     in
     ( (if asked then tilt else Sv_ways.Path_sticks.As_it_is),
       Source.camera_left_alone )
@@ -342,6 +342,7 @@ let what_it_passes_on _ =
       probes = [ probe "way" ];
       course = (fun _ ~t_ms -> Some (t_ms +. 1.));
       on_level_ground = (fun _ ~t_ms -> t_ms = 7.);
+      downhill = true;
       beside;
       ground = [ (3., 0.5) ];
     }
@@ -366,7 +367,7 @@ let what_it_passes_on _ =
 let each_event_gives_the_next _ =
   let along n : Sv_motion.Goal_walk.pose = { x = 0.; y = n; heading = 0. } in
   let rec camera n : Source.camera =
-    let wish _ ~on_level_ground:_ ~t_ms:_ ~start_ms:_ =
+    let wish _ ~on_level_ground:_ ~downhill:_ ~t_ms:_ ~start_ms:_ =
       (Sv_ways.Path_sticks.Tilt { by = n; from = 24. }, camera n)
     in
     { probes = []; on = (fun _ -> camera (n +. 1.)); wish }

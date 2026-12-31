@@ -24,7 +24,7 @@ let rec source ?(ground = []) ?(beside = Sv_rules.Route_legs.nothing_beside)
 let wishes_once wish_at : Sv_dodging.Way_source.camera =
   let left_alone = Sv_dodging.Way_source.camera_left_alone in
   let rec asked () =
-    let wish estimate ~on_level_ground:_ ~t_ms ~start_ms =
+    let wish estimate ~on_level_ground:_ ~downhill:_ ~t_ms ~start_ms =
       match wish_at estimate ~t_ms ~start_ms with
       | Sv_ways.Path_sticks.As_it_is -> (Sv_ways.Path_sticks.As_it_is, asked ())
       | Tilt _ as wish -> (wish, left_alone)

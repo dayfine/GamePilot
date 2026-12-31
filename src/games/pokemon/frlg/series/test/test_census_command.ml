@@ -24,6 +24,9 @@ let options pairs =
          };
          Frlg_actions.Census_ledger.census_declared;
          Frlg_actions.Unown_hunt.declared;
+         Frlg_actions.Evolve_catch.declared;
+         Frlg_actions.Evolve_catch.stage_declared;
+         { key = "species"; value = Text; presence = Optional; doc = "" };
        ]
        pairs)
 
@@ -82,8 +85,23 @@ let unown_wanted name pairs kept =
 (* A kept checkpoint and the evolve option its copy runs with. *)
 let evolve_of (id, o) = (id, Run_options.find o "evolve")
 
+(* The stage a named species' only copy is stored as; no census is run. *)
+let stage_kept pairs =
+  let runs = Filename.temp_dir "census_runs_" "" in
+  let named = [ ("target", "specific-list"); ("species", "clefairy") ] in
+  filter ~pairs:(named @ pairs) runs (ref 0)
+  |> Result.map (List.map (fun (id, o) -> (id, Run_options.find o "stage")))
+
+let stage_is name pairs stage =
+  name >:: fun _ ->
+  assert_that (stage_kept pairs) (equal_to (Ok [ ("23-clefairy", Some stage) ]))
+
 let cases =
   [
+    stage_is "a named species with no stage: its first" [] "clefairy";
+    stage_is "a named species and stage: that stage"
+      [ ("stage", "clefable"); ("evolve", "clefable:moon-stone") ]
+      "clefable";
     unown_wanted "a stored A: the hunt with no letter is met" [] [];
     unown_wanted "a stored A: another letter's hunt is still wanted"
       [ ("letter", "?") ]

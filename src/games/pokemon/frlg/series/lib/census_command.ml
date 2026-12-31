@@ -3,6 +3,7 @@
    a series of its own, its census kept for the save (Census_cache); or, with
    census=reuse, the save's kept census while it is fresh. *)
 
+module E = Frlg_actions.Evolve_catch
 module L = Frlg_actions.Census_ledger
 
 let ( let* ) = Result.bind
@@ -232,7 +233,6 @@ let owns entries s =
     entries
 
 let stage_options ~options id paths stage =
-  let module E = Frlg_actions.Evolve_catch in
   let options = Run_options.set options E.stage_declared.key stage in
   match List.assoc_opt stage paths with
   | None -> options
@@ -244,15 +244,15 @@ let stage_options ~options id paths stage =
       if evolve = "" then options
       else Run_options.set options E.declared.key evolve
 
-(* The k-th copy of [id]: the k-th stage its line lacks, else the species. *)
+(* Copy [k] of [id]: the stage named, else the k-th lacking, else the species. *)
 let copy_options ~plan_dir ~options ledger entries id k =
   let* plan = Plan_dir.load_plan ~plan_dir id in
   let of_line (e : Dex_needs.entry) =
     Dex_targets.plan_species plan = Some e.line.species
   in
-  match List.find_opt of_line ledger with
-  | None -> Ok options
-  | Some { line = l; paths; _ } -> (
+  match (E.stage options, List.find_opt of_line ledger) with
+  | Some _, _ | _, None -> Ok options
+  | None, Some { line = l; paths; _ } -> (
       let lacking =
         List.filter (fun s -> not (owns entries s)) (l.species :: l.also)
       in

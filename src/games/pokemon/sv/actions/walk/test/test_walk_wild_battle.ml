@@ -34,7 +34,8 @@ type frame = {
   teal : bool;  (** the dialog reads as the teal box, not a person's grey one *)
   grey : bool;  (** the screen read's grey box: the blackout's line *)
   menu_open : bool;  (** the main menu *)
-  lead_fainted : bool option;  (** the main menu's lead card read *)
+  lead_card : Sv_walk.Lead_auto_heal.lead_card;
+      (** the main menu's lead card read *)
 }
 
 let blank =
@@ -54,7 +55,7 @@ let blank =
     teal = false;
     grey = false;
     menu_open = false;
-    lead_fainted = None;
+    lead_card = Unread;
   }
 
 let menu slot = { blank with battle = Some slot }
@@ -142,8 +143,8 @@ let fake_game_steps ?(clock = ref 0.) ?(fled = ref None) frames =
                     place_menu = No_menu;
                     dialog = (if f.dialog then Finished else No_dialog);
                   });
-              read_pokecenter_icons = (fun () -> []);
-              read_fast_travel_icons = (fun () -> []);
+              read_pokecenter_icons = (fun () -> Some []);
+              read_fast_travel_icons = (fun () -> Some []);
               read_map_window = (fun () -> None);
               submit;
               now = (fun () -> !clock);
@@ -154,7 +155,7 @@ let fake_game_steps ?(clock = ref 0.) ?(fled = ref None) frames =
             (fun () ->
               pressed := "lead card" :: !pressed;
               Ok ());
-          read_lead_fainted = (fun () -> (current ()).lead_fainted);
+          read_lead_card = (fun () -> (current ()).lead_card);
         };
       last_flee = (fun () -> !fled);
       record_flee = (fun ms -> fled := Some ms);
@@ -962,7 +963,7 @@ let faint_prompt =
 let main_menu = { blank with menu_open = true }
 
 let auto_heal =
-  [ main_menu; { main_menu with lead_fainted = Some false }; overworld ]
+  [ main_menu; { main_menu with lead_card = Standing }; overworld ]
 
 let heal_presses = [ "X"; "lead card"; "Minus"; "B" ]
 
@@ -980,7 +981,7 @@ let test_fainted_lead_runs_from_prompt _ =
    still shows the fainted bar after Minus: the walk fails at once, the menu
    still open, instead of riding on with a weaker lead. *)
 let test_fainted_lead_not_healed_fails _ =
-  let still_fainted = { main_menu with lead_fainted = Some true } in
+  let still_fainted = { main_menu with lead_card = Fainted } in
   let res, pressed, _ =
     check
       ((menu 0 :: moves :: faint_prompt)
@@ -1001,7 +1002,7 @@ let test_auto_heal_dialog_gets_b _ =
           overworld;
           main_menu;
           { blank with dialog = true };
-          { main_menu with lead_fainted = Some false };
+          { main_menu with lead_card = Standing };
           overworld;
         ])
   in
@@ -1009,6 +1010,59 @@ let test_auto_heal_dialog_gets_b _ =
   assert_that
     (after 5 (no_waits pressed))
     (buttons [ "X"; "lead card"; "Minus"; "B"; "B" ])
+
+(* If the main menu closes between read_screen and read_lead_card, Auto Heal
+   does not press B or trust the closed frame: it re-opens the menu with X and
+   checks the lead card again. *)
+let test_auto_heal_reopens_closed_menu _ =
+  let closed = ref true and show_overworld = ref false in
+  let steps, pressed, lines =
+    fake_game_steps
+      ((menu 0 :: moves :: faint_prompt)
+      @ [
+          dialog;
+          overworld;
+          main_menu;
+          main_menu;
+          { main_menu with lead_card = Standing };
+          overworld;
+        ])
+  in
+  let base_read = steps.auto_heal.menu.read_screen in
+  let read_screen () =
+    if !show_overworld then (
+      show_overworld := false;
+      { (base_read ()) with overworld = true; menu_open = false })
+    else base_read ()
+  in
+  let read_lead_card () =
+    if !closed then (
+      closed := false;
+      show_overworld := true;
+      Sv_walk.Lead_auto_heal.Menu_closed)
+    else steps.auto_heal.read_lead_card ()
+  in
+  let steps =
+    {
+      steps with
+      auto_heal =
+        {
+          steps.auto_heal with
+          menu = { steps.auto_heal.menu with read_screen };
+          read_lead_card;
+        };
+    }
+  in
+  let res =
+    WB.check_interrupt steps ~wild:(Fight None) ~ride:false ~expect_talk:false
+      ()
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res battle_over;
+  assert_that
+    (after 5 (no_waits (pressed ())))
+    (buttons [ "X"; "lead card"; "Minus"; "X"; "B" ]);
+  logged "the main menu closed before the lead's card was read." (lines ())
 
 (* Violet's 09.04 (2026-12-10): the last able member fainted, and the
    battle's black screen showed "You hurry to the Pokémon Center..." in a
@@ -1325,6 +1379,8 @@ let () =
            "flee_and_go: a blackout fails at once"
            >:: test_flee_and_go_blackout_fails;
            "a dialog after Auto Heal gets B" >:: test_auto_heal_dialog_gets_b;
+           "Auto Heal re-opens the menu if it closed before reading the lead"
+           >:: test_auto_heal_reopens_closed_menu;
            "a blackout fails the fight at once"
            >:: test_blackout_fails_the_fight;
            "a blackout fails the flee at once" >:: test_blackout_fails_the_flee;

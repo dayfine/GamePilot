@@ -8,7 +8,7 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
-  snap_to_flypoint : unit -> unit;
+  snap_to_flypoint : unit -> (unit, Engine_run.Failure.cause) result;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -78,7 +78,7 @@ let rec choose_fly_here steps ~snap_again =
       steps.log "SV fly: the menu at the cursor offers no Fly here: B.";
       Input.press_with close_place_menu steps.submit Wire.B;
       let* () = map_back steps in
-      steps.snap_to_flypoint ();
+      let* () = steps.snap_to_flypoint () in
       choose_fly_here steps ~snap_again:false
   | Destination_menu | No_menu ->
       Error (steps.failed "fly_failed" no_fly_here_text)

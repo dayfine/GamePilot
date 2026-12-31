@@ -167,6 +167,18 @@ val opt_int :
 (** Reads an optional integer field in [low..high], returning [default] when
     absent; an error for an out-of-range or non-int value. *)
 
+val option_or_int :
+  where:string ->
+  options:Run_options.t ->
+  default:int ->
+  low:int ->
+  high:int ->
+  string ->
+  Json_field.obj ->
+  (int, string) result
+(** Reads an integer in [low..high] from [--options], else {!opt_int}; an error
+    when [--options] supplies a non-integer or out-of-range value. *)
+
 val resolved_id :
   where:string ->
   options:Run_options.t ->

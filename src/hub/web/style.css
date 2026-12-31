@@ -106,7 +106,7 @@ section h2 {
 .pill.running { background: rgba(77, 163, 255, .18); color: var(--accent); }
 .pill.offline, .pill.failed, .pill.fail { background: rgba(255, 92, 119, .16); color: var(--err); }
 .pill.stopped { background: rgba(246, 183, 60, .16); color: var(--warn); }
-.pill.occupied { background: rgba(246, 183, 60, .16); color: var(--warn); }
+.pill.occupied, .pill.hand { background: rgba(246, 183, 60, .16); color: var(--warn); }
 .occupied { color: var(--warn); margin-top: 6px; font-size: 13px; }
 .card-actions { margin-top: 8px; gap: 6px; }
 

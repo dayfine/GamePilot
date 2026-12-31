@@ -209,17 +209,11 @@ let check_external_free console =
       in
       Error (http_conflict, msg)
 
-let held_by (h : Console_claim.Claim_record.holder) =
-  Printf.sprintf "%s %s (%s)"
-    (Console_claim.Claim_record.kind_name h.kind)
-    h.id h.owner
-
 let check_claim_free st (console : Console_config.console) =
-  let busy why = Error (http_conflict, "console " ^ console.id ^ why) in
-  match claim st console with
-  | Claim.Free -> Ok ()
-  | Held { holder; _ } -> busy (" is held by " ^ held_by holder)
-  | Held_unread e -> busy (" is held: " ^ e)
+  let slot = Console_status.slot_of_console ~root:(claims_root st) console in
+  match Console_status.busy_reason ?slot (claim st console) with
+  | None -> Ok ()
+  | Some why -> Error (http_conflict, "console " ^ console.id ^ " is " ^ why)
 
 let check_console_free st console =
   if hub_active st console.Console_config.id <> None then
@@ -286,15 +280,16 @@ let start_background st argv ~env ~out =
 
 let stop_console st console_id ~force =
   let* key = map_err http_bad_request (Claim.key_of_console console_id) in
-  match Claim.read ~root:(claims_root st) key with
-  | Claim.Free -> Error (http_not_found, "console " ^ console_id ^ " is free")
-  | Held _ | Held_unread _ ->
-      let args =
-        "stop" :: "--console" :: console_id
-        :: (if force then [ "--force" ] else [])
-      in
+  let root = claims_root st in
+  match (Live_run.Run_slot.read ~root key, Claim.read ~root key) with
+  | None, Claim.Free ->
+      Error (http_not_found, "console " ^ console_id ^ " is free")
+  | Some _, _ | None, (Held _ | Held_unread _) ->
+      let extra = if force then [ "--force" ] else [] in
       let ok _ =
         `Assoc [ ("console", `String console_id); ("stopping", `Bool true) ]
       in
-      start_background st args ~env:[] ~out:"/dev/null"
+      start_background st
+        ("stop" :: "--console" :: console_id :: extra)
+        ~env:[] ~out:"/dev/null"
       |> Result.map ok |> map_err http_server_error

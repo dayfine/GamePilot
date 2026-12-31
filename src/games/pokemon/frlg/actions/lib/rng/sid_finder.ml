@@ -144,10 +144,7 @@ let declared : Run_options.declared list =
     };
   ]
 
-let option_or_arg ~options ~default ~low ~high key args =
-  match Run_options.int options key with
-  | Some n when n >= low && n <= high -> Ok n
-  | _ -> Wild_rng_plan.opt_int ~where ~default ~low ~high key args
+let option_or_arg ~options = Wild_rng_plan.option_or_int ~where ~options
 
 let decode ~options args =
   let* target_advances =

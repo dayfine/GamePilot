@@ -64,7 +64,7 @@ let wait_out ~log fade ~preview ~steps_out =
     else Ok lit
   in
   wait_fade_in ~log last;
-  if steps_out then step_out lit;
+  if steps_out then step_out last;
   Ok ()
 
 let wait_out_or_hold_again ~log ~hold_again fade ~preview ~steps_out =

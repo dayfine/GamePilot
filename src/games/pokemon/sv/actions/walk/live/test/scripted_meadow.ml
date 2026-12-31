@@ -423,8 +423,8 @@ let game_steps ?(listeners = []) ?(with_way = fun ~route:_ _ -> unread "way" ())
       Sv_actions.Battle_level_up_steps.make
         ~read_screen:(fun () -> level_screen m)
         ~submit ~now:Effects.now ~log;
-    read_pokecenter_icons = (fun () -> []);
-    read_fast_travel_icons = (fun () -> []);
+    read_pokecenter_icons = (fun () -> Some []);
+    read_fast_travel_icons = (fun () -> Some []);
     read_map_window = (fun () -> None);
     read_ride = (fun () -> None);
     read_orthworm = unread "Orthworm read";
@@ -433,7 +433,7 @@ let game_steps ?(listeners = []) ?(with_way = fun ~route:_ _ -> unread "way" ())
     read_wild_ball = unread "ball button read";
     read_talk_menu = unread "talk menu read";
     move_to_lead_card = unread "menu cursor";
-    read_lead_fainted = (fun () -> unread "lead card read" ());
+    read_lead_card = (fun () -> unread "lead card read" ());
     last_flee = (fun () -> None);
     record_flee = ignore;
     minimap_unlocked = (fun () -> false);

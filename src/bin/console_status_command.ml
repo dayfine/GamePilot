@@ -27,24 +27,6 @@ let clock ms =
   let t = Unix.localtime (float_of_int ms /. 1000.) in
   Printf.sprintf "%02d:%02d:%02d" t.tm_hour t.tm_min t.tm_sec
 
-let daemon_text (d : R.daemon) =
-  Printf.sprintf ", daemon port %d%s" d.port
-    (Option.fold ~none:""
-       ~some:(Printf.sprintf ", watch http://127.0.0.1:%d/")
-       d.watch_port)
-
-let holder_text (v : Claim.view) =
-  let h = v.holder in
-  Printf.sprintf "%s %s, owner %s, since %s%s%s" (R.kind_name h.kind) h.id
-    h.owner (clock h.since_ms)
-    (Option.fold ~none:"" ~some:daemon_text h.daemon)
-    (Option.fold ~none:"" ~some:(( ^ ) ", stop asked by ") v.stop_asked_by)
-
-let state_text = function
-  | Claim.Free -> "free"
-  | Claim.Held v -> holder_text v
-  | Claim.Held_unread e -> "held (claim unreadable: " ^ e ^ ")"
-
 let event_text (l : R.line) = clock l.t_ms ^ " " ^ R.describe l.event
 let last n l = List.filteri (fun i _ -> i >= List.length l - n) l
 
@@ -77,18 +59,13 @@ let access_lines ~root key =
   @ line_of "console.json" keepawake_line
       (Console_claim.Keepawake_toggle.read ~root key)
 
-(* A free claim on a console whose board an app outside GamePilot has open
-   (Ui_hub.Console_occupant) is not free to use. *)
-let claim_text ~occupant key = function
-  | Claim.Free -> (
-      match occupant key with
-      | Some o ->
-          "occupied outside GamePilot by " ^ Ui_hub.Console_occupant.describe o
-      | None -> "free")
-  | state -> state_text state
-
 let print_console ~root ~history ~occupant key =
-  Printf.printf "%s: %s\n" key (claim_text ~occupant key (Claim.read ~root key));
+  let status =
+    Ui_hub.Console_status.describe_state ?occupant:(occupant key)
+      ?slot:(Ui_hub.Console_status.read_slot ~root key)
+      (Claim.read ~root key)
+  in
+  Printf.printf "%s: %s\n" key status;
   List.iter (fun l -> print_endline ("  " ^ l)) (access_lines ~root key);
   if history > 0 then
     match Claim.history ~root key with
@@ -98,15 +75,16 @@ let print_console ~root ~history ~occupant key =
           (last history lines)
     | Error e -> print_endline ("  history unreadable: " ^ e)
 
-(* The configured consoles in order, then any other claimed key. *)
+(* The configured consoles in order, then any other claimed or slotted key. *)
 let keys ~root (consoles : Console_config.t) =
   let configured =
     List.map (fun (c : Console_config.console) -> c.id) consoles
   in
-  configured
-  @ List.filter_map
-      (fun (k, _) -> if List.mem k configured then None else Some k)
-      (Claim.list ~root)
+  let extra =
+    List.map fst (Claim.list ~root) @ List.map fst (Run_slot.list ~root)
+    |> List.sort_uniq String.compare
+  in
+  configured @ List.filter (fun k -> not (List.mem k configured)) extra
 
 let main args =
   let ( let* ) = Result.bind in

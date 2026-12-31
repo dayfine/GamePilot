@@ -52,7 +52,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (modules
   test_route_target
   test_route_walk
@@ -76,7 +77,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
@@ -219,3 +221,23 @@
  (name test_message_lag)
  (modules test_message_lag)
  (libraries ounit2 matchers gamepilot.grid_walker gamepilot.frlg_overworld))
+
+(test
+ (name test_warp_wait)
+ (modules test_warp_wait)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.grid_walker
+  gamepilot.pokemon_engine
+  gamepilot.frlg_readers
+  gamepilot.frlg_overworld)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_standard_center_cache)
+ (modules test_standard_center_cache)
+ (libraries ounit2 matchers gamepilot.grid_maps gamepilot.frlg_overworld))

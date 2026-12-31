@@ -1344,6 +1344,55 @@ let test_evolution_after_battle_runs _ =
     (String.concat "\n" (List.rev !lines))
     (contains_substring "Level up: slot 1: evolving, let it run.")
 
+(* Closed-Bag frames are ignored by Battle_bag_use.read_rows even if their
+   icon cells match an item: the battle backs out and attacks instead of
+   acting on a closed-Bag read. *)
+let test_closed_bag_frames_ignored_by_read_rows _ =
+  let state = ref `Battle_menu in
+  let menu_cursor = ref 0 and attacked = ref false and lines = ref [] in
+  let closed_with_icons : Effects.measurements =
+    {
+      seq = 1;
+      t_ms = 0.;
+      probes =
+        ("sv.battle_bag.header", stats (40., 60., 80.) 3.0)
+        :: icon_cells [| Some Icons.Super_potion |];
+    }
+  in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
+    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag_closed
+    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
+    | `Bag_closed, Some Wire.B ->
+        menu_cursor := 0;
+        state := `Battle_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp yellow_hp (battle_menu_m !menu_cursor)
+    | `Bag_closed -> closed_with_icons
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~heal:kind_rules ~bag_icons ~picture
+          ~log:(fun l -> lines := l :: !lines)
+          ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !attacked (equal_to ~printer:string_of_bool true);
+  assert_that
+    (String.concat "\n" (List.rev !lines))
+    (contains_substring "no hp item read in the Bag")
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -1401,6 +1450,8 @@ let () =
            "no poison cure in the Bag gives no row" >:: test_poison_cure_none;
            "kind rules use the Antidote before the Full Heal"
            >:: test_kinds_use_antidote_first;
+           "closed Bag frames are ignored when reading item icons"
+           >:: test_closed_bag_frames_ignored_by_read_rows;
            "a failed heal rule drops only itself"
            >:: test_failed_rule_drops_only_itself;
            "a dropped A on the list is pressed again"

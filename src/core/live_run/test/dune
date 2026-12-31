@@ -180,3 +180,18 @@
   gamepilot.live_run
   gamepilot.multi_console
   gamepilot.console_claim))
+
+(executable
+ (name hold_slot)
+ (modules hold_slot)
+ (libraries unix gamepilot.live_run))
+
+(test
+ (name test_run_slot)
+ (modules test_run_slot)
+ (flags
+  (:standard -open Live_run))
+ (libraries unix ounit2 matchers gamepilot.live_run)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher))
+ (deps hold_slot.exe))

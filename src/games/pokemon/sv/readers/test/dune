@@ -935,6 +935,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_lawn_edge)
+ (modules test_lawn_edge)
+ (deps
+  (glob_files fixtures/lawn-edge*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_lone_tree)
  (modules test_lone_tree)
  (deps
