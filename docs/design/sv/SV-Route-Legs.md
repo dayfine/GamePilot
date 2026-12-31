@@ -111,8 +111,9 @@ Recovery is by looking, on the same leg if its landmark was ever seen:
 - **Landmark lost:** it was in view and is gone, not on its `pass` side. Turn the camera to the side
   where it was last seen, then run to it again.
 - **Landmark never seen:** look for it to both sides. If it is not there, the leg before may have
-  ended too early: run on by that leg again, the next time from two legs back, then three. After
-  that the walk fails.
+  ended too early: run on by that leg again, the next time from two legs back, then three. As soon
+  as the landmark surely shows on the way, the walk goes on by the leg it went back from. After
+  three times back the walk fails.
 - **Missed at the end:** the player stands at the huts and no scene comes. Back off until the door
   is in view and run at it again, a set number of times.
 - **Close to a door,** going in is the escape from a wild Pokémon, so the walk keeps to the door.
@@ -123,8 +124,8 @@ gives the leg's name.
 ## Readers
 
 Each kind of landmark has a reader of its own, which goes by the name in `read_by`. A walk is given
-the readers and asks only those its current leg and the next one name, so a new kind changes no
-other code than the list of readers.
+the readers and asks all those its route's landmarks name, whichever leg it is on, so a new kind
+changes no other code than the list of readers.
 
 ## Proof
 

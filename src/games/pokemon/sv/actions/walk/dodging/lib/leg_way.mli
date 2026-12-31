@@ -1,12 +1,11 @@
-(** Where a walk led by its legs ({!Sv_rules.Route_legs}) runs next: always
-    ahead, the camera turned to where the leg it is on leads, nearer the leg's
-    wall ({!Sv_ways.Wall_beside}) or round rock close ahead
-    ({!Sv_ways.Round_rock}). No place is read or counted on.
+(** GamePilot's own: where a walk led by its legs ({!Sv_rules.Route_legs}) runs
+    next, always ahead: to where its leg leads, nearer the leg's wall
+    ({!Sv_ways.Wall_beside}) or round rock close ahead ({!Sv_ways.Round_rock}).
+    No place is read or counted on.
 
-    When a search for a leg's landmark was in vain
-    ({!Sv_ways.Leg_lead.in_vain}), the player runs on from there by the leg
-    before, the next time by the one two before and then three, or else by the
-    first. After that the walk gives up, by the leg's name. GamePilot's own. *)
+    A search for a leg's landmark in vain ({!Sv_ways.Leg_lead.in_vain}) sets the
+    walk back a leg, then two, then three; the leg goes on once its landmark
+    surely shows. After that it gives up, by the leg's name. *)
 
 type t
 (** A walk's legs, and how far it has come. *)
@@ -18,7 +17,8 @@ type read =
   Sv_ways.Way_shown.t option
 (** What the newest picture that was read shows, its headings the estimate's;
     [None] before the first. It may give the same one again. The walk is on this
-    leg: only what it and the leg after it name need be looked for. *)
+    leg, but every landmark of the route is to be looked for: one seen early or
+    lost before counts too. *)
 
 val make : Sv_rules.Route_legs.t -> read:read -> heading:float -> t
 (** Before the first step of the first leg, the camera at this heading. *)

@@ -523,6 +523,40 @@ let goes_on_to_what_it_lost_once_it_shows _ =
   assert_that (List.hd (List.rev (legs ()))) (equal_to "to the huts");
   assert_that (List.hd (List.rev turns)) (leads_to (-30.))
 
+(* It finds the huts from the first leg, sees no door after them, and goes three
+   legs back from there: to one it had not run again. *)
+let goes_back_to_a_leg_it_skipped _ =
+  let asked, legs = asked_for () in
+  let on name = leg name ~go:(To_the Right) on_bare in
+  let to_ name landmark until = leg name ~toward:(To landmark) until in
+  let t =
+    lead ~asked
+      (route
+         ~landmarks:[ "tree"; "gate"; "huts"; "door" ]
+         [
+           on "on";
+           on "down";
+           to_ "over" "tree" (In_sight "gate");
+           to_ "to the huts" "huts" on_grass_again;
+           to_ "in" "door" (Scene Dialog);
+         ])
+  in
+  let view from_ms to_ms look =
+    ignore (answers_ahead t (every_100_ms ~from_ms ~to_ms) look)
+  in
+  let last_leg () = List.hd (List.rev (legs ())) in
+  let showing (look : Shown.t) name = { look with sights = [ sees name 0. ] } in
+  let grass = { nothing with ground = Some Grass } in
+  view 1_000. 3_000. nothing;
+  view 3_100. 4_500. (showing nothing "gate");
+  view 4_600. 25_000. nothing;
+  view 25_100. 45_000. grass;
+  assert_that (last_leg ()) (equal_to ~printer:Fun.id "on");
+  view 45_100. 47_000. (showing grass "huts");
+  assert_that (last_leg ()) (equal_to ~printer:Fun.id "in");
+  view 47_100. 75_000. grass;
+  assert_that (last_leg ()) (equal_to ~printer:Fun.id "down")
+
 let gives_up_after_three_times_back _ =
   let t = ends_too_early ~asked:ignore in
   let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
@@ -583,6 +617,7 @@ let () =
            "it begins to what was seen early" >:: begins_to_what_was_seen_early;
            "it goes on to what it lost once it shows"
            >:: goes_on_to_what_it_lost_once_it_shows;
+           "it goes back to a leg it skipped" >:: goes_back_to_a_leg_it_skipped;
            "what was seen is of one leg" >:: what_was_seen_is_of_one_leg;
            "seen long ago does not count" >:: seen_long_ago_does_not_count;
            "it asks for the leg it is on" >:: asks_for_the_leg_it_is_on;

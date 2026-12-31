@@ -21,6 +21,8 @@ type on_leg = {
   run_ms : float;
 }
 
+(* The leg it went back from, and those ended before it. *)
+type lost = { at : Walked.t; before : on_leg list }
 type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 
 type t = {
@@ -33,8 +35,7 @@ type t = {
   on_leg : on_leg option;  (** [None] after the last leg's end *)
   ended : on_leg list;  (** the last first *)
   times_back : int;
-  lost : Walked.t option;
-      (** at the leg it went back from, until it is on that leg again *)
+  lost : lost option;  (** until it is on that leg again *)
   shown_ms : float;  (** when the newest picture read was taken *)
   counted_ms : float option;
       (** until when the leg's time is counted; [None] before the first picture
@@ -111,21 +112,15 @@ let opening t (pose : Sv_motion.Goal_walk.pose) =
 let back t =
   let times_back = t.times_back + 1 in
   let walked = Walked.back t.walked ~by:times_back in
-  let begun = Option.to_list t.on_leg @ t.ended in
+  let lost = Option.value t.lost ~default:{ at = t.walked; before = t.ended } in
   let rec again = function
     | first :: ended when Walked.leg walked = Some first.leg ->
-        {
-          t with
-          walked;
-          times_back;
-          lost = Some (Option.value t.lost ~default:t.walked);
-          ended;
-          on_leg = on walked ~came:first.came;
-        }
+        let on_leg = on walked ~came:first.came in
+        { t with walked; times_back; lost = Some lost; ended; on_leg }
     | _ :: ended -> again ended
     | [] -> t
   in
-  again begun
+  again (Option.to_list t.on_leg @ t.ended)
 
 let begin_next t (look : Shown.t) walked =
   let seen =
@@ -138,18 +133,20 @@ let begin_next t (look : Shown.t) walked =
 let found_again t (look : Shown.t) =
   let shows leg = Seen.shows t.seen leg ~at_ms:look.at_ms in
   match t.lost with
-  | Some lost when Option.fold ~none:false ~some:shows (Walked.leg lost) ->
-      Some (Walked.back lost ~by:0)
+  | Some { at; before } when Option.fold ~none:false ~some:shows (Walked.leg at)
+    ->
+      let t = begin_next t look (Walked.back at ~by:0) in
+      Some { t with ended = before; lost = None }
   | Some _ | None -> None
 
 let on_lost_leg t =
-  match t.lost with Some lost -> Walked.leg lost = leg t | None -> false
+  match t.lost with Some { at; _ } -> Walked.leg at = leg t | None -> false
 
 let next_leg t (look : Shown.t) =
   let t = { t with seen = Seen.look t.seen look } in
   let walked = Walked.look t.walked look in
   match (found_again t look, t.on_leg) with
-  | Some lost, _ -> { (begin_next t look lost) with lost = None }
+  | Some t, _ -> t
   | None, Some on_leg when Walked.leg walked = Some on_leg.leg ->
       let lead = Lead.look on_leg.lead look in
       let t = { t with walked; on_leg = Some { on_leg with lead } } in
