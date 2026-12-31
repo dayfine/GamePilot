@@ -1,9 +1,9 @@
 (** What stands at the far edge of the grass, in 40 upright strips across the
-    picture: dark rock, or a river, light and faintly blue. It gives a walk
-    along a rock wall, or down to a river, its direction. It goes by colour in
-    Area Zero's light: any dark thing reads as rock, and pale cliffs, huts and
-    violet wings as a river, so ask only where one of them is expected.
-    GamePilot's own. *)
+    picture: dark rock, or a river, light and faintly blue; and grass past such
+    ground. It gives a walk along a rock wall, down to a river or across one its
+    direction. It goes by colour in Area Zero's light: any dark thing reads as
+    rock, and pale cliffs, huts and violet wings as a river, so ask only where
+    one of them is expected. GamePilot's own. *)
 
 val rock_blue : Wire.Blob_find.filter
 (** Dark blue rock: a wall in the shade, or a pale rock's cracks. *)
@@ -31,6 +31,6 @@ val riverbed : t -> float option
 
 val grass_beyond : t -> float option
 (** The middle of the widest patch of grass that has other ground before it, in
-    the same degrees: the far bank to a player on a riverbed. A green tree or
-    clifftop there counts too. [None] when under a twelfth of the picture's
-    width shows one. *)
+    the same degrees: the far bank to a player on a riverbed. A green tree,
+    clifftop or friend's backpack there counts too. [None] when fewer than 3 of
+    the 40 strips in a row show one. *)

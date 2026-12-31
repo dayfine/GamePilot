@@ -89,7 +89,7 @@ let expected =
       { rock = Some (-37.3); bed = None; grass = Some 33.7 } );
     (* On a riverbed, no bank in view: the camera is low, or a cliff fills it. *)
     ("riverbed-camera-low", { rock = Some (-31.4); bed = None; grass = None });
-    ("riverbed-charmander", { rock = Some (-14.9); bed = None; grass = None });
+    ("riverbed-buizel", { rock = Some (-14.9); bed = None; grass = None });
     ("riverbed-against-cliff", { rock = Some (-37.3); bed = None; grass = None });
     (* A green backpack right before the camera. *)
     ("riverbed-friend-ahead", { rock = Some (-6.5); bed = None; grass = None });
