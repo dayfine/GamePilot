@@ -1871,3 +1871,55 @@ test('Take Control refused closes the tab it opened',
     await hub.stop();
   }
 });
+
+test('Manual control: Take Control holds a Hand Run_slot, blocks runs, and Leave frees it while keeping the session',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
+    const driven = (await (await fetch(hub.base + '/api/consoles')).json()).consoles[0];
+    assert.equal(driven.status, 'hand');
+    assert.equal(driven.slot.kind, 'hand');
+    const blocked = await fetch(hub.base + '/api/runs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ console: 'b', program: 'frlg.supplies' }),
+    });
+    assert.equal(blocked.status, 409);
+    assert.match((await blocked.json()).error, /driven by/);
+    await page.sandbox.manualLeave();
+    const idle = (await (await fetch(hub.base + '/api/consoles')).json()).consoles[0];
+    assert.equal(idle.status, 'session');
+    assert.equal(idle.slot, null);
+    assert.equal(idle.claim.kind, 'session');
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: console stop with --force releases the Hand Run_slot without killing the hub or session',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
+    page.key('KeyX');
+    await waitFor('the tap', async () => logLines(page).length === 1);
+    const stopRes = await fetch(hub.base + '/api/consoles/b/stop?force=1', { method: 'POST' });
+    assert.equal(stopRes.status, 200);
+    await waitFor('hand slot released', async () => {
+      const c = (await (await fetch(hub.base + '/api/consoles')).json()).consoles[0];
+      return c.status === 'session' && c.slot === null;
+    });
+    await waitFor('daemon lease closed', async () => hub.daemon.connections.closed === 1);
+    const manualStatus = await (await fetch(hub.base + '/api/manual')).json();
+    assert.deepEqual(manualStatus.consoles, []);
+  } finally {
+    await hub.stop();
+  }
+});

@@ -1,10 +1,9 @@
 (** The hub's side of manual control on real consoles
-    (docs/design/Hub-Manual-Control.md, "How the hub reaches the daemon"):
-    claims read under the hub's runs folder, a session started as
-    [gamepilot console watch --console ID] in the background with a session ID
-    of its own, stopped with [gamepilot stop --console ID], and each tap through
-    one {!Daemon_tap.link} per driven daemon as the hub's owner, kept until the
-    person leaves. *)
+    (docs/design/Console-Watch-Session.md, "One page"): claims and
+    {!Live_run.Run_slot}s (kind [Hand]) under the hub's runs folder, a
+    persistent [gamepilot console watch --console ID] session started when Free,
+    and each tap through one {!Daemon_tap.link} per driven daemon as the hub's
+    owner until the person leaves. *)
 
 val owner : unit -> string
 (** ["hub-manual:"] and the OS user ({!Console_claim.Owner.current}): the input

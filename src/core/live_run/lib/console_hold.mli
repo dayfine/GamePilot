@@ -24,9 +24,6 @@ val run_id : string -> string
     the command that started it), else the label and the local time,
     ["<label>-YYYYMMDD-HHMMSS"]. *)
 
-val hub_session_prefix : string
-(** ["hub-manual-"]: the ID prefix of a session the hub started for a person. *)
-
 val series_label : Run_record.info -> string
 (** A series' label: its program's name, else its checkpoint range. *)
 
