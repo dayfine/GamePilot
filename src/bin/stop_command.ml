@@ -1,10 +1,7 @@
 (* gamepilot stop RUN_ID | --console ID [--force] [--owner NAME]: stops what
-   holds a console (docs/design/Console-Control.md, "Stopping"), as the watch
-   page's and the hub's Stop do: the claim's stop request, the daemon's Stop
-   (the buttons released at once), and force if the holder has not exited
-   10 s later, or at once with --force. *)
-
-module Claim = Console_claim.Claim
+   uses a console (docs/design/Console-Watch-Session.md, "The run slot, the
+   lease and Stop"), checking its run slot first (leaving any session daemon
+   up) and falling back to legacy per-run claims. *)
 
 let usage = "  gamepilot stop RUN_ID | --console ID [--force] [--owner NAME]\n"
 
@@ -20,15 +17,15 @@ let rec parse f = function
       | Some (cli, rest) -> parse { f with cli } rest
       | None -> Console_cli.unknown_arg args)
 
-(* The console's key: the one given, or the one whose claim names the run. *)
+(* The console's key: the one given, or the one whose slot or claim names the
+   run. *)
 let key ~root f =
   match (f.run, f.cli.console) with
   | None, Some id -> Console_cli.console_key id
   | Some id, None ->
-      Option.fold
-        ~none:(Error ("no running run " ^ id ^ " (gamepilot console status)"))
-        ~some:(fun (v : Claim.view) -> Ok v.key)
-        (Claim.find_run ~root id)
+      Option.to_result
+        ~none:("no running run " ^ id ^ " (gamepilot console status)")
+        (Console_stop.find_run_key ~root id)
   | _ -> Error "stop: a run ID or --console ID, not both"
 
 let main args =

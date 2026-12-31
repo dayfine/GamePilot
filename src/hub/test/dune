@@ -27,6 +27,7 @@
   matchers
   gamepilot.ui_hub
   gamepilot.console_claim
+  gamepilot.live_run
   unix
   yojson)
  (preprocess

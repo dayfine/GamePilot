@@ -1118,6 +1118,59 @@ test('Once a stop was asked, the button forces', async () => {
   assert.match(els.consolesGrid.innerHTML, /stopConsole\('console-b', true\)">Force Stop/);
 });
 
+const heldSession = {
+  state: 'held',
+  kind: 'session',
+  id: 'console-b-session',
+  owner: 'hub',
+  since_ms: 0,
+  stop_asked_by: null,
+  watch_port: 47913,
+};
+
+test('A session console card shows idle, Run slot, and Hand slot states', async () => {
+  const idleFix = heldFixtures(heldSession);
+  idleFix['GET /api/consoles'].json.consoles[1].status = 'session';
+  idleFix['GET /api/consoles'].json.consoles[1].slot = null;
+  const idle = createHubSandbox(idleFix);
+  await idle.sandbox.refreshAll();
+  assert.match(idle.els.consolesGrid.innerHTML, /Session, idle \(<strong>console-b-session<\/strong>/);
+
+  const runFix = heldFixtures(heldSession);
+  runFix['GET /api/consoles'].json.consoles[1].status = 'running';
+  runFix['GET /api/consoles'].json.consoles[1].slot = {
+    kind: 'run',
+    id: 'supplies-99',
+    owner: 'alice',
+    pid: 4242,
+    run_folder: '/runs/2026-12-31-supplies-99',
+    since: '2026-12-31T07:00:00Z',
+    stop_asked_by: 'phone',
+  };
+  const runCard = createHubSandbox(runFix);
+  await runCard.sandbox.refreshAll();
+  assert.match(runCard.els.consolesGrid.innerHTML, /Run <strong>supplies-99<\/strong> \(alice, 2026-12-31-supplies-99,/);
+  assert.match(runCard.els.consolesGrid.innerHTML, /stopping \(asked by phone\)/);
+  assert.match(runCard.els.consolesGrid.innerHTML, /stopConsole\('console-b', true\)">Force Stop/);
+  assert.match(runCard.els.consolesGrid.innerHTML, /http:\/\/Mac-mini\.local:47913\//);
+
+  const handFix = heldFixtures(heldSession);
+  handFix['GET /api/consoles'].json.consoles[1].status = 'hand';
+  handFix['GET /api/consoles'].json.consoles[1].slot = {
+    kind: 'hand',
+    id: 'hand-3',
+    owner: 'bob',
+    pid: 5151,
+    run_folder: null,
+    since: '2026-12-31T07:05:00Z',
+    stop_asked_by: null,
+  };
+  const handCard = createHubSandbox(handFix);
+  await handCard.sandbox.refreshAll();
+  assert.match(handCard.els.consolesGrid.innerHTML, /class="pill hand">hand/);
+  assert.match(handCard.els.consolesGrid.innerHTML, /Driven by <strong>bob<\/strong>/);
+});
+
 test('A Switch console card shows the keep-awake in force and a button to turn it off', async () => {
   const { sandbox, els } = createHubSandbox(sampleFixtures());
   await sandbox.refreshAll();

@@ -80,11 +80,13 @@ let handle_resume_sequence ?views st ~admit seq_id body =
 let handle_get_consoles st =
   let ext = Run_manager.detect_external () in
   let path = Run_manager.config_path st in
+  let root = Run_manager.claims_root st in
   match
     Ui_api.consoles_json ~path ~occupants:Console_occupant.probe
+      ~slot:(Console_status.slot_of_console ~root)
       ~active_run:(Run_manager.active_for_console st ext)
       ~claim:(Run_manager.claim st)
-      ~keepawake:(Keepawake_api.in_force ~root:(Run_manager.claims_root st))
+      ~keepawake:(Keepawake_api.in_force ~root)
       ()
   with
   | Ok j -> json_resp http_ok j

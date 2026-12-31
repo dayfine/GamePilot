@@ -164,10 +164,10 @@ let path_case name path expected =
     (Console_stop_path.console_of_path path)
     (equal_to ~printer:[%show: (string * bool) option] expected)
 
-let status_case name claim ~ready ~active expected =
+let status_case name ?slot claim ~ready ~active expected =
   name >:: fun _ ->
   assert_that
-    (Console_status.status ~claim ~ready ~active ())
+    (Console_status.status ?slot ~claim ~ready ~active ())
     (equal_to expected)
 
 let session : Claim.state =
@@ -181,11 +181,133 @@ let session : Claim.state =
           owner = "hub";
           pid = 1;
           since_ms = 0;
-          daemon = None;
+          daemon =
+            Some
+              {
+                pid = 2;
+                port = 47950;
+                watch_port = Some 47913;
+                watch_token = None;
+                log_dir = "/tmp/sess";
+              };
           args = [];
         };
       stop_asked_by = None;
     }
+
+let hold_session dir =
+  Claim.take
+    ~root:(Filename.concat dir ".consoles")
+    "mgba" ~kind:Console_claim.Claim_record.Session ~id:"mgba-session"
+    ~owner:"hub"
+
+let with_slot ?run_folder dir ~kind ~id ~owner body =
+  let root = Filename.concat dir ".consoles" in
+  match
+    Live_run.Run_slot.acquire ?run_folder ~root "mgba" ~kind ~id ~owner ()
+  with
+  | Ok h -> Fun.protect ~finally:(fun () -> Live_run.Run_slot.release h) body
+  | Error _ -> failwith "failed to acquire test slot"
+
+let test_session_idle_hub_and_describe _ =
+  with_hub (fun dir mgr ->
+      let held = Result.get_ok (hold_session dir) in
+      Fun.protect
+        ~finally:(fun () -> Claim.release held)
+        (fun () ->
+          assert_that
+            (console_field mgr "status")
+            (is_some_and (equal_to (`String "session")));
+          assert_that (console_field mgr "slot") (is_some_and (equal_to `Null)));
+      assert_that
+        (Console_status.describe_state session)
+        (all_of
+           [
+             contains_substring "session, idle";
+             contains_substring "b-session";
+             contains_substring "watch http://127.0.0.1:47913/";
+           ]))
+
+let test_session_run_slot_hub_and_describe _ =
+  with_hub (fun dir mgr ->
+      let root = Filename.concat dir ".consoles" in
+      let held = Result.get_ok (hold_session dir) in
+      Fun.protect
+        ~finally:(fun () -> Claim.release held)
+        (fun () ->
+          with_slot ~run_folder:"/runs/2026-12-31-supplies-1" dir
+            ~kind:Live_run.Run_slot.Run ~id:"supplies-7" ~owner:"alice"
+            (fun () ->
+              ignore
+                (Live_run.Run_slot.request_stop ~root "mgba" ~owner:"phone");
+              assert_that
+                (console_field mgr "status")
+                (is_some_and (equal_to (`String "running")));
+              let slot = console_field mgr "slot" in
+              assert_that
+                (Option.bind slot (member "kind"))
+                (is_some_and (equal_to (`String "run")));
+              assert_that
+                (Option.bind slot (member "id"))
+                (is_some_and (equal_to (`String "supplies-7")));
+              assert_that
+                (Option.bind slot (member "owner"))
+                (is_some_and (equal_to (`String "alice")));
+              assert_that
+                (Option.bind slot (member "run_folder"))
+                (is_some_and (equal_to (`String "/runs/2026-12-31-supplies-1")));
+              assert_that
+                (Option.bind slot (member "stop_asked_by"))
+                (is_some_and (equal_to (`String "phone")));
+              let code, _, body =
+                Http_router.route mgr "POST" "/api/runs" launch
+              in
+              assert_that code (equal_to 409);
+              assert_that body (contains_substring "run supplies-7 (alice)");
+              let parsed_slot = Console_status.read_slot ~root "mgba" in
+              assert_that
+                (Console_status.describe_state ?slot:parsed_slot session)
+                (all_of
+                   [
+                     contains_substring "run supplies-7";
+                     contains_substring "owner alice";
+                     contains_substring "folder /runs/2026-12-31-supplies-1";
+                     contains_substring "stop asked by phone";
+                     contains_substring "watch http://127.0.0.1:47913/";
+                   ]))))
+
+let test_session_hand_slot_hub_and_describe _ =
+  with_hub (fun dir mgr ->
+      let root = Filename.concat dir ".consoles" in
+      let held = Result.get_ok (hold_session dir) in
+      Fun.protect
+        ~finally:(fun () -> Claim.release held)
+        (fun () ->
+          with_slot dir ~kind:Live_run.Run_slot.Hand ~id:"hand-1" ~owner:"bob"
+            (fun () ->
+              assert_that
+                (console_field mgr "status")
+                (is_some_and (equal_to (`String "hand")));
+              let slot = console_field mgr "slot" in
+              assert_that
+                (Option.bind slot (member "kind"))
+                (is_some_and (equal_to (`String "hand")));
+              assert_that
+                (Option.bind slot (member "owner"))
+                (is_some_and (equal_to (`String "bob")));
+              let code, _, body =
+                Http_router.route mgr "POST" "/api/runs" launch
+              in
+              assert_that code (equal_to 409);
+              assert_that body (contains_substring "driven by bob");
+              let parsed_slot = Console_status.read_slot ~root "mgba" in
+              assert_that
+                (Console_status.describe_state ?slot:parsed_slot session)
+                (all_of
+                   [
+                     contains_substring "driven by bob";
+                     contains_substring "watch http://127.0.0.1:47913/";
+                   ]))))
 
 let () =
   run_test_tt_main
@@ -230,4 +352,10 @@ let () =
              ~ready:true ~active:true "running";
            status_case "a free unplugged console reads offline" Free
              ~ready:false ~active:false "offline";
+           "a session with a free slot reads session, idle"
+           >:: test_session_idle_hub_and_describe;
+           "a session with a Run slot reads running and reports folder and stop"
+           >:: test_session_run_slot_hub_and_describe;
+           "a session with a Hand slot reads hand and driven by owner"
+           >:: test_session_hand_slot_hub_and_describe;
          ])

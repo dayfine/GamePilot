@@ -138,6 +138,118 @@ let test_free_console _ =
     (stop (temp_root ()))
     (is_error_and_holds (equal_to "console A is free"))
 
+(* Holds a Session claim on console A in this process and runs stop_holder.exe
+   as a Run_slot holder in [mode], passing (root, session_held, child_ic) to
+   [body]. *)
+let with_session_and_slot mode body =
+  let root = temp_root () in
+  let session =
+    match
+      Claim.take ~root "A" ~kind:Console_claim.Claim_record.Session ~id:"sess-1"
+        ~owner:"hub"
+    with
+    | Ok h -> h
+    | Error e -> failwith e
+  in
+  let from_child, child_out = Unix.pipe ~cloexec:true () in
+  let pid =
+    Unix.create_process holder_exe
+      [| holder_exe; root; "A"; mode |]
+      Unix.stdin child_out Unix.stderr
+  in
+  Unix.close child_out;
+  let ic = Unix.in_channel_of_descr from_child in
+  assert_that (String.trim (input_line ic)) (equal_to "held");
+  Fun.protect
+    ~finally:(fun () ->
+      (try Unix.kill pid Sys.sigkill with Unix.Unix_error _ -> ());
+      ignore (Unix.waitpid [] pid);
+      close_in ic;
+      Claim.release session)
+    (fun () -> body root session ic)
+
+let claim_stop_path root key = Filename.concat (Filename.concat root key) "stop"
+
+let assert_session_intact root session =
+  assert_that (Claim.stop_requested session) (equal_to false);
+  assert_that (Sys.file_exists (claim_stop_path root "A")) (equal_to false);
+  assert_that (Claim.read ~root "A")
+    (matching ~msg:"Held Session"
+       (function
+         | Claim.Held { holder = { kind = Session; id; _ }; stop_asked_by; _ }
+           ->
+             Some (id, stop_asked_by)
+         | _ -> None)
+       (pair (equal_to "sess-1") is_none))
+
+let test_slot_cooperative_stop _ =
+  with_session_and_slot "slot-cooperative" (fun root session ic ->
+      assert_that (stop root) (is_ok_and_holds (equal_to Console_stop.Exited));
+      assert_that (String.trim (input_line ic)) (equal_to "stopped_by:tester");
+      assert_that (Run_slot.read ~root "A") is_none;
+      assert_session_intact root session)
+
+let test_slot_wedged_forced_keeps_session _ =
+  skip_if Sys.win32
+    "forcing a holder is not yet checked on Windows (it hung CI)";
+  with_session_and_slot "slot-wedged" (fun root session _ ->
+      assert_that (stop root) (is_ok_and_holds (equal_to Console_stop.Forced));
+      assert_that (Run_slot.read ~root "A") is_none;
+      assert_that (Run_slot.stop_requested ~root "A") (equal_to true);
+      assert_session_intact root session)
+
+let test_slot_force_at_once_keeps_session _ =
+  skip_if Sys.win32
+    "forcing a holder is not yet checked on Windows (it hung CI)";
+  with_session_and_slot "slot-cooperative" (fun root session _ ->
+      assert_that (stop ~force:true root)
+        (is_ok_and_holds (equal_to Console_stop.Forced));
+      assert_that (Run_slot.read ~root "A") is_none;
+      assert_session_intact root session)
+
+let test_find_run_key_prefers_slot_and_falls_back_to_claim _ =
+  let root = temp_root () in
+  let legacy =
+    Result.get_ok
+      (Claim.take ~root "legacy" ~kind:Console_claim.Claim_record.Run
+         ~id:"shared-id" ~owner:"tester")
+  in
+  let hand =
+    Result.get_ok
+      (Run_slot.acquire ~root "hand-c" ~kind:Run_slot.Hand ~id:"shared-id"
+         ~owner:"alice" ())
+  in
+  let run_slot =
+    Result.get_ok
+      (Run_slot.acquire ~root "slot-c" ~kind:Run_slot.Run ~id:"slot-only"
+         ~owner:"bob" ())
+  in
+  Fun.protect
+    ~finally:(fun () ->
+      Run_slot.release run_slot;
+      Run_slot.release hand;
+      Claim.release legacy)
+    (fun () ->
+      assert_that
+        (Console_stop.find_run_key ~root "slot-only")
+        (is_some_and (equal_to "slot-c"));
+      (* Hand slot with same ID is skipped; legacy Run claim is found. *)
+      assert_that
+        (Console_stop.find_run_key ~root "shared-id")
+        (is_some_and (equal_to "legacy"));
+      assert_that (Console_stop.find_run_key ~root "missing") is_none;
+      let run_override =
+        Result.get_ok
+          (Run_slot.acquire ~root "slot-override" ~kind:Run_slot.Run
+             ~id:"shared-id" ~owner:"carol" ())
+      in
+      Fun.protect
+        ~finally:(fun () -> Run_slot.release run_override)
+        (fun () ->
+          assert_that
+            (Console_stop.find_run_key ~root "shared-id")
+            (is_some_and (equal_to "slot-override"))))
+
 let () =
   run_test_tt_main
     ("console_stop"
@@ -152,4 +264,12 @@ let () =
            "one Ctrl-C frees the console" >:: test_one_ctrl_c_frees;
            "a second Ctrl-C ends it at once, 130" >:: test_two_ctrl_c_end;
            "a second Ctrl-C frees the console" >:: test_two_ctrl_c_free;
+           "stopping a Run_slot writes slot.stop and leaves session intact"
+           >:: test_slot_cooperative_stop;
+           "forcing a wedged Run_slot frees slot and leaves session intact"
+           >:: test_slot_wedged_forced_keeps_session;
+           "--force on a Run_slot kills slot only and leaves session intact"
+           >:: test_slot_force_at_once_keeps_session;
+           "find_run_key prefers Run_slot and falls back to legacy Claim"
+           >:: test_find_run_key_prefers_slot_and_falls_back_to_claim;
          ])

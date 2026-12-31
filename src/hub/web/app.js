@@ -53,22 +53,47 @@ function watchHref(url) {
   );
 }
 
-// The claim's line on a console card: who holds it (docs/design/Console-Control.md),
-// its watch page, and Stop (Force once a stop was asked).
+function formatSlotTime(since) {
+  const d = new Date(since);
+  return Number.isNaN(d.getTime()) ? String(since || '') : d.toLocaleTimeString();
+}
+
+// The claim / run-slot line on a console card (docs/design/Console-Watch-Session.md):
+// active run slot first ("Run ...", "Driven by ..."), else an idle session or
+// legacy run claim, with its watch page and Stop (Force once asked).
 function claimLine(c) {
   const cl = c.claim;
+  const sl = c.slot;
+  const watch =
+    cl && cl.state === 'held' && cl.watch_port
+      ? ` &middot; <a href="${esc(watchHref('http://127.0.0.1:' + cl.watch_port + '/'))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>`
+      : '';
+  if (sl) {
+    const since = formatSlotTime(sl.since);
+    const asked = sl.stop_asked_by ? ` &middot; stopping (asked by ${esc(sl.stop_asked_by)})` : '';
+    const force = sl.stop_asked_by ? 'true' : 'false';
+    const label = sl.stop_asked_by ? 'Force Stop' : 'Stop';
+    const folder = sl.run_folder ? `, ${esc(folderName(sl.run_folder))}` : '';
+    const who =
+      sl.kind === 'hand'
+        ? `Driven by <strong>${esc(sl.owner)}</strong> (since ${esc(since)})`
+        : `Run <strong>${esc(sl.id)}</strong> (${esc(sl.owner)}${folder}, since ${esc(since)})`;
+    return `<div class="muted" style="margin-top:6px">${who}${asked}${watch}
+    <button class="secondary" onclick="event.stopPropagation(); stopConsole('${esc(c.id)}', ${force})">${label}</button></div>`;
+  }
   if (!cl || cl.state === 'free') return '';
   if (cl.state !== 'held') {
     return `<div class="muted" style="margin-top:6px">Claim unreadable: ${esc(cl.error || '')}</div>`;
   }
   const since = new Date(cl.since_ms).toLocaleTimeString();
-  const watch = cl.watch_port
-    ? ` &middot; <a href="${esc(watchHref('http://127.0.0.1:' + cl.watch_port + '/'))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>`
-    : '';
   const asked = cl.stop_asked_by ? ` &middot; stopping (asked by ${esc(cl.stop_asked_by)})` : '';
   const force = cl.stop_asked_by ? 'true' : 'false';
   const label = cl.stop_asked_by ? 'Force Stop' : 'Stop';
-  return `<div class="muted" style="margin-top:6px">Held by ${esc(cl.kind)} <strong>${esc(cl.id)}</strong> (${esc(cl.owner)}, since ${esc(since)})${asked}${watch}
+  const who =
+    cl.kind === 'session'
+      ? `Session, idle (<strong>${esc(cl.id)}</strong>, ${esc(cl.owner)}, since ${esc(since)})`
+      : `Held by ${esc(cl.kind)} <strong>${esc(cl.id)}</strong> (${esc(cl.owner)}, since ${esc(since)})`;
+  return `<div class="muted" style="margin-top:6px">${who}${asked}${watch}
     <button class="secondary" onclick="event.stopPropagation(); stopConsole('${esc(c.id)}', ${force})">${label}</button></div>`;
 }
 
@@ -95,6 +120,8 @@ function occupantLine(c) {
 // Why Take Control is refused on a console, or '' when it may be taken.
 function driveBlocked(c) {
   if (c.occupant) return 'Occupied outside GamePilot: ' + c.occupant.text;
+  if (c.slot && c.slot.kind === 'run') return 'A run holds it: stop it to drive by hand';
+  if (c.slot && c.slot.kind === 'hand') return 'Driven by ' + c.slot.owner;
   if (c.claim && c.claim.state === 'held' && c.claim.kind === 'run') return 'A run holds it: stop it to drive by hand';
   if (c.claim && c.claim.state === 'unreadable') return 'Its claim cannot be read';
   return '';
@@ -232,7 +259,7 @@ async function loadConsoles() {
         ${occupantLine(c)}
         ${claimLine(c)}
         ${c.backend === 'switch' ? keepAwakeLine(c) : ''}
-        ${c.active_run && !(c.claim && c.claim.state === 'held') ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
+        ${c.active_run && !c.slot && !(c.claim && c.claim.state === 'held') ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
         ${cardActions(c)}
       </div>`)
       .join('');
