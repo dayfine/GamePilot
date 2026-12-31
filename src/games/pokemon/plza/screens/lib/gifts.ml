@@ -189,16 +189,15 @@ let read_question m =
   | None -> []
 
 let read_gift_screen m =
+  let question = read_question m in
   if S.card m then [ Card ]
-  else
-    match read_question m with
-    | _ :: _ as q -> q
-    | [] when S.message m -> [ Message ]
-    | [] when S.gift_menu m -> [ Gift_menu ]
-    | [] when S.list_active m -> (
-        match S.selected_item m with Some k -> [ Gift_list k ] | None -> [])
-    | [] when K.shown m -> [ Keyboard ]
-    | [] -> []
+  else if question <> [] then question
+  else if S.message m then [ Message ]
+  else if S.gift_menu m then [ Gift_menu ]
+  else if S.list_active m then
+    Option.fold ~none:[] ~some:(fun k -> [ Gift_list k ]) (S.selected_item m)
+  else if K.shown m then [ Keyboard ]
+  else []
 
 let read m =
   match R.highlighted m with

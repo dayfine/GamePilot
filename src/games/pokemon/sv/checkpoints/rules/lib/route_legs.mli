@@ -26,7 +26,7 @@ type toward =
 
 (** What can lie close beside the way. *)
 type neighbour =
-  | Wall  (** Followed where it turns. *)
+  | Wall  (** Run along until the way opens; alone, it only turns one back. *)
   | Drop  (** An edge to fall over. *)
   | Fence  (** A railing. *)
   | River  (** Water, deep or shallow. *)

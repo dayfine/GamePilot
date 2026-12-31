@@ -70,16 +70,22 @@ let is_still t (f : Facts.t) =
   | Screen -> f.screen_still
   | Player -> f.player_still || f.screen_still
 
+let note_warp t (f : Facts.t) =
+  {
+    t with
+    first_fade = (if f.fade <> No_fade then f.fade else t.first_fade);
+    fade_showing = f.fade;
+    banner = t.banner || f.banner;
+    arrived = t.arrived || f.arrived;
+  }
+
+let scene_over t ~at_ms =
+  t.rule.end_on_quiet
+  && (held_for t.quiet_since t.rule.quiet_ms ~at_ms
+     || held_for t.calm_since t.rule.calm_ms ~at_ms)
+
 let observe_scene t (f : Facts.t) ~at_ms =
-  let t =
-    {
-      t with
-      first_fade = (if f.fade <> No_fade then f.fade else t.first_fade);
-      fade_showing = f.fade;
-      banner = t.banner || f.banner;
-      arrived = t.arrived || f.arrived;
-    }
-  in
+  let t = note_warp t f in
   (* A fade is never calm: a game may read a black frame as the overworld with
      no box, and black stays still. *)
   let calm = (not f.dialog) && f.fade = No_fade && f.free_control && warped t in
@@ -91,11 +97,7 @@ let observe_scene t (f : Facts.t) ~at_ms =
       quiet_since = held_since quiet t.quiet_since ~at_ms;
     }
   in
-  let over =
-    held_for t.quiet_since t.rule.quiet_ms ~at_ms
-    || held_for t.calm_since t.rule.calm_ms ~at_ms
-  in
-  if over && t.rule.end_on_quiet then (t, Done)
+  if scene_over t ~at_ms then (t, Done)
   else (t, Press (if f.dialog then Next else B))
 
 let observe t (f : Facts.t) ~at_ms =

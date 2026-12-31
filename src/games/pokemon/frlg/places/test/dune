@@ -15,6 +15,18 @@
   gamepilot.frlg_checkpoints))
 
 (test
+ (name test_places_decode)
+ (modules test_places_decode)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.frlg_places)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
  (name test_plan_expansion)
  (modules test_plan_expansion)
  (libraries

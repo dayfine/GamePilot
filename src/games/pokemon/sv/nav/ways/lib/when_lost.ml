@@ -77,9 +77,8 @@ let rec without_edges look = function
 
 let begins t out = { t with run_ms = 0.; out }
 
-let on_the_way t look ~wanted ~known =
-  if known then begins t []
-  else if t.run_ms >= lost_ms && is_held look then
+let on_the_way t look ~wanted =
+  if t.run_ms >= lost_ms && is_held look then
     begins t (without_edges look (way_out ~wanted))
   else t
 
@@ -93,7 +92,7 @@ let look t (look : Way_shown.t) ~wanted ~known =
   let run_ms = if gap > gap_ms then t.run_ms else t.run_ms +. gap in
   let t = { t with seen_ms = look.at_ms; run_ms } in
   match t.out with
-  | [] -> on_the_way t look ~wanted ~known
+  | [] -> on_the_way t look ~wanted
   | step :: next -> on_the_way_out t look step next ~known
 
 let heading t = match t.out with [] -> None | step :: _ -> Some step.heading

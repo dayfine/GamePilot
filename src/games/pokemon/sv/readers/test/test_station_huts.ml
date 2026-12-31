@@ -1,8 +1,8 @@
 (* Sv_readers.Station_huts on real pictures of the huts of Research Stations 2
-   and 3 far and near, in the sun and in shade, Scarlet and Violet, and on
-   rocks, cliffs, cliff behind a fence, other station walls and menus; then on
-   each with its colours shifted nine ways. Each picture is probed near the
-   grass edge found in it. *)
+   and 3 far and near, in the sun and in shade, behind lawn that a near rock
+   hides, Scarlet and Violet, and on rocks, cliffs, cliff behind a fence, mist,
+   other station walls and menus; then on each with its colours shifted nine
+   ways. Each picture is probed near the grass edge found in it. *)
 open OUnit2
 open Matchers
 open Sv_readers
@@ -32,12 +32,20 @@ let expected =
     ("station-2-over-sunlit-lawn", Huts (618, 997));
     ("station-2-near", Huts (980, 1680));
     ("station-3-past-the-tree", Huts (1370, 1690));
+    ("rock-hides-lawn-before-huts", Huts (393, 497));
+    ("rock-beside-lawn-before-huts", Huts (240, 373));
+    ("over-shaded-lawn", Huts (430, 612));
     ("girafarig-low-in-sun", Missed_huts);
     ("venomoth-and-arven-leaping", Missed_huts);
     ("venomoth-before-station", Missed_huts);
     ("none-pale-cliff-foot", No_huts);
     ("none-cliff-behind-fence", No_huts);
     ("none-cliff-close-behind-fence", No_huts);
+    ("none-shaded-cliff-over-lawn", No_huts);
+    ("none-rocks-across-river", No_huts);
+    ("none-boulder-and-bush", No_huts);
+    ("none-boulders-by-waterfall", No_huts);
+    ("none-waterfall-mist", No_huts);
     ("q-cliff-grey", No_huts);
     ("battle-menu", No_huts);
     ("shaded-cliff", No_huts);
@@ -99,7 +107,7 @@ let shifted_huts =
     shifted
 
 let seen_shifted = List.filter_map read shifted_huts
-let least_seen_shifted = 110
+let least_seen_shifted = 135
 
 let test_most_seen_shifted _ =
   assert_that (List.length seen_shifted)

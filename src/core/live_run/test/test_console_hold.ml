@@ -339,22 +339,6 @@ let test_non_session_claim_is_busy _ =
       assert_that res
         (is_ok_and_holds (is_error_and_holds (contains_substring "legacy-run"))))
 
-let test_hub_manual_session_is_busy _ =
-  let root = temp_root () in
-  let hub = hold_session ~id:"hub-manual-console-a-1" root in
-  Fun.protect
-    ~finally:(fun () -> Claim.release hub)
-    (fun () ->
-      let res =
-        Console_hold.with_target ~root ~consoles board_a ~kind:R.Run
-          ~id:"new-run"
-          ~busy:(fun e -> Error e)
-          (fun _ -> Ok ())
-      in
-      assert_that res
-        (is_ok_and_holds
-           (is_error_and_holds (contains_substring "hub-manual-console-a-1"))))
-
 let test_slot_stop_observed_by_target_and_live _ =
   let root = temp_root () in
   let listen = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
@@ -463,6 +447,22 @@ let test_attach_false_takes_exclusive_claim _ =
          assert_that no_session (equal_to true)));
   assert_that (state root "console-a") (equal_to Claim.Free)
 
+let test_attach_false_busy_when_session_holds_console _ =
+  let root = temp_root () in
+  let session = hold_session ~id:"manual-1" root in
+  Fun.protect
+    ~finally:(fun () -> Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~attach:false ~root ~consoles board_a
+          ~kind:R.Run ~id:"bring-up-1"
+          ~busy:(fun e -> Error e)
+          (fun _ -> Ok ())
+      in
+      assert_that res
+        (is_ok_and_holds (is_error_and_holds (contains_substring "manual-1")));
+      assert_that (state root "console-a") (held_by "manual-1"))
+
 let test_inherited_claim _ =
   let root = temp_root () in
   assert_that
@@ -562,10 +562,10 @@ let () =
            >:: test_free_switch_starts_session_and_attaches;
            "attach:false takes an exclusive claim without starting a session"
            >:: test_attach_false_takes_exclusive_claim;
+           "attach:false refuses when a session holds the console"
+           >:: test_attach_false_busy_when_session_holds_console;
            "non-Session claim on Switch is busy"
            >:: test_non_session_claim_is_busy;
-           "hub manual session on Switch is busy"
-           >:: test_hub_manual_session_is_busy;
            "Run_slot.request_stop is observed by stop_asked and Live"
            >:: test_slot_stop_observed_by_target_and_live;
            "attached run clears keep-awake toggle while session keeps it"
