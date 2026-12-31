@@ -1,8 +1,9 @@
-(test
- (name test_can_change)
+(tests
+ (names test_can_change test_pokemon_action)
  (libraries
   ounit2
   matchers
+  gamepilot.grid_geometry
   gamepilot.engine_postcondition
   gamepilot.engine_rules
   gamepilot.pokemon_rules))
