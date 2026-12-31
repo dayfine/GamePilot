@@ -314,6 +314,22 @@ let test_seen_before_it_began_with_a_wall_beside _ =
   let round = (3, wall ~camera:(-30.) 5.) in
   assert_that (after ~seen:(-30.) [ turning; round ]) (is 5.)
 
+(* The player was told to run to 48 degrees, and the camera is still on its way
+   there: the landmark lies a little to the left of the one, far to the right of
+   the other. *)
+let test_seen_before_it_began_with_the_camera_behind _ =
+  let past = leg ~toward:(Pass { landmark = "tree"; on = Right }) in
+  let beside_a_wall = past ~left:Wall (Passed "tree") in
+  let after seen pictures =
+    let start = Lead.start ~seen beside_a_wall ~came:48. in
+    Lead.heading (watch Lead.look ~step_ms:200. start pictures)
+  in
+  let wall camera = { (wall_on_left (-22.)) with camera } in
+  assert_that (after 47. [ (5, wall 15.) ]) (is 47.);
+  assert_that (after 49. [ (5, wall 15.) ]) (is 49.);
+  assert_that (after 47. [ (5, wall 36.) ]) (is 47.);
+  assert_that (after 47. [ (5, wall 15.); (3, wall 38.) ]) (is (-22.))
+
 let test_the_middle_reading_across_the_cut _ =
   assert_that
     (after along_wall [ (1, wall 170.); (1, wall (-178.)); (1, wall (-170.)) ])
@@ -535,6 +551,8 @@ let () =
            "seen before it began" >:: test_seen_before_it_began;
            "seen before it began, with a wall beside"
            >:: test_seen_before_it_began_with_a_wall_beside;
+           "seen before it began, with the camera behind"
+           >:: test_seen_before_it_began_with_the_camera_behind;
            "the middle reading across the cut"
            >:: test_the_middle_reading_across_the_cut;
            "on by the last" >:: test_on_by_the_last;
