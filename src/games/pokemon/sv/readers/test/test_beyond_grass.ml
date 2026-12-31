@@ -1,5 +1,6 @@
 (* Sv_readers.Beyond_grass on real pictures of a rock wall and of a river beyond
-   the grass, near and far, in the sun and in shade, and of lawns with neither;
+   the grass, near and far, in the sun and in shade, of lawns with neither, and
+   of riverbeds with grass across them or none;
    then on each with its colours shifted nine ways; and strip by strip. *)
 open OUnit2
 open Matchers
@@ -8,52 +9,90 @@ open Sv_readers
 type sight = {
   rock : float option;  (** where it ends on the left, in degrees *)
   bed : float option;  (** its middle *)
+  grass : float option;  (** past other ground: its middle *)
 }
 
 let expected =
   [
-    ("wall-across", { rock = Some (-31.4); bed = None });
+    ("wall-across", { rock = Some (-31.4); bed = None; grass = Some 9.7 });
     (* The river's far strip on the left is too narrow to count. *)
-    ("wall-corner-by-river", { rock = Some 8.7; bed = None });
-    ("wall-far-right", { rock = Some 18.9; bed = Some (-15.9) });
+    ( "wall-corner-by-river",
+      { rock = Some 8.7; bed = None; grass = Some (-25.5) } );
+    ( "wall-far-right",
+      { rock = Some 18.9; bed = Some (-15.9); grass = Some (-31.4) } );
     (* Wrong: the waterfall's foot counts with the river, which is further left.
     *)
-    ("wall-over-slope", { rock = Some (-2.2); bed = Some (-11.8) });
+    ("wall-over-slope", { rock = Some (-2.2); bed = Some (-11.8); grass = None });
     (* The river in view on the left does not count. *)
-    ("wall-behind-braviaries", { rock = Some (-8.7); bed = None });
+    ( "wall-behind-braviaries",
+      { rock = Some (-8.7); bed = None; grass = Some (-28.9) } );
     (* A Venomoth hovers before the wall, over its foot or the lawn below it; the
        wall goes on left of it. Wrong: its pale violet wings read as a river. *)
-    ("wall-behind-venomoth", { rock = Some (-14.9); bed = Some 11.8 });
-    ("wall-behind-venomoth-near", { rock = Some (-12.9); bed = Some 5.4 });
-    ("wall-behind-venomoth-at-hand", { rock = Some (-12.9); bed = Some 9.7 });
-    ("grass-in-shade-subtitles", { rock = Some 24.6; bed = Some (-1.1) });
-    ("venomoth-before-shaded-rock", { rock = Some 12.9; bed = Some (-1.1) });
+    ( "wall-behind-venomoth",
+      { rock = Some (-14.9); bed = Some 11.8; grass = Some (-31.4) } );
+    ( "wall-behind-venomoth-near",
+      { rock = Some (-12.9); bed = Some 5.4; grass = Some (-20.9) } );
+    ( "wall-behind-venomoth-at-hand",
+      { rock = Some (-12.9); bed = Some 9.7; grass = Some (-22.7) } );
+    ( "grass-in-shade-subtitles",
+      { rock = Some 24.6; bed = Some (-1.1); grass = Some (-25.5) } );
+    ( "venomoth-before-shaded-rock",
+      { rock = Some 12.9; bed = Some (-1.1); grass = Some (-2.2) } );
     (* The river is left of the player; the waterfall reads as its bed. *)
-    ("girafarig-downhill", { rock = Some 14.9; bed = Some 9.7 });
+    ( "girafarig-downhill",
+      { rock = Some 14.9; bed = Some 9.7; grass = Some (-23.7) } );
     (* Wrong: a Venomoth stands before the wall. The wall's end is read there, and
        its pale violet wing as a river. *)
-    ("slope-in-shade", { rock = Some 20.9; bed = Some 15.9 });
-    ("river-below-lawn", { rock = None; bed = Some (-7.6) });
-    ("river-close", { rock = None; bed = Some (-9.7) });
-    ("none-white-flowers", { rock = None; bed = Some (-13.9) });
+    ("slope-in-shade", { rock = Some 20.9; bed = Some 15.9; grass = Some 20.9 });
+    ( "river-below-lawn",
+      { rock = None; bed = Some (-7.6); grass = Some (-19.9) } );
+    ("river-close", { rock = None; bed = Some (-9.7); grass = Some (-22.7) });
+    ( "none-white-flowers",
+      { rock = None; bed = Some (-13.9); grass = Some (-23.7) } );
     (* A sunlit boulder is left or ahead, the river right of it. The cliff over
        the trees counts too and pulls most of these to the left. *)
-    ("river-right-of-boulder-far", { rock = None; bed = Some 25.5 });
-    ("river-right-of-boulder", { rock = None; bed = Some 19.9 });
-    ("river-right-of-boulder-ahead", { rock = None; bed = Some 15.9 });
-    ("river-right-of-boulder-near", { rock = None; bed = Some 19.9 });
+    ( "river-right-of-boulder-far",
+      { rock = None; bed = Some 25.5; grass = Some 1.1 } );
+    ( "river-right-of-boulder",
+      { rock = None; bed = Some 19.9; grass = Some 6.5 } );
+    ( "river-right-of-boulder-ahead",
+      { rock = None; bed = Some 15.9; grass = Some 1.1 } );
+    ( "river-right-of-boulder-near",
+      { rock = None; bed = Some 19.9; grass = Some 13.9 } );
     (* Wrong: this is that cliff; the river is near 31 degrees. *)
-    ("river-right-of-boulder-close", { rock = None; bed = Some 15.9 });
-    ("river-right-of-boulder-at-hand", { rock = None; bed = Some 21.8 });
+    ( "river-right-of-boulder-close",
+      { rock = None; bed = Some 15.9; grass = Some 19.9 } );
+    ( "river-right-of-boulder-at-hand",
+      { rock = None; bed = Some 21.8; grass = Some 9.7 } );
     (* The wall is on the left. *)
-    ("rock-wall-ahead", { rock = None; bed = None });
-    ("sunlit-meadow-open", { rock = None; bed = None });
+    ("rock-wall-ahead", { rock = None; bed = None; grass = Some 27.2 });
+    ("sunlit-meadow-open", { rock = None; bed = None; grass = None });
     (* Wrong: pale cliffs, and no river. *)
-    ("far-from-riverbank", { rock = Some 2.2; bed = Some (-21.8) });
-    ("open-meadow", { rock = None; bed = None });
+    ( "far-from-riverbank",
+      { rock = Some 2.2; bed = Some (-21.8); grass = Some (-5.4) } );
+    ("open-meadow", { rock = None; bed = None; grass = Some (-25.5) });
     (* Wrong: the river fills the view, and what grass there is lies below the
        strips, so it reads as rock all across. *)
-    ("river-ahead", { rock = Some (-37.3); bed = None });
+    ("river-ahead", { rock = Some (-37.3); bed = None; grass = None });
+    (* On a riverbed, the grass bank across it in view. *)
+    ("bank-across", { rock = Some 31.4; bed = Some 19.9; grass = Some 0.0 });
+    ( "bank-left-at-hand",
+      { rock = Some (-22.7); bed = None; grass = Some (-22.7) } );
+    ("bank-left-near", { rock = Some (-6.5); bed = None; grass = Some (-25.5) });
+    ( "bank-left-of-spur",
+      { rock = Some (-10.8); bed = None; grass = Some (-12.9) } );
+    ( "bank-over-rock-lip",
+      { rock = Some (-20.9); bed = None; grass = Some (-19.9) } );
+    ("bank-far-left", { rock = Some (-37.3); bed = None; grass = Some (-30.6) });
+    (* Wrong: a friend's green backpack on the right is wider than what shows of the bank on the left. *)
+    ( "bank-far-left-friend-right",
+      { rock = Some (-37.3); bed = None; grass = Some 33.7 } );
+    (* On a riverbed, no bank in view: the camera is low, or a cliff fills it. *)
+    ("riverbed-camera-low", { rock = Some (-31.4); bed = None; grass = None });
+    ("riverbed-charmander", { rock = Some (-14.9); bed = None; grass = None });
+    ("riverbed-against-cliff", { rock = Some (-37.3); bed = None; grass = None });
+    (* A green backpack right before the camera. *)
+    ("riverbed-friend-ahead", { rock = Some (-6.5); bed = None; grass = None });
   ]
 
 let shifts = 9
@@ -68,6 +107,7 @@ let sight (path, _) = List.assoc (name_of path) expected
 let read probes = Beyond_grass.read { seq = 1; t_ms = 0.; probes }
 let rock probes = Option.bind (read probes) Beyond_grass.rock_on_the_right
 let bed probes = Option.bind (read probes) Beyond_grass.riverbed
+let grass_past probes = Option.bind (read probes) Beyond_grass.grass_beyond
 
 let is_at ?(within = 0.1) = function
   | None -> is_none
@@ -76,7 +116,8 @@ let is_at ?(within = 0.1) = function
 let test_picture p =
   fst p >:: fun _ ->
   assert_that (rock (snd p)) (is_at (sight p).rock);
-  assert_that (bed (snd p)) (is_at (sight p).bed)
+  assert_that (bed (snd p)) (is_at (sight p).bed);
+  assert_that (grass_past (snd p)) (is_at (sight p).grass)
 
 let test_every_picture _ =
   let n = List.length expected in
@@ -103,10 +144,13 @@ let rock_kept = kept (fun s -> s.rock) rock
 let bed_kept = kept (fun s -> s.bed) bed
 let least_rock_kept = 100
 let least_bed_kept = 140
+let grass_kept = kept (fun s -> s.grass) grass_past
+let least_grass_kept = 235
 
 let test_steady _ =
   assert_that (fst rock_kept) (ge (module Int_ord) least_rock_kept);
-  assert_that (fst bed_kept) (ge (module Int_ord) least_bed_kept)
+  assert_that (fst bed_kept) (ge (module Int_ord) least_bed_kept);
+  assert_that (fst grass_kept) (ge (module Int_ord) least_grass_kept)
 
 let strips = 40
 let grass_top = 300.
@@ -197,6 +241,33 @@ let test_bed_middle _ =
   middle (from_to 10 12 bed_strip) None;
   middle (from_to 10 14 rock_strip) None
 
+(* A far bank: grass that ends well above the player's waist. *)
+let bank ?(rows = 60.) ?(ends = 400.) () = [ blob 0 (ends -. rows) rows ]
+
+let test_grass_past_other_ground _ =
+  let middle ?(rest = []) given at =
+    let elsewhere =
+      List.filter
+        (fun (i, _) -> not (List.mem_assoc i given))
+        (from_to 0 39 rest)
+    in
+    let read = read (made_up (given @ elsewhere)) in
+    assert_that (Option.bind read Beyond_grass.grass_beyond) (is_at at)
+  in
+  middle (from_to 4 9 (bank ())) (side 7.);
+  (* The widest patch. *)
+  middle (from_to 4 9 (bank ()) @ from_to 20 23 (bank ())) (side 7.);
+  middle (from_to 4 6 (bank ())) (side 5.5);
+  middle (from_to 4 5 (bank ())) None;
+  middle (from_to 4 9 (bank ~rows:15. ())) None;
+  (* The lawn that reaches the player. *)
+  middle ~rest:[ grass ] [] None;
+  middle (from_to 4 9 (bank ~ends:725. ())) None;
+  (* A green backpack at the player's side. *)
+  middle (from_to 4 9 (bank ~rows:150. ~ends:600. ())) None;
+  (* A bank past a lawn with other ground between. *)
+  middle (from_to 4 9 (bank () @ [ blob 0 600. 160. ])) (side 7.)
+
 let test_right_above_the_grass _ =
   let all blobs = from_to 30 39 blobs in
   let is_rock blobs =
@@ -230,7 +301,8 @@ let print_headroom () =
       what steady_within kept all held
   in
   line "rock's end" rock_kept least_rock_kept;
-  line "riverbed's middle" bed_kept least_bed_kept
+  line "riverbed's middle" bed_kept least_bed_kept;
+  line "middle of the grass past other ground" grass_kept least_grass_kept
 
 let () =
   print_headroom ();
@@ -244,6 +316,7 @@ let () =
            "rock is followed from the right edge" >:: test_rock_followed;
            "rock is followed behind a Pokémon" >:: test_rock_behind_a_pokemon;
            "the riverbed's middle" >:: test_bed_middle;
+           "grass past other ground" >:: test_grass_past_other_ground;
            "what stands right above the grass" >:: test_right_above_the_grass;
            "every strip is needed" >:: test_missing_strip;
          ])

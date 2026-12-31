@@ -28,3 +28,9 @@ val riverbed : t -> float option
     degrees. A boulder's sunlit face does not count, but its shaded side and a
     cliff seen over a tree may, and move the middle. [None] when under a tenth
     of the picture's width shows one, or no grass shows before it. *)
+
+val grass_beyond : t -> float option
+(** The middle of the widest patch of grass that has other ground before it, in
+    the same degrees: the far bank to a player on a riverbed. A green tree or
+    clifftop there counts too. [None] when under a twelfth of the picture's
+    width shows one. *)
