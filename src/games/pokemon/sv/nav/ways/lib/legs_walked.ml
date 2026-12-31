@@ -47,9 +47,16 @@ let from legs ~behind =
 
 let start legs = from legs ~behind:[]
 
+(* The player came onto its end's ground from other ground, so it surely ended.
+   A leg that asks for no other ground first may have begun on it. *)
+let ran_onto_its_end (leg : Legs.leg) =
+  match leg.until with
+  | On_ground { after; _ } -> Option.is_some after
+  | In_sight _ | Passed _ | Scene _ -> false
+
 let rec back t ~by =
   match t.behind with
-  | last :: behind when by > 0 ->
+  | last :: behind when by > 0 && not (ran_onto_its_end last) ->
       back (from (last :: t.legs) ~behind) ~by:(by - 1)
   | _ -> from t.legs ~behind:t.behind
 

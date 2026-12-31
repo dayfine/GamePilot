@@ -5,8 +5,8 @@
     ({!Sv_ways.When_lost}).
 
     A search for a leg's landmark in vain ({!Sv_ways.Leg_lead.in_vain}) sets the
-    walk back a leg, then two, then three; the leg goes on once its landmark
-    surely shows. After that it gives up, by the leg's name. *)
+    walk back a leg, then two, then three ({!Sv_ways.Legs_walked.back}), until
+    its landmark surely shows. After that it gives up, by the leg's name. *)
 
 type t
 (** A walk's legs, and how far it has come. *)

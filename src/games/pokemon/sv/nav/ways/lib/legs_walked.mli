@@ -14,7 +14,9 @@ val look : t -> Way_shown.t -> t
     A leg that a scene ends stays the last: the scene ends the walk. *)
 
 val back : t -> by:int -> t
-(** On the leg this many before, or else on the first, as if it began here. *)
+(** On the leg this many before, or else on the first, as if it began here.
+    Never back over a leg that ended as the player came onto other ground: that
+    one did not end too early. *)
 
 val leg : t -> Sv_rules.Route_legs.leg option
 (** The leg the player is on; [None] after the last one's end. *)
