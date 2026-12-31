@@ -1,7 +1,7 @@
 (** Where one leg of a route ({!Sv_rules.Route_legs}) leads the player, by what
-    the pictures show: its landmark, or from bare ground the grass it ends on,
-    or else what is beside it (a wall, or the river it runs down to). A wall
-    alone over 10 degrees past where the river led only turns one back.
+    the pictures show: its landmark; else what is beside it (a wall, or the
+    river it runs down to); with neither named, from bare ground the grass it
+    ends on. A wall alone 10 degrees past the river only turns one back.
 
     A landmark that does not show is searched for after 10 seconds with nothing
     to lead: 3 seconds of looking to the side of the picture it was on, then as
