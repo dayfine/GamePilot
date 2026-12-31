@@ -1,5 +1,8 @@
 type t = No_dialog | Printing | Finished
 
+(* Below a second line's descenders. It reads (20, 40, 45) or about
+   (241, 241, 241) with no spread. Once the text has printed, the teal box's
+   arrow is 16 to 18% white and the grey box's 12% navy; before, none. *)
 let band : Switch.Native_box.t = { x = 540; y = 948; w = 800; h = 15 }
 let top_border : Switch.Native_box.t = { x = 461; y = 767; w = 998; h = 43 }
 let bottom_border : Switch.Native_box.t = { x = 461; y = 950; w = 998; h = 43 }

@@ -1,17 +1,10 @@
-(** Reader: SV's dialog box at the bottom middle of the frame (1080p), the
-    fork's dialog box and its arrow
-    (Inference/Dialogs/PokemonSV_DialogDetector.cpp) as colour reads. A system
-    message's box is dark teal (the options' save prompt and the save's
-    messages), a person's light grey. A band along its bottom, below a second
-    line's descenders, reads (20, 40, 45) or about (241, 241, 241) with no
-    spread. Once the text has printed, the teal box's advance arrow is 16 to 18%
-    white and the grey box's 12% navy; before, none.
-
-    Where it differs: the fork finds the arrow by its shape; this counts its
-    colour. The fork always checks the box's edges; this checks a grey box's,
-    and only for who asks for {!edge_probes}. The grey band also reads on the
-    map app's white footer, so a reader of both screens asks {!Map_screen}
-    first. *)
+(** Reader: SV's dialog box at the bottom middle of the frame, dark teal for a
+    system message, light grey for a person's
+    (Inference/Dialogs/PokemonSV_DialogDetector.cpp), as colour reads of a band
+    below its text. It differs from the fork in counting the arrow's colour, not
+    finding its shape, and in checking the box's edges only when it is grey and
+    {!edge_probes} were asked for. The map app's white footer reads as grey: a
+    reader of both screens asks {!Map_screen} first. *)
 
 (** The dialog box's state. *)
 type t =
