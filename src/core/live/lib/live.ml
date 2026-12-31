@@ -115,7 +115,7 @@ let receive_event q =
       check_run_stop ();
       event
 
-let run_with_backend ?(port = default_port) ?client ?lease ?take_over f =
+let run_with_backend ?(port = default_port) ?client ?run ?lease ?take_over f =
   (* A closed socket must raise, not kill the process (no SIGPIPE on Windows). *)
   (try Sys.set_signal Sys.sigpipe Sys.Signal_ignore
    with Invalid_argument _ -> ());
@@ -151,8 +151,9 @@ let run_with_backend ?(port = default_port) ?client ?lease ?take_over f =
       Atomic.set stop true;
       Thread.join thread;
       Unix.close fd)
-    (fun () -> Session.run_with_backend ?client ?lease ?take_over transport f)
+    (fun () ->
+      Session.run_with_backend ?client ?run ?lease ?take_over transport f)
 
-let run ?port ?client ?lease ?take_over f =
-  run_with_backend ?port ?client ?lease ?take_over (fun (_ : Wire.backend) ->
-      f ())
+let run ?port ?client ?run ?lease ?take_over f =
+  run_with_backend ?port ?client ?run ?lease ?take_over
+    (fun (_ : Wire.backend) -> f ())

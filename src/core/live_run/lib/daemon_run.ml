@@ -21,9 +21,9 @@ let in_session ~failed ~dir body =
           repeats = true;
         }
 
-let run_live ~failed ~dir ~port body =
+let run_live ?run ~failed ~dir ~port body =
   match
-    in_session ~failed ~dir (fun () -> Live.run_with_backend ~port body)
+    in_session ~failed ~dir (fun () -> Live.run_with_backend ~port ?run body)
   with
   | outcome -> outcome
   | exception e ->

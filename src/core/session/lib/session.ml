@@ -5,10 +5,10 @@ let capture_stall_ms = Client_connection.capture_stall_ms
 let client_name = "gamepilot-programs/0.1"
 let protocol_version = 1
 
-let hello ~client t =
+let hello ~client ~run t =
   let r =
     decoded_call t Wire.hello_result_of_json
-      (Wire.Hello { protocol = protocol_version; client; run = None })
+      (Wire.Hello { protocol = protocol_version; client; run })
   in
   if r.protocol <> protocol_version then
     protocol_error "daemon speaks protocol %d, we speak %d" r.protocol
@@ -224,17 +224,17 @@ let handle t f =
         (fun eff -> Option.map (fun answer k -> resume k answer) (answer t eff));
     }
 
-let run_with_backend ?(client = client_name) ?lease ?(take_over = false)
+let run_with_backend ?(client = client_name) ?run ?lease ?(take_over = false)
     transport f =
   let t = create transport in
   t.lease_owner <- Option.fold ~none:client ~some:fst lease;
   t.lease_ttl_ms <- Option.bind lease snd;
   t.lease_take_over <- take_over;
-  let backend = hello ~client t in
+  let backend = hello ~client ~run t in
   (* No [lease]: the first input takes it (v1.9). A refusal raises here. *)
   Option.iter (acquire_lease t) lease;
   handle t (fun () -> f backend)
 
-let run ?client ?lease ?take_over transport f =
-  run_with_backend ?client ?lease ?take_over transport
+let run ?client ?run ?lease ?take_over transport f =
+  run_with_backend ?client ?run ?lease ?take_over transport
     (fun (_ : Wire.backend) -> f ())
