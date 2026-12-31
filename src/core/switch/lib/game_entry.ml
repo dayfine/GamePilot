@@ -1,36 +1,14 @@
 module H = Home_screen
 module P = Switch_presses
+module Home = Game_entry_home
 
 let ( let* ) = Result.bind
 let held = Screen_graph.Held_screen.held
 let wait_for = Screen_graph.Held_screen.wait_for
-
-(* ConsoleSettings' defaults (NintendoSwitch_Settings.cpp) and how long each
-   screen must hold before NintendoSwitch_GameEntry.cpp counts it. *)
-type press_timings = {
-  button_hold_ms : int;
-  home_cooldown_ms : int;
-  dpad_ms : int;
-  scroll_delay_ms : int;
-  settings_to_home_delay_ms : int;
-}
-
-let press =
-  {
-    button_hold_ms = 160;
-    home_cooldown_ms = 500;
-    dpad_ms = 160;
-    scroll_delay_ms = 24;
-    settings_to_home_delay_ms = 960;
-  }
-
-type watch_holds = { watcher_ms : float; black_ms : float }
-
-let holds = { watcher_ms = 250.; black_ms = 100. }
+let press = Home.press
+let holds = Home.holds
 
 type close_timings = {
-  home_wait_ms : int;
-  home_retries : int;
   rounds : int;
   wait_ms : int;
   delay_ms : int;
@@ -41,8 +19,6 @@ type close_timings = {
 
 let close_cfg =
   {
-    home_wait_ms = 5000;
-    home_retries = 10;
     rounds = 20;
     wait_ms = 10_000;
     delay_ms = 2000;
@@ -82,43 +58,6 @@ let start_cfg =
     server_error_close_ms = 3000;
   }
 
-type screen = Close_game | Home | User_select
-
-(* A dimmed HOME counts as HOME (deliberately: the fork has no dimmed HOME,
-   and a HOME press there would resume the game). *)
-let screen_of m =
-  if Close_game_popup.shown m then Some Close_game
-  else
-    match H.read m with
-    | H.Home _ | Home_dimmed -> Some Home
-    | User_select -> Some User_select
-    | Elsewhere -> None
-
-(* Watches for one screen: [Some ()] while it shows. *)
-let screen_is s m = if screen_of m = Some s then Some () else None
-
-(* ensure_at_home: up to 10 tries of 5 s for HOME, HOME pressed after each. *)
-let rec ensure_at_home ~log attempts =
-  if attempts >= close_cfg.home_retries then Error "Unable to find Switch Home"
-  else
-    match
-      wait_for ~timeout_ms:close_cfg.home_wait_ms
-        (held holds.watcher_ms (screen_is Home))
-    with
-    | Some () ->
-        log "Home detected.";
-        Ok ()
-    | None ->
-        log "Unable to detect Home. Pressing Home button...";
-        P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:press.button_hold_ms
-          Wire.Home;
-        ensure_at_home ~log (attempts + 1)
-
-let go_home ~log =
-  log "Going Home...";
-  P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:0 Wire.Home;
-  ensure_at_home ~log 0
-
 (* ssf_issue_scroll(DOWN, 24ms): held 48, then 24. *)
 let scroll_down () =
   P.press
@@ -133,7 +72,7 @@ let reselect_and_close ~log =
   log "Click the Home button to ensure that current game is selected.";
   P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:press.home_cooldown_ms
     Wire.Home;
-  let* () = go_home ~log in
+  let* () = Home.go_home ~log in
   log "Try again to close the game.";
   P.mash Wire.X close_cfg.mash_ms;
   Ok ()
@@ -143,7 +82,7 @@ type 'a step = Again of 'a | Done of (unit, string) result
 
 (* One round of close_game_from_home's loop, on the screen that held. *)
 let close_step ~log st = function
-  | Some Close_game ->
+  | Some Home.Close_game ->
       log "Detected close game menu.";
       P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:close_cfg.delay_ms
         Wire.A;
@@ -179,12 +118,13 @@ let next_screen st =
     if st.homes = 0 || st.seen then None
     else
       wait_for ~timeout_ms:close_cfg.popup_wait_ms
-        (held holds.watcher_ms (screen_is Close_game))
+        (held holds.watcher_ms (Home.screen_is Home.Close_game))
   in
   match popup with
-  | Some () -> Some Close_game
+  | Some () -> Some Home.Close_game
   | None ->
-      wait_for ~timeout_ms:close_cfg.wait_ms (held holds.watcher_ms screen_of)
+      wait_for ~timeout_ms:close_cfg.wait_ms
+        (held holds.watcher_ms Home.screen_of)
 
 (* Bounded where the fork loops on (20 rounds), ending in an error. *)
 let rec close_loop ~log st round =
@@ -201,7 +141,7 @@ let close_game ~log ~picture color =
     (H.probes ~picture color @ Close_game_popup.probes ~picture)
     (fun () ->
       log "Closing game from HOME.";
-      let* () = ensure_at_home ~log 0 in
+      let* () = Home.ensure_at_home ~log in
       close_loop ~log { seen = false; homes = 0 } 0)
 
 (* move_to_user: Left 9 times (one spare in case one is dropped), then Right
@@ -218,7 +158,7 @@ let move_to_user user_slot =
     done)
 
 let b_until_home () =
-  let home = held holds.watcher_ms (screen_is Home) in
+  let home = held holds.watcher_ms (Home.screen_is Home.Home) in
   match
     Effects.race (P.mash_presses Wire.B start_cfg.b_until_home_ms)
       ~stop:(fun m -> Option.is_some (home m))
@@ -274,7 +214,9 @@ let start_step ~log ~user_slot ~retries = function
   | Some W.Close_question -> Done (Error After_launch_press.close_question)
   | None -> (
       log "No recognizable state after 30 seconds.";
-      match go_home ~log with Ok () -> Again () | Error e -> Done (Error e))
+      match Home.go_home ~log with
+      | Ok () -> Again ()
+      | Error e -> Done (Error e))
 
 (* Bounded where the fork loops on: 10 rounds of 30 s, and 90 online checks
    (about the fork's 2 minutes). The update menu and failed-to-connect screens
