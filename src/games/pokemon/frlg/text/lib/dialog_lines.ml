@@ -27,42 +27,15 @@ let line_of_width i width =
 let line glyphs i text =
   Result.map (line_of_width i) (Text_drawing.text_width glyphs text)
 
-(* The candidate's score on its own line, whatever it is. *)
-let score glyphs i m text =
-  match line glyphs i text with
-  | Error _ -> None
-  | Ok l -> (
-      match Line_reading.pick ~max_score:Float.infinity l [ text ] m with
-      | Read { score; _ } -> Some (text, score)
-      | No_match _ -> None)
-
-let pick glyphs i candidates m : Line_reading.reading =
-  let scored = List.filter_map (score glyphs i m) candidates in
-  match List.sort (fun (_, a) (_, b) -> Float.compare a b) scored with
-  | (text, score) :: _ when score <= max_score -> Read { text; score }
-  | (text, score) :: _ -> No_match { best = Some text; score }
-  | [] -> No_match { best = None; score = Float.infinity }
-
-let upload_on glyphs text l =
-  let make png =
-    Line_reading.probe l text ~template:(Effects.upload_template png)
-  in
-  Result.map make (Line_reading.template glyphs l text)
-
-let upload glyphs i text =
-  Result.bind (line glyphs i text) (upload_on glyphs text)
-
-let collect_ok f items =
-  let rec go acc = function
-    | [] -> Ok (List.rev acc)
-    | x :: rest -> (
-        match f x with Ok v -> go (v :: acc) rest | Error _ as err -> err)
-  in
-  go [] items
+(* The candidate's score on its own line, matched by probe id. *)
+let pick _glyphs i candidates m =
+  Line_reading.pick ~max_score (line_of_width i 0) candidates m
 
 let probes glyphs candidates =
-  collect_ok
-    (fun (i, text) -> upload glyphs i text)
+  Line_reading.upload_many
+    (fun (i, text) ->
+      Result.bind (line glyphs i text) (fun l ->
+          Line_reading.template_probe glyphs l text))
     (List.concat_map
        (fun i -> List.map (fun text -> (i, text)) candidates)
        (List.init lines Fun.id))
@@ -70,20 +43,7 @@ let probes glyphs candidates =
 let page glyphs candidates m =
   List.init lines (fun i -> pick glyphs i candidates m)
 
-let frame_timeout_ms = 1000
-
-let all_there probes m =
-  List.for_all
-    (fun (p : Wire.probe_spec) -> Effects.probe m p.id <> None)
-    probes
-
-let read_with glyphs candidates probes =
-  let await () =
-    Effects.await ~timeout_ms:frame_timeout_ms (all_there probes)
-  in
-  match Effects.with_probes probes await with
-  | Holds m -> Ok (page glyphs candidates m)
-  | Timeout -> Error "no frame with the message box's probes"
-
 let read glyphs candidates =
-  Result.bind (probes glyphs candidates) (read_with glyphs candidates)
+  Result.bind (probes glyphs candidates) (fun ps ->
+      Result.map (page glyphs candidates)
+        (Line_reading.await_probes ~what:"the message box's probes" ps))

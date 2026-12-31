@@ -98,30 +98,39 @@ let pick_preferring ?max_score line candidates ~fallback m =
   | Read _ as r -> r
   | No_match _ -> pick ?max_score line fallback m
 
-let upload ?ink glyphs line text =
+let template_probe ?ink glyphs line text =
   Result.map
-    (fun png -> probe ?ink line text ~template:(Effects.upload_template png))
+    (fun png -> (png, probe ?ink line text))
     (template ?ink glyphs line text)
 
-let probes ?ink glyphs line candidates =
+let collect_ok f items =
   let rec go acc = function
     | [] -> Ok (List.rev acc)
-    | text :: rest -> (
-        match upload ?ink glyphs line text with
-        | Ok p -> go (p :: acc) rest
-        | Error _ as err -> err)
+    | x :: rest -> (
+        match f x with Ok v -> go (v :: acc) rest | Error _ as err -> err)
   in
-  go [] candidates
+  go [] items
 
-let await_probes line probes =
+let upload_many make items =
+  Result.map
+    (List.map (fun (png, to_probe) ->
+         to_probe ~template:(Effects.upload_template png)))
+    (collect_ok make items)
+
+let probes ?ink glyphs line candidates =
+  upload_many (template_probe ?ink glyphs line) candidates
+
+let all_present probes =
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) probes in
-  let all_there m = List.for_all (fun id -> Effects.probe m id <> None) ids in
+  fun m -> List.for_all (fun id -> Effects.probe m id <> None) ids
+
+let await_probes ?(timeout_ms = frame_timeout_ms) ~what probes =
+  let ready = all_present probes in
   match
-    Effects.with_probes probes (fun () ->
-        Effects.await ~timeout_ms:frame_timeout_ms all_there)
+    Effects.with_probes probes (fun () -> Effects.await ~timeout_ms ready)
   with
   | Holds m -> Ok m
-  | Timeout -> Error ("no frame with the probes of " ^ line.Text_lines.id)
+  | Timeout -> Error ("no frame with " ^ what)
 
 let read_preferring ?max_score ?ink glyphs line candidates ~fallback =
   Result.bind
@@ -129,7 +138,7 @@ let read_preferring ?max_score ?ink glyphs line candidates ~fallback =
     (fun ps ->
       Result.map
         (pick_preferring ?max_score line candidates ~fallback)
-        (await_probes line ps))
+        (await_probes ~what:("the probes of " ^ line.Text_lines.id) ps))
 
 let read ?max_score ?ink glyphs line candidates =
   read_preferring ?max_score ?ink glyphs line candidates ~fallback:[]

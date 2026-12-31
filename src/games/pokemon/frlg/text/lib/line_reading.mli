@@ -75,6 +75,23 @@ val pick_preferring :
     reads: for a candidate that matches wherever the line shows little, as a
     blank naming-screen cell (a space). *)
 
+val template_probe :
+  ?ink:Wire.color_range ->
+  Glyph_table.t ->
+  Text_lines.t ->
+  string ->
+  (string * (template:string -> Wire.probe_spec), string) result
+(** Draws the candidate on [line] and pairs the PNG with its probe builder,
+    without uploading yet (for {!upload_many}). *)
+
+val upload_many :
+  ('a -> (string * (template:string -> Wire.probe_spec), string) result) ->
+  'a list ->
+  (Wire.probe_spec list, string) result
+(** Builds every item's PNG and probe builder first, stopping on the first
+    [Error] before uploading any template; when all succeed, uploads each PNG
+    and returns the probes in order. *)
+
 val probes :
   ?ink:Wire.color_range ->
   Glyph_table.t ->
@@ -84,6 +101,18 @@ val probes :
 (** One probe per candidate, its template uploaded (the handler sends each
     distinct PNG once per connection); the caller subscribes them and {!pick}s.
     [Error] if a candidate cannot be drawn on the line. *)
+
+val all_present : Wire.probe_spec list -> Effects.measurements -> bool
+(** [true] when the frame carries a reading for every probe in the list. *)
+
+val await_probes :
+  ?timeout_ms:int ->
+  what:string ->
+  Wire.probe_spec list ->
+  (Effects.measurements, string) result
+(** Subscribes the probes, returns the first frame carrying them all within
+    [timeout_ms] (default 1000), and unsubscribes. [Error] names [what] on
+    timeout. *)
 
 val read_preferring :
   ?max_score:float ->
