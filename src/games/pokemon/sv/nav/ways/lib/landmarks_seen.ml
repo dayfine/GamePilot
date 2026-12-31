@@ -12,7 +12,8 @@ type t = seen Names.t
 
 let nothing = Names.empty
 
-(* As for the landmark of the leg being run. *)
+(* A landmark counts as seen once three pictures of the last second show it, in a
+   row or not. One read wrong is then outvoted, as the middle place is taken. *)
 let recent_ms = 1_000.
 let least_readings = 3
 
