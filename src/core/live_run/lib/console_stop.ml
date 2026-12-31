@@ -74,7 +74,51 @@ let end_holder timing ~root key ~owner ~force:now ~log (h : R.holder) =
   if (not now) && within timing timing.grace_s (gone ~root key h) then Exited
   else force timing ~root key ~owner ~log h
 
+let find_run_key ~root id =
+  match Run_slot.find_run ~root id with
+  | Some (key, _) -> Some key
+  | None -> Option.map (fun (v : Claim.view) -> v.key) (Claim.find_run ~root id)
+
+let slot_still_held ~root key pid =
+  match Run_slot.read ~root key with
+  | Some (s : Run_slot.info) -> s.pid = pid
+  | None -> false
+
+let slot_gone ~root key (s : Run_slot.info) () =
+  not (slot_still_held ~root key s.pid)
+
+let force_slot t ~root key ~owner ~log (s : Run_slot.info) =
+  log
+    (Printf.sprintf "[Stop] forcing %s %s (PID %d)"
+       (Run_slot.kind_name s.kind)
+       s.id s.pid);
+  kill t ~gone:(slot_gone ~root key s) s.pid;
+  ignore (Claim.record_forced ~root key ~id:s.id ~owner);
+  Forced
+
+let release_claim_buttons ~root key ~log =
+  match Claim.read ~root key with
+  | Claim.Held { holder; _ } -> release_buttons ~log holder
+  | Claim.Free | Claim.Held_unread _ -> ()
+
+let end_slot timing ~root key ~owner ~force:now ~log (s : Run_slot.info) =
+  log
+    (Printf.sprintf "[Stop] %s %s on console %s"
+       (Run_slot.kind_name s.kind)
+       s.id key);
+  ignore (Claim.record ~root key (R.Stop_asked { id = s.id; owner }));
+  release_claim_buttons ~root key ~log;
+  if (not now) && within timing timing.grace_s (slot_gone ~root key s) then
+    Exited
+  else force_slot timing ~root key ~owner ~log s
+
 let stop ?(timing = timing) ~root key ~owner ~force ~log =
-  Result.map
-    (end_holder timing ~root key ~owner ~force ~log)
-    (Claim.request_stop ~root key ~owner)
+  match Run_slot.read ~root key with
+  | Some _ ->
+      Result.map
+        (end_slot timing ~root key ~owner ~force ~log)
+        (Run_slot.request_stop ~root key ~owner)
+  | None ->
+      Result.map
+        (end_holder timing ~root key ~owner ~force ~log)
+        (Claim.request_stop ~root key ~owner)

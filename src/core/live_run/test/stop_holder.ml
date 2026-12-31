@@ -25,10 +25,39 @@ let through_console_hold ~root ~wedged =
       print_endline ("error " ^ e);
       exit 1
 
+let through_slot ~root ~key ~cooperative =
+  match
+    Live_run.Run_slot.acquire ~root key ~kind:Live_run.Run_slot.Run
+      ~id:"slot-run" ~owner:"tester" ()
+  with
+  | Error (Live_run.Run_slot.Busy info) ->
+      print_endline ("busy " ^ info.id);
+      exit 1
+  | Error (Live_run.Run_slot.Io e) ->
+      print_endline ("error " ^ e);
+      exit 1
+  | Ok handle ->
+      print_endline "held";
+      flush stdout;
+      while not (cooperative && Live_run.Run_slot.stop_requested ~root key) do
+        Unix.sleepf 0.05
+      done;
+      let by =
+        Option.value ~default:"" (Live_run.Run_slot.stop_owner ~root key)
+      in
+      print_endline ("stopped_by:" ^ by);
+      flush stdout;
+      Live_run.Run_slot.release handle;
+      exit 0
+
 let () =
   match Sys.argv.(3) with
   | "hold" -> through_console_hold ~root:Sys.argv.(1) ~wedged:false
   | "hold-wedged" -> through_console_hold ~root:Sys.argv.(1) ~wedged:true
+  | "slot-cooperative" ->
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2) ~cooperative:true
+  | "slot-wedged" ->
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2) ~cooperative:false
   | _ -> ()
 
 let () =
