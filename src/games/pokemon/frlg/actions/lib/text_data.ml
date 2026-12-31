@@ -2,8 +2,11 @@ module Text = Frlg_text
 
 let load_data path load =
   match Repo_io.Repo_files.locate path with
-  | Some file -> load file
   | None -> Menu_input.fail ~repeats:true "no_text_data" (path ^ " not found")
+  | Some file -> (
+      match load file with
+      | Ok data -> data
+      | Error why -> Menu_input.fail ~repeats:true "no_text_data" why)
 
 let glyph_table =
   lazy (load_data Text.Data_files.glyph_table Text.Glyph_table.load)

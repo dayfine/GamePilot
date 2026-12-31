@@ -87,8 +87,8 @@ let check_menu (plan : PE.Plan.t) =
 
 (* Species names: loaded only when a condition reads the Pokédex or party. *)
 let read_species () =
-  Result.map Frlg_text.Species_names.load
-    (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng)
+  let* p = Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng in
+  Frlg_text.Species_names.load p
 
 let check_each f =
   List.fold_left (fun ok c -> Result.bind ok (fun () -> f c)) (Ok ())

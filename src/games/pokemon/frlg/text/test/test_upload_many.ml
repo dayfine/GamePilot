@@ -26,8 +26,9 @@ let () =
     >::: [
            ( "mail_fields.read_field uploads nothing on draw error" >:: fun _ ->
              let glyphs =
-               Glyph_table.of_string
-                 "bb 2 0041 ../##/##/##/##/##/##/##/##/##/##/##/##/..\n"
+               Result.get_ok
+                 (Glyph_table.of_string
+                    "bb 2 0041 ../##/##/##/##/##/##/##/##/##/##/##/##/..\n")
              in
              let uploads, res =
                count_uploads (fun () ->

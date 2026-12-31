@@ -10,9 +10,10 @@ let default_status_cures =
 
 (* The Items pocket's names, when the repo's file is found from here. *)
 let items_pocket () =
-  Option.map
-    (fun file -> Text.Item_names.in_pocket (Text.Item_names.load file) Items)
-    (Repo_io.Repo_files.locate Text.Data_files.item_names_eng)
+  Option.bind (Repo_io.Repo_files.locate Text.Data_files.item_names_eng)
+    (fun file ->
+      Result.to_option (Text.Item_names.load file)
+      |> Option.map (fun items -> Text.Item_names.in_pocket items Items))
 
 let check_name ~where ~key names slug =
   match names with
