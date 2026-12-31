@@ -1,0 +1,44 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "80c-victory-road-out",
+    "title": "Out of Victory Road 2F",
+    "start": {
+      "map": "VictoryRoad_2F",
+      "tiles": [
+        [45, 10]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_outside"
+          },
+          "fight_trainers": true
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "IndigoPlateau_Exterior",
+        "tiles": [
+          [11, 7]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "25b-route7-catches",
+    "title": "Route 7's grass (repeats): one new species a round, saved after each",
+    "start": {
+      "map": "Route7",
+      "tiles": [
+        [11, 6]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "game",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "leafgreen",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["meowth", "bellsprout"],
+              "spot": "route7_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "firered",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["meowth", "oddish"],
+              "spot": "route7_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "why": "The two games have different species here."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 4,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "Route7",
+        "tiles": [
+          [11, 6]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

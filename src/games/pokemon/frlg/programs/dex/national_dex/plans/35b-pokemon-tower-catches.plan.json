@@ -1,0 +1,51 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "35b-pokemon-tower-catches",
+    "title": "Pokemon Tower 7F (repeats): one new species a round, saved after each",
+    "start": {
+      "map": "PokemonTower_7F",
+      "tiles": [
+        [12, 16]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "round",
+        "fragment": "catch_new_species",
+        "args": {
+          "species": ["gastly", "cubone"],
+          "spot": "pokemon_tower_7f_floor",
+          "pace": "east"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 4,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "PokemonTower_7F",
+        "tiles": [
+          [12, 16]
+        ],
+        "facing": "east"
+      }
+    }
+  }
+}

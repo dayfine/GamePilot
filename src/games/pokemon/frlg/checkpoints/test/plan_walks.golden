@@ -1638,6 +1638,61 @@ to_birth_sailor: ok, on BirthIsland_Harbor (8, 5) south
 to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 deoxys.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 deoxys.outside: ok, on VermilionCity (15, 7) south
+== dex/national_dex/plans/25a-route7.plan.json
+go.to_spot: ok (no trainer on the sim), on Route7 (11, 6) north
+== dex/national_dex/plans/25b-route7-catches.plan.json
+leafgreen.back: not walked: no start pose: leafgreen.catch (capture) declares no single-tile end
+firered.back: not walked: no start pose: firered.catch (capture) declares no single-tile end
+== dex/national_dex/plans/30a-power-plant.plan.json
+go.to_shore: ok, on Route10 (18, 4) east
+to_spot: ok (no trainer on the sim), on PowerPlant (5, 37) north
+== dex/national_dex/plans/30b-power-plant-catches.plan.json
+round.back: not walked: no start pose: round.catch (capture) declares no single-tile end
+== dex/national_dex/plans/30c-power-plant-out.plan.json
+outside: ok (no trainer on the sim), on Route10 (7, 41) south
+== dex/national_dex/plans/35a-pokemon-tower.plan.json
+go.to_spot: ok (no trainer on the sim), on PokemonTower_7F (12, 16) east
+== dex/national_dex/plans/35b-pokemon-tower-catches.plan.json
+round.back: not walked: no start pose: round.catch (capture) declares no single-tile end
+== dex/national_dex/plans/35c-pokemon-tower-out.plan.json
+outside: ok (no trainer on the sim), on LavenderTown (6, 6) south
+== dex/national_dex/plans/40a-digletts-cave.plan.json
+go.to_spot: ok (no trainer on the sim), on DiglettsCave_B1F (81, 71) west
+== dex/national_dex/plans/40b-digletts-cave-catches.plan.json
+round.back: not walked: no start pose: round.catch (capture) declares no single-tile end
+== dex/national_dex/plans/40c-digletts-cave-out.plan.json
+outside: ok, on Route11 (6, 8) south
+== dex/national_dex/plans/45a-route11.plan.json
+go.to_spot: ok (no trainer on the sim), on Route11 (15, 13) east
+== dex/national_dex/plans/45b-route11-catches.plan.json
+leafgreen.back: not walked: no start pose: leafgreen.catch (capture) declares no single-tile end
+firered.back: not walked: no start pose: firered.catch (capture) declares no single-tile end
+== dex/national_dex/plans/65a-route3.plan.json
+go.to_spot: ok (no trainer on the sim), on Route3 (73, 10) east
+== dex/national_dex/plans/65b-route3-catches.plan.json
+leafgreen.back: not walked: no start pose: leafgreen.catch (capture) declares no single-tile end
+firered.back: not walked: no start pose: firered.catch (capture) declares no single-tile end
+== dex/national_dex/plans/70a-pokemon-mansion.plan.json
+go.to_spot: ok (no trainer on the sim), on PokemonMansion_1F (8, 31) north
+== dex/national_dex/plans/70b-pokemon-mansion-catches.plan.json
+leafgreen.back: not walked: no start pose: leafgreen.catch (capture) declares no single-tile end
+firered.back: not walked: no start pose: firered.catch (capture) declares no single-tile end
+== dex/national_dex/plans/70c-pokemon-mansion-out.plan.json
+outside: ok (no trainer on the sim), on CinnabarIsland (8, 4) south
+== dex/national_dex/plans/75a-evolution-center.plan.json
+go.to_spot: ok (no trainer on the sim), on Route4_PokemonCenter_1F (11, 2) north
+== dex/national_dex/plans/75c-evolve-caves-and-mansion.plan.json
+outside: ok, on Route4 (12, 6) south
+== dex/national_dex/plans/80a-victory-road.plan.json
+go.to_spot: ok (no trainer on the sim), on VictoryRoad_2F (45, 10) west
+== dex/national_dex/plans/80b-victory-road-catches.plan.json
+round.back: not walked: no start pose: round.catch (capture) declares no single-tile end
+== dex/national_dex/plans/80c-victory-road-out.plan.json
+outside: ok (no trainer on the sim), on IndigoPlateau_Exterior (11, 7) south
+== dex/national_dex/plans/85a-evolution-center.plan.json
+go.to_spot: ok (no trainer on the sim), on Route4_PokemonCenter_1F (11, 2) north
+== dex/national_dex/plans/85b-evolve-victory-road.plan.json
+outside: ok, on Route4 (12, 6) south
 == dex/tyrogue_evolution/plans/01-buy-vitamins.plan.json
 to_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 to_clerk.walk: ok, on CeladonCity_DepartmentStore_5F (3, 6) west
@@ -1711,7 +1766,7 @@ to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 to_daycare_man: ok, on FourIsland (16, 15) north
 == rng/egg/plans/04-egg-deposit.plan.json
 to-pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
-to-door: not walked: no start pose: evolve-shiny (candy_level) declares no single-tile end
+to-door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == rng/egg/plans/05-parents-out.plan.json
 below_man: ok, on FourIsland (16, 15) north
 to_center: ok, on FourIsland (18, 21) south
@@ -1725,10 +1780,10 @@ out_back_door: ok, on PewterCity (25, 5) south
 below_lab_door: ok, on CinnabarIsland (8, 10) north
 == rng/roamer_catcher/plans/00-gastly-to-haunter.plan.json
 to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
-outside: not walked: no start pose: haunter_lv100 (candy_level) declares no single-tile end
+outside: not walked: no start pose: candies (withdraw_from_item_storage) declares no single-tile end
 == rng/roamer_catcher/plans/01-haunter-lv100.plan.json
 to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
-out_of_center: not walked: no start pose: haunter_lv100 (candy_level) declares no single-tile end
+out_of_center: ok, on ViridianCity (26, 27) south
 == rng/roaming/plans/00-celio-west.plan.json
 west_of_celio: ok, on OneIsland_PokemonCenter_1F (14, 6) east
 == rng/roaming/plans/00a-leave-celio.plan.json
@@ -1760,4 +1815,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1470 route events: 1308 ok, 30 failed, 132 not walked
+== 1500 route events: 1328 ok, 30 failed, 142 not walked

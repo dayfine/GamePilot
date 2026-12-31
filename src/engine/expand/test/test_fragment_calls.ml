@@ -46,6 +46,8 @@ let training =
           {|{"format": "gamepilot-fragments/1", "game": "test", "fragments": {
               "train": {"params": {"level": "number"}, "events": [
                 {"id": "", "kind": "game_action", "args": {"target_level": "{level}"}, "why": "to level {level}"}]},
+              "catch": {"params": {"species": "strings"}, "events": [
+                {"id": "", "kind": "game_action", "args": {"uncaught": "{species}"}, "skip_if": ["caught:{species}"]}]},
               "field_of_number": {"params": {"level": "number"}, "events": [
                 {"id": "", "kind": "talk", "why": "{level.clerk}"}]}}}|}))
 
@@ -97,6 +99,14 @@ let () =
         (expanded_training
            {|{"id": "x", "fragment": "train", "args": {"level": 28}}|})
         {|{"id":"x","kind":"game_action","args":{"target_level":28},"why":"to level 28"}|};
+      case "strings: a JSON list alone in a field, joined inside a string"
+        (expanded_training
+           {|{"id": "x", "fragment": "catch", "args": {"species": ["a", "b"]}}|})
+        {|{"id":"x","kind":"game_action","args":{"uncaught":["a","b"]},"skip_if":["caught:a,b"]}|};
+      case "a string for strings"
+        (expanded_training
+           {|{"id": "x", "fragment": "catch", "args": {"species": "a"}}|})
+        "t: checkpoint.events[0]: args.species is not a list of strings.";
       case "a string for a number"
         (expanded_training
            {|{"id": "x", "fragment": "train", "args": {"level": "28"}}|})
@@ -112,6 +122,19 @@ let () =
       case "events that call no fragment are left as they are"
         (expanded [ {|{"id": "x", "kind": "talk"}|} ])
         {|{"id":"x","kind":"talk"}|};
+      case "calls in a branch's arms: each arm's events, filled in"
+        (expanded
+           [
+             {|{"id": "b", "kind": "branch", "when": "c", "then": [{"id": "buy", "fragment": "buy_at", "args": {"shop": "corner"}}], "else": [{"id": "x", "kind": "talk"}, {"fragment": "buy_at", "args": {"shop": "corner"}}]}|};
+           ])
+        {|{"id":"b","kind":"branch","when":"c","then":[{"id":"buy.walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner"},{"id":"buy","kind":"talk"}],"else":[{"id":"x","kind":"talk"},{"id":"walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner"},{"id":"","kind":"talk"}]}|};
+      case "a misspelt fragment in a branch's arm: the error names the arm"
+        (expanded
+           [
+             {|{"id": "b", "kind": "branch", "when": "c", "then": [], "else": [{"id": "x", "fragment": "buy_ta", "args": {}}]}|};
+           ])
+        "t: checkpoint.events[0]: else.events[0]: no fragment \"buy_ta\"; did \
+         you mean buy_at?";
       case "a misspelt fragment suggests the nearest"
         (expanded [ {|{"id": "x", "fragment": "buy_ta", "args": {}}|} ])
         "t: checkpoint.events[0]: no fragment \"buy_ta\"; did you mean buy_at?";

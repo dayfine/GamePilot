@@ -4604,6 +4604,140 @@ deoxys.outside: slow fade-in after every warp: 1 variants, 0 fail
 deoxys.outside: warp no-op once: 1 variants, 0 fail
 deoxys.outside: warp no-op: 1 variants, 0 fail
 deoxys.outside: dropped turn tap: 1 variants, 0 fail
+== dex/national_dex/plans/25a-route7.plan.json
+go.to_spot: wild battle: 1 variants, 0 fail
+go.to_spot: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (Route7 (11, 6)): FAILED: walk_uncounted: east 4: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+go.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
+go.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+go.to_spot: map-seam optical-flow drop: 1 variants, 0 fail
+== dex/national_dex/plans/30a-power-plant.plan.json
+go.to_shore: dropped turn tap: 3 variants, 1 fail; first: turn tap 1: FAILED: on Route10 (17, 21) east, reckoned on Route10 (18, 4) east
+to_spot: wild battle: 1 variants, 0 fail
+to_spot: wild battle, flash missed: 1 variants, 0 fail
+to_spot: late warp fade: 1 variants, 0 fail
+to_spot: slow fade-in after every warp: 1 variants, 0 fail
+to_spot: warp no-op once: 1 variants, 0 fail
+to_spot: warp no-op: 1 variants, 0 fail
+to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_spot: wild battle, flash seen late: 1 variants, 0 fail
+== dex/national_dex/plans/30c-power-plant-out.plan.json
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 1 variants, 0 fail
+== dex/national_dex/plans/35a-pokemon-tower.plan.json
+go.to_spot: wild battle: 40 variants, 15 fail; first: wild step 7 (PokemonTower_3F (7, 14)): FAILED: no_warp_fade: no fade after the hold onto the warp
+go.to_spot: wild battle, flash missed: 40 variants, 2 fail; first: wild step 73 (PokemonTower_5F (15, 6)): FAILED: walk_uncounted: east 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 7 variants, 4 fail; first: warp step 3: FAILED: no_warp_fade: no fade after the hold onto the warp
+go.to_spot: warp no-op: 7 variants, 0 fail
+go.to_spot: dropped turn tap: 14 variants, 5 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+go.to_spot: wild battle, flash seen late: 21 variants, 0 fail
+go.to_spot: wild battle seen after a hold to a wall: 11 variants, 0 fail
+== dex/national_dex/plans/35c-pokemon-tower-out.plan.json
+outside: wild battle: 39 variants, 18 fail; first: wild step 10 (PokemonTower_6F (6, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
+outside: wild battle, flash missed: 39 variants, 2 fail; first: wild step 52 (PokemonTower_5F (6, 6)): FAILED: walk_uncounted: west 14: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 7 variants, 5 fail; first: warp step 2: FAILED: no_warp_fade: no fade after the hold onto the warp
+outside: warp no-op: 7 variants, 0 fail
+outside: dropped turn tap: 14 variants, 9 fail; first: turn tap 10: FAILED: no_warp_fade: no fade after the hold onto the warp
+outside: wild battle, flash seen late: 20 variants, 0 fail
+outside: wild battle seen after a hold to a wall: 13 variants, 0 fail
+== dex/national_dex/plans/40a-digletts-cave.plan.json
+go.to_spot: wild battle: 1 variants, 0 fail
+go.to_spot: wild battle, flash missed: 1 variants, 0 fail
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 2 variants, 0 fail
+go.to_spot: warp no-op: 2 variants, 0 fail
+go.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+go.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+go.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex/national_dex/plans/40c-digletts-cave-out.plan.json
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 2 variants, 1 fail; first: warp step 2: FAILED: no_warp_fade: no fade after the hold onto the warp
+outside: warp no-op: 2 variants, 0 fail
+outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex/national_dex/plans/45a-route11.plan.json
+go.to_spot: wild battle: 1 variants, 0 fail
+go.to_spot: wild battle, flash missed: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
+go.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+go.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: on Route11 (13, 13) east, reckoned on Route11 (15, 13) east
+== dex/national_dex/plans/65a-route3.plan.json
+go.to_spot: wild battle: 1 variants, 0 fail
+go.to_spot: wild battle, flash missed: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on Route3 (72, 10) east, reckoned on Route3 (73, 10) east
+go.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+go.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (Route4 -> Route3): FAILED: walk_blocked: 0 of 1 tiles walked east after 6 holds again: something stands in the way.
+== dex/national_dex/plans/70a-pokemon-mansion.plan.json
+go.to_spot: wild battle: 2 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (8, 32)): FAILED: on PokemonMansion_1F (8, 32) north, reckoned on PokemonMansion_1F (8, 31) north
+go.to_spot: wild battle, flash missed: 2 variants, 0 fail
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 1 variants, 0 fail
+go.to_spot: warp no-op: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+go.to_spot: wild battle, flash seen late: 2 variants, 0 fail
+== dex/national_dex/plans/70c-pokemon-mansion-out.plan.json
+outside: wild battle: 1 variants, 0 fail
+outside: wild battle, flash missed: 1 variants, 1 fail; first: wild step 1 (PokemonMansion_1F (8, 32)): FAILED: a violation on the way: the D-pad held south into a battle.
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 1 variants, 0 fail
+outside: wild battle, flash seen late: 1 variants, 0 fail
+== dex/national_dex/plans/75a-evolution-center.plan.json
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 1 variants, 0 fail
+go.to_spot: warp no-op: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
+== dex/national_dex/plans/75c-evolve-caves-and-mansion.plan.json
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
+== dex/national_dex/plans/80a-victory-road.plan.json
+go.to_spot: wild battle: 3 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (46, 10)): FAILED: on VictoryRoad_2F (46, 10) west, reckoned on VictoryRoad_2F (45, 10) west
+go.to_spot: wild battle, flash missed: 3 variants, 0 fail
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 1 variants, 0 fail
+go.to_spot: warp no-op: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 5 variants, 1 fail; first: turn tap 11: FAILED: on VictoryRoad_2F (47, 10) west, reckoned on VictoryRoad_2F (45, 10) west
+go.to_spot: wild battle, flash seen late: 2 variants, 0 fail
+go.to_spot: wild battle seen after a hold to a wall: 1 variants, 0 fail
+go.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (IndigoPlateau_Exterior -> Route23): FAILED: walk_short: west 3: the screen moved 1 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+== dex/national_dex/plans/80c-victory-road-out.plan.json
+outside: wild battle: 2 variants, 0 fail
+outside: wild battle, flash missed: 2 variants, 1 fail; first: wild step 4 (VictoryRoad_2F (48, 11)): FAILED: a violation on the way: the D-pad held south into a battle.
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 5 variants, 1 fail; first: turn tap 13: FAILED: on IndigoPlateau_Exterior (11, 7) north, not the target
+outside: wild battle, flash seen late: 2 variants, 0 fail
+outside: wild battle seen after a hold to a wall: 1 variants, 0 fail
+outside: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (Route23 -> IndigoPlateau_Exterior): FAILED: on IndigoPlateau_Exterior (11, 9) south, reckoned on IndigoPlateau_Exterior (11, 7) south
+== dex/national_dex/plans/85a-evolution-center.plan.json
+go.to_spot: late warp fade: 1 variants, 0 fail
+go.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+go.to_spot: warp no-op once: 1 variants, 0 fail
+go.to_spot: warp no-op: 1 variants, 0 fail
+go.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
+== dex/national_dex/plans/85b-evolve-victory-road.plan.json
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
 == dex/tyrogue_evolution/plans/01-buy-vitamins.plan.json
 to_clerk: late warp fade: 1 variants, 0 fail
 to_clerk: slow fade-in after every warp: 1 variants, 0 fail
@@ -4798,6 +4932,7 @@ to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Fou
 to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
 == rng/egg/plans/04-egg-deposit.plan.json
 to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to-door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
 == rng/egg/plans/05-parents-out.plan.json
 below_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
 to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
@@ -4830,6 +4965,11 @@ to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
 to_pc: warp no-op: 1 variants, 0 fail
 to_pc: dropped turn tap: 2 variants, 0 fail
+out_of_center: late warp fade: 1 variants, 0 fail
+out_of_center: slow fade-in after every warp: 1 variants, 0 fail
+out_of_center: warp no-op once: 1 variants, 0 fail
+out_of_center: warp no-op: 1 variants, 0 fail
+out_of_center: dropped turn tap: 2 variants, 0 fail
 == rng/roaming/plans/00-celio-west.plan.json
 west_of_celio: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on OneIsland_PokemonCenter_1F (15, 7) east, reckoned on OneIsland_PokemonCenter_1F (14, 6) east
 == rng/roaming/plans/00a-leave-celio.plan.json
@@ -4911,16 +5051,16 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== wild battle: 2163 variants, 163 fail, on 93 route events
-== wild battle, flash missed: 2163 variants, 309 fail, on 99 route events
-== late warp fade: 560 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 560 variants, 0 fail, on 0 route events
-== warp no-op once: 738 variants, 41 fail, on 32 route events
-== warp no-op: 738 variants, 0 fail, on 0 route events
-== dropped turn tap: 2843 variants, 1279 fail, on 816 route events
-== wild battle, flash seen late: 1300 variants, 90 fail, on 43 route events
-== wild battle seen after a hold to a wall: 414 variants, 4 fail, on 4 route events
-== map-seam optical-flow drop: 70 variants, 51 fail, on 49 route events
+== wild battle: 2255 variants, 198 fail, on 97 route events
+== wild battle, flash missed: 2255 variants, 316 fail, on 104 route events
+== late warp fade: 575 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 575 variants, 0 fail, on 0 route events
+== warp no-op once: 767 variants, 51 fail, on 35 route events
+== warp no-op: 767 variants, 0 fail, on 0 route events
+== dropped turn tap: 2915 variants, 1310 fail, on 831 route events
+== wild battle, flash seen late: 1353 variants, 90 fail, on 43 route events
+== wild battle seen after a hold to a wall: 440 variants, 4 fail, on 4 route events
+== map-seam optical-flow drop: 76 variants, 56 fail, on 54 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1177 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1183 variants, 32 fail, on 32 route events
 == repel budget: 186 variants, 9 fail, on 9 route events

@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "30c-power-plant-out",
+    "title": "Out of the Power Plant",
+    "start": {
+      "map": "PowerPlant",
+      "tiles": [
+        [5, 37]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route10_power_plant_outside"
+          },
+          "fight_trainers": true
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "postconditions": {
+      "position": {
+        "map": "Route10",
+        "tiles": [
+          [7, 41]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

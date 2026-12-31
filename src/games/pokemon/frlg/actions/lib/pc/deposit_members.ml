@@ -58,3 +58,24 @@ let resolve members identities =
 
 let stored_slots targets =
   List.filter_map (fun (t : Pc_deposit_steps.target) -> t.slot) targets
+
+let present members species =
+  List.filter_map
+    (fun (m : Room_policy.member) ->
+      if List.mem m.species species then
+        Some (Pc_deposit_steps.in_slot ~slot:m.slot m.species)
+      else None)
+    members
+
+let after_deposit party (targets : Pc_deposit_steps.target list) =
+  let slots = stored_slots targets in
+  let kept =
+    List.filteri
+      (fun i _ -> not (List.mem (i + 1) slots))
+      (Party_roster.to_list party)
+  in
+  List.fold_left
+    (fun p (t : Pc_deposit_steps.target) ->
+      if t.slot = None then Party_roster.remove p t.species else p)
+    (Party_roster.of_list kept)
+    targets

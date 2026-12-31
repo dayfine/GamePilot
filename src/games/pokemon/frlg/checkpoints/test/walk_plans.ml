@@ -57,6 +57,8 @@ let menu_actions =
     "save_game";
     "evolve_catch";
     "evolve_tyrogue";
+    "candy_level";
+    "use_evolution_stone";
     "release_box";
     "tour_living_dex";
     "level";

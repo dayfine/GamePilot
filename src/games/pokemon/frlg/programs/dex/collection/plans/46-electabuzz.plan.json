@@ -10,6 +10,11 @@
     "events": [
       {
         "id": "electabuzz",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "electabuzz",
         "fragment": "wild_rng_power_plant_catch",
         "args": {
           "town": "lavender",

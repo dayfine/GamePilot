@@ -25,3 +25,6 @@ val of_args :
     species' slot is the run's options [box] and [position] (0..29), refused
     when it is the species' living-dex slot; neither given, the boxes are
     walked, which passes that slot. *)
+
+val describe : t -> string
+(** The request in words, for a log line. *)

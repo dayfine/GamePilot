@@ -119,3 +119,23 @@ let of_args ?(options = Run_options.none) ~where args =
     else slots ~where args picks
   in
   Ok { picks; box; from_living_dex; slots }
+
+let pick_text (p : Pc_withdraw_steps.pick) =
+  Option.value p.species ~default:"any Pokemon"
+  ^ match p.holding with Nothing -> "" | Anything -> " (an item or none)"
+
+let slot_text (s : Living_dex_plan.slot) =
+  Printf.sprintf "Box %d pos %d" s.box s.pos
+
+let describe w =
+  let from =
+    match (w.slots, w.box) with
+    | _ :: _, _ ->
+        " from " ^ String.concat ", " (List.map slot_text w.slots) ^ " (from 0)"
+    | [], Some b -> Printf.sprintf " from Box %d on" b
+    | [], None -> " from the boxes"
+  in
+  "withdraw "
+  ^ String.concat ", " (List.map pick_text w.picks)
+  ^ from
+  ^ if w.from_living_dex then ", living-dex slots too" else ""

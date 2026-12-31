@@ -1,0 +1,44 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "70c-pokemon-mansion-out",
+    "title": "Out of Pokemon Mansion 1F",
+    "start": {
+      "map": "PokemonMansion_1F",
+      "tiles": [
+        [8, 31]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "pokemon_mansion_outside"
+          },
+          "fight_trainers": true
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "CinnabarIsland",
+        "tiles": [
+          [8, 4]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

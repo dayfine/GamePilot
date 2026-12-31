@@ -4921,6 +4921,244 @@ retries 3
 postconditions:
 none
 no repeat
+== dex/national_dex/plans/25a-route7.plan.json
+frlg 25a-route7 from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+go.to_spot: [run] route to Route7 (11, 6) north fighting trainers
+retries 2
+postconditions:
+position Route7 (11, 6) north
+no repeat
+== dex/national_dex/plans/25b-route7-catches.plan.json
+frlg 25b-route7-catches from Route7 (11, 6) north: 1 branch
+game: branch when option:game=leafgreen { then: [leafgreen.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; leafgreen.catch: [capture] game_action {"uncaught":["meowth","bellsprout"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:meowth,bellsprout time_limit_s 2400; leafgreen.back: [run] route to Route7 (11, 6) north]; else: [firered.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; firered.catch: [capture] game_action {"uncaught":["meowth","oddish"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:meowth,oddish time_limit_s 2400; firered.back: [run] route to Route7 (11, 6) north] }
+retries 3
+postconditions:
+position Route7 (11, 6) north
+at most 4 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/30a-power-plant.plan.json
+frlg 30a-power-plant from anywhere outdoors: 3 game_action, 2 route
+go.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
+go.to_shore: [run] route to Route10 (18, 4) east
+go.surf: [surf] game_action {}
+go.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
+to_spot: [run] route to PowerPlant (5, 37) north fighting trainers
+retries 2
+postconditions:
+position PowerPlant (5, 37) north
+no repeat
+== dex/national_dex/plans/30b-power-plant-catches.plan.json
+frlg 30b-power-plant-catches from PowerPlant (5, 37) north: 2 game_action, 1 route
+round.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}
+round.catch: [capture] game_action {"uncaught":["voltorb","magnemite","pikachu"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:voltorb,magnemite,pikachu time_limit_s 2400
+round.back: [run] route to PowerPlant (5, 37) north
+retries 3
+postconditions:
+position PowerPlant (5, 37) north
+at most 5 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/30c-power-plant-out.plan.json
+frlg 30c-power-plant-out from PowerPlant (5, 37) north: 1 route
+outside: [run] route to Route10 (7, 41) south fighting trainers
+retries 2
+postconditions:
+position Route10 (7, 41) south
+no repeat
+== dex/national_dex/plans/35a-pokemon-tower.plan.json
+frlg 35a-pokemon-tower from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
+go.to_spot: [run] route to PokemonTower_7F (12, 16) east fighting trainers
+retries 2
+postconditions:
+position PokemonTower_7F (12, 16) east
+no repeat
+== dex/national_dex/plans/35b-pokemon-tower-catches.plan.json
+frlg 35b-pokemon-tower-catches from PokemonTower_7F (12, 16) east: 2 game_action, 1 route
+round.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}
+round.catch: [capture] game_action {"uncaught":["gastly","cubone"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:gastly,cubone time_limit_s 2400
+round.back: [run] route to PokemonTower_7F (12, 16) east
+retries 3
+postconditions:
+position PokemonTower_7F (12, 16) east
+at most 4 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/35c-pokemon-tower-out.plan.json
+frlg 35c-pokemon-tower-out from PokemonTower_7F (12, 16) east: 1 route
+outside: [run] route to LavenderTown (6, 6) south fighting trainers
+retries 2
+postconditions:
+position LavenderTown (6, 6) south
+no repeat
+== dex/national_dex/plans/40a-digletts-cave.plan.json
+frlg 40a-digletts-cave from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+go.to_spot: [run] route to DiglettsCave_B1F (81, 71) west fighting trainers
+retries 2
+postconditions:
+position DiglettsCave_B1F (81, 71) west
+no repeat
+== dex/national_dex/plans/40b-digletts-cave-catches.plan.json
+frlg 40b-digletts-cave-catches from DiglettsCave_B1F (81, 71) west: 2 game_action, 1 route
+round.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}
+round.catch: [capture] game_action {"uncaught":["diglett"],"catches":1,"encounters":25,"pace":"west"} skip_if pokedex_caught:diglett time_limit_s 2400
+round.back: [run] route to DiglettsCave_B1F (81, 71) west
+retries 3
+postconditions:
+position DiglettsCave_B1F (81, 71) west
+at most 3 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/40c-digletts-cave-out.plan.json
+frlg 40c-digletts-cave-out from DiglettsCave_B1F (81, 71) west: 1 route
+outside: [run] route to Route11 (6, 8) south
+retries 2
+postconditions:
+position Route11 (6, 8) south
+no repeat
+== dex/national_dex/plans/45a-route11.plan.json
+frlg 45a-route11 from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+go.to_spot: [run] route to Route11 (15, 13) east fighting trainers
+retries 2
+postconditions:
+position Route11 (15, 13) east
+no repeat
+== dex/national_dex/plans/45b-route11-catches.plan.json
+frlg 45b-route11-catches from Route11 (15, 13) east: 1 branch
+game: branch when option:game=leafgreen { then: [leafgreen.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; leafgreen.catch: [capture] game_action {"uncaught":["drowzee","sandshrew"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:drowzee,sandshrew time_limit_s 2400; leafgreen.back: [run] route to Route11 (15, 13) east]; else: [firered.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; firered.catch: [capture] game_action {"uncaught":["drowzee","ekans"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:drowzee,ekans time_limit_s 2400; firered.back: [run] route to Route11 (15, 13) east] }
+retries 3
+postconditions:
+position Route11 (15, 13) east
+at most 4 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/65a-route3.plan.json
+frlg 65a-route3 from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
+go.to_spot: [run] route to Route3 (73, 10) east fighting trainers
+retries 2
+postconditions:
+position Route3 (73, 10) east
+no repeat
+== dex/national_dex/plans/65b-route3-catches.plan.json
+frlg 65b-route3-catches from Route3 (73, 10) east: 1 branch
+game: branch when option:game=leafgreen { then: [leafgreen.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; leafgreen.catch: [capture] game_action {"uncaught":["pidgey","spearow","mankey","jigglypuff","nidoran-f"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:pidgey,spearow,mankey,jigglypuff,nidoran-f time_limit_s 2400; leafgreen.back: [run] route to Route3 (73, 10) east]; else: [firered.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; firered.catch: [capture] game_action {"uncaught":["pidgey","spearow","mankey","jigglypuff","nidoran-m"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:pidgey,spearow,mankey,jigglypuff,nidoran-m time_limit_s 2400; firered.back: [run] route to Route3 (73, 10) east] }
+retries 3
+postconditions:
+position Route3 (73, 10) east
+at most 7 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/70a-pokemon-mansion.plan.json
+frlg 70a-pokemon-mansion from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
+go.to_spot: [run] route to PokemonMansion_1F (8, 31) north fighting trainers
+retries 3
+postconditions:
+position PokemonMansion_1F (8, 31) north
+no repeat
+== dex/national_dex/plans/70b-pokemon-mansion-catches.plan.json
+frlg 70b-pokemon-mansion-catches from PokemonMansion_1F (8, 31) north: 1 branch
+game: branch when option:game=leafgreen { then: [leafgreen.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; leafgreen.catch: [capture] game_action {"uncaught":["grimer","vulpix"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:grimer,vulpix time_limit_s 2400; leafgreen.back: [run] route to PokemonMansion_1F (8, 31) north]; else: [firered.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}; firered.catch: [capture] game_action {"uncaught":["koffing","growlithe"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:koffing,growlithe time_limit_s 2400; firered.back: [run] route to PokemonMansion_1F (8, 31) north] }
+retries 3
+postconditions:
+position PokemonMansion_1F (8, 31) north
+at most 4 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/70c-pokemon-mansion-out.plan.json
+frlg 70c-pokemon-mansion-out from PokemonMansion_1F (8, 31) north: 1 route
+outside: [run] route to CinnabarIsland (8, 4) south fighting trainers
+retries 3
+postconditions:
+position CinnabarIsland (8, 4) south
+no repeat
+== dex/national_dex/plans/75a-evolution-center.plan.json
+frlg 75a-evolution-center from anywhere outdoors: 3 game_action, 1 route
+go.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
+go.to_spot: [run] route to Route4_PokemonCenter_1F (11, 2) north fighting trainers
+store_route_catches: [pc_deposit] game_action {"species":["jigglypuff","nidoran-f","nidoran-m","mankey","spearow","pidgey","meowth","bellsprout","oddish","sandshrew","ekans","drowzee"],"if_present":true}
+store_indoor_catches: [pc_deposit] game_action {"species":["voltorb","magnemite","pikachu","gastly","cubone","diglett","vulpix","growlithe","grimer","koffing"],"if_present":true}
+retries 3
+postconditions:
+position Route4_PokemonCenter_1F (11, 2) north
+no repeat
+== dex/national_dex/plans/75b-evolve-routes.plan.json
+frlg 75b-evolve-routes from Route4_PokemonCenter_1F (11, 2) north: 10 branch, 1 game_action
+wigglytuff: branch when pokedex_caught:jigglypuff { then: [wigglytuff.withdraw: [pc_withdraw] game_action {"species":["jigglypuff"],"holding":"anything"} skip_if pokedex_caught:wigglytuff; wigglytuff.stone: [use_evolution_stone] game_action {"item":"moon-stone","species":"jigglypuff","expect_species":"wigglytuff"} skip_if pokedex_caught:wigglytuff time_limit_s 1800; wigglytuff.store: [pc_deposit] game_action {"species":["wigglytuff"]} skip_if pokedex_caught:wigglytuff; wigglytuff.save: [save_game] game_action {} skip_if pokedex_caught:wigglytuff]; else: [] }
+nidoqueen-or-nidoking: branch when option:game=leafgreen { then: [nidoqueen: branch when pokedex_caught:nidoran-f { then: [nidoqueen.withdraw: [pc_withdraw] game_action {"species":["nidoran-f"],"holding":"anything"} skip_if pokedex_caught:nidorina,pokedex_caught:nidoqueen; nidoqueen.candy: [candy_level] game_action {"species":"nidoran-f","evolve":true,"target_level":16,"expect_species":"nidorina"} skip_if pokedex_caught:nidorina,pokedex_caught:nidoqueen time_limit_s 3600; nidoqueen.stone: [use_evolution_stone] game_action {"item":"moon-stone","species":"nidorina","expect_species":"nidoqueen"} skip_if pokedex_caught:nidorina,pokedex_caught:nidoqueen time_limit_s 1800; nidoqueen.store: [pc_deposit] game_action {"species":["nidoqueen"]} skip_if pokedex_caught:nidorina,pokedex_caught:nidoqueen; nidoqueen.save: [save_game] game_action {} skip_if pokedex_caught:nidorina,pokedex_caught:nidoqueen]; else: [] }]; else: [nidoking: branch when pokedex_caught:nidoran-m { then: [nidoking.withdraw: [pc_withdraw] game_action {"species":["nidoran-m"],"holding":"anything"} skip_if pokedex_caught:nidorino,pokedex_caught:nidoking; nidoking.candy: [candy_level] game_action {"species":"nidoran-m","evolve":true,"target_level":16,"expect_species":"nidorino"} skip_if pokedex_caught:nidorino,pokedex_caught:nidoking time_limit_s 3600; nidoking.stone: [use_evolution_stone] game_action {"item":"moon-stone","species":"nidorino","expect_species":"nidoking"} skip_if pokedex_caught:nidorino,pokedex_caught:nidoking time_limit_s 1800; nidoking.store: [pc_deposit] game_action {"species":["nidoking"]} skip_if pokedex_caught:nidorino,pokedex_caught:nidoking; nidoking.save: [save_game] game_action {} skip_if pokedex_caught:nidorino,pokedex_caught:nidoking]; else: [] }] }
+primeape: branch when pokedex_caught:mankey { then: [primeape.withdraw: [pc_withdraw] game_action {"species":["mankey"],"holding":"anything"} skip_if pokedex_caught:primeape; primeape.candy: [candy_level] game_action {"species":"mankey","evolve":true,"target_level":28,"expect_species":"primeape"} skip_if pokedex_caught:primeape time_limit_s 3600; primeape.store: [pc_deposit] game_action {"species":["primeape"]} skip_if pokedex_caught:primeape; primeape.save: [save_game] game_action {} skip_if pokedex_caught:primeape]; else: [] }
+fearow: branch when pokedex_caught:spearow { then: [fearow.withdraw: [pc_withdraw] game_action {"species":["spearow"],"holding":"anything"} skip_if pokedex_caught:fearow; fearow.candy: [candy_level] game_action {"species":"spearow","evolve":true,"target_level":20,"expect_species":"fearow"} skip_if pokedex_caught:fearow time_limit_s 3600; fearow.store: [pc_deposit] game_action {"species":["fearow"]} skip_if pokedex_caught:fearow; fearow.save: [save_game] game_action {} skip_if pokedex_caught:fearow]; else: [] }
+pidgeot: branch when pokedex_caught:pidgey { then: [pidgeot.withdraw: [pc_withdraw] game_action {"species":["pidgey"],"holding":"anything"} skip_if pokedex_caught:pidgeot; pidgeot.candy: [candy_level] game_action {"species":"pidgey","evolve":true,"target_level":36,"expect_species":"pidgeot"} skip_if pokedex_caught:pidgeot time_limit_s 3600; pidgeot.store: [pc_deposit] game_action {"species":["pidgeot"]} skip_if pokedex_caught:pidgeot; pidgeot.save: [save_game] game_action {} skip_if pokedex_caught:pidgeot]; else: [] } skip_if pokedex_caught:pidgeotto
+persian: branch when pokedex_caught:meowth { then: [persian.withdraw: [pc_withdraw] game_action {"species":["meowth"],"holding":"anything"} skip_if pokedex_caught:persian; persian.candy: [candy_level] game_action {"species":"meowth","evolve":true,"target_level":28,"expect_species":"persian"} skip_if pokedex_caught:persian time_limit_s 3600; persian.store: [pc_deposit] game_action {"species":["persian"]} skip_if pokedex_caught:persian; persian.save: [save_game] game_action {} skip_if pokedex_caught:persian]; else: [] }
+victreebel-or-vileplume: branch when option:game=leafgreen { then: [victreebel: branch when pokedex_caught:bellsprout { then: [victreebel.withdraw: [pc_withdraw] game_action {"species":["bellsprout"],"holding":"anything"} skip_if pokedex_caught:weepinbell,pokedex_caught:victreebel; victreebel.candy: [candy_level] game_action {"species":"bellsprout","evolve":true,"target_level":23,"expect_species":"weepinbell"} skip_if pokedex_caught:weepinbell,pokedex_caught:victreebel time_limit_s 3600; victreebel.stone: [use_evolution_stone] game_action {"item":"leaf-stone","species":"weepinbell","expect_species":"victreebel"} skip_if pokedex_caught:weepinbell,pokedex_caught:victreebel time_limit_s 1800; victreebel.store: [pc_deposit] game_action {"species":["victreebel"]} skip_if pokedex_caught:weepinbell,pokedex_caught:victreebel; victreebel.save: [save_game] game_action {} skip_if pokedex_caught:weepinbell,pokedex_caught:victreebel]; else: [] }]; else: [vileplume: branch when pokedex_caught:oddish { then: [vileplume.withdraw: [pc_withdraw] game_action {"species":["oddish"],"holding":"anything"} skip_if pokedex_caught:gloom,pokedex_caught:vileplume; vileplume.candy: [candy_level] game_action {"species":"oddish","evolve":true,"target_level":23,"expect_species":"gloom"} skip_if pokedex_caught:gloom,pokedex_caught:vileplume time_limit_s 3600; vileplume.stone: [use_evolution_stone] game_action {"item":"leaf-stone","species":"gloom","expect_species":"vileplume"} skip_if pokedex_caught:gloom,pokedex_caught:vileplume time_limit_s 1800; vileplume.store: [pc_deposit] game_action {"species":["vileplume"]} skip_if pokedex_caught:gloom,pokedex_caught:vileplume; vileplume.save: [save_game] game_action {} skip_if pokedex_caught:gloom,pokedex_caught:vileplume]; else: [] }] }
+sandslash: branch when pokedex_caught:sandshrew { then: [sandslash.withdraw: [pc_withdraw] game_action {"species":["sandshrew"],"holding":"anything"} skip_if pokedex_caught:sandslash; sandslash.candy: [candy_level] game_action {"species":"sandshrew","evolve":true,"target_level":22,"expect_species":"sandslash"} skip_if pokedex_caught:sandslash time_limit_s 3600; sandslash.store: [pc_deposit] game_action {"species":["sandslash"]} skip_if pokedex_caught:sandslash; sandslash.save: [save_game] game_action {} skip_if pokedex_caught:sandslash]; else: [] }
+arbok: branch when pokedex_caught:ekans { then: [arbok.withdraw: [pc_withdraw] game_action {"species":["ekans"],"holding":"anything"} skip_if pokedex_caught:arbok; arbok.candy: [candy_level] game_action {"species":"ekans","evolve":true,"target_level":22,"expect_species":"arbok"} skip_if pokedex_caught:arbok time_limit_s 3600; arbok.store: [pc_deposit] game_action {"species":["arbok"]} skip_if pokedex_caught:arbok; arbok.save: [save_game] game_action {} skip_if pokedex_caught:arbok]; else: [] }
+hypno: branch when pokedex_caught:drowzee { then: [hypno.withdraw: [pc_withdraw] game_action {"species":["drowzee"],"holding":"anything"} skip_if pokedex_caught:hypno; hypno.candy: [candy_level] game_action {"species":"drowzee","evolve":true,"target_level":26,"expect_species":"hypno"} skip_if pokedex_caught:hypno time_limit_s 3600; hypno.store: [pc_deposit] game_action {"species":["hypno"]} skip_if pokedex_caught:hypno; hypno.save: [save_game] game_action {} skip_if pokedex_caught:hypno]; else: [] }
+count: [read_caught] game_action {}
+retries 3
+postconditions:
+position Route4_PokemonCenter_1F (11, 2) north
+no repeat
+== dex/national_dex/plans/75c-evolve-caves-and-mansion.plan.json
+frlg 75c-evolve-caves-and-mansion from Route4_PokemonCenter_1F (11, 2) north: 9 branch, 1 game_action, 1 route
+electrode: branch when pokedex_caught:voltorb { then: [electrode.withdraw: [pc_withdraw] game_action {"species":["voltorb"],"holding":"anything"} skip_if pokedex_caught:electrode; electrode.candy: [candy_level] game_action {"species":"voltorb","evolve":true,"target_level":30,"expect_species":"electrode"} skip_if pokedex_caught:electrode time_limit_s 3600; electrode.store: [pc_deposit] game_action {"species":["electrode"]} skip_if pokedex_caught:electrode; electrode.save: [save_game] game_action {} skip_if pokedex_caught:electrode]; else: [] }
+magneton: branch when pokedex_caught:magnemite { then: [magneton.withdraw: [pc_withdraw] game_action {"species":["magnemite"],"holding":"anything"} skip_if pokedex_caught:magneton; magneton.candy: [candy_level] game_action {"species":"magnemite","evolve":true,"target_level":30,"expect_species":"magneton"} skip_if pokedex_caught:magneton time_limit_s 3600; magneton.store: [pc_deposit] game_action {"species":["magneton"]} skip_if pokedex_caught:magneton; magneton.save: [save_game] game_action {} skip_if pokedex_caught:magneton]; else: [] }
+raichu: branch when pokedex_caught:pikachu { then: [raichu.withdraw: [pc_withdraw] game_action {"species":["pikachu"],"holding":"anything"} skip_if pokedex_caught:raichu; raichu.stone: [use_evolution_stone] game_action {"item":"thunder-stone","species":"pikachu","expect_species":"raichu"} skip_if pokedex_caught:raichu time_limit_s 1800; raichu.store: [pc_deposit] game_action {"species":["raichu"]} skip_if pokedex_caught:raichu; raichu.save: [save_game] game_action {} skip_if pokedex_caught:raichu]; else: [] }
+haunter: branch when pokedex_caught:gastly { then: [haunter.withdraw: [pc_withdraw] game_action {"species":["gastly"],"holding":"anything"} skip_if pokedex_caught:haunter; haunter.candy: [candy_level] game_action {"species":"gastly","evolve":true,"target_level":25,"expect_species":"haunter"} skip_if pokedex_caught:haunter time_limit_s 3600; haunter.store: [pc_deposit] game_action {"species":["haunter"]} skip_if pokedex_caught:haunter; haunter.save: [save_game] game_action {} skip_if pokedex_caught:haunter]; else: [] }
+marowak: branch when pokedex_caught:cubone { then: [marowak.withdraw: [pc_withdraw] game_action {"species":["cubone"],"holding":"anything"} skip_if pokedex_caught:marowak; marowak.candy: [candy_level] game_action {"species":"cubone","evolve":true,"target_level":28,"expect_species":"marowak"} skip_if pokedex_caught:marowak time_limit_s 3600; marowak.store: [pc_deposit] game_action {"species":["marowak"]} skip_if pokedex_caught:marowak; marowak.save: [save_game] game_action {} skip_if pokedex_caught:marowak]; else: [] }
+dugtrio: branch when pokedex_caught:diglett { then: [dugtrio.withdraw: [pc_withdraw] game_action {"species":["diglett"],"holding":"anything"} skip_if pokedex_caught:dugtrio; dugtrio.candy: [candy_level] game_action {"species":"diglett","evolve":true,"target_level":26,"expect_species":"dugtrio"} skip_if pokedex_caught:dugtrio time_limit_s 3600; dugtrio.store: [pc_deposit] game_action {"species":["dugtrio"]} skip_if pokedex_caught:dugtrio; dugtrio.save: [save_game] game_action {} skip_if pokedex_caught:dugtrio]; else: [] }
+ninetales-or-arcanine: branch when option:game=leafgreen { then: [ninetales: branch when pokedex_caught:vulpix { then: [ninetales.withdraw: [pc_withdraw] game_action {"species":["vulpix"],"holding":"anything"} skip_if pokedex_caught:ninetales; ninetales.stone: [use_evolution_stone] game_action {"item":"fire-stone","species":"vulpix","expect_species":"ninetales"} skip_if pokedex_caught:ninetales time_limit_s 1800; ninetales.store: [pc_deposit] game_action {"species":["ninetales"]} skip_if pokedex_caught:ninetales; ninetales.save: [save_game] game_action {} skip_if pokedex_caught:ninetales]; else: [] }]; else: [arcanine: branch when pokedex_caught:growlithe { then: [arcanine.withdraw: [pc_withdraw] game_action {"species":["growlithe"],"holding":"anything"} skip_if pokedex_caught:arcanine; arcanine.stone: [use_evolution_stone] game_action {"item":"fire-stone","species":"growlithe","expect_species":"arcanine"} skip_if pokedex_caught:arcanine time_limit_s 1800; arcanine.store: [pc_deposit] game_action {"species":["arcanine"]} skip_if pokedex_caught:arcanine; arcanine.save: [save_game] game_action {} skip_if pokedex_caught:arcanine]; else: [] }] }
+muk: branch when pokedex_caught:grimer { then: [muk.withdraw: [pc_withdraw] game_action {"species":["grimer"],"holding":"anything"} skip_if pokedex_caught:muk; muk.candy: [candy_level] game_action {"species":"grimer","evolve":true,"target_level":38,"expect_species":"muk"} skip_if pokedex_caught:muk time_limit_s 3600; muk.store: [pc_deposit] game_action {"species":["muk"]} skip_if pokedex_caught:muk; muk.save: [save_game] game_action {} skip_if pokedex_caught:muk]; else: [] }
+weezing: branch when pokedex_caught:koffing { then: [weezing.withdraw: [pc_withdraw] game_action {"species":["koffing"],"holding":"anything"} skip_if pokedex_caught:weezing; weezing.candy: [candy_level] game_action {"species":"koffing","evolve":true,"target_level":35,"expect_species":"weezing"} skip_if pokedex_caught:weezing time_limit_s 3600; weezing.store: [pc_deposit] game_action {"species":["weezing"]} skip_if pokedex_caught:weezing; weezing.save: [save_game] game_action {} skip_if pokedex_caught:weezing]; else: [] }
+count: [read_caught] game_action {}
+outside: [run] route to Route4 (12, 6) south
+retries 3
+postconditions:
+position Route4 (12, 6) south
+no repeat
+== dex/national_dex/plans/80a-victory-road.plan.json
+frlg 80a-victory-road from anywhere outdoors: 1 game_action, 1 route
+go.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
+go.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
+retries 3
+postconditions:
+position VictoryRoad_2F (45, 10) west
+no repeat
+== dex/national_dex/plans/80b-victory-road-catches.plan.json
+frlg 80b-victory-road-catches from VictoryRoad_2F (45, 10) west: 2 game_action, 1 route
+round.heal_lead: [heal_party] game_action {"slots":[1],"hp_item":"full-restore","status_item":"full-restore","hp_threshold":0.5}
+round.catch: [capture] game_action {"uncaught":["geodude","zubat","machop","onix"],"catches":1,"encounters":25,"pace":"east"} skip_if pokedex_caught:geodude,zubat,machop,onix time_limit_s 2400
+round.back: [run] route to VictoryRoad_2F (45, 10) west
+retries 3
+postconditions:
+position VictoryRoad_2F (45, 10) west
+at most 6 rounds (enough by themselves), until:
+caught at least 60
+== dex/national_dex/plans/80c-victory-road-out.plan.json
+frlg 80c-victory-road-out from VictoryRoad_2F (45, 10) west: 1 route
+outside: [run] route to IndigoPlateau_Exterior (11, 7) south fighting trainers
+retries 3
+postconditions:
+position IndigoPlateau_Exterior (11, 7) south
+no repeat
+== dex/national_dex/plans/85a-evolution-center.plan.json
+frlg 85a-evolution-center from anywhere outdoors: 2 game_action, 1 route
+go.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
+go.to_spot: [run] route to Route4_PokemonCenter_1F (11, 2) north fighting trainers
+store: [pc_deposit] game_action {"species":["machop","geodude","zubat","onix"],"if_present":true}
+retries 3
+postconditions:
+position Route4_PokemonCenter_1F (11, 2) north
+no repeat
+== dex/national_dex/plans/85b-evolve-victory-road.plan.json
+frlg 85b-evolve-victory-road from Route4_PokemonCenter_1F (11, 2) north: 3 branch, 1 game_action, 1 route
+machoke: branch when pokedex_caught:machop { then: [machoke.withdraw: [pc_withdraw] game_action {"species":["machop"],"holding":"anything"} skip_if pokedex_caught:machoke; machoke.candy: [candy_level] game_action {"species":"machop","evolve":true,"target_level":35,"expect_species":"machoke"} skip_if pokedex_caught:machoke time_limit_s 3600; machoke.store: [pc_deposit] game_action {"species":["machoke"]} skip_if pokedex_caught:machoke; machoke.save: [save_game] game_action {} skip_if pokedex_caught:machoke]; else: [] }
+graveler: branch when pokedex_caught:geodude { then: [graveler.withdraw: [pc_withdraw] game_action {"species":["geodude"],"holding":"anything"} skip_if pokedex_caught:graveler; graveler.candy: [candy_level] game_action {"species":"geodude","evolve":true,"target_level":35,"expect_species":"graveler"} skip_if pokedex_caught:graveler time_limit_s 3600; graveler.store: [pc_deposit] game_action {"species":["graveler"]} skip_if pokedex_caught:graveler; graveler.save: [save_game] game_action {} skip_if pokedex_caught:graveler]; else: [] }
+golbat: branch when pokedex_caught:zubat { then: [golbat.withdraw: [pc_withdraw] game_action {"species":["zubat"],"holding":"anything"} skip_if pokedex_caught:golbat; golbat.candy: [candy_level] game_action {"species":"zubat","evolve":true,"target_level":35,"expect_species":"golbat"} skip_if pokedex_caught:golbat time_limit_s 3600; golbat.store: [pc_deposit] game_action {"species":["golbat"]} skip_if pokedex_caught:golbat; golbat.save: [save_game] game_action {} skip_if pokedex_caught:golbat]; else: [] }
+count: [read_caught] game_action {}
+outside: [run] route to Route4 (12, 6) south
+retries 3
+postconditions:
+position Route4 (12, 6) south
+no repeat
 == dex/tyrogue_evolution/plans/01-buy-vitamins.plan.json
 frlg 01-buy-vitamins from anywhere outdoors: 4 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity

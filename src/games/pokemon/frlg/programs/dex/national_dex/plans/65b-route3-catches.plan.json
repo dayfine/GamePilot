@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "65b-route3-catches",
+    "title": "Route 3's grass (repeats): one new species a round, saved after each",
+    "start": {
+      "map": "Route3",
+      "tiles": [
+        [73, 10]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "game",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "leafgreen",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["pidgey", "spearow", "mankey", "jigglypuff", "nidoran-f"],
+              "spot": "route3_east_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "firered",
+            "fragment": "catch_new_species",
+            "args": {
+              "species": ["pidgey", "spearow", "mankey", "jigglypuff", "nidoran-m"],
+              "spot": "route3_east_grass",
+              "pace": "east"
+            }
+          }
+        ],
+        "why": "The two games have different species here."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 7,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "Route3",
+        "tiles": [
+          [73, 10]
+        ],
+        "facing": "east"
+      }
+    }
+  }
+}

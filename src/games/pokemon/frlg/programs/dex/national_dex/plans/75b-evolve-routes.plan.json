@@ -1,0 +1,177 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "75b-evolve-routes",
+    "title": "Evolve the Route 3, 7 and 11 catches",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "wigglytuff",
+        "fragment": "evolve_by_stone",
+        "args": {
+          "species": "jigglypuff",
+          "item": "moon-stone",
+          "into": "wigglytuff"
+        }
+      },
+      {
+        "id": "nidoqueen-or-nidoking",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "nidoqueen",
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "nidoran-f",
+              "level": 16,
+              "middle": "nidorina",
+              "item": "moon-stone",
+              "into": "nidoqueen"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "nidoking",
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "nidoran-m",
+              "level": 16,
+              "middle": "nidorino",
+              "item": "moon-stone",
+              "into": "nidoking"
+            }
+          }
+        ],
+        "why": "nidoran-f is LeafGreen's catch, nidoran-m FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "primeape",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "mankey",
+          "level": 28,
+          "into": "primeape"
+        }
+      },
+      {
+        "id": "fearow",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "spearow",
+          "level": 20,
+          "into": "fearow"
+        }
+      },
+      {
+        "id": "pidgeot",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "pidgey",
+          "level": 36,
+          "into": "pidgeot"
+        },
+        "skip_if": ["pokedex_caught:pidgeotto"]
+      },
+      {
+        "id": "persian",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "meowth",
+          "level": 28,
+          "into": "persian"
+        }
+      },
+      {
+        "id": "victreebel-or-vileplume",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "victreebel",
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "bellsprout",
+              "level": 23,
+              "middle": "weepinbell",
+              "item": "leaf-stone",
+              "into": "victreebel"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "vileplume",
+            "fragment": "evolve_by_candy_then_stone",
+            "args": {
+              "species": "oddish",
+              "level": 23,
+              "middle": "gloom",
+              "item": "leaf-stone",
+              "into": "vileplume"
+            }
+          }
+        ],
+        "why": "bellsprout is LeafGreen's catch, oddish FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "sandslash",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "sandshrew",
+          "level": 22,
+          "into": "sandslash"
+        }
+      },
+      {
+        "id": "arbok",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "ekans",
+          "level": 22,
+          "into": "arbok"
+        }
+      },
+      {
+        "id": "hypno",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "drowzee",
+          "level": 26,
+          "into": "hypno"
+        }
+      },
+      {
+        "id": "count",
+        "kind": "game_action",
+        "action": "read_caught",
+        "args": {},
+        "why": "How far from 60."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
+    "postconditions": {
+      "position": {
+        "map": "Route4_PokemonCenter_1F",
+        "tiles": [
+          [11, 2]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

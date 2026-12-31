@@ -13,14 +13,25 @@ let check_fields (call : J.fields) =
   | Some (k, _) -> Error (k ^ " is not a field a fragment call takes.")
   | None -> Ok ()
 
-(* An argument: a key the game looks up, or a whole number. *)
-type arg = Key of { kind : string; key : string } | Number of int
+(* An argument: a key the game looks up, a whole number or a list. *)
+type arg =
+  | Key of { kind : string; key : string }
+  | Number of int
+  | Strings of string list
+
+let strings_arg (p : T.param) value =
+  let one = function `String s -> Some s | _ -> None in
+  match value with
+  | `List l when List.for_all (fun v -> one v <> None) l ->
+      Ok (p.param, Strings (List.filter_map one l))
+  | _ -> Error ("args." ^ p.param ^ " is not a list of strings.")
 
 let arg (p : T.param) value =
   match (p.param_kind, value) with
   | kind, `Int n when kind = T.number_kind -> Ok (p.param, Number n)
   | kind, _ when kind = T.number_kind ->
       Error ("args." ^ p.param ^ " is not a whole number.")
+  | kind, value when kind = T.strings_kind -> strings_arg p value
   | kind, `String key -> Ok (p.param, Key { kind; key })
   | _ -> Error ("args." ^ p.param ^ " is not a string.")
 
@@ -69,23 +80,30 @@ let fill (resolve : resolve) given s =
       match (List.assoc name given, field) with
       | Key { kind; key }, _ -> resolve ~kind key ~field
       | Number n, None -> Ok (string_of_int n)
+      | Strings l, None -> Ok (String.concat "," l)
       | Number _, Some f -> Error (Printf.sprintf "a number has no %s" f)
+      | Strings _, Some f -> Error (Printf.sprintf "a list has no %s" f)
     in
     Ok (replace_all ~sub:(text p) ~by s)
   in
   List.fold_left one (Ok s) (T.placeholders s)
 
-(* The number whose placeholder is the whole string, if it is one. *)
-let whole_number given s =
-  List.find_map
-    (function name, Number n when s = text (name, None) -> Some n | _ -> None)
-    given
+(* The number or list whose placeholder is the whole string, if it is one. *)
+let whole_value given s : Yojson.Safe.t option =
+  let value (name, arg) =
+    match arg with
+    | Number n when s = text (name, None) -> Some (`Int n)
+    | Strings l when s = text (name, None) ->
+        Some (`List (List.map (fun v -> `String v) l))
+    | _ -> None
+  in
+  List.find_map value given
 
 let rec substitute resolve given :
     Yojson.Safe.t -> (Yojson.Safe.t, string) result = function
   | `String s -> (
-      match whole_number given s with
-      | Some n -> Ok (`Int n)
+      match whole_value given s with
+      | Some value -> Ok value
       | None -> Result.map (fun s -> `String s) (fill resolve given s))
   | `List l ->
       Result.map
