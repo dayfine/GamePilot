@@ -21,20 +21,23 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
     | Mgba _, _ | Switch _, None -> Frlg_actions.Rng_reset.Mgba
   in
   {
-    (Plan_command.options { setup.common with log_file = None }) with
+    state =
+      (match setup.backend with
+      | Mgba _ -> Some cp.start_state
+      | Switch _ -> None);
     (* Each checkpoint of the series reads its party: --party is only the
        first start's, for the Switch's start check (Console_session). *)
     party = None;
+    center = setup.common.center;
+    grind_cap = setup.common.grind_cap;
+    gait = (if setup.common.walk then Walking else Running);
+    end_check_only = setup.common.end_check_only;
     program_options = cp.options;
     default_frame_model =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;
     console_id = setup.console_id;
     open_stage = Living_dex_need.of_console setup.console_id;
-    state =
-      (match setup.backend with
-      | Mgba _ -> Some cp.start_state
-      | Switch _ -> None);
     log;
   }
 

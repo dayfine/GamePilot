@@ -29,56 +29,108 @@ let usage =
 
 let defaults = Pokemon_flags.checkpoint_defaults
 
+let party_members text =
+  String.split_on_char ',' text
+  |> List.map String.trim
+  |> List.filter (fun s -> s <> "")
+
+let parse_party text =
+  match party_members text with
+  | [] -> Ok None
+  | members when List.length members > Frlg_actions.Action_args.party_slots ->
+      Error
+        (Printf.sprintf "bad --party %s: at most %d members" text
+           Frlg_actions.Action_args.party_slots)
+  | members -> Ok (Some (Frlg_actions.Party_roster.of_list members))
+
+let series_of common : Pokemon_flags.series =
+  { Pokemon_flags.series.game_defaults with common }
+
+let common_only ({ common; make_room; full_party_read } : Pokemon_flags.series)
+    =
+  if make_room = None && not full_party_read then Some common else None
+
+let switch flags name =
+  Option.bind
+    (Pokemon_flags.series.game_switch (series_of flags) name)
+    common_only
+
+let pokemon_valued flags name v =
+  match Pokemon_flags.series.game_valued (series_of flags) name v with
+  | Not_game_flag -> None
+  | Bad_value e -> Some (Error e)
+  | Parsed s ->
+      Option.map
+        (fun common ->
+          let* _ = parse_party common.party in
+          Ok common)
+        (common_only s)
+
+let valued flags name v =
+  match name with
+  | "--state" -> Some (Ok { flags with state = Some v })
+  | "--port" -> (
+      match int_of_string_opt v with
+      | Some port -> Some (Ok { flags with port })
+      | None -> Some (Error ("bad --port " ^ v)))
+  | "--log" -> Some (Ok { flags with log_file = Some v })
+  | _ -> pokemon_valued flags name v
+
+let parse_valued flags name = function
+  | [] -> Error ("unknown argument " ^ name)
+  | v :: rest -> (
+      match valued flags name v with
+      | Some r -> Result.map (fun next -> (next, rest)) r
+      | None -> Error ("unknown argument " ^ name))
+
 let rec parse flags = function
   | [] -> Ok flags
-  | "--state" :: s :: rest -> parse { flags with state = Some s } rest
-  | "--port" :: p :: rest -> (
-      match int_of_string_opt p with
-      | Some port -> parse { flags with port } rest
-      | None -> Error ("bad --port " ^ p))
-  | "--log" :: f :: rest -> parse { flags with log_file = Some f } rest
-  | "--party" :: p :: rest -> parse { flags with party = p } rest
-  | "--center" :: t :: rest -> parse { flags with center = Some t } rest
-  | "--walk" :: rest -> parse { flags with walk = true } rest
-  | "--end-check-only" :: rest ->
-      parse { flags with end_check_only = true } rest
-  | "--grind-battles" :: n :: rest -> (
-      match int_of_string_opt n with
-      | Some cap when cap > 0 -> parse { flags with grind_cap = Some cap } rest
-      | _ -> Error ("bad --grind-battles " ^ n))
-  | a :: _ -> Error ("unknown argument " ^ a)
+  | name :: rest -> (
+      match switch flags name with
+      | Some next -> parse next rest
+      | None ->
+          let* next, tail = parse_valued flags name rest in
+          parse next tail)
 
-(* Every story line to stdout and, with --log, to the file. *)
-let logger = function
-  | None -> print_endline
+(* Every story line to stdout and, with --log, to the file, closed on exit. *)
+let with_logger path body =
+  match path with
+  | None -> Ok (body print_endline)
   | Some path ->
-      let out = open_out path in
-      at_exit (fun () -> close_out out);
-      fun line ->
+      let* out = Repo_io.File_io.result (fun () -> open_out path) in
+      let log line =
         print_endline line;
         output_string out (line ^ "\n");
         flush out
+      in
+      let close () =
+        ignore (Repo_io.File_io.result (fun () -> close_out out))
+      in
+      Ok (Fun.protect ~finally:close (fun () -> body log))
 
 (* The command takes no --options. *)
 let program_options = Run_options.none
 
-let options flags : Frlg_checkpoints.Checkpoint_run.options =
-  {
-    state = flags.state;
-    party =
-      (if flags.party = "" then None
-       else Some (Frlg_actions.Party_roster.of_string flags.party));
-    center = flags.center;
-    grind_cap = flags.grind_cap;
-    gait = (if flags.walk then Walking else Running);
-    end_check_only = flags.end_check_only;
-    program_options;
-    default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
-    rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
-    console_id = None;
-    open_stage = Living_dex_need.of_console None;
-    log = logger flags.log_file;
-  }
+let options ?(log = print_endline) flags :
+    (Frlg_checkpoints.Checkpoint_run.options, string) result =
+  let* party = parse_party flags.party in
+  let opts : Frlg_checkpoints.Checkpoint_run.options =
+    {
+      state = flags.state;
+      party;
+      center = flags.center;
+      grind_cap = flags.grind_cap;
+      gait = (if flags.walk then Walking else Running);
+      end_check_only = flags.end_check_only;
+      program_options;
+      default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
+      rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
+      console_id = None;
+      open_stage = Living_dex_need.of_console None;
+      log;
+    }
+  in
+  Ok opts
 
 (* --console ID: a configured console, its id kept; the other flags. *)
 let console_flag args =
@@ -102,7 +154,8 @@ let load_plan plan_file =
 let prepare ?console_id plan_file flags =
   let* plan = load_plan plan_file in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
-  Ok (plan, world, { (options flags) with console_id })
+  let* opts = options flags in
+  Ok (plan, world, { opts with console_id })
 
 (* The outcome's line and exit code. *)
 let report = function
@@ -125,15 +178,24 @@ let outcome handle run =
           (Unix.error_message e),
         1 )
 
-(* Runs the checkpoint under [handle], [after] its result in the session;
-   the outcome's line (printed) and exit code. *)
-let with_backend_frame_model options = function
+let no_tile : Switch.Home_screen.tile_color =
+  { min = (0, 0, 0); max = (0, 0, 0) }
+
+let rng_reset_mode_for model (backend : Wire.backend) =
+  if model = "switch" then
+    Frlg_actions.Rng_reset.Switch { picture = backend.viewport; tile = no_tile }
+  else Frlg_actions.Rng_reset.Mgba
+
+(* Sets default_frame_model and rng_reset_mode from the connected backend. *)
+let with_backend_frame_model (options : Frlg_checkpoints.Checkpoint_run.options)
+    = function
   | None -> options
-  | Some kind ->
+  | Some (backend : Wire.backend) ->
       let default_frame_model =
-        Frlg_actions.Wild_rng_plan.frame_model_for_backend kind
+        Frlg_actions.Wild_rng_plan.frame_model_for_backend backend.kind
       in
-      { options with Frlg_checkpoints.Checkpoint_run.default_frame_model }
+      let rng_reset_mode = rng_reset_mode_for default_frame_model backend in
+      { options with default_frame_model; rng_reset_mode }
 
 (* On the Switch, an RNG action without the run's console, refused before any
    button. *)
@@ -156,8 +218,8 @@ let check_console plan (options : Frlg_checkpoints.Checkpoint_run.options) =
   then Error (no_console plan)
   else Ok ()
 
-let run_prepared ~after plan world options backend_kind =
-  let options = with_backend_frame_model options backend_kind in
+let run_prepared ~after plan world options backend =
+  let options = with_backend_frame_model options backend in
   let result =
     Result.bind (check_console plan options) (fun () ->
         Frlg_checkpoints.Plan_watch.run ~mode:"single" options world plan)
@@ -165,14 +227,18 @@ let run_prepared ~after plan world options backend_kind =
   after result;
   result
 
+(* Runs the checkpoint under [handle], [after] its result in the session;
+   the outcome's line (printed) and exit code. *)
 let run_with ?(after = ignore) ?console_id handle plan_file flags =
-  match prepare ?console_id plan_file flags with
-  | Error e -> ("checkpoint: " ^ e, 2)
-  | Ok (plan, world, options) ->
-      let body = run_prepared ~after plan world options in
-      let line, code = outcome handle body in
-      print_endline line;
-      (line, code)
+  let run () =
+    let* plan, world, opts = prepare ?console_id plan_file flags in
+    with_logger flags.log_file (fun log ->
+        let body = run_prepared ~after plan world { opts with log } in
+        let line, code = outcome handle body in
+        print_endline line;
+        (line, code))
+  in
+  match run () with Ok result -> result | Error e -> ("checkpoint: " ^ e, 2)
 
 let label plan_file =
   let base = Filename.basename plan_file in
@@ -181,7 +247,7 @@ let label plan_file =
     ~default:(Filename.remove_extension base)
 
 let live_handle port f =
-  Live.run_with_backend ~port (fun (b : Wire.backend) -> f (Some b.kind))
+  Live.run_with_backend ~port (fun (b : Wire.backend) -> f (Some b))
 
 let replay_handle log f = Replay.run log (fun () -> f None)
 
@@ -216,6 +282,7 @@ let live ~program_fields plan_file args =
   Ok code
 
 let replay wirelog plan_file args =
+  let* _, args = Attached_run.runs_dir_flag args in
   let* console_id, args = console_flag args in
   let* flags = parse defaults args in
   let* log = Replay.log_of_file wirelog in

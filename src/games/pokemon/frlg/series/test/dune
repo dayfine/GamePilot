@@ -291,3 +291,20 @@
   gamepilot.run_options
   gamepilot.repo_io
   gamepilot.frlg_series))
+
+(test
+ (name test_plan_command)
+ (modules test_plan_command)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.repo_io
+  gamepilot.pokemon_flags
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints
+  gamepilot.frlg_series))
