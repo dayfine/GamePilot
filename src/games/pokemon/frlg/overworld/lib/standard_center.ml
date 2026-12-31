@@ -117,17 +117,26 @@ let fill (template : Map_data.t) ~name ~warps ~objects : Map_data.t =
     objects = objects template.objects;
   }
 
-let floor_of_template ~center ~name ~json ~warps ~objects =
+let first_floor_template =
+  lazy
+    (Map_file.of_string ~source_name:"coded pokemon_center_1f"
+       Center_templates.first_floor)
+
+let second_floor_template =
+  lazy
+    (Map_file.of_string ~source_name:"coded pokemon_center_2f"
+       Center_templates.second_floor)
+
+let floor_of_template ~center ~name ~template ~warps ~objects =
   if is_standard center then
-    Map_file.of_string ~source_name:("coded " ^ name) json
-    |> Result.map (fill ~name ~warps ~objects)
+    Lazy.force template |> Result.map (fill ~name ~warps ~objects)
   else not_standard center
 
 let room ~center ~outside =
   let up : Map_features.warp_destination =
     { to_map = upstairs center; to_point = "warp_0" }
   in
-  floor_of_template ~center ~name:center ~json:Center_templates.first_floor
+  floor_of_template ~center ~name:center ~template:first_floor_template
     ~warps:
       (List.map (mat_warp outside) (mat_order center)
       @ [ warp stairs Step_on up ])
@@ -139,7 +148,7 @@ let direct_corner_front : Tile_pos.t = { x = 10; y = 4 }
 
 let upstairs_room ~center =
   floor_of_template ~center ~name:(upstairs center)
-    ~json:Center_templates.second_floor
+    ~template:second_floor_template
     ~warps:
       [
         warp stairs Step_on { to_map = center; to_point = stairs_point center };
