@@ -46,12 +46,18 @@ val screen_game_steps : game_steps
     {!Frlg_readers.Item_pc_screen}'s. *)
 
 type opening = {
-  booted : bool;  (** A went in at the PC, so the overworld is not the PC. *)
+  booted : bool;
+      (** A went in at the PC, so the overworld is a frame between two menus, or
+          a PC that was turned off ([off_seen]). *)
   chosen : bool;
       (** A went in on the last menu row (MOVE POKéMON, WITHDRAW ITEM). *)
   message_seen : bool;
       (** The last look read a message, and a wait went in: B goes on a message
           only at the second look. *)
+  off_seen : bool;
+      (** The last look read the overworld after A went in at the PC, and a wait
+          went in: a second one means the PC was turned off, and A goes in
+          again. *)
 }
 (** Where {!open_menu} is, from what it pressed so far. *)
 
@@ -67,9 +73,9 @@ type next =
 
 val open_next : target -> opening -> look -> next
 (** The next press toward the target, or [Opened] once it shows. B goes on a
-    message only at its second look: while it prints, B could cancel the menu
-    behind it. Out of BILL'S PC's menu, where [Withdraw_item] has no business, B
-    and the walk starts over. *)
+    message only at its second look: earlier, it could cancel the menu behind.
+    A PC that B turned off is turned on again. Out of BILL'S PC's menu, where
+    [Withdraw_item] has no business, B and the walk starts over. *)
 
 val leave_next : Pc_deposit_steps.look -> Pc_deposit_steps.press option
 (** [None] on the overworld; a wait on a fade; B on any other screen. *)
