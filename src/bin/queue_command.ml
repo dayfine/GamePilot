@@ -186,7 +186,8 @@ let start_file file flags q =
 (* An agent's queue on a console asks the scarce-run gate first, as
    gamepilot run does (Scarce_gate_verify). *)
 let guarded flags body =
-  Scarce_gate_verify.guard ~command:"gamepilot queue" flags body
+  Scarce_gate_verify.guard ~command:"gamepilot queue" flags (fun () ->
+      Disk_floor_guard.guard ~flags body)
 
 let run_file file flags =
   let* q = Q.load file in

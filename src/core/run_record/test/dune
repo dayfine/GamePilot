@@ -23,3 +23,10 @@
  (libraries ounit2 matchers unix gamepilot.repo_io gamepilot.run_record)
  (preprocess
   (pps ppx_deriving.show ppx_test_matcher)))
+
+(test
+ (name test_disk_floor)
+ (modules test_disk_floor)
+ (libraries ounit2 matchers unix gamepilot.run_record)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
