@@ -160,18 +160,18 @@ let apply_selected_x_item ~log slug =
   wait_for_battle_return ~hold_ms:x_item_hold_ms ~cooldown_ms:x_item_open_ms
 
 let close_battle_bag () =
-  Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
-  None
+  Menu_input.run (fun () ->
+      Menu_input.close_through_fades "the bag" Bag_screen.bag_open)
 
 let pick_bag_item ~log ~needs_party slugs =
   match try_select_heal slugs with
-  | None -> close_battle_bag ()
+  | None -> Result.map (fun () -> None) (close_battle_bag ())
   | Some slug ->
       let ok =
         if needs_party then apply_selected_heal ~log slug
         else apply_selected_x_item ~log slug
       in
-      if ok then Some slug else None
+      Ok (if ok then Some slug else None)
 
 let bag_settle_ms = 300
 
@@ -186,10 +186,10 @@ let open_battle_bag () =
       true
 
 let use_bag_item ~log ~needs_party slugs =
-  if not (open_battle_bag ()) then None
+  if not (open_battle_bag ()) then Ok None
   else
     match Menu_input.run (fun () -> Bag_items.turn_to Items) with
-    | Error _ -> close_battle_bag ()
+    | Error _ -> Result.map (fun () -> None) (close_battle_bag ())
     | Ok () -> pick_bag_item ~log ~needs_party slugs
 
 let read_active_foe ~log foes =
@@ -212,18 +212,23 @@ let record_missing_status_cure mem = function
   | Some Paralyzed -> mem.no_par <- true
   | Some (Healthy | Other_status) | None -> ()
 
+let close_heal_bag ~log () =
+  Result.iter_error
+    (fun c -> log ("Battle heal: " ^ Pokemon_engine.Failure.cause_to_string c))
+    (close_battle_bag ())
+
 let choose_and_use_heal ~log mem status items =
   match Heal_item_search.choose heal_search_steps mem.bag ~medicines items with
   | None ->
       record_missing_status_cure mem status;
-      Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
+      close_heal_bag ~log ();
       false
   | Some slug -> apply_selected_heal ~log slug
 
 let pick_and_use_heal ~log mem status items =
   match Menu_input.run (fun () -> Bag_items.turn_to Items) with
   | Error _ ->
-      Menu_input.close_through_fades "the bag" Bag_screen.bag_open;
+      close_heal_bag ~log ();
       false
   | Ok () -> choose_and_use_heal ~log mem status items
 
