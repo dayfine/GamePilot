@@ -137,12 +137,17 @@ let row_item icons m found r =
   | None ->
       Option.map (fun item -> (r, item)) (Battle_bag_icons.read_row icons m r)
 
+let bag_list_shown m =
+  match Battle_bag.read m with
+  | Battle_bag.List _ -> true
+  | Closed | Use_box _ -> false
+
 let read_once icons found =
   match read_frame () with
-  | None -> found
-  | Some m ->
+  | Some m when bag_list_shown m ->
       List.filter_map (row_item icons m found)
         (List.init Battle_bag.rows Fun.id)
+  | Some _ | None -> found
 
 let read_rows icons =
   let rec go n found =

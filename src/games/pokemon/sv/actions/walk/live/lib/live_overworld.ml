@@ -36,10 +36,35 @@ let read_templates ~language =
       wild_ball;
     }
 
+let map_shown m =
+  match Map_screen.read m with
+  | Map_screen.Fixed | Map_screen.Rotating -> true
+  | Map_screen.Not_shown | Map_screen.Tutorial -> false
+
+(* A new frame that shows the map, waited for as {!Switch.Fresh_frame} waits,
+   else the latest one: a frame that misses the map is passed over. *)
+let map_frame () =
+  let t0 = Effects.now () in
+  match
+    Effects.await ~timeout_ms:Switch.Fresh_frame.wait_ms
+      (fun (m : Effects.measurements) -> m.t_ms > t0 && map_shown m)
+  with
+  | Holds m -> Some m
+  | Timeout -> Effects.read ()
+
+let read_on_map probes read () =
+  Option.bind (Effects.with_probes probes map_frame) (fun m ->
+      if map_shown m then Some (read m) else None)
+
+let read_pokecenter_icons ~picture t () =
+  let template = Effects.upload_template t.pokecenter in
+  read_on_map
+    (Map_pokecenter_icons.probes ~picture ~template)
+    Map_pokecenter_icons.read ()
+
 let read_fast_travel_icons ~picture t () =
   let upload = Effects.upload_template in
-  Effects.with_probes
+  read_on_map
     (Map_fast_travel_icons.probes ~picture ~template:(upload t.fast_travel)
     @ Map_pokecenter_icons.probes ~picture ~template:(upload t.pokecenter))
-    (fun () -> Switch.Fresh_frame.read ())
-  |> Option.fold ~none:[] ~some:Map_fast_travel_icons.read_away_from_centres
+    Map_fast_travel_icons.read_away_from_centres ()

@@ -440,7 +440,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_wild_ball = (fun () -> assert_failure "unexpected ball button read");
     read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
     move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
-    read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
+    read_lead_card = (fun () -> assert_failure "unexpected lead card read");
     last_flee = (fun () -> None);
     record_flee = ignore;
     minimap_unlocked = (fun () -> false);
@@ -597,7 +597,7 @@ let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
       read_wild_ball = (fun () -> assert_failure "unexpected ball button read");
       read_talk_menu = (fun () -> assert_failure "unexpected talk menu read");
       move_to_lead_card = (fun () -> assert_failure "unexpected menu cursor");
-      read_lead_fainted = (fun () -> assert_failure "unexpected lead card read");
+      read_lead_card = (fun () -> assert_failure "unexpected lead card read");
       last_flee = (fun () -> None);
       record_flee = ignore;
       minimap_unlocked = (fun () -> false);
