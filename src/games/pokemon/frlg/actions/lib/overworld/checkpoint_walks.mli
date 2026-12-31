@@ -40,7 +40,9 @@ val step :
   Pokemon_engine.Plan.event ->
   Grid_geometry.Direction.t ->
   (unit, Pokemon_engine.Failure.cause) result
-(** One step in the direction, then the event's declared pose. *)
+(** One step in the direction, then the event's declared pose; with
+    [way = Some "trainer_wait"], waits for trainer dialog and fails as
+    [trainer_wait_timeout] if none shows. *)
 
 val walk_fixed_legs :
   ?gait:Frlg_overworld.Route_legs.gait ->

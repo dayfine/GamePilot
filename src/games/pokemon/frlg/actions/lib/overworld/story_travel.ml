@@ -2,7 +2,6 @@ open Checkpoint_state
 open Checkpoint_walks
 module Failure = Pokemon_engine.Failure
 
-let trainer_wait_timeout_ms = 30000
 let bike_select_hold_ms = 120
 let bike_select_wait_ms = 900
 
@@ -18,25 +17,9 @@ let parse_direction args =
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
   | Ok s -> direction_of_string s
 
-let await_dialog () =
-  match
-    Effects.await ~timeout_ms:trainer_wait_timeout_ms
-      Frlg_readers.Dialog.dialog_up
-  with
-  | Effects.Holds _ -> Ok ()
-  | Effects.Timeout ->
-      Error
-        (Failure.cause "trainer_wait_timeout"
-           "trainer dialog did not show before timeout")
-
-let await_trainer_dialog () =
-  Effects.with_probes Frlg_readers.Screen_facts.probes await_dialog
-
 let trainer_wait t event args =
-  Result.bind (parse_direction args) (fun dir ->
-      Result.bind
-        (step t { event with way = None; declared_after = None } dir)
-        (fun () -> await_trainer_dialog () |> declared t event))
+  Result.bind (parse_direction args)
+    (step t { event with way = Some "trainer_wait" })
 
 let ride_bike t _event _args =
   t.config.log "Bike: pressing SELECT to mount.";
