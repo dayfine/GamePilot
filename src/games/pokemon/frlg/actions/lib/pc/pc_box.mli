@@ -48,13 +48,13 @@ val screen_game_steps : game_steps
 type opening = {
   booted : bool;
       (** A went in at the PC, so the overworld is a frame between two menus, or
-          a PC that was turned off ([off_seen]). *)
+          a PC that was turned off ([overworld_seen]). *)
   chosen : bool;
       (** A went in on the last menu row (MOVE POKéMON, WITHDRAW ITEM). *)
   message_seen : bool;
       (** The last look read a message, and a wait went in: B goes on a message
           only at the second look. *)
-  off_seen : bool;
+  overworld_seen : bool;
       (** The last look read the overworld after A went in at the PC, and a wait
           went in: a second one means the PC was turned off, and A goes in
           again. *)

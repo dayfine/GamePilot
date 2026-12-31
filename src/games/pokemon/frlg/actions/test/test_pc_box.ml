@@ -236,6 +236,9 @@ let next_cases =
     case "next: the PC list after a message: the second look starts over"
       (next { booted with message_seen = true } (look_at ~cursor:1 Pc_list))
       "UP (booted true, chosen false, message seen false)";
+    case "next: the overworld after a message: the second look starts over"
+      (next { booted with message_seen = true } (look_at Overworld))
+      "wait (booted true, chosen false, message seen false)";
     case "next: MOVE POKéMON's row with its label unread: no A"
       (next Pc_box.opening (look_at ~cursor:2 Storage_menu))
       "UP (booted true, chosen false, message seen false)";

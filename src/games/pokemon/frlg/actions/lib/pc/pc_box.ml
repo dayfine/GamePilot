@@ -10,11 +10,16 @@ type opening = {
   booted : bool;
   chosen : bool;
   message_seen : bool;
-  off_seen : bool;
+  overworld_seen : bool;
 }
 
 let opening =
-  { booted = false; chosen = false; message_seen = false; off_seen = false }
+  {
+    booted = false;
+    chosen = false;
+    message_seen = false;
+    overworld_seen = false;
+  }
 
 type next = Opened | Press of Steps.press * opening
 
@@ -46,7 +51,8 @@ let on_message o =
    that a B on its last message turned off. A second look tells them apart;
    then A turns it on again. *)
 let on_overworld o =
-  if o.booted && not o.off_seen then Press (Wait, { o with off_seen = true })
+  if o.booted && not o.overworld_seen then
+    Press (Wait, { o with message_seen = false; overworld_seen = true })
   else Press (A, { opening with booted = true })
 
 let pc_top (l : Steps.look) =
@@ -77,7 +83,7 @@ let move_next o (l : Steps.look) =
   | Box_grid -> Opened
   | (Overworld | Box_chooser) when o.chosen -> Opened
   | Overworld -> on_overworld o
-  | Text -> on_message { o with booted = true; off_seen = false }
+  | Text -> on_message { o with booted = true; overworld_seen = false }
   | Pc_list -> pc_list_next on l
   | Storage_menu -> storage_menu_next on l
   | _ -> Press (Wait, on)
@@ -91,7 +97,7 @@ let withdraw_text o on = function
   | Some top when top = item_storage -> Press (A, on)
   | Some top when top = withdraw_item -> Press (A, { on with chosen = true })
   | _ when o.chosen -> Press (Wait, on)
-  | _ -> on_message { o with booted = true; off_seen = false }
+  | _ -> on_message { o with booted = true; overworld_seen = false }
 
 let withdraw_next o l =
   let on = { opening with booted = true; chosen = o.chosen } in
