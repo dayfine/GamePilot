@@ -1,8 +1,10 @@
-(** The shape of the ground close ahead, by how the picture moves as the player
-    runs ({!Sv_ground_shape}). GamePilot's own. *)
+(** The shape of the ground close ahead, and how far the player really came, by
+    how the picture moves as they run ({!Sv_ground_shape}). GamePilot's own. *)
 
 type t
-(** What the last second of pictures showed. *)
+(** What the last second of pictures showed of the ground, and where the player
+    came by in the last {!Sv_ground_shape.Distance_gained.kept_ms} of running.
+*)
 
 val start : picture:Wire.box -> t
 (** Before the first, of a game shown in this box, which must be the whole
