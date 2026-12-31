@@ -303,8 +303,8 @@ let dex_collection =
 let legendaries =
   program ~id:"frlg.legendaries" ~name:"Legendaries" ~category:Dex_collection
     ~description:
-      "Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, \
-       Deoxys) and catches it shiny."
+      "Walks to each legendary (Zapdos, Articuno, Moltres, Mewtwo, Ho-Oh, \
+       Lugia, Deoxys) and catches it shiny."
     ~dir:"dex/legendaries" ~backends:[ Mgba; Switch ]
     ~options:dex_collection_options ()
 

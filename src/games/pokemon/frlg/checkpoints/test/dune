@@ -502,3 +502,20 @@
   gamepilot.run_options
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints))
+
+(test
+ (name test_legendaries_chains)
+ (modules test_legendaries_chains)
+ (deps
+  (glob_files ../../programs/dex/legendaries/plans/*.plan.json)
+  ../../assets/shiny_living_dex.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.repo_io
+  gamepilot.pokemon_engine
+  gamepilot.frlg_places
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))

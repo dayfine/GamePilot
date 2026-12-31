@@ -59,7 +59,7 @@
       "species": "articuno",
       "wanted": 1,
       "why": "static legendary",
-      "checkpoint": null
+      "checkpoint": "frlg.legendaries 16-articuno"
     },
     {
       "species": "horsea",
@@ -1129,19 +1129,19 @@
       "species": "zapdos",
       "wanted": 1,
       "why": "static in FireRed",
-      "checkpoint": null
+      "checkpoint": "frlg.legendaries 02-zapdos"
     },
     {
       "species": "moltres",
       "wanted": 1,
       "why": "static in FireRed",
-      "checkpoint": null
+      "checkpoint": "frlg.legendaries 22-moltres"
     },
     {
       "species": "mewtwo",
       "wanted": 1,
       "why": "static in FireRed",
-      "checkpoint": null
+      "checkpoint": "frlg.legendaries 32-mewtwo"
     },
     {
       "species": "sentret",
