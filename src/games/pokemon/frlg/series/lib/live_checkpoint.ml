@@ -57,7 +57,8 @@ type checkpoint = {
       (** The checkpoint after it, when it starts where this one ends. *)
   ropes : int;
       (** The Escape Ropes the bag must hold at its start
-          (Escape_rope_need.until_free). *)
+          (Escape_rope_need.until_free); 0 on an emulator, which has no check.
+      *)
   partial : Frlg_checkpoints.Checkpoint_run.from_event option;
       (** A partial run's events; [start_state] is then its first event's kept
           state. *)
