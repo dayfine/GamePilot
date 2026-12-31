@@ -118,6 +118,238 @@
         }
       ]
     },
+    "fly_to_catch_spot": {
+      "notes": "Any catch stop's way in: from anywhere outdoors to a place in a patch, by the town's Pokemon Center.",
+      "params": {"town": "town", "spot": "place"},
+      "events": [
+        {
+          "id": "fly",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
+          "declared_after": {"place": "{town.outside}"},
+          "why": "Fly to {town}."
+        },
+        {
+          "id": "to_spot",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{spot}"}, "fight_trainers": true},
+          "why": "Walk to {spot}."
+        }
+      ]
+    },
+    "evolve_by_stone": {
+      "notes": "At a Pokemon Center's PC: take a {species} from the boxes, use the {item} on it, store {into} and save. Nothing when no {species} is caught, or {into} already is. Needs a free party slot.",
+      "params": {"species": "string", "item": "string", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.stone",
+              "kind": "game_action",
+              "action": "use_evolution_stone",
+              "time_limit_s": 1800,
+              "args": {"item": "{item}", "species": "{species}", "expect_species": "{into}"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {item} makes it {into}."
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "evolve_by_candy": {
+      "notes": "At a Pokemon Center's PC: take a {species} from the boxes, feed it Rare Candies to {level}, where it evolves, store {into} and save. Nothing when no {species} is caught, or {into} already is. Needs a free party slot.",
+      "params": {"species": "string", "level": "number", "into": "string"},
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.candy",
+              "kind": "game_action",
+              "action": "candy_level",
+              "time_limit_s": 3600,
+              "args": {
+                "species": "{species}",
+                "evolve": true,
+                "target_level": "{level}",
+                "expect_species": "{into}"
+              },
+              "skip_if": ["pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "evolve_by_candy_then_stone": {
+      "notes": "As evolve_by_candy for a line of three: Rare Candies to {level} make {middle}, then the {item} makes {into}. Nothing when {middle} or {into} is already caught.",
+      "params": {
+        "species": "string",
+        "level": "number",
+        "middle": "string",
+        "item": "string",
+        "into": "string"
+      },
+      "events": [
+        {
+          "id": "",
+          "kind": "branch",
+          "when": "pokedex_caught:{species}",
+          "then": [
+            {
+              "id": "{into}.withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "holding": "anything"},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "The {species} to evolve; one in its own living-dex slot stays."
+            },
+            {
+              "id": "{into}.candy",
+              "kind": "game_action",
+              "action": "candy_level",
+              "time_limit_s": 3600,
+              "args": {
+                "species": "{species}",
+                "evolve": true,
+                "target_level": "{level}",
+                "expect_species": "{middle}"
+              },
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.stone",
+              "kind": "game_action",
+              "action": "use_evolution_stone",
+              "time_limit_s": 1800,
+              "args": {"item": "{item}", "species": "{middle}", "expect_species": "{into}"},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"]
+            },
+            {
+              "id": "{into}.store",
+              "kind": "game_action",
+              "action": "pc_deposit",
+              "args": {"species": ["{into}"]},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "Its party slot is free again for the next one."
+            },
+            {
+              "id": "{into}.save",
+              "kind": "game_action",
+              "action": "save_game",
+              "args": {},
+              "skip_if": ["pokedex_caught:{middle}", "pokedex_caught:{into}"],
+              "why": "Keep {into} if a later evolution fails."
+            }
+          ],
+          "why": "Only with a {species} caught."
+        }
+      ]
+    },
+    "catch_new_species": {
+      "notes": "One round at a location: heal the lead, throw at the first wild Pokemon of {species} the Pokedex lacks, and step back to {spot} so the next round starts from its save. No ball is thrown once all of them are caught.",
+      "params": {
+        "species": "strings",
+        "spot": "place",
+        "pace": "string"
+      },
+      "events": [
+        {
+          "id": "heal_lead",
+          "kind": "game_action",
+          "action": "heal_party",
+          "args": {
+            "slots": [1],
+            "hp_item": "full-restore",
+            "status_item": "full-restore",
+            "hp_threshold": 0.5
+          },
+          "why": "Wild hits add up over the rounds; the lead must outlast the throws."
+        },
+        {
+          "id": "catch",
+          "kind": "game_action",
+          "action": "capture",
+          "time_limit_s": 2400,
+          "args": {
+            "uncaught": "{species}",
+            "catches": 1,
+            "encounters": 25,
+            "pace": "{pace}"
+          },
+          "skip_if": ["pokedex_caught:{species}"],
+          "why": "One species the Pokedex lacks; a round that meets none fails, and is tried again."
+        },
+        {
+          "id": "back",
+          "kind": "route",
+          "action": "run",
+          "args": {
+            "target": {
+              "place": "{spot}"
+            }
+          },
+          "why": "A step or two back: no trainer to plan for."
+        }
+      ]
+    },
     "wild_rng_grass_catch": {
       "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
       "params": {
@@ -252,12 +484,9 @@
         }
       ]
     },
-    "wild_rng_power_plant_catch": {
-      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
-      "params": {
-        "town": "town",
-        "species": "string"
-      },
+    "power_plant_crossing": {
+      "notes": "From anywhere outdoors to the Power Plant's island on Route 10, by Fly and Surf; ends on its landing.",
+      "params": {},
       "events": [
         {
           "id": "fly",
@@ -296,7 +525,16 @@
           },
           "declared_after": {"place": "route10_power_plant_landing"},
           "why": "Surf down the river to the south shore, west along it, then north off the water onto the Power Plant's island, up to the ledge; a second hold north makes sure the walk on reaches it."
-        },
+        }
+      ]
+    },
+    "wild_rng_power_plant_catch": {
+      "notes": "Starts on the Power Plant's landing, after power_plant_crossing (same call id). Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id).",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
         {
           "id": "to_spot",
           "kind": "route",

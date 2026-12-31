@@ -8,13 +8,6 @@ module Run = Checkpoint_live_run
 let ( let* ) = Result.bind
 let load_plan = Plan_dir.load_plan
 
-let next_plan ?route ?options ~plan_dir = function
-  | None -> Ok None
-  | Some n ->
-      Result.map
-        (fun (p : Plan.t) -> Some p.checkpoint)
-        (load_plan ?route ?options ~plan_dir n)
-
 (* On the Switch the console holds the start: the save the user loaded. *)
 let start_state (setup : Run.setup) id =
   let path = Filename.concat setup.states (id ^ ".start.ss") in
@@ -47,8 +40,11 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
     Pokemon_engine.Plan.update ~postconditions:(apply plan.postconditions) plan
   in
   let next_id = Option.map fst next in
-  let* next = next_plan ?route ~options ~plan_dir next_id in
+  let* next = Plan_dir.next_checkpoint ?route ~options ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
+  let* ropes =
+    Escape_rope_need.until_free setup.world ?route ~options ~plan_dir id
+  in
   let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
   let before = apply before in
   let before =
@@ -74,6 +70,7 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
         (if Console_start.next_starts_at_end ~end_at next_start then next_id
          else None);
       partial;
+      ropes;
       end_at;
     }
 

@@ -6,6 +6,7 @@ type t = fragment list
 
 let format = "gamepilot-fragments/1"
 let number_kind = "number"
+let strings_kind = "strings"
 let ( let* ) = Result.bind
 
 module D = Table_decode

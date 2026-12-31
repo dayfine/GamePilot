@@ -36,6 +36,10 @@ type shiny_type = Normal | Star | Square  (** [AdvShinyType] without [Any]. *)
 val roamer_level : int
 (** 50: the level Raikou, Entei and Suicune are met at. *)
 
+val roamers : string list
+(** Those three: a save has one, by its starter, met in any grass or water of
+    Kanto. *)
+
 val pid_of_states : low:int -> high:int -> int
 (** [pid_from_states s0 s1]: the high half of [high] over the high half of
     [low]. *)

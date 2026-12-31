@@ -75,48 +75,28 @@ let sample_to_json s =
 
 let to_json t = `List (List.map sample_to_json t)
 
-let number_field ~ctx fields name =
-  match List.assoc_opt name fields with
-  | Some (`Float f) -> Ok f
-  | Some (`Int n) -> Ok (float_of_int n)
-  | Some _ -> Error (Printf.sprintf "%s.%s must be a number" ctx name)
-  | None -> Error (Printf.sprintf "%s: missing %s" ctx name)
+module J = Json_field
 
-let number = function
-  | `Float f -> Some f
-  | `Int n -> Some (float_of_int n)
-  | _ -> None
-
-let candidate_of_json ~ctx j =
-  let pair = function
-    | `List [ b; `Int i ] -> Option.map (fun b -> (b, i)) (number b)
-    | _ -> None
-  in
-  Option.to_result
-    ~none:(ctx ^ ".candidates[] must be a [boot_offset_ms, ingame_offset] pair")
-    (pair j)
+let candidate_of_json ~ctx = function
+  | `List [ b; `Int i ] ->
+      Result.map (fun b -> (b, i)) (J.number_value (ctx ^ ".candidates[]") b)
+  | _ ->
+      J.error "%s.candidates[] must be a [boot_offset_ms, ingame_offset] pair"
+        ctx
 
 let candidates_of_json ~ctx fields =
-  match List.assoc_opt "candidates" fields with
-  | None -> Ok []
-  | Some (`List items) -> Json_field.map_list (candidate_of_json ~ctx) items
-  | Some _ -> Error (ctx ^ ".candidates must be a JSON list")
+  let* items = J.list_opt ~where:(ctx ^ ".") "candidates" fields in
+  J.map_list (candidate_of_json ~ctx) (Option.value ~default:[] items)
 
 let sample_of_json ~ctx j =
-  let* fields = Json_field.as_object ctx j in
-  let* boot_offset_ms = number_field ~ctx fields "boot_offset_ms" in
-  let* ingame_offset =
-    Json_field.int ~where:(ctx ^ ": ") "ingame_offset" fields
-  in
-  let* recorded_at_s = number_field ~ctx fields "recorded_at_s" in
+  let* fields = J.as_object ctx j in
+  let where = ctx ^ "." in
+  let* boot_offset_ms = J.number ~where "boot_offset_ms" fields in
+  let* ingame_offset = J.int ~where "ingame_offset" fields in
+  let* recorded_at_s = J.number ~where "recorded_at_s" fields in
   let* candidates = candidates_of_json ~ctx fields in
   Ok { boot_offset_ms; ingame_offset; recorded_at_s; candidates }
 
-let cons_sample ~ctx item acc =
-  let* rest = acc in
-  let* s = sample_of_json ~ctx item in
-  Ok (s :: rest)
-
 let of_json ~ctx = function
-  | `List items -> List.fold_right (cons_sample ~ctx:(ctx ^ "[]")) items (Ok [])
-  | _ -> Error (ctx ^ " must be a JSON list")
+  | `List items -> J.map_list (sample_of_json ~ctx:(ctx ^ "[]")) items
+  | _ -> J.error "%s must be a JSON list" ctx

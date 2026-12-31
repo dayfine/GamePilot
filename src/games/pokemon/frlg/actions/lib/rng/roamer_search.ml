@@ -62,7 +62,7 @@ let flee ~log =
 
 let read_species () =
   Effects.with_probes Frlg_battle.Battle_look.probes
-    Capture_steps.read_foe_species
+    (Capture_steps.read_foe_species ?among:None)
 
 type found = Roamer_battle | Route_battle | No_battle
 

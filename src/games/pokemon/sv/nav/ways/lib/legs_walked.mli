@@ -18,6 +18,3 @@ val back : t -> by:int -> t
 
 val leg : t -> Sv_rules.Route_legs.leg option
 (** The leg the player is on; [None] after the last one's end. *)
-
-val next : t -> Sv_rules.Route_legs.leg option
-(** The one after it; [None] on the last. *)

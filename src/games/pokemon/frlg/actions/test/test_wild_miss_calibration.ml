@@ -405,6 +405,63 @@ let gender_cases =
         (miss_gender Unknown) );
   ]
 
+(* The foe a miss's catch is told of is [read_foe]'s. *)
+let miss_told foe =
+  let spec = uncaught_spec ~seen_exclusions:(ref []) in
+  let told = ref None in
+  let calibration_catch ~species =
+    told := species ();
+    None
+  in
+  let steps =
+    Rng_calibrated_steps.make ~log:ignore
+      ~read_foe:(fun () -> foe)
+      { spec with calibration_catch }
+  in
+  let catch = Option.get steps.policy_catch in
+  ignore (catch.find_encounter () : bool);
+  ignore (catch.on_miss ~party:1 : Wild_rng.miss_catch option);
+  !told
+
+let met_at ~species location =
+  Wild_rng_plan.decode
+    ~fallback:{ tid = Some 12345; sid = Some 54321 }
+    (obj
+       (Printf.sprintf
+          {|{"species": "%s", "location": "%s", "frame_model": "switch", "ball": "ultra-ball", "balls": 10}|}
+          species location))
+  |> Result.get_ok |> Wild_foe.species
+
+let foe = equal_to ~printer:[%show: string option]
+let foes = equal_to ~printer:[%show: string list option]
+
+let foe_read_cases =
+  [
+    ( "a miss's catch is told the foe read_foe reads" >:: fun _ ->
+      assert_that (miss_told (Some "gyarados")) (foe (Some "gyarados")) );
+    ( "Route 24's grass: its species and the roamers" >:: fun _ ->
+      assert_that
+        (met_at ~species:"abra" "route_24")
+        (foes
+           (Some
+              [
+                "abra";
+                "caterpie";
+                "entei";
+                "kakuna";
+                "metapod";
+                "oddish";
+                "pidgey";
+                "raikou";
+                "suicune";
+                "weedle";
+              ])) );
+    ( "an Unown chamber: the battle names no letter" >:: fun _ ->
+      assert_that
+        (met_at ~species:"unown-h" "tanoby_ruins_liptoo_chamber")
+        (foes (Some [ "entei"; "raikou"; "suicune"; "unown" ])) );
+  ]
+
 let route3_nidoran_search_cases =
   let route3_slots () =
     let plan =
@@ -514,4 +571,5 @@ let () =
   run_test_tt_main
     ("wild miss calibration"
     >::: catch_cases @ uncaught_cases @ not_kept_cases @ keep_plain_cases
-         @ gender_cases @ route3_nidoran_search_cases @ parity_exclusion_cases)
+         @ gender_cases @ foe_read_cases @ route3_nidoran_search_cases
+         @ parity_exclusion_cases)

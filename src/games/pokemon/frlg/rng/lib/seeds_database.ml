@@ -29,6 +29,8 @@ type seed_match = {
   column_name : string;
 }
 
+module J = Json_field
+
 let ( let* ) = Result.bind
 
 let is_hex_digit = function
@@ -74,25 +76,11 @@ let parse_column_name name =
 
 let column (name, texts) =
   let* sound, button_mode, seed_button = parse_column_name name in
-  let* seeds =
-    List.fold_right
-      (fun text acc ->
-        let* rest = acc in
-        let* seed = parse_hex_seed text in
-        Ok (seed :: rest))
-      texts (Ok [])
-  in
+  let* seeds = J.map_list parse_hex_seed texts in
   Ok { name; sound; button_mode; seed_button; seeds = Array.of_list seeds }
 
 let of_columns ~delays named =
-  let* columns =
-    List.fold_right
-      (fun c acc ->
-        let* rest = acc in
-        let* c = column c in
-        Ok (c :: rest))
-      named (Ok [])
-  in
+  let* columns = J.map_list column named in
   Ok { delays; columns }
 
 (* The seeds [radius] rows either side of row [i], without the L offset. *)
@@ -145,45 +133,28 @@ let find_seed t ~target sound ~radius =
       else List.fold_left (try_variant t ~radius column) best variants)
     None t.columns
 
-let rec collect f = function
-  | [] -> Ok []
-  | x :: rest ->
-      let* v = f x in
-      let* vs = collect f rest in
-      Ok (v :: vs)
-
-let json_string key = function
-  | `String s -> Ok s
-  | _ -> Error ("Seed column " ^ key ^ " holds a non-string")
-
 let json_int = function
   | `Int d -> Ok d
   | _ -> Error "Delay holds a non-integer"
 
-let json_strings key = function
-  | `List items -> collect (json_string key) items
-  | _ -> Error ("Seed column " ^ key ^ " is not an array")
-
 let json_delays = function
-  | `List items -> Result.map Array.of_list (collect json_int items)
+  | `List items -> Result.map Array.of_list (J.map_list json_int items)
   | _ -> Error "Delay is not an array"
 
 let json_column (key, v) =
-  let* seeds = json_strings key v in
+  let* seeds = J.strings ("Seed column " ^ key) v in
   Ok (key, seeds)
 
-let by_name (a, _) (b, _) = String.compare a b
-
-let of_fields fields =
-  let* delays =
-    Option.fold ~none:(Error "No Delay array in the seed file")
-      ~some:json_delays
-      (List.assoc_opt "Delay" fields)
+let of_json j =
+  let* fields = J.as_object "The seed file" j in
+  let* delay_json =
+    Option.to_result ~none:"No Delay array in the seed file"
+      (J.find "Delay" fields)
   in
-  let named = List.filter (fun (k, _) -> k <> "Delay") fields in
-  let* columns = collect json_column (List.sort by_name named) in
+  let* delays = json_delays delay_json in
+  let named =
+    List.filter (fun (k, _) -> k <> "Delay") fields
+    |> List.sort (fun (a, _) (b, _) -> String.compare a b)
+  in
+  let* columns = J.map_list json_column named in
   of_columns ~delays columns
-
-let of_json = function
-  | `Assoc fields -> of_fields fields
-  | _ -> Error "The seed file is not an object"

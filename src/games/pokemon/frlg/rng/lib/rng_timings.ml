@@ -129,7 +129,6 @@ let teachy_tv_rounding = 7500.0
 let teachy_tv_overhead_ms = 14067.0
 
 (* The minimums of the C++'s timing check (PokemonFRLG_BlindNavigation.cpp). *)
-let min_csf_delay_ms = 3200
 let min_seed_delay_ms = 29650
 let min_press_gap_ms = 300
 
@@ -147,11 +146,7 @@ let teachy_advances ~use_teachy_tv modified =
   else 0.0
 
 let checked ~fixed_duration_ms ~min_wait_ms ~label t =
-  if t.csf_delay_ms < min_csf_delay_ms then
-    Error
-      "The Continue Screen delay cannot be less than 3200ms (192 advances). \
-       Check your Continue Screen calibration."
-  else if t.recap_delay_ms < min_press_gap_ms then
+  if t.recap_delay_ms < min_press_gap_ms then
     Error
       "The Recap delay cannot be less than 300ms. Check your Continue Screen \
        calibration."
@@ -200,66 +195,51 @@ let compute ~advances_offset ~fixed_duration_ms ~min_wait_ms ~label m
         ingame_delay_ms = int_of_float ingame;
       }
 
-let sweet_scent m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.sweet_scent_advances_offset
-    ~fixed_duration_ms:sweet_scent_fixed_duration_ms
-    ~min_wait_ms:min_press_gap_ms ~label:"Sweet Scent" m ~seed_delay_ms
-    ~advances ~use_teachy_tv c
+let seq offset fixed_duration_ms ?(min_wait_ms = min_press_gap_ms) label m =
+  compute ~advances_offset:(offset m) ~fixed_duration_ms ~min_wait_ms ~label m
+
+let static_seq = seq (fun m -> m.static_advances_offset)
+
+let sweet_scent =
+  seq
+    (fun m -> m.sweet_scent_advances_offset)
+    fixed_durations.sweet_scent "Sweet Scent"
 
 (* The fork's Safari Zone targets: the gate's dialog and the walk come out of
    the in-game wait before Sweet Scent's own presses. *)
-let safari_sweet_scent ~route_ms m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.sweet_scent_advances_offset
-    ~fixed_duration_ms:(route_ms + safari_sweet_scent_fixed_duration_ms)
-    ~min_wait_ms:min_press_gap_ms ~label:"Safari Zone Sweet Scent" m
-    ~seed_delay_ms ~advances ~use_teachy_tv c
+let safari_sweet_scent ~route_ms =
+  seq
+    (fun m -> m.sweet_scent_advances_offset)
+    (route_ms + fixed_durations.safari_sweet_scent)
+    "Safari Zone Sweet Scent"
 
-let gift_sequence ~fixed_duration_ms ~min_wait_ms ~label m ~seed_delay_ms
-    ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.gift_advances_offset ~fixed_duration_ms
-    ~min_wait_ms ~label m ~seed_delay_ms ~advances ~use_teachy_tv c
+let gift_sequence ~fixed_duration_ms ~min_wait_ms ~label =
+  seq (fun m -> m.gift_advances_offset) fixed_duration_ms ~min_wait_ms label
 
-let gift m =
-  gift_sequence ~fixed_duration_ms:gift_fixed_duration_ms
-    ~min_wait_ms:gift_min_wait_ms ~label:"gift" m
+let gift =
+  gift_sequence ~fixed_duration_ms:fixed_durations.gift
+    ~min_wait_ms:gift_min_wait_ms ~label:"gift"
 
-let static m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.static_advances_offset
-    ~fixed_duration_ms:static_fixed_duration_ms ~min_wait_ms:0
-    ~label:"static encounter" m ~seed_delay_ms ~advances ~use_teachy_tv c
+let static =
+  static_seq fixed_durations.static_encounter ~min_wait_ms:0 "static encounter"
 
-let snorlax m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.static_advances_offset
-    ~fixed_duration_ms:snorlax_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
-    ~label:"Snorlax" m ~seed_delay_ms ~advances ~use_teachy_tv c
+let snorlax = static_seq fixed_durations.snorlax "Snorlax"
+let hooh = static_seq fixed_durations.hooh ~min_wait_ms:0 "Ho-Oh"
+let mewtwo = static_seq fixed_durations.mewtwo "Mewtwo"
+let roamer = static_seq fixed_durations.roamer "roaming legendary"
 
-let hooh m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.static_advances_offset
-    ~fixed_duration_ms:hooh_fixed_duration_ms ~min_wait_ms:0 ~label:"Ho-Oh" m
-    ~seed_delay_ms ~advances ~use_teachy_tv c
+let super_rod =
+  seq
+    (fun m -> m.super_rod_advances_offset)
+    (fixed_durations.super_rod + super_rod_max_rng_wait_ms)
+    "Super Rod"
 
-let mewtwo m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.static_advances_offset
-    ~fixed_duration_ms:mewtwo_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
-    ~label:"Mewtwo" m ~seed_delay_ms ~advances ~use_teachy_tv c
+let egg_held =
+  seq
+    (fun m -> m.egg_held_advances_offset)
+    fixed_durations.egg_held ~min_wait_ms:0 "Day Care held step"
 
-let super_rod m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.super_rod_advances_offset
-    ~fixed_duration_ms:(super_rod_fixed_duration_ms + super_rod_max_rng_wait_ms)
-    ~min_wait_ms:min_press_gap_ms ~label:"Super Rod" m ~seed_delay_ms ~advances
-    ~use_teachy_tv c
-
-let roamer m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.static_advances_offset
-    ~fixed_duration_ms:roamer_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
-    ~label:"roaming legendary" m ~seed_delay_ms ~advances ~use_teachy_tv c
-
-let egg_held m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.egg_held_advances_offset
-    ~fixed_duration_ms:egg_held_fixed_duration_ms ~min_wait_ms:0
-    ~label:"Day Care held step" m ~seed_delay_ms ~advances ~use_teachy_tv c
-
-let egg_pickup m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.egg_pickup_advances_offset
-    ~fixed_duration_ms:egg_pickup_fixed_duration_ms ~min_wait_ms:0
-    ~label:"Day Care egg pickup" m ~seed_delay_ms ~advances ~use_teachy_tv c
+let egg_pickup =
+  seq
+    (fun m -> m.egg_pickup_advances_offset)
+    fixed_durations.egg_pickup ~min_wait_ms:0 "Day Care egg pickup"

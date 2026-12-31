@@ -1,0 +1,51 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "40b-digletts-cave-catches",
+    "title": "Diglett's Cave (repeats): one new species a round, saved after each",
+    "start": {
+      "map": "DiglettsCave_B1F",
+      "tiles": [
+        [81, 71]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "round",
+        "fragment": "catch_new_species",
+        "args": {
+          "species": ["diglett"],
+          "spot": "digletts_cave_b1f_floor",
+          "pace": "west"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Rounds end at 60 species caught or when used up: one for each species listed for a game, and two more for unlisted new ones.",
+    "repeat": {
+      "until": {
+        "caught": {
+          "at_least": 60
+        }
+      },
+      "max_rounds": 3,
+      "rounds_are_enough": true
+    },
+    "postconditions": {
+      "position": {
+        "map": "DiglettsCave_B1F",
+        "tiles": [
+          [81, 71]
+        ],
+        "facing": "west"
+      }
+    }
+  }
+}

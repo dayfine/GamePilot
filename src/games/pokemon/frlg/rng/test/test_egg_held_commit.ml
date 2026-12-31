@@ -33,8 +33,7 @@ let squirtle : E.t =
 let path =
   let dir = Filename.temp_file "egg_held_commit" "" in
   Sys.remove dir;
-  Sys.mkdir dir 0o755;
-  Filename.concat dir E.file
+  Filename.concat (Filename.concat dir "nested") E.file
 
 let () =
   check "no file: none" (E.load ~path ~console_id:"B" = Ok None);

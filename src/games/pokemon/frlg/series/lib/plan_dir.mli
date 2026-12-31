@@ -41,3 +41,12 @@ val first_start_promise :
     [--party] gives one ([party] not empty). The checkpoint before it ran
     elsewhere, and what it promised may no longer hold (a Paras promised,
     evolved since by another program); the roster given then decides. *)
+
+val next_checkpoint :
+  ?route:string ->
+  ?options:Run_options.t ->
+  plan_dir:string ->
+  string option ->
+  (Pokemon_engine.Plan.checkpoint option, string) result
+(** The checkpoint of the id that follows one, from its plan; [None] for none.
+*)

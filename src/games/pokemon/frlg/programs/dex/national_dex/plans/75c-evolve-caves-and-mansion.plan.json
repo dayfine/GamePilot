@@ -1,0 +1,151 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "75c-evolve-caves-and-mansion",
+    "title": "Evolve the Power Plant, Pokemon Tower, Diglett's Cave and Mansion catches",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "electrode",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "voltorb",
+          "level": 30,
+          "into": "electrode"
+        }
+      },
+      {
+        "id": "magneton",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "magnemite",
+          "level": 30,
+          "into": "magneton"
+        }
+      },
+      {
+        "id": "raichu",
+        "fragment": "evolve_by_stone",
+        "args": {
+          "species": "pikachu",
+          "item": "thunder-stone",
+          "into": "raichu"
+        }
+      },
+      {
+        "id": "haunter",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "gastly",
+          "level": 25,
+          "into": "haunter"
+        }
+      },
+      {
+        "id": "marowak",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "cubone",
+          "level": 28,
+          "into": "marowak"
+        }
+      },
+      {
+        "id": "dugtrio",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "diglett",
+          "level": 26,
+          "into": "dugtrio"
+        }
+      },
+      {
+        "id": "ninetales-or-arcanine",
+        "kind": "branch",
+        "when": "option:game=leafgreen",
+        "then": [
+          {
+            "id": "ninetales",
+            "fragment": "evolve_by_stone",
+            "args": {
+              "species": "vulpix",
+              "item": "fire-stone",
+              "into": "ninetales"
+            }
+          }
+        ],
+        "else": [
+          {
+            "id": "arcanine",
+            "fragment": "evolve_by_stone",
+            "args": {
+              "species": "growlithe",
+              "item": "fire-stone",
+              "into": "arcanine"
+            }
+          }
+        ],
+        "why": "vulpix is LeafGreen's catch, growlithe FireRed's: one of the two needs its stone."
+      },
+      {
+        "id": "muk",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "grimer",
+          "level": 38,
+          "into": "muk"
+        }
+      },
+      {
+        "id": "weezing",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "koffing",
+          "level": 35,
+          "into": "weezing"
+        }
+      },
+      {
+        "id": "count",
+        "kind": "game_action",
+        "action": "read_caught",
+        "args": {},
+        "why": "How far from 60."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_outside"
+          }
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
+    "postconditions": {
+      "position": {
+        "map": "Route4",
+        "tiles": [
+          [12, 6]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

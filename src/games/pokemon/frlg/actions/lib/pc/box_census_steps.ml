@@ -181,23 +181,20 @@ let visiting t ~box ~hand ~targets ~blank_looks (l : look) =
 (* The box's grid read twice alike, then its slots to visit from this very
    look; every slot when it never settles. *)
 let surveying_box t ~box ~hand ~last ~looks (l : look) =
-  let visit grid =
-    let targets = R.targets ~grid ~hand in
-    visiting t ~box ~hand ~targets ~blank_looks:0 l
-  in
-  match l.grid with
-  | _ when not (W.on_box_screen l.box) -> (t, D.Wait)
-  | Some g when last = Some g -> visit (Some g)
-  | _ when looks + 1 >= max_survey_looks -> visit None
-  | grid -> go t (Surveying { box; hand; last = grid; looks = looks + 1 }) Wait
+  if not (W.on_box_screen l.box) then (t, D.Wait)
+  else
+    match W.settle_grid_step ~last ~looks l.grid with
+    | `Settled grid ->
+        visiting t ~box ~hand ~targets:(R.targets ~grid ~hand) ~blank_looks:0 l
+    | `Again (last, looks) -> go t (Surveying { box; hand; last; looks }) Wait
 
 let surveying_from box hand = Surveying { box; hand; last = None; looks = 0 }
 
 (* Once WITHDRAW POKéMON's box screen opens, the hand on the first slot. *)
 let opening t w (l : look) =
   match w with
-  | W.Opening { booted; boot_looks; message_seen } -> (
-      match W.opening ~booted ~boot_looks ~message_seen l.box with
+  | W.Opening boot -> (
+      match W.opening boot l.box with
       | Browsing { box; _ }, p -> go t (surveying_from box (R.Slot 0)) p
       | w, p -> go t (Opening w) p)
   | W.Browsing _ | W.Turning _ -> (t, D.Fail "the census walks no box slot")
@@ -211,18 +208,20 @@ let turning t ~presses ~box (l : look) =
 
 (* DOWN to SUMMARY: a box Pokémon's menu in WITHDRAW is WITHDRAW, SUMMARY,
    MARK, RELEASE, CANCEL (pokemon_storage_system_data.c, [SetMenuTextsForMon]). *)
-let choosing t ~at ~menu_looks ~waits (l : look) =
-  let b = l.box in
-  match (b.view.screen, b.view.cursor, b.label) with
-  | Mon_menu, Some 1, Some row when row = summary_row ->
+let choosing_menu t ~at ~menu_looks ~waits (b : W.look) =
+  match (b.view.cursor, b.label) with
+  | Some 1, Some row when row = summary_row ->
       go t (Reading { at; looks = 0; last = None }) A
-  | Mon_menu, Some 0, Some row when row = Pc_withdraw_steps.mon_withdraw_row ->
-      (t, D.Down)
-  | Mon_menu, _, Some _ -> (t, D.Fail "the Pokemon's menu is not on SUMMARY")
-  | Mon_menu, _, None when menu_looks + 1 < W.menu_reads ->
+  | Some 0, Some row when row = Pc_withdraw_steps.mon_withdraw_row -> (t, D.Down)
+  | _, Some _ -> (t, D.Fail "the Pokemon's menu is not on SUMMARY")
+  | _, None when menu_looks + 1 < W.menu_reads ->
       go t (Choosing { at; menu_looks = menu_looks + 1; waits }) Wait
-  | Mon_menu, _, None -> (t, D.Fail "the Pokemon's menu did not read")
-  | Text, _, _ -> (t, D.Fail "a message instead of the Pokemon's menu")
+  | _, None -> (t, D.Fail "the Pokemon's menu did not read")
+
+let choosing t ~at ~menu_looks ~waits (l : look) =
+  match l.box.view.screen with
+  | Mon_menu -> choosing_menu t ~at ~menu_looks ~waits l.box
+  | Text -> (t, D.Fail "a message instead of the Pokemon's menu")
   | _ when waits + 1 >= max_menu_waits ->
       (t, D.Fail "the Pokemon's menu did not show")
   | _ -> go t (Choosing { at; menu_looks; waits = waits + 1 }) Wait
@@ -258,11 +257,8 @@ let returning t ~(at : at) ~looks (l : look) =
 (* B through "Continue BOX operations?" (NO), the storage menu and the PC list,
    until the overworld is seen twice. *)
 let leaving t ~overworld_seen (l : look) =
-  match l.box.view.screen with
-  | Overworld when overworld_seen -> (t, D.Done)
-  | Overworld -> go t (Leaving { overworld_seen = true }) Wait
-  | Other -> (t, D.Wait)
-  | _ -> go t (Leaving { overworld_seen = false }) B
+  let overworld_seen, p = W.leave_step ~overworld_seen l.box.view.screen in
+  go t (Leaving { overworld_seen }) p
 
 let on_screen t (l : look) =
   match t.phase with

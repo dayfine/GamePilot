@@ -8,6 +8,11 @@
     "events": [
       {
         "id": "magnemite",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "magnemite",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "magnemite"}
       },

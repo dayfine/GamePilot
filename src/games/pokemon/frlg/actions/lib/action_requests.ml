@@ -13,6 +13,7 @@ type swap =
 
 type deposit =
   | Members of string list
+  | Any_present of string list
   | Identified of identity list
   | Holding_no_mail
 
@@ -73,6 +74,7 @@ let identified ~where args =
 let deposit_count = function
   | Members l -> List.length l
   | Identified l -> List.length l
+  | Any_present _ -> 0
   | Holding_no_mail -> 1
 
 let deposit ~options ~where args =
@@ -89,8 +91,10 @@ let deposit ~options ~where args =
   | Some m -> J.error "%smember is %s, not %s." where m holding_no_mail
   | None ->
       let* species = J.field ~where "species" args in
-      let+ species = J.strings (where ^ "species") species in
-      Members (List.map stored species)
+      let* species = J.strings (where ^ "species") species in
+      let+ if_present = J.bool_or ~where ~default:false "if_present" args in
+      let species = List.map stored species in
+      if if_present then Any_present species else Members species
 
 let pc_deposit ~options ~where args =
   let* d = deposit ~options ~where args in
@@ -224,31 +228,11 @@ let mart_text (p : Mart_plan.t) =
   in
   Printf.sprintf "mart %s: %s%s" p.map lines budget
 
-let pick_text (p : Pc_withdraw_steps.pick) =
-  Option.value p.species ~default:"any Pokemon"
-  ^ match p.holding with Nothing -> "" | Anything -> " (an item or none)"
-
-let slot_text (s : Living_dex_plan.slot) =
-  Printf.sprintf "Box %d pos %d" s.box s.pos
-
-let withdraw_text (w : Pc_withdraw_args.t) =
-  let from =
-    match (w.slots, w.box) with
-    | _ :: _, _ ->
-        " from " ^ String.concat ", " (List.map slot_text w.slots) ^ " (from 0)"
-    | [], Some b -> Printf.sprintf " from Box %d on" b
-    | [], None -> " from the boxes"
-  in
-  "withdraw "
-  ^ String.concat ", " (List.map pick_text w.picks)
-  ^ from
-  ^ if w.from_living_dex then ", living-dex slots too" else ""
-
 let deposit_species = function
   | Members species -> species
   | Identified identities ->
       List.filter_map (fun (i : identity) -> i.species) identities
-  | Holding_no_mail -> []
+  | Any_present _ | Holding_no_mail -> []
 
 let identity_text { species; slot; knows } =
   String.concat " "
@@ -260,6 +244,8 @@ let identity_text { species; slot; knows } =
 
 let deposit_text = function
   | Members l -> "deposit " ^ String.concat ", " l ^ " at the PC"
+  | Any_present l ->
+      "deposit any " ^ String.concat ", " l ^ " in the party at the PC"
   | Holding_no_mail -> "deposit the member holding no Mail at the PC"
   | Identified l ->
       "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
@@ -288,7 +274,7 @@ let to_string = function
   | Surf -> "surf onto water"
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
   | Pc_deposit (d, to_) -> deposit_text d ^ Deposit_target.suffix to_
-  | Pc_withdraw w -> withdraw_text w
+  | Pc_withdraw w -> Pc_withdraw_args.describe w
   | Pick_up_item item -> "pick up " ^ item
   | Read_caught { at_least } ->
       "read the species caught"

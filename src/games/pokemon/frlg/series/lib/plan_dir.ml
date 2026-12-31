@@ -79,3 +79,10 @@ let first_start_promise ~party before =
     Option.map
       (fun (b : Pokemon_engine.Postconditions.t) -> { b with party = None })
       before
+
+let next_checkpoint ?route ?options ~plan_dir = function
+  | None -> Ok None
+  | Some n ->
+      Result.map
+        (fun (p : Pokemon_engine.Plan.t) -> Some p.checkpoint)
+        (load_plan ?route ?options ~plan_dir n)

@@ -1,0 +1,78 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "85b-evolve-victory-road",
+    "title": "Evolve the Victory Road catches",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "machoke",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "machop",
+          "level": 35,
+          "into": "machoke"
+        }
+      },
+      {
+        "id": "graveler",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "geodude",
+          "level": 35,
+          "into": "graveler"
+        }
+      },
+      {
+        "id": "golbat",
+        "fragment": "evolve_by_candy",
+        "args": {
+          "species": "zubat",
+          "level": 35,
+          "into": "golbat"
+        }
+      },
+      {
+        "id": "count",
+        "kind": "game_action",
+        "action": "read_caught",
+        "args": {},
+        "why": "How far from 60."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_outside"
+          }
+        },
+        "why": "Outdoors, where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Each evolution is saved and one already caught is skipped, so a retry goes on from the last.",
+    "postconditions": {
+      "position": {
+        "map": "Route4",
+        "tiles": [
+          [12, 6]
+        ],
+        "facing": "south"
+      }
+    }
+  }
+}

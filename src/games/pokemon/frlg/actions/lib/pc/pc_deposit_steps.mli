@@ -22,22 +22,17 @@ type look = {
           the last look (not in the fork, which takes the whitest). *)
 }
 
-(** The button a PC step presses next, a wait, or the walk done or failed (and
-    why). *)
-type press =
+(** {!Pc_box_walk.press}. *)
+type press = Pc_box_walk.press =
   | A
   | B
   | Up
   | Down
-  | Left  (** On the box chooser: the box before; also in a withdraw. *)
+  | Left
   | Right
   | Box_title
-      (** START on a box screen: the hand to the box title (only in a withdraw).
-      *)
   | Box_left
-      (** LEFT held as the fork holds a box change, with the hand on the box
-          title: the box before (only in a withdraw). *)
-  | Box_right  (** RIGHT on the box title: the box after, as [Box_left]. *)
+  | Box_right
   | Wait
   | Done
   | Fail of string

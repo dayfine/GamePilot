@@ -55,9 +55,14 @@ let opening_lines species =
 
 let any_species_ms = 1000
 
-(* The species whose line the page shows, every species a candidate. *)
-let read_page_species () =
-  let lines = opening_lines (List.map fst (Text_data.species_names ())) in
+(* The species whose line the page shows: one of [among], or of every species. *)
+let read_page_species ?among () =
+  let species =
+    match among with
+    | Some species -> species
+    | None -> List.map fst (Text_data.species_names ())
+  in
+  let lines = opening_lines species in
   let candidates = List.map fst lines in
   let shown m = reads_opening candidates m in
   let awaited () =
@@ -81,12 +86,12 @@ let read_any_species () =
 
 let foe_page_ms = 3000
 
-let read_foe_species () =
+let read_foe_species ?among () =
   let waiting () =
     Effects.await ~timeout_ms:foe_page_ms Battle_text_arrow.advance_arrow
   in
   match Effects.with_probes Battle_text_arrow.probes waiting with
-  | Holds _ -> read_page_species ()
+  | Holds _ -> read_page_species ?among ()
   | Timeout -> None
 
 let watch_opening candidates =

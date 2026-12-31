@@ -6,17 +6,7 @@ module M = Move_pokemon
 let ( let* ) = Result.bind
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 let party_slots = Party_to_box.party_slots
-let species_reads = 2
-let slot_str box pos = Printf.sprintf "Box %d pos %d" box (pos + 1)
-
-let read_species steps =
-  let rec go tries =
-    match steps.M.read_species () with
-    | Some _ as s -> s
-    | None when tries > 1 -> go (tries - 1)
-    | None -> None
-  in
-  go species_reads
+let read_species = M.read_species
 
 (* With the hand on party slot 1, the last [n] slots (UP wraps to CANCEL,
    then 6, 5, ...) read empty. *)
@@ -44,25 +34,11 @@ let check_room (steps : M.game_steps) n =
     steps.close ();
     fail "party_full" (Printf.sprintf "the party has no room for %d more" n))
 
-(* Holding the Pokémon, from its slot: to the party panel, into its first
-   free slot (Party_to_box.to_free_party_slot), checked, the party hidden. The
-   hand ends on the box's position 0. *)
-let to_party ~log (steps : M.game_steps) ~box ~pos species =
-  let* () = M.from_pos_to_title steps ~box pos in
-  steps.press Wire.Up;
-  steps.press Wire.A;
-  let* slot = Party_to_box.to_free_party_slot steps 1 in
-  steps.press Wire.A;
-  let where = Printf.sprintf "party slot %d" slot in
-  let* () =
-    M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
-  in
-  steps.press Wire.B;
-  log (Printf.sprintf "PC move: %s %s -> party." species (slot_str box pos));
-  Ok ()
-
 let grab ~log (steps : M.game_steps) ~box ~pos species =
+  let where = M.slot_label { Living_dex_plan.box; pos } in
   steps.press Wire.A;
-  let* () = M.expect_grab_menu steps ~where:(slot_str box pos) in
+  let* () = M.expect_grab_menu steps ~where in
   steps.press Wire.A;
-  to_party ~log steps ~box ~pos species
+  let* _ = Party_to_box.place_in_party steps ~box ~pos species in
+  log (Printf.sprintf "PC move: %s %s -> party." species where);
+  Ok ()

@@ -31,6 +31,8 @@ let text ?ink line candidates =
   | Ok (Read { text; _ }) -> Some text
   | Ok (No_match _) | Error _ -> None
 
+let read_line line candidates = text line candidates
+
 (* PKMN DATA names an egg "EGG", with no "/" before it: read as the
    species "egg", as the party read names one. *)
 let egg_label = "EGG"

@@ -222,6 +222,21 @@ let autostory =
   Frlg_autostory_options.program program ~fly_slot:fly_slot_option
     ~trainer_ids:trainer_id_options
 
+let ball_option balls =
+  opt "ball" (One_of balls)
+    "the ball to throw (overrides each catch plan's default)"
+
+let most_balls_option =
+  opt "balls"
+    (Int_range (1, bag_most))
+    "max balls to throw per catch attempt (overrides plan default)"
+
+let battler_option =
+  opt "battler" Text
+    "party member (species slug) that fights trainer battles on walks, \
+     switched in on each battle's first turn so the lead stays in front for \
+     wild catches; withdraw_battler withdraws it (default: the lead fights)"
+
 let dex_collection_options : Run_options.declared list =
   [
     sweeper_option;
@@ -230,11 +245,8 @@ let dex_collection_options : Run_options.declared list =
       "true: timed RNG shiny catch or claim (default); false: regular \
        encounter and catch or direct gift claim, skipping RNG resets and shiny \
        checks";
-    opt "ball" (One_of catch_balls)
-      "the ball to throw (overrides each catch plan's default)";
-    opt "balls"
-      (Int_range (1, bag_most))
-      "max balls to throw per catch attempt (overrides plan default)";
+    ball_option catch_balls;
+    most_balls_option;
     opt "catch_mode"
       (One_of [ "throw_only"; "phase1"; "phase2"; "spore_ball" ])
       "wild catch strategy (overrides each plan's catch_mode)";
@@ -274,14 +286,7 @@ let dex_collection_options : Run_options.declared list =
         Calibration_candies.declared;
       ]
   @ trainer_id_options
-  @ [
-      fly_slot_option;
-      opt "battler" Text
-        "party member (species slug) that fights trainer battles on walks, \
-         switched in on each battle's first turn so the lead stays in front \
-         for wild catches; withdraw_battler withdraws it (default: the lead \
-         fights)";
-    ]
+  @ [ fly_slot_option; battler_option ]
 
 let dex_collection =
   program ~id:"frlg.dex_collection" ~name:"Dex Collection"
@@ -302,6 +307,29 @@ let legendaries =
        Deoxys) and catches it shiny."
     ~dir:"dex/legendaries" ~backends:[ Mgba; Switch ]
     ~options:dex_collection_options ()
+
+(* The quick way to 60 species: plain catches of the lowest stages, one
+   location at a time, then their evolutions. *)
+let national_dex =
+  program ~id:"frlg.national_dex" ~name:"National Dex" ~category:Dex_collection
+    ~description:
+      "Catches new species one location at a time, then evolves them, saving \
+       after each, toward the 60 that unlock the National Dex."
+    ~dir:"dex/national_dex" ~backends:[ Mgba; Switch ]
+    ~options:
+      [
+        {
+          Frlg_autostory_options.game_option with
+          doc =
+            "the game played: its tile on the Switch HOME, and which version's \
+             species are caught and evolved";
+        };
+        ball_option (catch_balls @ [ "master-ball" ]);
+        most_balls_option;
+        fly_slot_option;
+        battler_option;
+      ]
+    ()
 
 let wild_rng =
   program ~id:"frlg.wild_rng" ~name:"Wild RNG" ~category:Shiny_hunting
@@ -366,6 +394,7 @@ let all =
     catcher_prep;
     dex_collection;
     legendaries;
+    national_dex;
     dex_evolutions;
     Frlg_tyrogue_evolution_options.program program ~fly_slot:fly_slot_option;
     Frlg_link_trade_options.program ~game;

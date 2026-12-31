@@ -133,13 +133,13 @@ let test_json_validation () =
   assert_eq "missing field"
     (C.of_json
        (json {|{"version": 2, "consoles": {"switch-a": {"boot_offset_ms": 0}}}|}))
-    (Error "consoles.switch-a: missing seed_shift");
+    (Error "consoles.switch-a.seed_shift is missing.");
   assert_eq "v2 without ingame_offsets"
     (C.of_json
        (json
           {|{"version": 2, "consoles": {"switch-a": {"boot_offset_ms": 0,
              "seed_shift": 0, "ingame_offset": 3, "updated_at": ""}}}|}))
-    (Error "consoles.switch-a: missing ingame_offsets");
+    (Error "consoles.switch-a.ingame_offsets is missing.");
   assert_eq "unknown press sequence"
     (C.of_json
        (json
@@ -147,12 +147,19 @@ let test_json_validation () =
              "seed_shift": 0, "ingame_offsets": {"fishing": 1},
              "updated_at": ""}}}|}))
     (Error "consoles.switch-a.ingame_offsets: unknown press sequence fishing");
+  assert_eq "unknown press sequence in csf_offsets names csf_offsets"
+    (C.of_json
+       (json
+          {|{"version": 2, "consoles": {"switch-a": {"boot_offset_ms": 0,
+             "seed_shift": 0, "ingame_offsets": {},
+             "csf_offsets": {"fishing": 0.5}, "updated_at": ""}}}|}))
+    (Error "consoles.switch-a.csf_offsets: unknown press sequence fishing");
   assert_eq "v1 without ingame_offset"
     (C.of_json
        (json
           {|{"version": 1, "consoles": {"switch-a": {"boot_offset_ms": 0,
              "seed_shift": 0, "updated_at": ""}}}|}))
-    (Error "consoles.switch-a: missing ingame_offset")
+    (Error "consoles.switch-a.ingame_offset is missing.")
 
 let test_ingame_offset_lookup () =
   assert_eq "wild" (C.ingame_offset entry_a Wild) (-22);

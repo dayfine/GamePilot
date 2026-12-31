@@ -44,8 +44,6 @@ let advances_bump ~times_not_held ~uncertain_attempts =
   let sign = if bumpval mod 2 = 0 then 1. else -1. in
   sign *. Float.of_int ((bumpval + 1) / 2)
 
-(* The C++'s fmod: the remainder keeps the dividend's sign. *)
-let fmod2 x = Float.rem x 2.
 let entries (h : H.t) = List.length h.entries
 
 (* The last uncertain attempt's calibrations, or the UI's, so bumps do not
@@ -71,7 +69,7 @@ let bump_advances ~log t (c : H.calibrations) ~egg_history ~times_not_held =
     advances_bump ~times_not_held
       ~uncertain_attempts:(List.length t.egg_uncertain.attempts)
   in
-  let csf = fmod2 (c.csf_offset +. bump) in
+  let csf = H.wrap_csf_offset (c.csf_offset +. bump) in
   {
     c with
     csf_offset = csf;

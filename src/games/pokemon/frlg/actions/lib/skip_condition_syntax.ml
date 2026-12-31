@@ -30,7 +30,7 @@ let option_holds options condition =
         Some (Run_options.find options key = Some want)
 
 type pokedex_want = Seen | Not_seen | Caught
-type pokedex = { species : string; want : pokedex_want }
+type pokedex = { species : string list; want : pokedex_want }
 
 type t =
   | Pokedex of pokedex
@@ -119,7 +119,7 @@ let parse_coins condition arg =
 
 let parse_prefixed condition kind arg =
   match pokedex_want_of_prefix kind with
-  | Some want -> Ok (Pokedex { species = arg; want })
+  | Some want -> Ok (Pokedex { species = String.split_on_char ',' arg; want })
   | None ->
       if kind = party_slot_holds_mail then parse_slot condition arg
       else if kind = party_has_species then parse_party_species condition arg
@@ -152,10 +152,11 @@ let unknown_species condition slug =
   Error (Printf.sprintf "skip_if %s: %s is no FireRed species" condition slug)
 
 let check_parsed species condition = function
-  | Pokedex { species = slug; _ } ->
-      if Pokedex_entry.number_of species slug = None then
-        unknown_pokedex condition slug
-      else Ok ()
+  | Pokedex { species = slugs; _ } ->
+      let unknown slug = Pokedex_entry.number_of species slug = None in
+      Option.fold ~none:(Ok ())
+        ~some:(unknown_pokedex condition)
+        (List.find_opt unknown slugs)
   | Party_species slug ->
       if List.assoc_opt slug species = None then unknown_species condition slug
       else Ok ()
