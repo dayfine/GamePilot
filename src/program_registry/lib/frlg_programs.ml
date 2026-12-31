@@ -1,4 +1,5 @@
 open Descriptor
+module A = Frlg_actions
 
 (* FireRed's tile on HOME: its orange background and Charizard, 0.41 of the
    art; other games' tiles 0.05 at most. RGB, each bound 0 to 255. *)
@@ -46,15 +47,31 @@ let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
     ~checkpoints:("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans")
     ~backends ~viewport:Nso_gba ~rules:Pokemon_grid ~options ()
 
+let frlg ?(backends = [ Mgba; Switch ]) category id name dir options description
+    =
+  program ~id:("frlg." ^ id) ~name ~category ~description ~dir ~backends
+    ~options ()
+
 let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
     =
   { key; value; presence; doc }
 
+let int_opt ?presence ?(lo = 1) key hi doc =
+  opt ?presence key (Int_range (lo, hi)) doc
+
+let choice_opt ?presence key values doc = opt ?presence key (One_of values) doc
+
+(* The most of one item the bag holds. *)
+let bag_most = 999
+let max_candies = 99
+let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
+let game_option = Frlg_autostory_options.game_option
+let game_option_doc doc = { game_option with doc }
+
 (* The slot (of six) whose member flies, for the programs whose plans fly
    (Frlg_actions.Fly_args): a per-run choice, not kept in the repo. *)
 let fly_slot_option =
-  opt "fly_slot"
-    (Int_range (1, 6))
+  int_opt "fly_slot" 6
     "party slot (from 1) of the member that flies; without it the first member \
      whose moves include FLY flies; each Fly checks its menu lists FLY"
 
@@ -62,173 +79,36 @@ let sweeper_option =
   opt ~presence:(Default "blastoise") "sweeper" Text
     "party member that leads and sweeps battles (species slug)"
 
-let sevii_story =
-  program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
-    ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
-    ~dir:"autostory/sevii_story" ~backends:[ Mgba; Switch ]
-    ~options:
-      [ Frlg_autostory_options.game_option; sweeper_option; fly_slot_option ]
-    ()
-
-let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
-
-let mail_glitch_options : Run_options.declared list =
-  [
-    Frlg_autostory_options.game_option;
-    sweeper_option;
-    opt "ball" (One_of catch_balls)
-      "the ball 02's Spearow catch needs in the bag (overrides the plan's \
-       poke-ball)";
-    {
-      key = "depleted-move";
-      value = Text;
-      presence = Default "blizzard";
-      doc =
-        "sweeper move whose PP is drained on Route 8 so the Leppa Berry fires";
-    };
-    {
-      key = "route";
-      value = One_of [ "pre_e4" ];
-      presence = Optional;
-      doc =
-        "plan route manifest under plans/routes/ (omit for the post-E4 Victory \
-         Road route)";
-    };
-    fly_slot_option;
-  ]
-
-let mail_glitch =
-  program ~id:"frlg.mail_glitch" ~name:"Mail Glitch" ~category:Glitch_setup
-    ~description:
-      "Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one \
-       item with it."
-    ~dir:"glitch/mail_glitch" ~backends:[ Mgba; Switch ]
-    ~options:mail_glitch_options ()
-
 (* The ACE programs hunt nothing, so the game picks only its tile. *)
-let ace_game_option : Run_options.declared =
-  {
-    Frlg_autostory_options.game_option with
-    doc = "the game played: its tile on the Switch HOME";
-  }
+let ace_game_option =
+  game_option_doc "the game played: its tile on the Switch HOME"
 
-let ace_setup =
-  program ~id:"frlg.ace_setup" ~name:"ACE Setup" ~category:Glitch_setup
-    ~description:
-      "Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box \
-       3 slot 1."
-    ~dir:"glitch/ace/setup" ~backends:[ Mgba; Switch ]
-    ~options:[ ace_game_option; fly_slot_option ]
-    ()
-
-(* The most of one item the bag holds. *)
-let bag_most = 999
-
-let ace_options : Run_options.declared list =
+let trainer_id_options =
+  let max_id = A.Wild_rng_plan.max_id in
   [
-    ace_game_option;
-    {
-      key = "item";
-      value =
-        One_of
-          [
-            "master-ball";
-            "luxury-ball";
-            "rare-candy";
-            "metal-coat";
-            "kings-rock";
-            "sun-stone";
-            "moon-stone";
-          ];
-      presence = Required;
-      doc = "the item the code makes, 999 of it in the PC's item storage";
-    };
-    {
-      key = "withdraw";
-      value = Int_range (1, bag_most);
-      presence = Required;
-      doc = "how many of them go from the PC to the bag";
-    };
-  ]
-
-let ace =
-  program ~id:"frlg.ace" ~name:"ACE" ~category:Glitch_setup
-    ~description:
-      "Runs code typed as PC box names through species 0x0351: 999 of an item \
-       in the PC, some of them to the bag."
-    ~dir:"glitch/ace/run" ~backends:[ Mgba; Switch ] ~options:ace_options ()
-
-let supplies_options = Frlg_supplies_options.options @ [ fly_slot_option ]
-
-let supplies =
-  program ~id:"frlg.supplies" ~name:"Supplies" ~category:Farming
-    ~description:
-      "Stocks what other programs use up: Retro Mail and Super Repels, and \
-       battle medicine for legendary catches."
-    ~dir:"supplies" ~backends:[ Mgba; Switch ] ~options:supplies_options ()
-
-let max_candies = 99
-
-let team_training_options : Run_options.declared list =
-  [
-    opt ~presence:(Default "98") "candies"
-      (Int_range (1, max_candies))
-      "how many Rare Candies to duplicate into the bag";
-    fly_slot_option;
-  ]
-
-let team_training =
-  program ~id:"frlg.team_training" ~name:"Team Training" ~category:Farming
-    ~description:"Copies Rare Candies with the Mail Glitch to level the team."
-    ~dir:"team_training" ~backends:[ Mgba; Switch ]
-    ~options:team_training_options ()
-
-let catcher_prep =
-  program ~id:"frlg.catcher_prep" ~name:"Catcher Prep" ~category:Farming
-    ~description:
-      "Catches Paras and levels it into a Spore Parasect for wild hunts."
-    ~dir:"dex/catcher_prep" ~backends:[ Mgba; Switch ]
-    ~options:[ fly_slot_option ] ()
-
-let dex_evolutions =
-  program ~id:"frlg.dex_evolutions" ~name:"Dex Evolutions"
-    ~category:Dex_collection
-    ~description:
-      "Evolves a party Pokemon with Rare Candies or an evolution stone."
-    ~dir:"dex/evolutions" ~backends:[ Mgba; Switch ]
-    ~options:Frlg_dex_evolutions_options.options ()
-
-module W = Frlg_actions.Wild_rng_plan
-
-let trainer_id_options : Run_options.declared list =
-  [
-    opt "tid"
-      (Int_range (0, W.max_id))
+    int_opt ~lo:0 "tid" max_id
       "your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json)";
-    opt "sid"
-      (Int_range (0, W.max_id))
+    int_opt ~lo:0 "sid" max_id
       "your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json)";
   ]
 
 let attempts_option kind =
-  opt "attempts"
-    (Int_range (1, W.max_attempts))
+  int_opt "attempts" A.Wild_rng_plan.max_attempts
     (Printf.sprintf
        "max RNG reset attempts per checkpoint (default: the plan's, or %d)"
-       (Frlg_actions.Hunt_defaults.of_kind kind).tries)
+       (A.Hunt_defaults.of_kind kind).tries)
 
-(* The fork's FRLG AutoStory (its StoryData plans). *)
-let autostory =
-  Frlg_autostory_options.program program ~fly_slot:fly_slot_option
-    ~trainer_ids:trainer_id_options
+let rng_options ?(fly = true) kind extra =
+  extra
+  @ attempts_option kind :: A.Calibration_candies.declared :: trainer_id_options
+  @ if fly then [ fly_slot_option ] else []
 
 let ball_option balls =
-  opt "ball" (One_of balls)
+  choice_opt "ball" balls
     "the ball to throw (overrides each catch plan's default)"
 
 let most_balls_option =
-  opt "balls"
-    (Int_range (1, bag_most))
+  int_opt "balls" bag_most
     "max balls to throw per catch attempt (overrides plan default)"
 
 let battler_option =
@@ -237,178 +117,178 @@ let battler_option =
      switched in on each battle's first turn so the lead stays in front for \
      wild catches; withdraw_battler withdraws it (default: the lead fights)"
 
-let dex_collection_options : Run_options.declared list =
+let mail_glitch_options =
+  [
+    game_option;
+    sweeper_option;
+    choice_opt "ball" catch_balls
+      "the ball 02's Spearow catch needs in the bag (overrides the plan's \
+       poke-ball)";
+    opt ~presence:(Default "blizzard") "depleted-move" Text
+      "sweeper move whose PP is drained on Route 8 so the Leppa Berry fires";
+    choice_opt "route" [ "pre_e4" ]
+      "plan route manifest under plans/routes/ (omit for the post-E4 Victory \
+       Road route)";
+    fly_slot_option;
+  ]
+
+let ace_options =
+  [
+    ace_game_option;
+    choice_opt ~presence:Required "item"
+      [
+        "master-ball";
+        "luxury-ball";
+        "rare-candy";
+        "metal-coat";
+        "kings-rock";
+        "sun-stone";
+        "moon-stone";
+      ]
+      "the item the code makes, 999 of it in the PC's item storage";
+    int_opt ~presence:Required "withdraw" bag_most
+      "how many of them go from the PC to the bag";
+  ]
+
+let dex_collection_options =
   [
     sweeper_option;
-    opt ~presence:(Default "true") "shiny"
-      (One_of [ "true"; "false" ])
+    choice_opt ~presence:(Default "true") "shiny" [ "true"; "false" ]
       "true: timed RNG shiny catch or claim (default); false: regular \
        encounter and catch or direct gift claim, skipping RNG resets and shiny \
        checks";
     ball_option catch_balls;
     most_balls_option;
-    opt "catch_mode"
-      (One_of [ "throw_only"; "phase1"; "phase2"; "spore_ball" ])
+    choice_opt "catch_mode"
+      [ "throw_only"; "phase1"; "phase2"; "spore_ball" ]
       "wild catch strategy (overrides each plan's catch_mode)";
-    opt "cal_ball_row"
-      (Int_range (0, Frlg_actions.Capture_plan.max_cal_ball_row))
+    int_opt ~lo:0 "cal_ball_row" A.Capture_plan.max_cal_ball_row
       "0-based Poké Balls pocket row for non-shiny calibration catches \
        (default: the plan's ball; e.g. 1 for Master Ball)";
     attempts_option Grass_or_surf;
-    opt ~presence:(Default "everything") "target"
-      (One_of
-         [
-           "everything";
-           "missing-on-dex";
-           "version-exclusive";
-           "version-exclusive-uncaught";
-           "specific-list";
-         ])
+    choice_opt ~presence:(Default "everything") "target"
+      [
+        "everything";
+        "missing-on-dex";
+        "version-exclusive";
+        "version-exclusive-uncaught";
+        "specific-list";
+      ]
       "which species to catch (everything, missing-on-dex: those short in the \
        box census; version-exclusive: lines only the save's game has)";
     opt "species" Text
       "comma-separated species slugs for target=specific-list (e.g. \
        ekans,voltorb)";
-    opt "sell-rare-candy"
-      (Int_range (0, max_candies))
+    int_opt ~lo:0 "sell-rare-candy" max_candies
       "most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it)";
-    opt "keep-rare-candy"
-      (Int_range (0, bag_most))
+    int_opt ~lo:0 "keep-rare-candy" bag_most
       "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
+    A.Game_corner.coins_declared;
+    A.Census_ledger.census_declared;
+    A.Census_ledger.game_declared;
+    A.Evolve_catch.declared;
+    A.Evolve_catch.stage_declared;
+    A.Calibration_candies.declared;
   ]
-  @ Frlg_actions.
-      [
-        Game_corner.coins_declared;
-        Census_ledger.census_declared;
-        Census_ledger.game_declared;
-        Evolve_catch.declared;
-        Evolve_catch.stage_declared;
-        Calibration_candies.declared;
-      ]
   @ trainer_id_options
   @ [ fly_slot_option; battler_option ]
 
-let dex_collection =
-  program ~id:"frlg.dex_collection" ~name:"Dex Collection"
-    ~category:Dex_collection
-    ~description:
-      "Catches Pokemon the Pokedex lacks, toward the National Pokedex."
-    ~dir:"dex/collection" ~backends:[ Mgba; Switch ]
-    ~options:(dex_collection_options @ [ Frlg_actions.Unown_hunt.declared ])
-    ()
+let national_dex_options =
+  [
+    game_option_doc
+      "the game played: its tile on the Switch HOME, and which version's \
+       species are caught and evolved";
+    ball_option (catch_balls @ [ "master-ball" ]);
+    most_balls_option;
+    fly_slot_option;
+    battler_option;
+  ]
 
-(* The legendary and event-island chains, moved out of dex_collection's catch
-   list (docs/design/frlg/FRLG-Dex-Plans-Audit.md): the same catch options,
-   as their catch plans are dex_collection's. *)
-let legendaries =
-  program ~id:"frlg.legendaries" ~name:"Legendaries" ~category:Dex_collection
-    ~description:
-      "Walks to each legendary (Zapdos, Articuno, Moltres, Mewtwo, Ho-Oh, \
-       Lugia, Deoxys) and catches it shiny."
-    ~dir:"dex/legendaries" ~backends:[ Mgba; Switch ]
-    ~options:dex_collection_options ()
-
-(* The quick way to 60 species: plain catches of the lowest stages, one
-   location at a time, then their evolutions. *)
-let national_dex =
-  program ~id:"frlg.national_dex" ~name:"National Dex" ~category:Dex_collection
-    ~description:
-      "Catches new species one location at a time, then evolves them, saving \
-       after each, toward the 60 that unlock the National Dex."
-    ~dir:"dex/national_dex" ~backends:[ Mgba; Switch ]
-    ~options:
-      [
-        {
-          Frlg_autostory_options.game_option with
-          doc =
-            "the game played: its tile on the Switch HOME, and which version's \
-             species are caught and evolved";
-        };
-        ball_option (catch_balls @ [ "master-ball" ]);
-        most_balls_option;
-        fly_slot_option;
-        battler_option;
-      ]
-    ()
-
-let wild_rng =
-  program ~id:"frlg.wild_rng" ~name:"Wild RNG" ~category:Shiny_hunting
-    ~description:
-      "Catches a chosen shiny wild Pokemon by timing the game's random numbers."
-    ~dir:"rng/wild" ~backends:[ Mgba ]
-    ~options:
-      (attempts_option Grass_or_surf
-       :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
-      @ [ fly_slot_option ])
-    ()
-
-let static_rng =
-  program ~id:"frlg.static_rng" ~name:"Static RNG" ~category:Shiny_hunting
-    ~description:
-      "Catches a shiny static Pokemon by timing the game's random numbers."
-    ~dir:"rng/static" ~backends:[ Mgba; Switch ]
-    ~options:
-      ([
-         Frlg_actions.Static_targets.target_declared;
-         opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
-           "the ball to throw when catching the shiny static encounter";
-         opt ~presence:(Default "99") "balls"
-           (Int_range (1, bag_most))
-           "max balls to throw per catch attempt";
-         attempts_option Static;
-         Frlg_actions.Calibration_candies.declared;
-       ]
-      @ trainer_id_options)
-    ()
-
-let gift_rng =
-  program ~id:"frlg.gift_rng" ~name:"Gift RNG" ~category:Shiny_hunting
-    ~description:
-      "Claims a shiny gift Pokemon by timing the game's random numbers."
-    ~dir:"rng/gift" ~backends:[ Mgba; Switch ]
-    ~options:
-      (Frlg_autostory_options.game_option
-       :: Frlg_actions.Gift_targets.target_declared :: attempts_option Gift
-       :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
-      @ [ fly_slot_option ])
-    ()
-
-(* The fork's SidHelper: Switch only, as its timing is the Switch's frame. *)
-let sid_finder =
-  program ~id:"frlg.sid_finder" ~name:"SID Finder" ~category:Shiny_hunting
-    ~description:
-      "Starts a new game at a chosen RNG advance and lists the secret IDs it \
-       may have drawn."
-    ~dir:"rng/sid_finder" ~backends:[ Switch ]
-    ~options:Frlg_actions.Sid_finder.declared ()
+let static_rng_options =
+  rng_options ~fly:false Static
+    [
+      A.Static_targets.target_declared;
+      choice_opt ~presence:(Default "luxury-ball") "ball" catch_balls
+        "the ball to throw when catching the shiny static encounter";
+      int_opt ~presence:(Default "99") "balls" bag_most
+        "max balls to throw per catch attempt";
+    ]
 
 let all =
   [
-    autostory;
-    sevii_story;
-    mail_glitch;
-    ace_setup;
-    ace;
-    supplies;
-    team_training;
-    catcher_prep;
-    dex_collection;
-    legendaries;
-    national_dex;
-    dex_evolutions;
+    (* The fork's FRLG AutoStory (its StoryData plans). *)
+    Frlg_autostory_options.program program ~fly_slot:fly_slot_option
+      ~trainer_ids:trainer_id_options;
+    frlg Story "sevii_story" "Sevii Story" "autostory/sevii_story"
+      [ game_option; sweeper_option; fly_slot_option ]
+      "Plays the Sevii Islands story after the Cinnabar Gym.";
+    frlg Glitch_setup "mail_glitch" "Mail Glitch" "glitch/mail_glitch"
+      mail_glitch_options
+      "Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one \
+       item with it.";
+    frlg Glitch_setup "ace_setup" "ACE Setup" "glitch/ace/setup"
+      [ ace_game_option; fly_slot_option ]
+      "Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box \
+       3 slot 1.";
+    frlg Glitch_setup "ace" "ACE" "glitch/ace/run" ace_options
+      "Runs code typed as PC box names through species 0x0351: 999 of an item \
+       in the PC, some of them to the bag.";
+    frlg Farming "supplies" "Supplies" "supplies"
+      (Frlg_supplies_options.options @ [ fly_slot_option ])
+      "Stocks what other programs use up: Retro Mail and Super Repels, and \
+       battle medicine for legendary catches.";
+    frlg Farming "team_training" "Team Training" "team_training"
+      [
+        int_opt ~presence:(Default "98") "candies" max_candies
+          "how many Rare Candies to duplicate into the bag";
+        fly_slot_option;
+      ]
+      "Copies Rare Candies with the Mail Glitch to level the team.";
+    frlg Farming "catcher_prep" "Catcher Prep" "dex/catcher_prep"
+      [ fly_slot_option ]
+      "Catches Paras and levels it into a Spore Parasect for wild hunts.";
+    frlg Dex_collection "dex_collection" "Dex Collection" "dex/collection"
+      (dex_collection_options @ [ A.Unown_hunt.declared ])
+      "Catches Pokemon the Pokedex lacks, toward the National Pokedex.";
+    (* The legendary and event-island chains, moved out of dex_collection's
+       catch list (docs/design/frlg/FRLG-Dex-Plans-Audit.md): the same catch
+       options, as their catch plans are dex_collection's. *)
+    frlg Dex_collection "legendaries" "Legendaries" "dex/legendaries"
+      dex_collection_options
+      "Walks to each legendary (Zapdos, Articuno, Moltres, Mewtwo, Ho-Oh, \
+       Lugia, Deoxys) and catches it shiny.";
+    (* The quick way to 60 species: plain catches of the lowest stages, one
+       location at a time, then their evolutions. *)
+    frlg Dex_collection "national_dex" "National Dex" "dex/national_dex"
+      national_dex_options
+      "Catches new species one location at a time, then evolves them, saving \
+       after each, toward the 60 that unlock the National Dex.";
+    frlg Dex_collection "dex_evolutions" "Dex Evolutions" "dex/evolutions"
+      Frlg_dex_evolutions_options.options
+      "Evolves a party Pokemon with Rare Candies or an evolution stone.";
     Frlg_tyrogue_evolution_options.program program ~fly_slot:fly_slot_option;
     Frlg_link_trade_options.program ~game;
     Frlg_living_dex_options.program program;
     Frlg_living_dex_tour_options.program program;
     Frlg_release_box_options.program program;
-    wild_rng;
-    static_rng;
+    frlg ~backends:[ Mgba ] Shiny_hunting "wild_rng" "Wild RNG" "rng/wild"
+      (rng_options Grass_or_surf [])
+      "Catches a chosen shiny wild Pokemon by timing the game's random numbers.";
+    frlg Shiny_hunting "static_rng" "Static RNG" "rng/static" static_rng_options
+      "Catches a shiny static Pokemon by timing the game's random numbers.";
   ]
   @ Frlg_roaming_rng_options.programs program ~fly_slot:fly_slot_option
       ~attempts:(attempts_option Roaming) ~trainer_ids:trainer_id_options
   @ [
-      gift_rng;
-      sid_finder;
+      frlg Shiny_hunting "gift_rng" "Gift RNG" "rng/gift"
+        (rng_options Gift [ game_option; A.Gift_targets.target_declared ])
+        "Claims a shiny gift Pokemon by timing the game's random numbers.";
+      (* The fork's SidHelper: Switch only, as its timing is the Switch's
+         frame. *)
+      frlg ~backends:[ Switch ] Shiny_hunting "sid_finder" "SID Finder"
+        "rng/sid_finder" A.Sid_finder.declared
+        "Starts a new game at a chosen RNG advance and lists the secret IDs it \
+         may have drawn.";
       Frlg_egg_rng_options.program program ~fly_slot:fly_slot_option
         ~trainer_ids:trainer_id_options;
     ]
