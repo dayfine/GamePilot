@@ -207,6 +207,26 @@ let test_slot_force_at_once_keeps_session _ =
       assert_that (Run_slot.read ~root "A") is_none;
       assert_session_intact root session)
 
+let test_slot_hand_cooperative_stop _ =
+  with_session_and_slot "slot-hand-cooperative" (fun root session ic ->
+      assert_that (stop ~force:true root)
+        (is_ok_and_holds (equal_to Console_stop.Exited));
+      assert_that (String.trim (input_line ic)) (equal_to "stopped_by:tester");
+      assert_that (Run_slot.read ~root "A") is_none;
+      assert_session_intact root session)
+
+let test_slot_hand_wedged_not_killed _ =
+  let fast : Console_stop.timing =
+    { grace_s = 0.2; kill_after_s = 0.1; poll_s = 0.05 }
+  in
+  with_session_and_slot "slot-hand-wedged" (fun root session _ ->
+      assert_that
+        (Console_stop.stop ~timing:fast ~root "A" ~owner:"tester" ~force:true
+           ~log:ignore)
+        (is_error_and_holds (contains_substring "did not release"));
+      assert_that (Run_slot.read ~root "A") (is_some_and __);
+      assert_session_intact root session)
+
 let test_find_run_key_prefers_slot_and_falls_back_to_claim _ =
   let root = temp_root () in
   let legacy =
@@ -270,6 +290,10 @@ let () =
            >:: test_slot_wedged_forced_keeps_session;
            "--force on a Run_slot kills slot only and leaves session intact"
            >:: test_slot_force_at_once_keeps_session;
+           "stopping a Hand slot waits for release even with --force"
+           >:: test_slot_hand_cooperative_stop;
+           "forcing a wedged Hand slot does not kill its process"
+           >:: test_slot_hand_wedged_not_killed;
            "find_run_key prefers Run_slot and falls back to legacy Claim"
            >:: test_find_run_key_prefers_slot_and_falls_back_to_claim;
          ])

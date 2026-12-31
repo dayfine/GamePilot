@@ -29,10 +29,9 @@ let through_console_hold ~root ~wedged =
       print_endline ("error " ^ e);
       exit 1
 
-let through_slot ~root ~key ~cooperative =
+let through_slot ~root ~key ~kind ~cooperative =
   match
-    Live_run.Run_slot.acquire ~root key ~kind:Live_run.Run_slot.Run
-      ~id:"slot-run" ~owner:"tester" ()
+    Live_run.Run_slot.acquire ~root key ~kind ~id:"slot-run" ~owner:"tester" ()
   with
   | Error (Live_run.Run_slot.Busy info) ->
       print_endline ("busy " ^ info.id);
@@ -59,9 +58,17 @@ let () =
   | "hold" -> through_console_hold ~root:Sys.argv.(1) ~wedged:false
   | "hold-wedged" -> through_console_hold ~root:Sys.argv.(1) ~wedged:true
   | "slot-cooperative" ->
-      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2) ~cooperative:true
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2)
+        ~kind:Live_run.Run_slot.Run ~cooperative:true
   | "slot-wedged" ->
-      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2) ~cooperative:false
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2)
+        ~kind:Live_run.Run_slot.Run ~cooperative:false
+  | "slot-hand-cooperative" ->
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2)
+        ~kind:Live_run.Run_slot.Hand ~cooperative:true
+  | "slot-hand-wedged" ->
+      through_slot ~root:Sys.argv.(1) ~key:Sys.argv.(2)
+        ~kind:Live_run.Run_slot.Hand ~cooperative:false
   | _ -> ()
 
 let () =

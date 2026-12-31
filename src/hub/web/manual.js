@@ -59,7 +59,7 @@ const MANUAL_GAMEPAD_BUTTONS = [
 const manual = {
   allowed: false,
   console: null, // the console driven now, or null
-  state: null, // 'starting' | 'driving' | 'watching' | 'leaving' | 'failed'
+  state: null, // 'starting' | 'driving' | 'failed'
   watchPort: null,
   takes: 0, // how many times this page took a console
   sending: false,

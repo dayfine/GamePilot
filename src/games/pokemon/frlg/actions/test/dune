@@ -1124,3 +1124,27 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_checkpoint_battles)
+ (modules test_checkpoint_battles)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.run_options
+  gamepilot.pokemon_battle
+  gamepilot.pokemon_engine
+  gamepilot.frlg_readers
+  gamepilot.frlg_battle
+  gamepilot.frlg_actions
+  grid_sim_fixtures
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

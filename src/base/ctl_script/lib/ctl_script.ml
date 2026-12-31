@@ -119,14 +119,16 @@ let parse_stick side x y words =
          wait_ms = Option.value wait ~default:default_wait_ms;
        })
 
+let shot_path file =
+  if Filename.extension file = "" then file ^ ".png" else file
+
 let parse_words = function
   | "stick" :: x :: y :: words -> parse_stick `Left x y words
   | "rstick" :: x :: y :: words -> parse_stick `Right x y words
   | "press" :: name :: words -> parse_press `Press name words
   | "dpad" :: name :: words -> parse_press `Dpad name words
   | [ "wait"; v ] -> Result.map (fun n -> Wait n) (ms "wait" v)
-  | [ "shot"; file ] ->
-      Ok (Shot (if Filename.extension file = "" then file ^ ".png" else file))
+  | [ "shot"; file ] -> Ok (Shot (shot_path file))
   | [ "read"; reader ] -> Ok (Read reader)
   | [ "status" ] -> Ok Status
   | [] -> Error "no command"

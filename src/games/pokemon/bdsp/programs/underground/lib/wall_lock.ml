@@ -88,16 +88,16 @@ let primary_wall_dir ~along_dir wall_dirs =
 
 let wall_from_offset ~along_dir ~wall_dirs ~fallback (off : WS.offset) =
   let valid = non_south_walls wall_dirs in
-  match along_dir with
-  | D.East | D.West ->
-      if off.dy < 0 && List.mem D.North valid then D.North
-      else if off.dx > 0 && List.mem D.East valid then D.East
-      else if off.dx < 0 && List.mem D.West valid then D.West
-      else fallback
-  | D.North | D.South ->
-      if off.dx > 0 && List.mem D.East valid then D.East
-      else if off.dx < 0 && List.mem D.West valid then D.West
-      else fallback
+  let x_checks = [ (off.dx > 0, D.East); (off.dx < 0, D.West) ] in
+  let checks =
+    match along_dir with
+    | D.East | D.West -> (off.dy < 0, D.North) :: x_checks
+    | D.North | D.South -> x_checks
+  in
+  checks
+  |> List.find_map (fun (ok, d) ->
+         if ok && List.mem d valid then Some d else None)
+  |> Option.value ~default:fallback
 
 let servo_step_toward ~face_dir (off : WS.offset) =
   match face_dir with

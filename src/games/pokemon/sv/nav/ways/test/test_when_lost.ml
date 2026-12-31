@@ -65,10 +65,11 @@ let test_again_if_that_did_not_help _ =
     (headings (run held ~from_s:40. ~s:25. out))
     (elements_are [ on_as_before; toward (-150.) ])
 
-let test_not_with_the_landmark_known _ =
+(* A rock may hold him with the landmark in view above it. *)
+let test_back_from_a_landmark_in_view _ =
   assert_that
-    (headings (run held ~known:(fun _ -> true) ~s:60. Lost.start))
-    (elements_are [ on_as_before ])
+    (headings (run held ~known:(fun _ -> true) ~s:40. Lost.start))
+    (elements_are [ on_as_before; toward (-150.); on_as_before ])
 
 let test_the_landmark_ends_the_look_round_only _ =
   let from s_known s = s >= s_known in
@@ -143,7 +144,7 @@ let suite =
          "not before it has run so long" >:: test_not_before_it_has_run_so_long;
          "back and all round" >:: test_back_and_all_round;
          "again if that did not help" >:: test_again_if_that_did_not_help;
-         "not with the landmark known" >:: test_not_with_the_landmark_known;
+         "back from a landmark in view" >:: test_back_from_a_landmark_in_view;
          "the landmark ends the look round only"
          >:: test_the_landmark_ends_the_look_round_only;
          "no look over an edge" >:: test_no_look_over_an_edge;

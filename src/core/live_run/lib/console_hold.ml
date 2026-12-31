@@ -139,11 +139,6 @@ let end_toggle ?session_port ~root k = function
   | R.Session -> ()
   | R.Run -> if clear_toggle ~root k then restore_keepawake_opt session_port
 
-let hub_session_prefix = "hub-manual-"
-
-let is_hub_session (h : R.holder) =
-  h.kind = R.Session && String.starts_with ~prefix:hub_session_prefix h.id
-
 let claim_busy_message key (h : R.holder) =
   Printf.sprintf "console %s is held by %s %s (by %s, PID %d)" key
     (R.kind_name h.kind) h.id h.owner h.pid
@@ -159,8 +154,7 @@ let slot_busy_message key (info : Run_slot.info) =
 
 let wait_session ~root ~steps k ~log_hint =
   match steps.wait_for_daemon ~root k with
-  | Session_start.Up ({ daemon = Some d; _ } as h) ->
-      if is_hub_session h then Error (claim_busy_message k h) else Ok d
+  | Session_start.Up { daemon = Some d; _ } -> Ok d
   | Session_start.Up { daemon = None; _ } | Session_start.Timed_out ->
       let detail =
         match log_hint with
@@ -174,11 +168,8 @@ let wait_session ~root ~steps k ~log_hint =
 
 let ensure_session_daemon ~root ~steps k =
   match Claim.read ~root k with
-  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ } as h; _ }
-    when not (is_hub_session h) ->
-      Ok d
-  | Claim.Held { holder = { kind = R.Session; daemon = None; _ } as h; _ }
-    when not (is_hub_session h) ->
+  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ }; _ } -> Ok d
+  | Claim.Held { holder = { kind = R.Session; daemon = None; _ }; _ } ->
       wait_session ~root ~steps k ~log_hint:None
   | Claim.Free ->
       let* log = steps.start_session ~console:k in

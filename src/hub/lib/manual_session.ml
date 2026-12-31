@@ -1,5 +1,7 @@
 module Claim = Console_claim.Claim
+module Slot = Live_run.Run_slot
 
+let ( let* ) = Result.bind
 let owner () = "hub-manual:" ^ Console_claim.Owner.current ()
 let localhost = "127.0.0.1"
 
@@ -44,9 +46,44 @@ let check_unoccupied st console =
 let admit st console =
   let root = Run_manager.claims_root st in
   let owner = Console_claim.Owner.current () in
-  Result.bind (check_unoccupied st console) (fun () ->
-      Result.bind (Claim.key_of_console console) (fun key ->
-          Console_claim.Console_access.admit ~root key ~owner ~override:false))
+  let* () = check_unoccupied st console in
+  let* key = Claim.key_of_console console in
+  Console_claim.Console_access.admit ~root key ~owner ~override:false
+
+let slot_busy_message console (info : Slot.info) =
+  match info.kind with
+  | Slot.Run ->
+      Printf.sprintf
+        "console %s is held by run %s (%s): stop it to drive by hand" console
+        info.id info.owner
+  | Slot.Hand ->
+      Printf.sprintf "console %s is driven by %s (%s)" console info.owner
+        info.id
+
+let acquire_slot st slots console =
+  let* key = Claim.key_of_console console in
+  let root = Run_manager.claims_root st in
+  let id = Printf.sprintf "hand-%s-%d" console (now_ms ()) in
+  let owner = Console_claim.Owner.current () in
+  match Slot.acquire ~root key ~kind:Slot.Hand ~id ~owner () with
+  | Ok handle ->
+      Hashtbl.replace slots console handle;
+      Ok ()
+  | Error (Slot.Busy info) -> Error (slot_busy_message console info)
+  | Error (Slot.Io e) -> Error e
+
+let release_slot slots console =
+  Option.iter
+    (fun h ->
+      Hashtbl.remove slots console;
+      Slot.release h)
+    (Hashtbl.find_opt slots console)
+
+let slot_stop_requested st slots console =
+  match Hashtbl.find_opt slots console with
+  | None -> false
+  | Some h ->
+      Slot.stop_requested ~root:(Run_manager.claims_root st) (Slot.key h)
 
 (* The session's output, where the person can read why it did not start. *)
 let out_file console =
@@ -102,10 +139,9 @@ let check_board_free st console =
         (Console_config.find consoles console)
 
 let start_session st console =
-  let ( let* ) = Result.bind in
   let* () = check_board_free st console in
   let session =
-    Printf.sprintf "%s%s-%d" Manual_control.hub_session_prefix console
+    Printf.sprintf "%s-%s-%d" Live_run.Session_start.id_label console
       (now_ms ())
   in
   let argv =
@@ -145,15 +181,16 @@ let release ~port =
     (Hashtbl.find_opt links port)
 
 let hub_console_steps st : Manual_control.console_steps =
+  let slots = Hashtbl.create 2 in
   {
     read_claim = read_claim st;
-    list_claims = (fun () -> Claim.list ~root:(Run_manager.claims_root st));
     admit = admit st;
+    acquire_slot = acquire_slot st slots;
+    release_slot = release_slot slots;
+    slot_stop_requested = slot_stop_requested st slots;
     start_session = start_session st;
     session_running;
     start_error;
-    stop_session =
-      (fun console -> ignore (Run_manager.stop_console st console ~force:false));
     tap =
       (fun ~port button ->
         Daemon_tap.tap (link ~port) Daemon_tap.default_tap button);
