@@ -5,7 +5,7 @@ open Sv_readers
 
 type t = {
   picture : Wire.box;
-  legs : Legs.leg list;
+  named : string list;  (** every landmark of the route *)
   estimate : Estimate.t ref;
   mutable leg : Legs.leg;  (** the one asked about last *)
   mutable landmarks : Landmarks_ahead.t;
@@ -24,7 +24,7 @@ let follows_a_wall_on_the_left (leg : Legs.leg) = leg.beside.left = Some Wall
 let start ~picture ~readers (route : Legs.t) estimate leg =
   {
     picture;
-    legs = route.legs;
+    named = List.map (fun (l : Legs.landmark) -> l.name) route.landmarks;
     estimate;
     leg;
     landmarks = Landmarks_ahead.start readers route.landmarks;
@@ -59,16 +59,6 @@ let is_led_from_beside leg =
 
 let held t = Ground_ahead.held t.ground_ahead
 
-(* The leg's own and those of the one after it, seen early. *)
-let looked_for t =
-  let rec with_next = function
-    | leg :: next :: _ when leg = t.leg ->
-        Legs.landmarks_of leg @ Legs.landmarks_of next
-    | _ :: legs -> with_next legs
-    | [] -> Legs.landmarks_of t.leg
-  in
-  List.sort_uniq String.compare (with_next t.legs)
-
 let probes t () =
   let picture = t.picture in
   let beside =
@@ -78,7 +68,7 @@ let probes t () =
   @ Floor_underfoot.probes ~picture
   @ Ground_ahead.probes t.ground_ahead
   @ beside
-  @ Landmarks_ahead.probes t.landmarks ~named:(looked_for t) ~picture
+  @ Landmarks_ahead.probes t.landmarks ~named:t.named ~picture
 
 let ground m : Legs.ground option =
   Option.map
@@ -89,9 +79,7 @@ let read t (m : Effects.measurements) =
   let estimate = !(t.estimate) in
   let shown_ms = Estimate.shown_ms estimate m.t_ms in
   let camera = (Estimate.at estimate ~t_ms:shown_ms).heading in
-  let landmarks =
-    Landmarks_ahead.look t.landmarks ~named:(looked_for t) ~camera m
-  in
+  let landmarks = Landmarks_ahead.look t.landmarks ~named:t.named ~camera m in
   let seen, landmarks = Landmarks_ahead.news landmarks in
   let sight (landmark, (s : Landmark_sight.t)) : Shown.sight =
     { landmark; left = s.left; right = s.right }

@@ -13,8 +13,8 @@ type t
 
 val start : ?seen:float -> Sv_rules.Route_legs.leg -> came:float -> t
 (** From where the player ran with this heading before. [seen]: where its
-    landmark led already ({!Seen_early}), to run to at once. One to be passed is
-    then searched for as well if it is not read again. *)
+    landmark led already ({!Landmarks_seen}), to run to at once. One to be
+    passed is then searched for as well if it is not read again. *)
 
 val look : t -> Way_shown.t -> t
 (** After this picture, the next in time. A heading is the middle one of at

@@ -1,12 +1,16 @@
 let wrap = Sv_rules.Goal_route.wrap
 
-let in_picture (leg : Sv_rules.Route_legs.leg) look =
-  let edge name of_sight = Option.map of_sight (Way_shown.sight_of look name) in
+let toward (leg : Sv_rules.Route_legs.leg) ~sight =
+  let edge name (of_sight : Way_shown.sight -> float) =
+    Option.map of_sight (sight name)
+  in
   match leg.toward with
   | None -> None
   | Some (To name) -> edge name Way_shown.middle
   | Some (Pass { landmark; on = Right }) -> edge landmark (fun s -> s.left)
   | Some (Pass { landmark; on = Left }) -> edge landmark (fun s -> s.right)
+
+let in_picture leg look = toward leg ~sight:(Way_shown.sight_of look)
 
 let middle = function
   | [] -> None
