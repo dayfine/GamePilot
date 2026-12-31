@@ -6,6 +6,9 @@
     boxes follow pokefirered's single layout (slot 1 the big box, slots 2 to 6
     rows 24 pixels apart). *)
 
+type box = { width : int; height : int; pixels : string }
+(** One grayscale text box: [width * height] row-major bytes. *)
+
 type t
 (** One look at the menu: the boxes of all six slots. *)
 
@@ -47,11 +50,8 @@ val differing_slots : t -> t -> int list
 val same : t -> t -> bool
 (** At most {!max_differing_pixels} differ. *)
 
-(** {1 Kept looks} *)
+val boxes : t -> box list
+(** The 18 boxes, slot 1's name first. *)
 
-val to_json : t -> Yojson.Safe.t
-(** [[{"width", "height", "pixels"}, ...]]: the 18 boxes, slot 1's name first;
-    [pixels] base64. *)
-
-val of_json : where:string -> Yojson.Safe.t -> (t, string) result
-(** {!to_json}'s inverse; [where] prefixes errors. *)
+val of_boxes : box list -> (t, string) result
+(** Builds a look from 18 boxes, checking each box's byte length. *)

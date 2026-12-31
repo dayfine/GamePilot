@@ -12,17 +12,10 @@ let ok = function Ok v -> v | Error e -> assert_failure e
 
 (* 18 boxes of 2 by 2 pixels, each pixel [v]. *)
 let look v =
-  let box =
-    `Assoc
-      [
-        ("width", `Int 2);
-        ("height", `Int 2);
-        ("pixels", `String (Wire.Base64.encode (String.make 4 (Char.chr v))));
-      ]
+  let box : Frlg_readers.Party_menu_text.box =
+    { width = 2; height = 2; pixels = String.make 4 (Char.chr v) }
   in
-  ok
-    (Frlg_readers.Party_menu_text.of_json ~where:""
-       (`List (List.init 18 (fun _ -> box))))
+  ok (Frlg_readers.Party_menu_text.of_boxes (List.init 18 (fun _ -> box)))
 
 let member slot species : Room_policy.member =
   { slot; species; level = Some 100; moves = Some [ "spore"; "cut" ] }
@@ -70,11 +63,19 @@ let cases =
           ok (Party_look.store ~dir (Census_cache.Console "console-a") kept);
           assert_that (runs (ok (Party_look.load ~dir save))) (run_is None)) );
     ( "a look with the wrong boxes is an error" >:: fun _ ->
-      assert_that
-        (Party_look.of_json ~where:""
-           (`Assoc
-              [ ("look", `List []); ("party", Party_cache.to_json kept.party) ]))
-        is_error );
+      let check look =
+        assert_that
+          (Party_look.of_json ~where:""
+             (`Assoc
+                [ ("look", look); ("party", Party_cache.to_json kept.party) ]))
+          is_error
+      in
+      let bad_box =
+        `Assoc
+          [ ("width", `Int 2); ("height", `Int 2); ("pixels", `String "AAA=") ]
+      in
+      check (`List []);
+      check (`List (List.init 18 (fun _ -> bad_box))) );
   ]
 
 let () = run_test_tt_main ("party look" >::: cases)

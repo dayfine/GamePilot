@@ -72,14 +72,40 @@ let required ~assume_start = function
   | Some (Pokemon_engine.Pose.Anywhere _) -> false
   | Some (Grid _ | Zone _) | None -> not assume_start
 
+let tile_to_json (c : Wire.rgb) = `List [ `Float c.r; `Float c.g; `Float c.b ]
+
+let frame_to_json frame =
+  `Assoc
+    [ ("tiles", `List (List.map tile_to_json (Array.to_list (F.tiles frame)))) ]
+
+let json_number = function
+  | `Float f -> Some f
+  | `Int i -> Some (float_of_int i)
+  | _ -> None
+
+let tile_of_json = function
+  | `List [ r; g; b ] -> (
+      match (json_number r, json_number g, json_number b) with
+      | Some r, Some g, Some b -> Some { Wire.r; g; b }
+      | _ -> None)
+  | _ -> None
+
+let frame_of_json = function
+  | `Assoc fields -> (
+      match List.assoc_opt "tiles" fields with
+      | Some (`List l) ->
+          F.of_tiles (Array.of_list (List.filter_map tile_of_json l))
+      | _ -> Error "no \"tiles\" list")
+  | _ -> Error "not an object"
+
 let load_frame path =
   if not (Sys.file_exists path) then Ok None
   else
     Result.bind (Repo_io.Json_file.read path) (fun json ->
-        Result.map Option.some (F.of_json json))
+        Result.map Option.some (frame_of_json json))
 
 let write_frame ~log path frame =
-  match Repo_io.Json_file.write path (F.to_json frame) with
+  match Repo_io.Json_file.write path (frame_to_json frame) with
   | Ok () -> log ("[Start] kept the start frame as " ^ path)
   | Error e -> log ("[Start] could not keep the frame: " ^ e)
 
