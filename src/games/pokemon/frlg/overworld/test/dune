@@ -52,7 +52,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (modules
   test_route_target
   test_route_walk
@@ -76,7 +77,8 @@
   test_cerulean_cave
   test_level_change
   test_scene_removed_people
-  test_vermilion_aide)
+  test_vermilion_aide
+  test_route_replan)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
@@ -234,3 +236,8 @@
   gamepilot.frlg_overworld)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_standard_center_cache)
+ (modules test_standard_center_cache)
+ (libraries ounit2 matchers gamepilot.grid_maps gamepilot.frlg_overworld))

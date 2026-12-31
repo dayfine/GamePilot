@@ -67,8 +67,21 @@ let due t estimate ~on_level_ground ~t_ms ~start_ms =
       of_edge edge
   | _ -> None
 
-let wish t estimate ~on_level_ground ~t_ms ~start_ms =
-  match due t estimate ~on_level_ground ~t_ms ~start_ms with
+(* A level camera looks along ground that falls, and shows its lawn and where it
+   ends edge-on: so on it the camera is brought down to where a plan lowers it,
+   whatever the pictures show. *)
+let lowered t estimate ~start_ms =
+  let tilt = Estimate.tilt estimate ~t_ms:start_ms in
+  let by = Level.step_down_to Estimate.lowered_tilt ~tilt in
+  if by = 0. || start_ms -. t.pushed_ms < times.rests_ms then None
+  else Some (by, tilt)
+
+let wish t estimate ~on_level_ground ~downhill ~t_ms ~start_ms =
+  let asked =
+    if downhill then lowered t estimate ~start_ms
+    else due t estimate ~on_level_ground ~t_ms ~start_ms
+  in
+  match asked with
   | None -> (Sv_ways.Path_sticks.As_it_is, t)
   | Some (by, from) -> (Tilt { by; from }, { t with pushed_ms = start_ms })
 
@@ -77,7 +90,9 @@ let rec camera t : Sv_dodging.Way_source.camera =
     probes = t.probes;
     on = (fun event -> camera (on t event));
     wish =
-      (fun estimate ~on_level_ground ~t_ms ~start_ms ->
-        let wish, t = wish t estimate ~on_level_ground ~t_ms ~start_ms in
+      (fun estimate ~on_level_ground ~downhill ~t_ms ~start_ms ->
+        let wish, t =
+          wish t estimate ~on_level_ground ~downhill ~t_ms ~start_ms
+        in
         (wish, camera t));
   }
