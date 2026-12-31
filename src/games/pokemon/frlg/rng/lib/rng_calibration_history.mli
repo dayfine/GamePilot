@@ -51,6 +51,13 @@ val advances_calibration : t -> advances:int -> float
 (** [get_advances_calibration]: the average of each hit's in-game plus CSF
     offset moved by how far it landed from [advances]; 0 with none. *)
 
+val wrap_csf_offset : float -> float
+(** Remainder modulo 2 frames, keeping the dividend's sign. *)
+
+val next_csf : used_csf_offset:float -> advance_delta:int -> float
+(** Moves [used_csf_offset] half a frame against a [±1] advance miss, wrapped
+    with {!wrap_csf_offset}; leaves any other miss unchanged. *)
+
 val calibrations_of :
   t ->
   seed_values:int list ->

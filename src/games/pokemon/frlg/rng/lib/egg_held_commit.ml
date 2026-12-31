@@ -57,13 +57,8 @@ let consoles path =
   if not (Sys.file_exists path) then Ok []
   else
     let* json = Repo_io.Json_file.read path in
-    match json with
-    | `Assoc fields -> (
-        match List.assoc_opt "consoles" fields with
-        | Some (`Assoc entries) -> Ok entries
-        | None -> Ok []
-        | Some _ -> Error (file ^ ": consoles must be a JSON object"))
-    | _ -> Error (file ^ ": expected a JSON object")
+    let* fields = J.as_object file json in
+    J.entries ~where:(file ^ ": ") "consoles" fields
 
 let load ~path ~console_id =
   let* entries = consoles path in
@@ -74,6 +69,7 @@ let load ~path ~console_id =
 let record ~path ~console_id t =
   let* entries = consoles path in
   let others = List.filter (fun (id, _) -> id <> console_id) entries in
+  let* () = Switch_rng_calibration.ensure_dir (Filename.dirname path) in
   Repo_io.Json_file.write path
     (`Assoc [ ("consoles", `Assoc (others @ [ (console_id, to_json t) ])) ])
 

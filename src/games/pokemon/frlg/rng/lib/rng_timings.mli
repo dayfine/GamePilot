@@ -167,8 +167,8 @@ val sweet_scent :
   (t, string) result
 (** The waits for a Sweet Scent target: [seed_delay_ms] is the seed table's
     delay, [advances] the target's (the continue screen's 200 included). Error
-    when a wait comes out negative or under the C++'s minimums (continue screen
-    3200 ms, title screen 29650 ms, room for the Sweet Scent presses). *)
+    when a wait comes out negative or under the minimums (recap 300 ms, title
+    screen 29650 ms, room for the Sweet Scent presses). *)
 
 val safari_sweet_scent :
   route_ms:int ->

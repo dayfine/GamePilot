@@ -45,6 +45,10 @@ val load : ?path:string -> unit -> (store, string) result
 (** Loads the calibration store from [path] (default {!default_path}). Returns
     [Ok []] when the file does not exist. *)
 
+val ensure_dir : string -> (unit, string) result
+(** Creates a directory and any missing parents, returning filesystem errors as
+    [Error]. *)
+
 val save : ?path:string -> store -> (unit, string) result
 (** Persists [store] to [path] (default {!default_path}) as version 3, creating
     parent directories if needed. *)

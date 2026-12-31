@@ -30,29 +30,16 @@ let target_to_json x =
 
 let to_json t = `List (List.map target_to_json t)
 
-let number = function
-  | `Float f -> Some f
-  | `Int n -> Some (float_of_int n)
-  | _ -> None
+module J = Json_field
 
-let target_of_fields ~ctx fields =
-  let field name = List.assoc_opt name fields in
-  match
-    (field "seed", field "advance", Option.bind (field "recorded_at_s") number)
-  with
-  | Some (`Int seed), Some (`Int advance), Some recorded_at_s ->
-      Ok { seed; advance; recorded_at_s }
-  | _ -> Error (ctx ^ ": needs integer seed and advance, and recorded_at_s")
-
-let target_of_json ~ctx = function
-  | `Assoc fields -> target_of_fields ~ctx fields
-  | _ -> Error (ctx ^ ": expected a JSON object")
-
-let cons_target ~ctx j acc =
-  let* rest = acc in
-  let* x = target_of_json ~ctx j in
-  Ok (x :: rest)
+let target_of_json ~ctx j =
+  let* fields = J.as_object ctx j in
+  let where = ctx ^ "." in
+  let* seed = J.int ~where "seed" fields in
+  let* advance = J.int ~where "advance" fields in
+  let* recorded_at_s = J.number ~where "recorded_at_s" fields in
+  Ok { seed; advance; recorded_at_s }
 
 let of_json ~ctx = function
-  | `List items -> List.fold_right (cons_target ~ctx) items (Ok [])
-  | _ -> Error (ctx ^ " must be a JSON list")
+  | `List items -> J.map_list (target_of_json ~ctx) items
+  | _ -> J.error "%s must be a JSON list" ctx

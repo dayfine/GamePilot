@@ -148,16 +148,7 @@ let carry t ~origin_boot_offset_ms ~origin_ingame_offset samples =
     uncertain = List.rev_map carried_held ambiguous;
   }
 
-(* The fork's calibration: a miss by one advance bumps the CSF half a frame
-   toward it (mod 2 frames) to flip the parity; any other keeps it. *)
-let csf_half_frame = 0.5
-let csf_cycle_frames = 2.0
-
-let next_csf ~used_csf_offset ~advance_delta =
-  if abs advance_delta <> 1 then used_csf_offset
-  else
-    let bump = if advance_delta > 0 then -.csf_half_frame else csf_half_frame in
-    Float.rem (used_csf_offset +. bump) csf_cycle_frames
+let next_csf = Rng_calibration_history.next_csf
 
 type used = { boot : int; ingame_used : int; csf : float }
 
