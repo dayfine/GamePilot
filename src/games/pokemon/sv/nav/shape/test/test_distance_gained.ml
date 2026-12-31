@@ -56,17 +56,24 @@ let test_what_was_gained_long_ago_does_not_count _ =
     (gained (run ~from:before (seconds 11.) slow))
     (is_some_and (lt (module Float_ord) (10. *. ran)))
 
-(* A wall all over the view. *)
+(* A wall all over the view, down to where next to no ground is left. *)
 let test_no_ground_in_view _ =
-  let blind (seen : Seen_points.t) = { seen with points = [] } in
-  let seen = Option.map blind (Seen_points.read (shifts [])) in
-  let looks = List.init (seconds 12.) (fun _ -> Option.to_list seen) in
-  let run =
-    List.fold_left
-      (Distance_gained.add ~camera_at)
-      Distance_gained.start (List.concat looks)
+  let gained_by keep =
+    match Seen_points.read (shifts []) with
+    | None -> assert_failure "the scene shows how it moved"
+    | Some seen ->
+        let blind = { seen with points = keep seen.points } in
+        List.init (seconds 12.) (fun _ -> blind)
+        |> List.fold_left (Distance_gained.add ~camera_at) Distance_gained.start
+        |> gained
   in
-  assert_that (gained run) (is_some_and (float_equal 0.))
+  let stands = is_some_and (float_equal 0.) in
+  assert_that (gained_by (fun _ -> [])) stands;
+  let one_on_the_ground points =
+    let low, high = List.partition snd points in
+    List.hd low :: high
+  in
+  assert_that (gained_by one_on_the_ground) stands
 
 let suite =
   "distance_gained"

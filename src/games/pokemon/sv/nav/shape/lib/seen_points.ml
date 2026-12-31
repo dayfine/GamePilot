@@ -181,6 +181,7 @@ let read s =
   let matches = matches size s in
   camera_move size matches |> Option.map (placed s size matches)
 
+(* On the ground, so that a few wrong ones do not move their middle one. *)
 let least_points = 40
 
 (* Nearer the camera than this, what shows is no ground. *)
@@ -191,8 +192,9 @@ let ran_under { move; ran = right, ahead; points; _ } ~height =
   let below ((p : Space.vector), low) =
     if low then Some ((p.y *. cos move.dip) +. (p.z *. sin move.dip)) else None
   in
-  match Middle_value.median (List.filter_map below points) with
-  | Some seems when List.length points >= least_points && seems > least_below ->
+  let ground = List.filter_map below points in
+  match Middle_value.median ground with
+  | Some seems when List.length ground >= least_points && seems > least_below ->
       let share = height /. seems and aside, back = swing move.turn in
       Some
         ( ((right +. aside) *. share) -. aside,
