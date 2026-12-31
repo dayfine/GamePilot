@@ -127,8 +127,12 @@ let open_tutor ~log () =
 
 let tm_moves =
   lazy
-    (match Repo_io.Repo_files.require Frlg_text.Data_files.tm_hm_moves_eng with
-    | Ok path -> Frlg_text.Tm_moves.names (Frlg_text.Tm_moves.load path)
+    (match
+       Result.bind
+         (Repo_io.Repo_files.require Frlg_text.Data_files.tm_hm_moves_eng)
+         Frlg_text.Tm_moves.load
+     with
+    | Ok moves -> Frlg_text.Tm_moves.names moves
     | Error _ -> [])
 
 let slug_of_display s =

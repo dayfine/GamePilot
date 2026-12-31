@@ -25,3 +25,13 @@ val tm_hm_moves_eng : string
 val move_names : language:string -> string
 (** Move names by slug in this language (["eng"], ["deu"], ["fra"], ["ita"],
     ["spa"], ["jpn"]), made from Packages' [BattleMovesOCR.json]. *)
+
+val data_lines : string -> string list
+(** Splits a plain-text asset into lines, stripping trailing ['\r'] and dropping
+    blank and ['#'] comment lines. *)
+
+val map_ok : ('a -> ('b, 'e) result) -> 'a list -> ('b list, 'e) result
+(** Maps [f] left to right, stopping on the first [Error]. *)
+
+val load : (string -> ('a, string) result) -> string -> ('a, string) result
+(** Reads [path] through {!Repo_io.File_io.read} and parses its contents. *)

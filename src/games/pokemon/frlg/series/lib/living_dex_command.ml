@@ -87,7 +87,7 @@ let load_species_order () =
     Repo_io.Repo_files.require
       "src/games/pokemon/frlg/assets/species_names_eng.txt"
   in
-  Ok (Frlg_text.Species_names.load path)
+  Frlg_text.Species_names.load path
 
 let initial_census ?cache_dir ~options ~run_census save =
   let pending = Census_cache.pending_path ?dir:cache_dir save in

@@ -19,13 +19,13 @@ type glyph = {
 
 type t
 
-val of_string : string -> t
-(** Parses the glyph file's text (format in the extractor's doc comment). Raises
-    [Failure] on a malformed line or a glyph whose height differs from the
+val of_string : string -> (t, string) result
+(** Parses the glyph file's text (format in the extractor's doc comment).
+    Returns [Error] on a malformed line or a glyph whose height differs from the
     others'. *)
 
-val load : string -> t
-(** [of_string] of the file at this path. *)
+val load : string -> (t, string) result
+(** Reads the file at this path and parses it with {!of_string}. *)
 
 val find : t -> Uchar.t -> glyph option
 (** The glyph the game draws for this character, if the font has one. *)

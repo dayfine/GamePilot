@@ -22,7 +22,7 @@ let species_order =
       (Repo_io.Repo_files.require
          "src/games/pokemon/frlg/assets/species_names_eng.txt")
   in
-  Frlg_text.Species_names.load path
+  Result.get_ok (Frlg_text.Species_names.load path)
 
 (* The choice as "Box b pos p" (pos from 0) with whose slot it is. *)
 let choice_text = function

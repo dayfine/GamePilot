@@ -6,9 +6,10 @@
 type t
 
 val of_string : string -> t
-(** Parses the file's text. Raises [Failure] on a malformed line. *)
+(** Parses the file's text: [<item> <move>] per line, [#] lines left out. *)
 
-val load : string -> t
+val load : string -> (t, string) result
+(** Reads the file at this path and parses it with {!of_string}. *)
 
 val names : t -> string list
 (** The move names in item order: TM01 .. TM50, then HM01 .. HM08. *)
