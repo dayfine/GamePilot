@@ -63,6 +63,13 @@ let test_grass_to_the_top_of_a_slope _ =
   assert_that (step ~tilt:30.5) (is 0.);
   assert_that (step ~tilt:38.) (is 0.)
 
+let test_down_to_a_given_tilt _ =
+  let down tilt = Level.step_down_to 36. ~tilt in
+  assert_that (down 15.) (is 8.);
+  assert_that (down 29.) (is 7.);
+  assert_that (down 31.) (is 0.);
+  assert_that (down 50.) (is 0.)
+
 let () =
   run_test_tt_main
     ("camera level"
@@ -74,4 +81,5 @@ let () =
            "grass to the top of level ground"
            >:: test_grass_to_the_top_of_level_ground;
            "grass to the top of a slope" >:: test_grass_to_the_top_of_a_slope;
+           "down to a given tilt" >:: test_down_to_a_given_tilt;
          ])

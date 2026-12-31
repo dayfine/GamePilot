@@ -1,8 +1,9 @@
 (** What a walk that is led by a {!Sv_dodging.Way_source} wishes of its camera
-    while it runs: one that looks down at grass shows no place to go on by. The
-    horizon is brought to about mid-picture ({!Sv_motion.Camera_level}) by small
-    tilts, each some time after the last and worked out from what a picture
-    showed. The walker lays them into its sticks ({!Sv_ways.Path_sticks}).
+    while it runs, in small tilts, each some time after the last
+    ({!Sv_motion.Camera_level}). One that looks down at grass shows no place to
+    go on by: the pictures bring the horizon to about mid-picture. A level one
+    shows ground that falls edge-on: downhill it looks down, whatever they show.
+    The walker lays the tilts into its sticks ({!Sv_ways.Path_sticks}).
     GamePilot's own. *)
 
 type t
@@ -27,9 +28,9 @@ val wish :
   start_ms:float ->
   Sv_ways.Path_sticks.camera_wish * t
 (** Asked at [t_ms], for sticks from [start_ms]; a wish counts as done. It looks
-    up at grass to the picture's top, from far down only where the ground is
-    level. [downhill] it only looks down again, to
-    {!Sv_place.Walk_estimate.lowered_tilt}, whatever the pictures show. *)
+    up at grass to the picture's top, from far down only on level ground; an old
+    picture, or one without grass, asks for nothing. [downhill] it only looks
+    down, to {!Sv_place.Walk_estimate.lowered_tilt}. *)
 
 val camera : t -> Sv_dodging.Way_source.camera
 (** All of this, for a source. *)
