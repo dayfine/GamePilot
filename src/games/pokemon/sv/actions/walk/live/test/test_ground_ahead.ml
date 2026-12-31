@@ -106,6 +106,27 @@ let test_a_battle's_pictures_tell_nothing _ =
   let third = look second (wall_at 1.5 (9_000. +. dt_ms)) in
   assert_that (taken third) (is_of (9_000. +. dt_ms))
 
+(* A run of this many seconds, or standing for them against what holds the player. *)
+let go ?older ~from_s ~s t =
+  let look_at t i =
+    let t_ms = (from_s *. 1000.) +. (float_of_int i *. dt_ms) in
+    look t (shown ~t_ms [ ("sv.ground_ahead.shifts", movement ?older t_ms []) ])
+  in
+  List.fold_left look_at t (List.init (int_of_float (s *. 1000. /. dt_ms)) succ)
+
+let held_there = { straight with ahead = 0. }
+
+let test_the_distance_gained _ =
+  let ran = go ~from_s:1. ~s:26. start in
+  assert_that (Ahead.gained (go ~from_s:1. ~s:20. start)) is_none;
+  assert_that (Ahead.gained ran) (is_some_and (gt (module Float_ord) 20.));
+  assert_that
+    (Ahead.gained (go ~older:held_there ~from_s:27. ~s:26. ran))
+    (is_some_and (lt (module Float_ord) 1.));
+  assert_that
+    (Ahead.gained (Ahead.hidden ran))
+    (is_some_and (gt (module Float_ord) 20.))
+
 (* A rock on the right that has just left the picture. *)
 let test_looks_are_joined _ =
   let beside ahead t_ms =
@@ -268,6 +289,7 @@ let () =
            >:: test_nothing_kept_past_an_unread_picture;
            "a battle's pictures tell nothing"
            >:: test_a_battle's_pictures_tell_nothing;
+           "the distance gained" >:: test_the_distance_gained;
            "looks are joined" >:: test_looks_are_joined;
            "the turn seen is told" >:: test_the_turn_seen_is_told;
            "an uncertain turn is not told"

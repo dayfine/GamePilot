@@ -107,6 +107,7 @@ let pictures_of ~first json =
         walls = { on_left = None; on_right = on_right.(i) };
         riverbed = riverbed.(i);
         near = None;
+        gained = None;
       }
     in
     let next = if i + 1 < Array.length x then Some (first + i + 1) else None in
@@ -278,6 +279,7 @@ let shows { picture = { shown; _ }; shape; facing } ~believed ~at_ms : Shown.t =
   let { Shown.on_left; on_right } = shown.walls in
   {
     at_ms;
+    gained = shown.gained;
     camera = from_there shown.camera;
     ground = shown.ground;
     sights = List.map sight shown.sights;

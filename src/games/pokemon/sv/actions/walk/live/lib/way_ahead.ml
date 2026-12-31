@@ -104,6 +104,7 @@ let read t (m : Effects.measurements) =
           { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
         riverbed = beyond Beyond_grass.riverbed;
         near = Ground_ahead.near t.ground_ahead;
+        gained = Ground_ahead.gained t.ground_ahead;
       }
 
 (* A battle's screen shows no way, though the sticks still run. *)

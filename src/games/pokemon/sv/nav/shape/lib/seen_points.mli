@@ -35,3 +35,8 @@ type t = {
 val read : shifts -> t option
 (** [None] when too few are certain. The player, the minimap and a talk's words
     are left out. *)
+
+val ran_under : t -> height:float -> (float * float) option
+(** How far the player really went, as in [ran] but not by the pace of a run: by
+    how high over the ground the camera is known to stand. [None] when few of
+    the points are in the lower part of the picture, where the ground is. *)

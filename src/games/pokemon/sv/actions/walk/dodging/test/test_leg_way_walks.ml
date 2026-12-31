@@ -76,6 +76,7 @@ let picture_from (at : Sv_motion.Goal_walk.pose) ~at_ms estimate : Shown.t =
       { on_left = None; on_right = turned (Option.map (( +. ) 15.) river) };
     riverbed = turned (Option.map (fun aside -> aside -. 15.) river);
     near = None;
+    gained = None;
   }
 
 (* {1 The walks} *)
