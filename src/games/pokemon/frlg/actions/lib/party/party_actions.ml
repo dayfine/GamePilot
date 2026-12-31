@@ -180,12 +180,9 @@ let settle_warp ~log ~item before =
   let arrived =
     Option.map (fun before -> Scene_signature.left ~before) before
   in
-  match
-    Scene_readings.settle After_warp ?arrived ~start:[ use_a ]
-      ~label:("use " ^ item) ~battle_ends:false ~log
-  with
-  | Ok () -> ()
-  | Error cause -> raise (M.Action_failed cause)
+  M.raise_error
+    (Scene_readings.settle After_warp ?arrived ~start:[ use_a ]
+       ~label:("use " ^ item) ~battle_ends:false ~log)
 
 let use_warp ~log ~item =
   Effects.with_probes Scene_signature.probes (fun () ->
