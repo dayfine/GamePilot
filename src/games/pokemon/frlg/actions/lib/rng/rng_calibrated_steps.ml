@@ -49,9 +49,10 @@ type run_catch =
   Pokemon_catch.Catch_runner.outcome
 
 let catch_in_battle ~log config policy =
-  Pokemon_catch.Catch_runner.run ~log
-    (Battle_catch_steps.make ~log config)
-    policy
+  Battle_catch_steps.with_probes (fun () ->
+      Pokemon_catch.Catch_runner.run ~log
+        (Battle_catch_steps.make ~log config)
+        policy)
 
 (* A possible shiny's limits: the bag's balls, not the plan's count. *)
 let whole_bag (policy : policy) =

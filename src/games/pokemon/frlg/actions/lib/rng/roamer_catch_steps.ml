@@ -55,7 +55,7 @@ let catch ~log ~species ~fled ~fled_asleep ~out ~decide policy =
   let foe_flight = flight_watch ~log ~species in
   let steps = catch_steps ~log ~foe_flight ~out policy config in
   let outcome =
-    Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
+    Battle_catch_steps.with_probes ?foe_flight (fun () ->
         Pokemon_catch.Catch_runner.run ~log ~decide steps policy)
   in
   fled := Option.fold ~none:false ~some:Foe_flight.fled foe_flight;

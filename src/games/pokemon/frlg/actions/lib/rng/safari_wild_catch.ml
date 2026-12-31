@@ -63,9 +63,10 @@ let pace : Route.area -> Grid_geometry.Direction.t = function
 
 let catch_with ~log ~policy ~config () =
   match
-    Pokemon_catch.Catch_runner.run ~log
-      (Battle_catch_steps.make ~log config)
-      policy
+    Battle_catch_steps.with_probes (fun () ->
+        Pokemon_catch.Catch_runner.run ~log
+          (Battle_catch_steps.make ~log config)
+          policy)
   with
   | Caught _ -> Caught
   | No_balls _ | Foe_ended _ | Foe_fainted _ | Got_away _ -> Got_away

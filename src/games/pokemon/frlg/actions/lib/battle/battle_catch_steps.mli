@@ -35,6 +35,10 @@ val config_for : Pokemon_catch.Catch_state.policy -> config
 (** {!default_config} with the policy's [medicines], [status_cures] and
     [revives], each name once. *)
 
+val with_probes : ?foe_flight:Foe_flight.t -> (unit -> 'a) -> 'a
+(** Run with the battle screen, HUD and optional {!Foe_flight} probes
+    subscribed. *)
+
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   ?throw_ball:
@@ -52,7 +56,7 @@ val make :
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
-(** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, by default on
-    {!Frlg_battle.Battle_steps} (each frame to [foe_flight]), {!Battle_ball} and
-    {!Battle_medicine} ([use_revive]: by party-list row). After a ball, the
-    battle's end or a Yes/No goes to [catch_end], never the end alone. *)
+(** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, to run inside
+    {!with_probes}, on {!Frlg_battle.Battle_steps} (frames to [foe_flight]),
+    {!Battle_ball} and {!Battle_medicine} ([use_revive]: party-list row). After
+    a ball, battle end or Yes/No goes to [catch_end], not the end alone. *)
