@@ -17,8 +17,8 @@ let facing heading =
     ~tilt:Estimate.usual_tilt
     { x = 0.; y = 0.; heading }
 
-let movement ?(miss = 0.) t_ms rocks =
-  let made = shifts ~t_ms rocks in
+let movement ?(miss = 0.) ?older t_ms rocks =
+  let made = shifts ?older ~t_ms rocks in
   let shift (s : Sv_ground_shape.Seen_points.shift) : Wire.Pixel_shifts.shift =
     { dx = s.dx; dy = s.dy; miss = s.miss +. miss }
   in
@@ -205,9 +205,29 @@ let test_grass_is_looked_for_ahead _ =
     (List.filter_map middles (Ahead.probes start))
     (elements_are [ pair (float_equal 0.5) (float_equal 0.5) ])
 
-(* The camera is pushed to the right, 88 a second, and the pictures 200 ms apart
-   show that it did not turn. *)
-let turned_less ?miss () =
+(* The camera turned so far to the right between the two pictures. *)
+let turning deg t_ms =
+  let older = { straight with heading = -.radians deg } in
+  let wall = { from = -4.; until = 4.; ahead = 1.5 } in
+  shown ~t_ms [ ("sv.ground_ahead.shifts", movement ~older t_ms [ wall ]) ]
+
+(* One point in three moves with something else than the ground, each its own
+   way. *)
+let partly_astray (m : Effects.measurements) =
+  let astray i (s : Wire.Pixel_shifts.shift) =
+    if i mod 3 > 0 then s
+    else { s with dx = s.dx +. float_of_int (10 + (i mod 7)) }
+  in
+  let probe = function
+    | id, Wire.Pixel_shifts p ->
+        (id, Wire.Pixel_shifts { p with shifts = Array.mapi astray p.shifts })
+    | other -> other
+  in
+  { m with probes = List.map probe m.probes }
+
+(* The camera is pushed to the right, 88 a second, for pictures 200 ms apart: how
+   much less than that the walk has it turn, once told of this picture. *)
+let turned_less picture =
   let push : Sv_rules.Walk_args.stick_move =
     {
       x = 0.;
@@ -222,14 +242,18 @@ let turned_less ?miss () =
     Estimate.sent (facing 0.) { asked_ms = 0.; from_ms = 0.; moves = [ push ] }
   in
   let heading t = (Estimate.at t ~t_ms:1_500.).heading in
-  let _, told = Ahead.look start asked (wall_at ?miss 1.5 1_000.) in
+  let _, told = Ahead.look start asked picture in
   heading asked -. heading told
 
 let test_the_turn_seen_is_told _ =
-  assert_that (turned_less ()) (float_equal ~epsilon:1. 17.6)
+  let less_by deg = float_equal ~epsilon:1. (17.6 -. deg) in
+  assert_that (turned_less (turning 0. 1_000.)) (less_by 0.);
+  assert_that (turned_less (turning 6. 1_000.)) (less_by 6.);
+  assert_that (turned_less (turning (-6.) 1_000.)) (less_by (-6.))
 
 let test_an_uncertain_turn_is_not_told _ =
-  assert_that (turned_less ~miss:3. ()) (float_equal 0.)
+  assert_that (turned_less (wall_at ~miss:3. 1.5 1_000.)) (float_equal 0.);
+  assert_that (turned_less (partly_astray (turning 0. 1_000.))) (float_equal 0.)
 
 let () =
   run_test_tt_main

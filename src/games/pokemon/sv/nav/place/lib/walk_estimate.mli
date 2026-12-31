@@ -1,7 +1,7 @@
 (** Where a walk has the player and its camera, from the sticks sent and what
-    corrects them: a place or a tilt read in a picture, a hold, a flee. One
-    value for the whole walk, so that no part of it keeps a count of its own.
-    Times are the daemon's, in ms. GamePilot's own. *)
+    corrects them: a place, a tilt or a turn read in pictures, a hold, a flee.
+    One value for the whole walk, so that no part of it keeps a count of its
+    own. Times are the daemon's, in ms. GamePilot's own. *)
 
 type t
 (** The player and the camera, by all that is known so far. *)
@@ -78,7 +78,7 @@ val motion : t -> Sv_motion.Motion.t
 (** How sticks move the player and the camera. *)
 
 val sticks : t -> Sv_motion.Sent_sticks.t
-(** All that were sent, and the holds told. *)
+(** All that were sent, and the holds and turns told. *)
 
 val at : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** The player's place and the camera's heading at this time. *)

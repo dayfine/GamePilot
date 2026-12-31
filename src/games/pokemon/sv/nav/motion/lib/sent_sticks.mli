@@ -11,7 +11,8 @@ type batch = {
 (** One batch, as it went out. *)
 
 type t
-(** The batches, and when something held the player. *)
+(** The batches, when something held the player, and how far the camera was seen
+    to turn. *)
 
 val none : t
 (** Nothing sent. *)
