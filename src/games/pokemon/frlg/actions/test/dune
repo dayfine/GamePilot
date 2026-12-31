@@ -179,6 +179,7 @@
   03-egg-pickup.plan.json
   fixtures/capture_throw.looks.jsonl)
  (libraries
+  unix
   yojson
   ounit2
   matchers
