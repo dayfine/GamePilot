@@ -43,20 +43,41 @@ let console_b =
     member 6 "magikarp" 5 [ "splash" ];
   ]
 
-let room () : Make_room.room =
+let room_of ~party ~deposits () : Make_room.room =
   let center =
     Result.get_ok (Make_room.nearest_center table ~places ~maps "ViridianCity")
   in
-  {
-    center;
-    deposits =
-      [ { slot = 2; species = "eevee" }; { slot = 6; species = "magikarp" } ];
-    party = console_b;
-    needed_moves = [ "cut"; "fly" ];
-  }
+  { center; deposits; party; needed_moves = [ "cut"; "fly" ] }
+
+let room () =
+  room_of ~party:console_b
+    ~deposits:
+      [ { slot = 2; species = "eevee" }; { slot = 6; species = "magikarp" } ]
+    ()
+
+(* Two members of the same species: only the deposited slot leaves the party. *)
+let duplicate_pidgey_later_deposited =
+  [
+    member 1 "blastoise" 59 [ "surf"; "strength" ];
+    member 2 "pidgey" 24 [ "fly"; "gust" ];
+    member 3 "pidgey" 5 [ "tackle" ];
+    member 4 "oddish" 12 [ "cut"; "absorb" ];
+    member 5 "lapras" 25 [ "surf"; "sing" ];
+    member 6 "magikarp" 5 [ "splash" ];
+  ]
+
+let duplicate_pidgey_earlier_deposited =
+  [
+    member 1 "blastoise" 59 [ "surf"; "strength" ];
+    member 2 "pidgey" 5 [ "tackle" ];
+    member 3 "oddish" 12 [ "cut"; "absorb" ];
+    member 4 "lapras" 25 [ "surf"; "sing" ];
+    member 5 "pidgey" 24 [ "fly"; "gust" ];
+    member 6 "magikarp" 5 [ "splash" ];
+  ]
 
 (* The deposit event's args: each member by the slot it was read in. *)
-let deposit_args () =
+let deposit_args room () =
   let open Yojson.Safe.Util in
   let events =
     Make_room.room_plan (room ()) |> member "checkpoint" |> member "events"
@@ -67,7 +88,7 @@ let deposit_args () =
   | Some e -> Yojson.Safe.to_string (member "args" e)
   | None -> "no deposit"
 
-let plan () =
+let plan room () =
   match
     Pokemon_engine.Plan_decode.decode ~source:"00-make-room"
       (Make_room.room_plan (room ()))
@@ -125,10 +146,32 @@ let () =
         "error: no Fly town of sevii_123 has a standard Center in the maps";
       case "a route: no Fly town" (nearest "Route16")
         "error: Route16 is in no Fly town: give a town's map";
-      case "console B: each deposit by its slot as read" deposit_args
+      case "console B: each deposit by its slot as read" (deposit_args room)
         {|{"members":[{"species":"eevee","target_slot":2},{"species":"magikarp","target_slot":6}]}|};
-      case "console B: the generated checkpoint" plan
+      case "console B: the generated checkpoint" (plan room)
         "fly_to_center fly; to_pc run; deposit pc_deposit; out_of_center run | \
          ends ViridianCity | party blastoise, pidgey, oddish, lapras | knows \
+         oddish cut, pidgey fly";
+      case "duplicate species: depositing later slot keeps earlier flyer"
+        (plan
+           (room_of ~party:duplicate_pidgey_later_deposited
+              ~deposits:
+                [
+                  { slot = 3; species = "pidgey" };
+                  { slot = 6; species = "magikarp" };
+                ]))
+        "fly_to_center fly; to_pc run; deposit pc_deposit; out_of_center run | \
+         ends ViridianCity | party blastoise, pidgey, oddish, lapras | knows \
+         oddish cut, pidgey fly";
+      case "duplicate species: depositing earlier slot keeps later flyer"
+        (plan
+           (room_of ~party:duplicate_pidgey_earlier_deposited
+              ~deposits:
+                [
+                  { slot = 2; species = "pidgey" };
+                  { slot = 6; species = "magikarp" };
+                ]))
+        "fly_to_center fly; to_pc run; deposit pc_deposit; out_of_center run | \
+         ends ViridianCity | party blastoise, oddish, lapras, pidgey | knows \
          oddish cut, pidgey fly";
     ]
