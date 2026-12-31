@@ -120,6 +120,10 @@ let is_passed t side look name =
       in
       is_gone && (beside || gone_from_view)
 
+(* One way in so many must lead on. Rocks stand on the bank too: measured, at
+   most 5 of the 25 ways lead on at a rock's face, 15 or more on the bank. *)
+let leading_on_in = 4
+
 (* In seconds of running. *)
 let least_clear_s = 1.2
 
@@ -136,7 +140,8 @@ let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
       in
       if near.grass > most_grass_ahead then Some false
       else if
-        2 * List.length (List.filter leads_on near.ways) > List.length near.ways
+        leading_on_in * List.length (List.filter leads_on near.ways)
+        > List.length near.ways
       then Some true
       else None
 

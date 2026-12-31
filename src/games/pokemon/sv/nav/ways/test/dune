@@ -89,14 +89,16 @@
   test_legs_walked
   test_leg_lead
   test_landmarks_seen
-  test_slow_lean
+  test_lane
+  test_open_ground
   test_open_beside
   test_wall_beside)
  (modules
   test_legs_walked
   test_leg_lead
   test_landmarks_seen
-  test_slow_lean
+  test_lane
+  test_open_ground
   test_open_beside
   test_wall_beside
   made_up_legs)

@@ -1,25 +1,17 @@
 module Estimate = Sv_place.Walk_estimate
 module Lead = Sv_ways.Leg_lead
-module Lean = Sv_ways.Slow_lean
+module Lane = Sv_ways.Lane
 module Legs = Sv_rules.Route_legs
 module Limits = Sv_motion.Loop_limits
 module Seen = Sv_ways.Landmarks_seen
 module Shown = Sv_ways.Way_shown
 module Rock = Sv_ways.Round_rock
-module Wall = Sv_ways.Wall_beside
 module Open = Sv_ways.Open_beside
 module Path = Sv_ways.Planned_path
 module Walked = Sv_ways.Legs_walked
 
 type read = leg:Legs.leg -> Estimate.t -> Effects.measurements -> Shown.t option
-
-type on_leg = {
-  leg : Legs.leg;
-  came : float;
-  lead : Lead.t;
-  lean : Lean.t;  (** toward the way beside its wall *)
-  run_ms : float;
-}
+type on_leg = { leg : Legs.leg; came : float; lead : Lead.t; run_ms : float }
 
 (* The leg it went back from, and those ended before it. *)
 type lost = { at : Walked.t; before : on_leg list }
@@ -28,7 +20,7 @@ type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 type t = {
   read : read;
   rock : Rock.t;
-  wall : Wall.t;
+  lane : Lane.t;
   opened : Open.t;
   walked : Walked.t;
   seen : Seen.t;
@@ -56,13 +48,7 @@ let most_times_back = 3
 let least_turn_deg = 5.
 
 let begin_leg ?seen ~came leg =
-  {
-    leg;
-    came;
-    lead = Lead.start ?seen leg ~came;
-    lean = Lean.none;
-    run_ms = 0.;
-  }
+  { leg; came; lead = Lead.start ?seen leg ~came; run_ms = 0. }
 
 let on ?seen walked ~came =
   Option.map (begin_leg ?seen ~came) (Walked.leg walked)
@@ -72,7 +58,7 @@ let make (route : Legs.t) ~read ~heading =
   {
     read;
     rock = Rock.start;
-    wall = Wall.start;
+    lane = Lane.start;
     opened = Open.start;
     walked;
     seen = Seen.nothing;
@@ -87,16 +73,19 @@ let make (route : Legs.t) ~read ~heading =
 
 let leg t = Option.map (fun on_leg -> on_leg.leg) t.on_leg
 
-(* Where the leg leads, but nearer its wall if the player strayed from it. *)
-let wanted { lead; lean; _ } = Lean.heading lean ~lead:(Lead.heading lead)
+(* Where to run on a leg: its way, unless something else leads. *)
+let wanted lane on_leg =
+  Option.value (Lane.heading lane) ~default:(Lead.heading on_leg.lead)
 
-let leaning wall (look : Shown.t) on_leg =
-  let lead = Lead.heading on_leg.lead in
-  let wanted = Wall.heading wall on_leg.leg.beside ~lead in
-  { on_leg with lean = Lean.look on_leg.lean ~at_ms:look.at_ms ~lead ~wanted }
+let in_lane lane { leg; lead; _ } =
+  let lane = if Lead.is_turning lead then Lane.turning lane else lane in
+  if Lead.leads_alone lead then Lane.leave lane
+  else Lane.follow lane leg ~lead:(Lead.heading lead)
 
 let on_the_way t on_leg =
-  Option.value (Rock.heading t.rock ~at_ms:t.shown_ms) ~default:(wanted on_leg)
+  Option.value
+    (Rock.heading t.rock ~at_ms:t.shown_ms)
+    ~default:(wanted t.lane on_leg)
 
 let heading t = Option.map (on_the_way t) t.on_leg
 
@@ -116,7 +105,8 @@ let back t =
   let rec again = function
     | first :: ended when Walked.leg walked = Some first.leg ->
         let on_leg = on walked ~came:first.came in
-        { t with walked; times_back; lost = Some lost; ended; on_leg }
+        let lane = Lane.begin_leg t.lane in
+        { t with walked; times_back; lost = Some lost; ended; on_leg; lane }
     | _ :: ended -> again ended
     | [] -> t
   in
@@ -127,7 +117,9 @@ let begin_next t (look : Shown.t) walked =
     Option.bind (Walked.leg walked) (Seen.lead t.seen ~at_ms:look.at_ms)
   in
   let ended = Option.to_list t.on_leg @ t.ended in
-  { t with walked; ended; on_leg = on ?seen walked ~came:look.camera }
+  let came = Option.fold t.on_leg ~none:look.camera ~some:(wanted t.lane) in
+  let on_leg = on ?seen walked ~came in
+  { t with walked; ended; on_leg; lane = Lane.begin_leg t.lane }
 
 (* The leg it went back from, once what that one leads to shows after all. *)
 let found_again t (look : Shown.t) =
@@ -156,15 +148,17 @@ let next_leg t (look : Shown.t) =
       if on_lost_leg t then { t with lost = None } else t
 
 let take_in t (look : Shown.t) =
-  let opened = Open.look t.opened look and wall = Wall.look t.wall look in
+  let opened = Open.look t.opened look in
   let t = next_leg t look in
-  let t = { t with on_leg = Option.map (leaning wall look) t.on_leg } in
+  let lane = Lane.look t.lane look in
+  let lane = Option.fold t.on_leg ~none:lane ~some:(in_lane lane) in
   let rock =
     match (look.near, t.on_leg) with
-    | Some near, Some on_leg -> Rock.look t.rock near ~wanted:(wanted on_leg)
+    | Some near, Some on_leg ->
+        Rock.look t.rock near ~wanted:(wanted lane on_leg)
     | None, _ | _, None -> t.rock
   in
-  { t with rock; wall; opened; shown_ms = look.at_ms }
+  { t with rock; lane; opened; shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =

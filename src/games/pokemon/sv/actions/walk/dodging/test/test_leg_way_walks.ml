@@ -136,7 +136,7 @@ let () =
                 Printf.sprintf "with a battle %s" leg >:: with_a_battle (n, leg))
               [
                 (80, "down to the river");
-                (200, "across the river");
+                (220, "across the river");
                 (270, "past the tree");
                 (380, "to the huts");
               ])

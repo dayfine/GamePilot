@@ -16,8 +16,13 @@ let never = Float.neg_infinity
 let start =
   { nears = []; on_left = None; on_right = None; now_ms = never; camera = 0. }
 
+(* A guess: five grounds, about 400 ms apart, are the last two seconds. *)
 let grounds = 5
+
+(* A guess: the time five grounds take with one or two of them missed. *)
 let recent_ms = 2_600.
+
+(* The middle one of three is right with one of them wrong. *)
 let least_grounds = 3
 
 (* A wall's end is missed in some pictures. *)
@@ -25,6 +30,8 @@ let wall_ms = 1_000.
 
 (* In seconds of running. Beside the wall it is two or less. *)
 let astray = 3.
+
+(* A guess: enough to come back to the wall, and short of running at it. *)
 let turn_deg = 30.
 
 (* A long gentle way down also reads as a drop, two or three seconds off. *)

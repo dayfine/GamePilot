@@ -31,3 +31,11 @@ val heading : t -> float
     before, or square to the side the leg sets off to (half round for the first
     3 seconds of looking there, if it runs to or past a landmark). In a search:
     where it looks. Past a landmark: by its end on the open side. *)
+
+val is_turning : t -> bool
+(** On the way round to where the leg leads: what shows beside the player is not
+    yet the leg's. *)
+
+val leads_alone : t -> bool
+(** Turning, looking for the leg's landmark, or led by it: the way between the
+    sides does not count. *)

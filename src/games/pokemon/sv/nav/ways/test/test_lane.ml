@@ -1,0 +1,129 @@
+(* Sv_ways.Lane: where the open way between a leg's two sides leads. *)
+open OUnit2
+open Matchers
+open Made_up_legs
+module Lane = Sv_ways.Lane
+module Ways = Sv_ground_shape.Ways_ahead
+
+let to_the_river =
+  leg ~left:River ~right:Wall (On_ground { ground = Bare; after = Some Grass })
+
+let sides ?wall ?river () : Shown.t =
+  { nothing with walls = { on_left = None; on_right = wall }; riverbed = river }
+
+(* With the ground ahead: clear, but for these turns. *)
+let on_ground ?(blocked = fun _ -> false) picture : Shown.t =
+  let way i : Ways.way =
+    let turn = (float_of_int i *. 5.) -. 60. in
+    if blocked turn then { turn; found = Blocked; at = 0.8 }
+    else { turn; found = Clear; at = 3.5 }
+  in
+  let near : Shown.near =
+    { at_ms = 0.; camera = 0.; ways = List.init 25 way; grass = 1. }
+  in
+  { picture with near = Some near }
+
+(* Pictures 200 ms apart from this time on, following the leg at each. *)
+let following ?(from_ms = 0.) ?(lead = 0.) lane pictures =
+  let look lane picture =
+    Lane.follow (Lane.look lane picture) to_the_river ~lead
+  in
+  List.concat_map (fun (n, picture) -> List.init n (fun _ -> picture)) pictures
+  |> List.mapi (fun i -> shown_at (from_ms +. (200. *. float_of_int i)))
+  |> List.fold_left look lane
+
+let leads ?(within = 0.1) heading =
+  is_some_and (float_equal ~epsilon:within heading)
+
+let after ?lead pictures = Lane.heading (following ?lead Lane.start pictures)
+
+let test_nothing_to_follow_leads_as_the_leg _ =
+  assert_that (Lane.heading Lane.start) is_none;
+  assert_that (after ~lead:70. [ (5, nothing) ]) (leads 70.);
+  assert_that
+    (Lane.heading (Lane.leave (following Lane.start [ (5, nothing) ])))
+    is_none
+
+let test_along_the_wall_while_the_sides_run_together _ =
+  let together = sides ~wall:10. ~river:(-6.) () in
+  assert_that (after [ (5, together) ]) (leads 10.);
+  assert_that (after ~lead:40. [ (2, together) ]) (leads 40.)
+
+let test_along_the_river_once_the_sides_part _ =
+  let parted = sides ~wall:36. ~river:(-6.) () in
+  assert_that (after [ (5, parted) ]) (leads (-6.));
+  assert_that (after [ (5, sides ~river:(-20.) ()) ]) (leads (-20.))
+
+(* Rocks close by on the river's bank do not turn the player from it. *)
+let test_the_banks_rocks_do_not_pull_from_the_river _ =
+  let bank = on_ground ~blocked:(fun turn -> turn < 10.) in
+  assert_that (after [ (9, bank (sides ~river:(-6.) ())) ]) (leads (-6.))
+
+let test_away_from_what_stands_near _ =
+  let beside_a_rock blocked =
+    after [ (5, on_ground ~blocked (sides ~wall:5. ~river:0. ())) ]
+  in
+  assert_that (beside_a_rock (fun _ -> false)) (leads ~within:3. 5.);
+  assert_that
+    (beside_a_rock (fun turn -> turn < 0.))
+    (is_some_and (gt (module Float_ord) 15.));
+  assert_that
+    (beside_a_rock (fun turn -> turn > 5.))
+    (is_some_and (lt (module Float_ord) (-5.)))
+
+(* The turn away from a rock is no reason to turn further. *)
+let test_a_turn_aside_does_not_add_up _ =
+  let rock = on_ground ~blocked:(fun turn -> turn < 0.) nothing in
+  let first = after [ (3, rock) ] and later = after [ (60, rock) ] in
+  assert_that first (is_some_and (gt (module Float_ord) 10.));
+  assert_that later (leads ~within:0.5 (Option.get first))
+
+(* No wall stands near, though one was read ahead: the player strayed. *)
+let strayed = on_ground (sides ~wall:(-3.) ~river:(-9.) ())
+
+let test_back_to_a_wall_strayed_from _ =
+  assert_that (after [ (9, strayed) ]) (is_some_and (gt (module Float_ord) 20.))
+
+(* The river alone for this long, then both sides again. *)
+let after_the_river_led pictures =
+  following Lane.start
+    [ (pictures, on_ground (sides ~river:(-6.) ())); (15, strayed) ]
+
+let test_not_to_the_wall_once_the_way_has_opened _ =
+  let led pictures = Lane.heading (after_the_river_led pictures) in
+  assert_that (led 14) (is_some_and (gt (module Float_ord) 20.));
+  assert_that (led 17) (leads ~within:3. (-3.))
+
+let test_the_next_leg_is_not_open_yet _ =
+  let lane = Lane.begin_leg (after_the_river_led 17) in
+  assert_that (Lane.heading lane) is_none;
+  assert_that
+    (Lane.heading (following ~from_ms:6_400. lane [ (9, strayed) ]))
+    (is_some_and (gt (module Float_ord) 20.))
+
+let test_sides_seen_while_turning_are_not_the_legs _ =
+  let seen = following Lane.start [ (5, sides ~river:(-20.) ()) ] in
+  let next = Lane.follow (Lane.turning (Lane.begin_leg seen)) to_the_river in
+  assert_that (Lane.heading (next ~lead:80.)) (leads 80.)
+
+let () =
+  run_test_tt_main
+    ("lane"
+    >::: [
+           "nothing to follow leads as the leg"
+           >:: test_nothing_to_follow_leads_as_the_leg;
+           "along the wall while the sides run together"
+           >:: test_along_the_wall_while_the_sides_run_together;
+           "along the river once the sides part"
+           >:: test_along_the_river_once_the_sides_part;
+           "the bank's rocks do not pull from the river"
+           >:: test_the_banks_rocks_do_not_pull_from_the_river;
+           "away from what stands near" >:: test_away_from_what_stands_near;
+           "a turn aside does not add up" >:: test_a_turn_aside_does_not_add_up;
+           "back to a wall strayed from" >:: test_back_to_a_wall_strayed_from;
+           "not to the wall once the way has opened"
+           >:: test_not_to_the_wall_once_the_way_has_opened;
+           "the next leg is not open yet" >:: test_the_next_leg_is_not_open_yet;
+           "sides seen while turning are not the leg's"
+           >:: test_sides_seen_while_turning_are_not_the_legs;
+         ])

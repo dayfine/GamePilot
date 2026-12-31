@@ -71,17 +71,22 @@ let test_bare_ground_is_run_onto _ =
   assert_that (slope_then [ (9, bare_with 0.15 Clear) ]) (is "slope");
   assert_that (slope_then [ (9, bare_with 0. Unseen) ]) (is "slope")
 
-(* A rock in the river bed leaves most ways clear. One the player stands against
-   leaves only those past its side. *)
-let test_most_ways_are_clear _ =
+(* Rocks on the bank leave more than one way in four clear. One the player stands
+   against leaves only those past its side. *)
+let test_enough_ways_are_clear _ =
   let ends ways =
     let near : Shown.near = { at_ms = 0.; camera = 0.; ways; grass = 0. } in
     after river [ (1, grass); (9, { bare with near = Some near }) ]
   in
   let way found at = { Sv_ground_shape.Ways_ahead.turn = 0.; found; at } in
   let clear = way Clear 2. in
-  assert_that (ends [ clear; clear; way Blocked 0.8 ]) (is "river");
-  assert_that (ends [ clear; way Clear 0.2; way Unseen 0. ]) (is "slope")
+  let of_25 n =
+    List.init 25 (fun i -> if i < n then clear else way Blocked 0.8)
+  in
+  assert_that (ends (of_25 15)) (is "river");
+  assert_that (ends (of_25 7)) (is "river");
+  assert_that (ends (of_25 6)) (is "slope");
+  assert_that (ends (way Clear 0.2 :: way Unseen 0. :: of_25 5)) (is "slope")
 
 let test_ground_seen_long_before_says_nothing _ =
   let ends picture = after river [ (1, grass); (9, picture) ] in
@@ -306,7 +311,7 @@ let () =
            "the ground it comes after is run on first"
            >:: test_the_ground_it_comes_after_is_run_on_first;
            "bare ground is run onto" >:: test_bare_ground_is_run_onto;
-           "most ways are clear" >:: test_most_ways_are_clear;
+           "enough ways are clear" >:: test_enough_ways_are_clear;
            "ground seen long before says nothing"
            >:: test_ground_seen_long_before_says_nothing;
            "only grass ahead starts bare ground over"

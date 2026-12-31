@@ -1,0 +1,30 @@
+(** The player keeps to the open way between a leg's two sides, like a driver to
+    the road. GamePilot's own.
+
+    While the sides run the same way: along them, in the middle of the open
+    ground, and not straying from a wall. Once they part, or only the river is
+    left: along the river. *)
+
+type t
+
+val start : t
+
+val look : t -> Way_shown.t -> t
+(** Remembers what a picture shows of the sides and of the ground. *)
+
+val begin_leg : t -> t
+(** The next leg's way is not open yet. What was seen is kept. *)
+
+val turning : t -> t
+(** The player still turns to where the leg goes: the sides seen so far are not
+    the leg's. *)
+
+val follow : t -> Sv_rules.Route_legs.leg -> lead:float -> t
+(** Takes the way for the leg, from all that is remembered. With neither side
+    known it is the open ground about [lead], the leg's own heading. *)
+
+val leave : t -> t
+(** Something else leads: there is no way to follow until the next [follow]. *)
+
+val heading : t -> float option
+(** Where to run. [None] before the first [follow] and after [leave]. *)
