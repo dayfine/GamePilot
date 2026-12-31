@@ -109,14 +109,25 @@ let ground estimate m ~taken_ms looks : Sv_ways.Way_shown.near =
     grass = grass_share m;
   }
 
+(* With fewer points agreeing, the sticks tell the turn better. *)
+let least_agreeing = 0.8
+
+let with_turn estimate (seen : Seen_points.t) =
+  if seen.share < least_agreeing then estimate
+  else
+    let deg = Sv_ground_shape.Space.degrees seen.move.turn in
+    Estimate.turn_read estimate ~from_ms:(seen.t_ms -. seen.dt_ms)
+      ~to_ms:seen.t_ms ~deg
+
 let read t estimate m (shifts : Wire.Pixel_shifts.t) =
-  let looks =
+  let looks, estimate =
     match seen shifts with
-    | None -> Last_second.nothing
-    | Some seen -> Last_second.add ~camera_at t.looks seen
+    | None -> (Last_second.nothing, estimate)
+    | Some seen ->
+        (Last_second.add ~camera_at t.looks seen, with_turn estimate seen)
   in
   let near = Some (ground estimate m ~taken_ms:shifts.t_ms looks) in
-  { t with read_ms = shifts.t_ms; looks; near }
+  ({ t with read_ms = shifts.t_ms; looks; near }, estimate)
 
 (* Between two pictures of the overworld, with nothing else shown meanwhile. *)
 let is_of_the_run (shifts : Wire.Pixel_shifts.t) ~since =
@@ -129,7 +140,7 @@ let look t estimate (m : Effects.measurements) =
   | Some (Wire.Pixel_shifts shifts)
     when shifts.t_ms > t.read_ms && is_of_the_run shifts ~since ->
       read t estimate m shifts
-  | _ -> t
+  | _ -> (t, estimate)
 
 let hidden t = { t with shown_since = None; near = None }
 let near t = t.near

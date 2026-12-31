@@ -206,6 +206,43 @@ let the_last_told_of_a_hold _ =
   let held = List.fold_left told ahead [ 1_500.; 3_000.; 2_000. ] in
   assert_that (reaches ~from_ms:0. held 5_000.) (at 0. 3.9 0.)
 
+(* Pushed to the right all the way: 88 a second. *)
+let turning = sent [ batch ~from_ms:0. [ hold ~camera:1. 9_000 ] ]
+let heading_at ?from_ms sent ms = (reaches ?from_ms sent ms).heading
+let seen = Sent.turned turning ~from_ms:1_000. ~to_ms:2_000. ~deg:40.
+
+(* Along a wall: 40 were seen of the 88 asked for. Headings are from -180 to
+   180. *)
+let a_turn_seen_counts_for_its_time _ =
+  let from_start = heading_at ~from_ms:0. seen in
+  assert_that (from_start 1_000.) (near 88.);
+  assert_that (from_start 2_000.) (near 128.);
+  assert_that (from_start 3_000.) (near (-144.));
+  assert_that (heading_at ~from_ms:1_500. seen 2_500.) (near 64.);
+  assert_that (heading_at ~from_ms:2_000. seen 3_000.) (near 88.)
+
+let each_turn_seen_counts _ =
+  let seen = Sent.turned seen ~from_ms:3_000. ~to_ms:3_500. ~deg:0. in
+  assert_that (heading_at ~from_ms:0. seen 4_000.) (near (-100.))
+
+let a_turn_seen_counted_from_before_the_sticks _ =
+  let from_before = heading_at ~from_ms:(-500.) seen in
+  assert_that (from_before 1_000.) (near 88.);
+  assert_that (from_before 2_000.) (near 128.);
+  assert_that (from_before 3_000.) (near (-144.))
+
+(* Turned by the game itself, both sticks let go or run out. *)
+let a_turn_seen_without_a_push _ =
+  let none = Sent.turned (sent [ first ]) in
+  let seen = none ~from_ms:1_000. ~to_ms:2_000. ~deg:(-30.) in
+  assert_that (heading_at ~from_ms:0. seen 3_000.) (near (-30.));
+  let past = none ~from_ms:5_000. ~to_ms:6_000. ~deg:20. in
+  assert_that (heading_at ~from_ms:0. past 7_000.) (near 20.)
+
+let a_turn_seen_in_no_time _ =
+  let seen = Sent.turned turning ~from_ms:1_000. ~to_ms:1_000. ~deg:40. in
+  assert_that (heading_at ~from_ms:0. seen 2_000.) (near 176.)
+
 let () =
   run_test_tt_main
     ("sent sticks"
@@ -232,4 +269,10 @@ let () =
            "on from a hold" >:: on_from_a_hold;
            "each hold counts" >:: each_hold_counts;
            "the last told of a hold" >:: the_last_told_of_a_hold;
+           "a turn seen counts for its time" >:: a_turn_seen_counts_for_its_time;
+           "each turn seen counts" >:: each_turn_seen_counts;
+           "a turn seen counted from before the sticks"
+           >:: a_turn_seen_counted_from_before_the_sticks;
+           "a turn seen without a push" >:: a_turn_seen_without_a_push;
+           "a turn seen in no time" >:: a_turn_seen_in_no_time;
          ])

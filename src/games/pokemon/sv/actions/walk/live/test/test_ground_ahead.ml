@@ -33,7 +33,7 @@ let wall_at ?miss ahead t_ms =
   let wall = { from = -4.; until = 4.; ahead } in
   shown ~t_ms [ ("sv.ground_ahead.shifts", movement ?miss t_ms [ wall ]) ]
 
-let look t m = Ahead.look t (facing 30.) m
+let look t m = fst (Ahead.look t (facing 30.) m)
 
 (* The overworld has shown for a while. *)
 let start = look (Ahead.start ~picture) (shown ~t_ms:0. [])
@@ -77,7 +77,7 @@ let test_a_wall_ahead _ =
 (* The daemon gives its last reading again until it has read a newer picture. *)
 let test_a_reading_given_again _ =
   let ran = run_to 1.5 in
-  let again = Ahead.look ran (facing 90.) (wall_at 3. 1600.) in
+  let again, _ = Ahead.look ran (facing 90.) (wall_at 3. 1600.) in
   assert_that (Ahead.near again)
     (is_some_and (field (fun (n : Shown.near) -> n.camera) (near_to 30.)))
 
@@ -205,6 +205,32 @@ let test_grass_is_looked_for_ahead _ =
     (List.filter_map middles (Ahead.probes start))
     (elements_are [ pair (float_equal 0.5) (float_equal 0.5) ])
 
+(* The camera is pushed to the right, 88 a second, and the pictures 200 ms apart
+   show that it did not turn. *)
+let turned_less ?miss () =
+  let push : Sv_rules.Walk_args.stick_move =
+    {
+      x = 0.;
+      y = 1.;
+      right_stick = (1., 0.);
+      hold_ms = 9_000;
+      jump = false;
+      dash = false;
+    }
+  in
+  let asked =
+    Estimate.sent (facing 0.) { asked_ms = 0.; from_ms = 0.; moves = [ push ] }
+  in
+  let heading t = (Estimate.at t ~t_ms:1_500.).heading in
+  let _, told = Ahead.look start asked (wall_at ?miss 1.5 1_000.) in
+  heading asked -. heading told
+
+let test_the_turn_seen_is_told _ =
+  assert_that (turned_less ()) (float_equal ~epsilon:1. 17.6)
+
+let test_an_uncertain_turn_is_not_told _ =
+  assert_that (turned_less ~miss:3. ()) (float_equal 0.)
+
 let () =
   run_test_tt_main
     ("ground ahead"
@@ -219,6 +245,9 @@ let () =
            "a battle's pictures tell nothing"
            >:: test_a_battle's_pictures_tell_nothing;
            "looks are joined" >:: test_looks_are_joined;
+           "the turn seen is told" >:: test_the_turn_seen_is_told;
+           "an uncertain turn is not told"
+           >:: test_an_uncertain_turn_is_not_told;
            "grass before the player" >:: test_grass_before_the_player;
            "what is asked for" >:: test_what_is_asked_for;
            "grass is looked for ahead" >:: test_grass_is_looked_for_ahead;

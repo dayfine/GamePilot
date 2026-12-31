@@ -102,6 +102,10 @@ let tilt_read t ~taken_ms tilt =
       tilt_read_from_ms = taken_ms;
     }
 
+let turn_read t ~from_ms ~to_ms ~deg =
+  let from_ms = shown_ms t from_ms and to_ms = shown_ms t to_ms in
+  { t with sent = Sv_motion.Sent_sticks.turned t.sent ~from_ms ~to_ms ~deg }
+
 let look t picture =
   let belief, believed = Place_belief.look (for_belief t) t.belief picture in
   ({ t with belief }, believed)

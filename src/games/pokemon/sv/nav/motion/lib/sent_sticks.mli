@@ -28,13 +28,19 @@ val held : t -> from_ms:float -> to_ms:float -> t
     Told again from the same time on, it takes the place of what was told
     before. *)
 
+val turned : t -> from_ms:float -> to_ms:float -> deg:float -> t
+(** The camera was seen to turn so far to the right in this time, whatever the
+    right stick did: pressed along a wall it turns less than it is pushed. Told
+    in the order of time. *)
+
 val began : t -> float option
 (** When the first batch with moves in it began. *)
 
 val asked_by : t -> float -> t
 (** Without the batches asked for after this time: what the sticks would have
     done without them. Every hold stays, a later one too: it is of the ground,
-    not of the sticks. A {!let_go} counts as asked for at its own time. *)
+    not of the sticks. A turn seen later goes with them. A {!let_go} counts as
+    asked for at its own time. *)
 
 val between : t -> from_ms:float -> to_ms:float -> moves
 (** What the sticks did in this time, or will do if nothing more is sent; none
@@ -56,9 +62,9 @@ val run_on :
   to_ms:float ->
   Goal_walk.pose
 (** Where they bring the player who was here at [from_ms], by the later time. In
-    a hold only the camera turns. The player answers late, so a hold begins and
-    ends that much late too; a stick changed just before [from_ms] is taken as
-    answered already. *)
+    a hold only the camera turns. Where a turn was seen, the camera turns by it.
+    The player answers late, so a hold begins and ends that much late too; a
+    stick changed just before [from_ms] is taken as answered already. *)
 
 val stands_within : t -> from_ms:float -> ms:float -> bool
 (** Whether both sticks are let go at some time in the next [ms]. The time

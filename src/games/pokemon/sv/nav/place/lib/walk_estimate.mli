@@ -65,6 +65,10 @@ val tilt_read : t -> taken_ms:float -> float -> t
 (** The picture of this time shows the camera looking so far down. Told after
     that of a later picture, it changes nothing. *)
 
+val turn_read : t -> from_ms:float -> to_ms:float -> deg:float -> t
+(** Between the pictures of these two times the camera turned so far to the
+    right, whatever the sticks asked. *)
+
 (** {1 What it all comes to} *)
 
 val delays : t -> Sv_motion.Loop_delays.t
