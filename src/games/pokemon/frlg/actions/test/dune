@@ -771,6 +771,8 @@
   ounit2
   matchers
   yojson
+  gamepilot.wire
+  gamepilot.effects
   gamepilot.json_field
   gamepilot.frlg_text
   gamepilot.frlg_rng

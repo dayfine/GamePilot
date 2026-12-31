@@ -61,18 +61,32 @@ let same_held t =
     t.saved_entry
   |> List.map (fun (s : Store.saved) -> { t with target = s.target })
 
-let no_hits f (h : EH.t) = (EH.frame h f).entries = [] && h.wild.entries = []
+let log_plan_offsets ~log f ~no_wild =
+  let side = side_name f in
+  if no_wild then
+    Printf.ksprintf log
+      "Egg RNG: the saved %s offsets have no hits behind them; the plan's are \
+       used."
+      side
+  else
+    Printf.ksprintf log
+      "Egg RNG: the saved %s frame offsets have no %s hits behind them; the \
+       plan's csf and in-game offsets are used."
+      side side
 
-(* Offsets no hit stands behind are an older plan's: this plan's replace them. *)
-let with_plan_offsets ~log f ~initial (h : EH.t) =
-  if no_hits f h && h.calibrations <> initial then (
-    log
-      (Printf.sprintf
-         "Egg RNG: the saved %s offsets have no hits behind them; the plan's \
-          are used."
-         (side_name f));
-    { h with calibrations = initial })
-  else h
+(* Offsets no hit stands behind are an older plan's: this plan's replace them.
+   Wild pond hits calibrate only the seed offset, never CSF or in-game. *)
+let with_plan_offsets ~log f ~(initial : Frlg_rng.Rng_timings.calibrations)
+    (h : EH.t) =
+  let no_wild = h.wild.entries = [] in
+  let calibrations =
+    if no_wild then initial
+    else { initial with seed_offset = h.calibrations.seed_offset }
+  in
+  if (EH.frame h f).entries <> [] || h.calibrations = calibrations then h
+  else (
+    log_plan_offsets ~log f ~no_wild;
+    { h with calibrations })
 
 (* The offsets another target's hits taught, for a side with no hit of its
    own; the saved hits stay with their target. *)

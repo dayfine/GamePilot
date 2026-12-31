@@ -23,26 +23,25 @@ let gender_of_summary ~species = function
 let miss_stats_of (s : Frlg_text.Summary_stats.stats) : MS.stats =
   { hp = s.hp; atk = s.atk; def = s.def; spa = s.spa; spd = s.spd; spe = s.spe }
 
+let read_settled read glyphs = Summary_paging.settled (fun () -> read glyphs)
+
 let read_page2_stats glyphs =
   Summary_paging.to_page skills_page;
-  Summary_paging.settled (fun () -> Frlg_text.Summary_stats.read_stats glyphs)
+  read_settled Frlg_text.Summary_stats.read_stats glyphs
   |> Option.map miss_stats_of
 
 let read_summary_miss () =
   let glyphs = Text_data.glyphs () in
-  let level =
-    Summary_paging.settled (fun () -> Frlg_text.Summary_stats.read_level glyphs)
-  in
-  Option.map
-    (fun level ->
+  match read_settled Frlg_text.Summary_stats.read_level glyphs with
+  | None -> None
+  | Some level ->
       let species = Summary_paging.settled Party_species.read_shown in
-      let nature = Frlg_text.Summary_stats.read_nature glyphs in
+      let nature = read_settled Frlg_text.Summary_stats.read_nature glyphs in
       let gender =
         gender_of_summary ~species (Frlg_text.Summary_stats.read_gender ())
       in
       let stats = read_page2_stats glyphs in
-      { species; observation = { MS.nature; gender; level; stats } })
-    level
+      Some { species; observation = { MS.nature; gender; level; stats } }
 
 type target = Rng_miss_searcher.target = {
   seeds : string;

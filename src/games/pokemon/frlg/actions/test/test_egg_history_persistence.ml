@@ -40,28 +40,29 @@ let persistence ?path ?saved_entry () =
 
 let place = P.make (persistence ()) ~compatibility:Low egg
 
-let place_with hist =
+let place_with_side f hist =
   let target = place.target in
   let egg_histories =
-    Frlg_rng.Egg_calibration_store.with_side [] target Held
-      (Frlg_rng.Egg_calibration_store.side_of hist Held)
+    Frlg_rng.Egg_calibration_store.with_side [] target f
+      (Frlg_rng.Egg_calibration_store.side_of hist f)
   in
   P.make
     (persistence ~saved_entry:{ C.empty_entry with egg_histories } ())
     ~compatibility:Low egg
 
+let place_with hist = place_with_side Held hist
 let saved_place = place_with held_hist
 
 (* Offsets saved after attempts that hit nothing. *)
 let no_hits : EH.t = { (EH.make c0) with calibrations = c1 }
-let load ?(log = ignore) t f = P.load ~log t f ~initial:c0
+let load ?(log = ignore) ?(initial = c0) t f = P.load ~log t f ~initial
 
 let offsets =
   equal_to ~printer:(fun (c : H.calibrations) ->
       Printf.sprintf "%.1f %.1f %.1f" c.seed_offset c.csf_offset c.ingame_offset)
 
-let loaded_offsets hist =
-  load (Some (place_with hist)) Held
+let loaded_offsets ?(initial = c0) ?(f = EH.Held) hist =
+  load ~initial (Some (place_with_side f hist)) f
   |> Option.map (fun (h : EH.t) -> h.calibrations)
 
 (* The held side saved to a temporary file, then read back as a new run. *)
@@ -137,6 +138,12 @@ let carry_tests =
       assert_that
         (pickup_offsets ~own:no_hits ())
         (is_some_and (offsets taught)) );
+    ( "a target with wild hits only keeps its wild seed offset and carries \
+       csf/in-game"
+    >:: fun _ ->
+      let own = { no_hits with wild = held_hist.held } in
+      assert_that (pickup_offsets ~own ())
+        (is_some_and (offsets { taught with seed_offset = c1.seed_offset })) );
     ( "a target with hits of its own loads as it was saved" >:: fun _ ->
       assert_bool "own"
         (load (after_other_target ~own:own_hit ()) Pickup = Some own_hit) );
@@ -160,10 +167,55 @@ let tests =
       assert_bool "restored" (load (Some saved_place) Held = Some held_hist) );
     ( "saved offsets with no hit: the plan's are used" >:: fun _ ->
       assert_that (loaded_offsets no_hits) (is_some_and (offsets c0)) );
-    ( "saved offsets with only a wild hit are kept" >:: fun _ ->
-      let wild = held_hist.held in
+    ( "saved offsets with only wild hits keep seed_offset and take plan \
+       csf/in-game"
+    >:: fun _ ->
+      let plan : H.calibrations =
+        { seed_offset = 0.; csf_offset = 0.5; ingame_offset = -133. }
+      in
+      let saved : EH.t =
+        {
+          (EH.make c0) with
+          calibrations =
+            { seed_offset = 1.5; csf_offset = 0.; ingame_offset = -10. };
+          wild = held_hist.held;
+        }
+      in
+      let logged = ref [] in
+      let loaded =
+        load
+          ~log:(fun line -> logged := line :: !logged)
+          ~initial:plan
+          (Some (place_with_side Pickup saved))
+          Pickup
+        |> Option.map (fun (h : EH.t) -> h.calibrations)
+      in
+      assert_that loaded
+        (is_some_and
+           (offsets
+              { seed_offset = 1.5; csf_offset = 0.5; ingame_offset = -133. }));
+      assert_that (List.length !logged) (equal_to ~printer:string_of_int 2) );
+    ( "saved offsets with only wild hits log no replacement when plan \
+       csf/in-game already match"
+    >:: fun _ ->
+      let plan : H.calibrations =
+        { seed_offset = 0.; csf_offset = 0.5; ingame_offset = -3. }
+      in
+      let logged = ref [] in
+      ignore
+        (load
+           ~log:(fun line -> logged := line :: !logged)
+           ~initial:plan
+           (Some (place_with_side Pickup { no_hits with wild = held_hist.held }))
+           Pickup);
+      assert_that (List.length !logged) (equal_to ~printer:string_of_int 1) );
+    ( "saved offsets with pickup hits keep saved csf/in-game over plan"
+    >:: fun _ ->
+      let plan : H.calibrations =
+        { seed_offset = 0.; csf_offset = 0.; ingame_offset = -133. }
+      in
       assert_that
-        (loaded_offsets { no_hits with wild })
+        (loaded_offsets ~initial:plan ~f:Pickup own_hit)
         (is_some_and (offsets c1)) );
     ( "a side saved at another compatibility loads nothing" >:: fun _ ->
       let target = { saved_place.target with compatibility = Medium } in
