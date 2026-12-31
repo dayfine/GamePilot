@@ -1,40 +1,54 @@
 (* The daemon for one checkpoint run: started with its wire log in the run's
-   folder, stopped (SIGTERM, which it handles by closing cleanly) after the
-   run. One daemon per run gives each run its own wire log, which
-   [gamepilot replay checkpoint] replays as it is. Port 0 lets the daemon pick
-   a free one; [t] has the ports it bound, read from its output. *)
+   folder, stopped after the run; see daemon_process.mli. *)
 
 type t = {
   pid : int;
   out_file : string;
-  port : int;  (** the program's, as bound *)
-  watch_port : int option;  (** the watch page's, as bound *)
+  port : int;
+  watch_port : int option;
   claim : Console_claim.Claim.held option;
 }
 
-(** Where the Switch's frames come from: the capture card, or a recorded video
-    (a dry run). *)
 type frames =
   | Capture of { device : string; fourcc : string option }
   | Replay of string
 
-(** What the daemon drives: mGBA through its bridge, or the Switch through the
-    controller board's serial port and the capture card (names as
-    [gamepilot switch-devices] prints them). With no serial port the daemon
-    sends the presses to its fake board: a dry run. *)
 type backend =
   | Mgba of { port : int }
   | Switch of { serial : string option; frames : frames }
 
-type target = { backend : backend; held : Console_claim.Claim.held option }
+type attached = {
+  slot : Run_slot.handle;
+  port : int;
+  watch_port : int option;
+  watch_token : string option;
+}
 
-let claimed held backend = { backend; held = Some held }
-let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
+type hold = Claim of Console_claim.Claim.held | Session of attached | No_hold
+type target = { backend : backend; hold : hold }
+
+let claimed held backend = { backend; hold = Claim held }
+let attached session backend = { backend; hold = Session session }
+
+let dry_run frames =
+  { backend = Switch { serial = None; frames }; hold = No_hold }
+
 let target_backend t = t.backend
-let target_claim t = t.held
+let target_claim t = match t.hold with Claim h -> Some h | _ -> None
+let target_session t = match t.hold with Session s -> Some s | _ -> None
+let slot_op f s = f ~root:(Run_slot.root s.slot) (Run_slot.key s.slot)
 
 let stop_asked t =
-  Option.fold ~none:false ~some:Console_claim.Claim.stop_requested t.held
+  match t.hold with
+  | Claim held -> Console_claim.Claim.stop_requested held
+  | Session s -> slot_op Run_slot.stop_requested s
+  | No_hold -> false
+
+let ask_stop t ~owner =
+  match t.hold with
+  | Claim held -> Console_claim.Claim.ask_stop held ~owner
+  | Session s -> ignore (slot_op (Run_slot.request_stop ~owner) s)
+  | No_hold -> ()
 
 (* rw-r--r--: the daemon's output file. *)
 let out_perm = 0o644
@@ -59,30 +73,20 @@ let backend_args = function
       @ Option.fold ~none:[] ~some:(fun s -> [ "--serial"; s ]) serial
       @ frames_args frames
 
-type watch = {
-  listen : string;
-      (** The address it binds: [127.0.0.1] unless the user opened it to the
-          LAN. *)
-  port : int;  (** 0: any free port. *)
-  token : string;  (** Stop's (Watch_urls.new_token), the same for a series. *)
-  registry : string;  (** The watch registry folder ($GAMEPILOT_RUNS/.watch). *)
-}
-
-let flag_pairs pairs = List.concat_map (fun (name, v) -> [ name; v ]) pairs
+type watch = { listen : string; port : int; token : string; registry : string }
 
 let page_flags ~checkpoint w =
-  [
-    ("--watch-port", string_of_int w.port);
-    ("--listen", w.listen);
-    ("--watch-token", w.token);
-    ("--registry", w.registry);
-    ("--checkpoint", checkpoint);
-  ]
+  List.concat_map
+    (fun (k, v) -> [ k; v ])
+    [
+      ("--watch-port", string_of_int w.port);
+      ("--listen", w.listen);
+      ("--watch-token", w.token);
+      ("--registry", w.registry);
+      ("--checkpoint", checkpoint);
+    ]
 
-let watch_args ~checkpoint watch =
-  Option.fold ~none:[]
-    ~some:(fun w -> flag_pairs (page_flags ~checkpoint w))
-    watch
+let watch_args ~checkpoint = Option.fold ~none:[] ~some:(page_flags ~checkpoint)
 
 (* The daemon ends itself once this process does (Console-Watch-Session.md,
    "Orphans and crashes"). *)
@@ -164,8 +168,7 @@ let record_daemon ?watch t =
   match t.claim with
   | None -> Ok t
   | Some held ->
-      Result.map
-        (fun () -> t)
+      Result.map (Fun.const t)
         (Console_claim.Claim.set_daemon held (Some daemon))
 
 let rec exits_by pid deadline =
@@ -197,10 +200,8 @@ let report_told = function
         ("[Console] keep-awake toggle: " ^ Keepawake_control.describe_told told)
 
 let tell_keepawake (t : t) =
-  Option.iter
-    (fun held ->
-      report_told (Keepawake_control.tell_new_daemon held ~port:t.port))
-    t.claim;
+  let tell h = report_told (Keepawake_control.tell_new_daemon h ~port:t.port) in
+  Option.iter tell t.claim;
   t
 
 (* A daemon that started but is not usable (no port, or not in the claim) is
@@ -218,6 +219,15 @@ let session_folder ~log_dir name =
   Run_record.make_dirs dir;
   dir
 
+let await_started ?watch ~target ~port ~out_file pid =
+  let claim = target_claim target in
+  let init = { pid; out_file; port; watch_port = None; claim } in
+  Result.bind
+    (wait_ready init (Unix.gettimeofday () +. ready_timeout_s))
+    (record_daemon ?watch)
+  |> Result.map tell_keepawake
+  |> Result.map_error (ended_unusable pid)
+
 (* The run folder always: the daemon keeps the run's notes there and, when
    recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
    --record, --no-record and --keepawake, as given. *)
@@ -231,21 +241,12 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
       @ watch_args ~checkpoint watch
       @ holder_args () @ ocr_args () @ flags)
   in
-  let out =
-    Unix.openfile out_file
-      [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ]
-      out_perm
-  in
+  let flags = [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] in
+  let out = Unix.openfile out_file flags out_perm in
   match Unix.create_process daemon args Unix.stdin out out with
   | pid ->
       Unix.close out;
-      Result.bind
-        (wait_ready
-           { pid; out_file; port; watch_port = None; claim = target.held }
-           (Unix.gettimeofday () +. ready_timeout_s))
-        (record_daemon ?watch)
-      |> Result.map tell_keepawake
-      |> Result.map_error (ended_unusable pid)
+      await_started ?watch ~target ~port ~out_file pid
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
@@ -272,9 +273,7 @@ let stop t =
   ask_shutdown t;
   if not (exits_by t.pid (Unix.gettimeofday () +. shutdown_wait_s)) then
     terminate t.pid;
-  Option.iter
-    (fun held -> ignore (Console_claim.Claim.set_daemon held None))
-    t.claim
+  Option.iter (fun h -> ignore (Console_claim.Claim.set_daemon h None)) t.claim
 
 let sleep_quietly s =
   try Unix.sleepf s with Unix.Unix_error (Unix.EINTR, _, _) -> ()

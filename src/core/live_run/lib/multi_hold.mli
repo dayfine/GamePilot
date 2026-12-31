@@ -34,7 +34,6 @@ val ask_all_stop : owner:string -> held_slot list -> unit
 val with_targets :
   ?root:string ->
   ?consoles:Console_config.t ->
-  ?handover:Session_handover.steps ->
   ?args:string list ->
   slot_request list ->
   kind:Console_claim.Claim_record.kind ->

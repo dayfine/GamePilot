@@ -115,6 +115,12 @@ let before t (leg : Legs.leg) (look : Way_shown.t) =
 let shows_its_place look last =
   Float.abs (in_picture look last) <= half_view_deg
 
+(* The camera has turned to where it was last seen, and it does not show there:
+   something stands before it. *)
+let is_hidden look last =
+  let is_ahead it = Float.abs (in_picture look it) < to_the_side_deg in
+  Option.fold ~none:false ~some:is_ahead last
+
 let is_passed t side look name =
   let is_gone = Option.is_none (followed t side look name) in
   let another_shows = Option.is_some (Way_shown.sight_of look name) in
@@ -125,14 +131,19 @@ let is_passed t side look name =
         another_shows
         && Option.fold ~none:false ~some:(shows_its_place look) last
       in
-      is_gone && (beside || gone_from_view)
+      is_gone && ((beside && not (is_hidden look last)) || gone_from_view)
+
+(* One way in so many must lead on. Rocks stand on the bank too, and leave fewer
+   than half the ways open in a quarter of the pictures there. At a rock's face
+   at most 5 of the 25 ways lead on. *)
+let leading_on_in = 4
 
 (* In seconds of running. *)
 let least_clear_s = 1.2
 
 (* A rock's shaded face reads as bare ground to a player who stands against it.
-   Grass still lies ahead then, or most ways on are not clear for long: past the
-   rock's side some may be. Ground seen too long before says nothing. *)
+   Grass still lies ahead then, or hardly any way on is clear for long: past the
+   rock's side a few may be. Ground seen too long before says nothing. *)
 let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
   match (ground, look.near) with
   | Grass, _ | Bare, None -> Some true
@@ -143,7 +154,8 @@ let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
       in
       if near.grass > most_grass_ahead then Some false
       else if
-        2 * List.length (List.filter leads_on near.ways) > List.length near.ways
+        leading_on_in * List.length (List.filter leads_on near.ways)
+        > List.length near.ways
       then Some true
       else None
 

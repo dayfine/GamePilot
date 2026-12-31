@@ -77,16 +77,22 @@ let on_console ?args (o : options) ~console_id ~kind ~id body =
 let temp_log_dir (o : options) =
   Option.value o.log_dir ~default:(Filename.get_temp_dir_name ())
 
+let with_own_console (o : options) ~checkpoint (c : Console_config.console)
+    target body =
+  let dir =
+    Daemon_process.session_folder ~log_dir:(temp_log_dir o)
+      (checkpoint ^ "-" ^ c.id)
+  in
+  let* d = start_for_console o ~checkpoint ~dir c target in
+  Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d.port)
+
 (* The folder is the checkpoint's on this console: parks on two consoles at
    once keep apart. *)
 let with_console (o : options) ~console_id ~checkpoint body =
-  let run (c : Console_config.console) target =
-    let dir =
-      Daemon_process.session_folder ~log_dir:(temp_log_dir o)
-        (checkpoint ^ "-" ^ c.id)
-    in
-    let* d = start_for_console o ~checkpoint ~dir c target in
-    Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d)
+  let run c target =
+    match Daemon_process.target_session target with
+    | Some session -> body session.port
+    | None -> with_own_console o ~checkpoint c target body
   in
   on_console o ~console_id ~kind:Console_claim.Claim_record.Run ~id:checkpoint
     run
@@ -118,10 +124,8 @@ let run_watch (o : options) (c : Console_config.console) target =
   Ok 0
 
 (* The session process: the claim and its daemon held until the daemon ends,
-   the process is told to stop, or anyone asks the claim to stop (a run taking
-   over the idle console, Live_run.Session_handover). [flags] are its own
-   arguments: its claim records them, so such a run starts it again with the
-   same daemon, runs folder, listen address and config. *)
+   the process is told to stop, or anyone asks the claim to stop. [flags] are
+   its own arguments, recorded in its claim. *)
 let watch_console (o : options) ~console_id ~flags =
   on_console o ~console_id
     ~args:(Live_run.Session_start.own_flags flags)

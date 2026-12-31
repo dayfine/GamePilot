@@ -32,13 +32,23 @@ type backend =
   | Mgba of { port : int }  (** mGBA bridge on TCP [port]. *)
   | Switch of { serial : string option; frames : frames }
 
+type attached = {
+  slot : Run_slot.handle;  (** Run slot held on the console. *)
+  port : int;  (** Session daemon's RPC port. *)
+  watch_port : int option;  (** Session daemon's watch page port. *)
+  watch_token : string option;  (** Session daemon's Stop token. *)
+}
+(** An attached run slot on a console's persistent watch session daemon. *)
+
 type target
-(** What a daemon starts on: a backend, and the console's claim when it drives
-    one. Only {!claimed} and {!dry_run} make one, so no daemon drives a console
-    whose claim this process does not hold (Console_hold takes it). *)
+(** What a run drives: a backend with a held claim, an attached session slot, or
+    a dry run with no console hold. *)
 
 val claimed : Console_claim.Claim.held -> backend -> target
 (** The backend of a console whose claim is held. *)
+
+val attached : attached -> backend -> target
+(** The backend of a Switch console attached to its persistent watch session. *)
 
 val dry_run : frames -> target
 (** A Switch with no controller board: the frames, presses to the daemon's fake
@@ -48,11 +58,18 @@ val target_backend : target -> backend
 (** The backend the target drives. *)
 
 val target_claim : target -> Console_claim.Claim.held option
-(** The held console claim, or [None] for a dry run. *)
+(** The held console claim, or [None] for an attached session or a dry run. *)
+
+val target_session : target -> attached option
+(** The attached console session, or [None] for a per-run daemon or dry run. *)
 
 val stop_asked : target -> bool
-(** Whether anyone asked the console's holder to stop (gamepilot stop, the hub);
-    never for a dry run. *)
+(** Whether anyone asked the console's holder or run slot to stop; never for a
+    dry run. *)
+
+val ask_stop : target -> owner:string -> unit
+(** Records a stop request on the target's claim or run slot as [owner]; a no-op
+    for a dry run. *)
 
 val backend_args : backend -> string list
 (** The daemon's [--backend] flags for it. *)

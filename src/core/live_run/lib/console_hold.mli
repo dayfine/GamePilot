@@ -1,7 +1,8 @@
 (** A command's hold on the console it drives (docs/design/Console-Control.md,
-    "The console's claim"): the claim taken for the command's whole life, and
-    the {!Daemon_process.target} its daemons start on. A dry run (a Switch with
-    no controller board) drives no console and takes no claim. *)
+    docs/design/Console-Watch-Session.md): attaches configured Switch runs to
+    the console's persistent watch session via {!Run_slot}, or takes a console
+    claim for mGBA, sessions, unconfigured boards, and exclusive [~attach:false]
+    commands. A dry run drives no console and takes no hold. *)
 
 val backend_of_console : Console_config.console -> Daemon_process.backend
 (** The backend a configured console's daemon starts on. *)
@@ -23,19 +24,41 @@ val run_id : string -> string
     the command that started it), else the label and the local time,
     ["<label>-YYYYMMDD-HHMMSS"]. *)
 
+val hub_session_prefix : string
+(** ["hub-manual-"]: the ID prefix of a session the hub started for a person. *)
+
 val series_label : Run_record.info -> string
 (** A series' label: its program's name, else its checkpoint range. *)
+
+type session_steps = {
+  start_session : console:string -> (string, string) result;
+      (** Starts a detached session for [console]; returns its log file path. *)
+  wait_for_daemon : root:string -> string -> Session_start.started;
+      (** Waits for [console]'s session claim to publish a daemon port. *)
+}
+(** How {!with_target} starts and awaits a console's persistent watch session.
+*)
+
+val default_session_steps : session_steps
+(** Real session startup: {!Session_start.detached} of this executable and
+    {!Session_start.wait_for_daemon} for 15 s. *)
 
 val with_inherited_claim : Console_claim.Claim.held -> (unit -> 'a) -> 'a
 (** Runs a thunk while making [held] the active console claim for any nested
     {!with_target} calls (used by multi-program sequences to hold one claim
     across all steps without re-taking or releasing it). *)
 
+val with_inherited_target : Daemon_process.target -> (unit -> 'a) -> 'a
+(** Runs a thunk while reusing [target] (claim, attached session, or dry run)
+    for any nested {!with_target} calls without re-taking or releasing it. *)
+
 val with_target :
   ?held:Console_claim.Claim.held ->
   ?root:string ->
   ?consoles:Console_config.t ->
-  ?handover:Session_handover.steps ->
+  ?attach:bool ->
+  ?session_steps:session_steps ->
+  ?run_folder:string ->
   ?args:string list ->
   Daemon_process.backend ->
   kind:Console_claim.Claim_record.kind ->
@@ -43,9 +66,10 @@ val with_target :
   busy:(string -> 'a) ->
   (Daemon_process.target -> 'a) ->
   ('a, string) result
-(** Runs the body on the console's target holding its claim (or reusing [held] /
-    {!with_inherited_claim}), released after when taken here; [busy] instead
-    when another holder has it. [Error] when [consoles] is unreadable. *)
+(** Runs the body on the console's target: attaches to its persistent watch
+    session via {!Run_slot} for a configured Switch run when [attach] is [true]
+    (default), else takes an exclusive console claim. Reuses [held] or an
+    inherited hold; calls [busy] on contention or refusal. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

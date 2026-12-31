@@ -6,13 +6,15 @@ type limits = {
       (** px: how far above and below the grass's edge panels are looked for *)
   paleness_step : int;  (** panels are looked for at each multiple of it *)
   least_height : float;  (** px, of a panel *)
+  least_width : float;
+      (** of its height: a narrower strip of cliff is as pale and as straight *)
   most_width : float;
       (** of its height: a wall seen from the front is about as wide as it is
           tall, and from the side narrower; cliff between two posts is wider *)
   least_fit : float;  (** of a pale patch to its four-sided outline *)
   shrunk : float;  (** the picture is searched this many times smaller *)
   foot_off_edge : float;
-      (** of the panel's height: its foot above or below the grass's edge *)
+      (** of the panel's height: its foot above or below where grass begins *)
   corners_apart : float;
       (** of the height: how much higher one of two facing corners may be *)
   least_likeness : float;
@@ -27,6 +29,7 @@ let limits =
     round_edge = 270.;
     paleness_step = 14;
     least_height = 39.;
+    least_width = 0.25;
     most_width = 1.15;
     least_fit = 0.75;
     shrunk = 1.5;
@@ -76,15 +79,20 @@ let edge_under line (p : panel) =
   if n = 0 then None else Some (mean (rows.((n - 1) / 2), rows.(n / 2)))
 
 let wall_sized p =
-  height p >= limits.least_height && width p <= limits.most_width *. height p
+  let of_height = width p /. height p in
+  height p >= limits.least_height
+  && limits.least_width <= of_height
+  && of_height <= limits.most_width
 
-let stands_on_grass line (p : panel) =
-  let near edge =
-    Float.abs (mean p.bottom -. edge) <= limits.foot_off_edge *. height p
-  in
+(* On the edge of the lawn he stands on, or on grass that a near rock parts from
+   it in the picture. *)
+let stands_on_grass line m (p : panel) =
+  let foot = mean p.bottom and within = limits.foot_off_edge *. height p in
+  let near edge = Float.abs (foot -. edge) <= within in
   Option.fold ~none:false ~some:near (edge_under line p)
+  || Grass_edge.begins_at m ~within ~from:p.left ~upto:p.right foot
 
-let hut_wall line p = wall_sized p && stands_on_grass line p
+let hut_wall line m p = wall_sized p && stands_on_grass line m p
 
 (* [b] is in [a]'s row, to its right: about the same size, with the corners that
    face each other equally high. Between them there is room for one wall that was
@@ -166,7 +174,7 @@ let box_around panels : Switch.Native_box.t =
 let read line m =
   match Effects.probe m probe_id with
   | Some (Wire.Upright_quads quads) -> (
-      match longest_row (List.filter (hut_wall line) quads) with
+      match longest_row (List.filter (hut_wall line m) quads) with
       | Some { count; last; before; _ } when count > 1 ->
           let panels = List.rev (last :: before) in
           if grass_over panels >= limits.most_grass_over then None

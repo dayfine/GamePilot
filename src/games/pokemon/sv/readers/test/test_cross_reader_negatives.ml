@@ -192,7 +192,8 @@ let minimap_overlaps =
     north "lone-tree" All;
     north "bare-patch" All;
     north "map-place-menu" All;
-    north "station-huts" (All_but [ "close-from-below" ]);
+    north "station-huts"
+      (All_but [ "close-from-below"; "none-shaded-cliff-over-lawn" ]);
   ]
 
 let alert_overlaps =
@@ -298,8 +299,9 @@ let known_defects =
         ("station-huts", 1);
       ];
     defect "White_triangle"
-      "a white shape on a snow slope reads as the triangle"
-      [ ("remember-moves", 1) ];
+      "a white shape on a snow slope, or bright sky under a tree, reads as the \
+       triangle"
+      [ ("remember-moves", 1); ("station-huts", 1) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"

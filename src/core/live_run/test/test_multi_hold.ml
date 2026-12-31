@@ -103,6 +103,42 @@ let test_partial_acquisition_rolls_back_all_held _ =
       assert_that alpha_after (equal_to Claim.Free);
       assert_that gamma_after (equal_to Claim.Free)
 
+let test_session_on_console_refuses_and_rolls_back _ =
+  let root = temp_root () in
+  assert_that
+    (Claim.take ~root "beta" ~kind:R.Session ~id:"manual-beta" ~owner:"session")
+    (is_ok_and_holds (fun beta_session ->
+         let res =
+           Fun.protect
+             ~finally:(fun () -> Claim.release beta_session)
+             (fun () ->
+               let out =
+                 Multi_hold.with_targets ~root ~consoles
+                   [
+                     req "s1" "/dev/cu.board-gamma";
+                     req "s2" "/dev/cu.board-beta";
+                     req "s3" "/dev/cu.board-alpha";
+                   ]
+                   ~kind:R.Run ~id:"run-multi"
+                   ~busy:(fun e -> Error e)
+                   (fun _ -> Ok ())
+               in
+               ( out,
+                 Claim.read ~root "alpha",
+                 Claim.read ~root "beta",
+                 Claim.read ~root "gamma" ))
+         in
+         let out, alpha_after, beta_after, gamma_after = res in
+         assert_that out
+           (is_ok_and_holds
+              (is_error_and_holds (contains_substring "manual-beta")));
+         assert_that alpha_after (equal_to Claim.Free);
+         assert_that beta_after
+           (matching ~msg:"beta session intact"
+              (function Claim.Held v -> Some v.holder.id | _ -> None)
+              (equal_to "manual-beta"));
+         assert_that gamma_after (equal_to Claim.Free)))
+
 let test_duplicate_console_rejected _ =
   let root = temp_root () in
   let res =
@@ -187,6 +223,8 @@ let () =
            >:: test_preserves_request_order_and_releases_after;
            "partial acquisition failure rolls back already-taken claims"
            >:: test_partial_acquisition_rolls_back_all_held;
+           "held session on one console refuses without stopping it"
+           >:: test_session_on_console_refuses_and_rolls_back;
            "duplicate console across slots is rejected"
            >:: test_duplicate_console_rejected;
            "concurrent opposite-order holds do not deadlock"
