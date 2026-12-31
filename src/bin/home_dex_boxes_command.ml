@@ -44,10 +44,21 @@ let defaults =
     batch = 1;
   }
 
-let number flag value set =
+let parse_number f flag value =
   match int_of_string_opt value with
-  | Some n -> Ok (set n)
   | None -> Error (Printf.sprintf "%s takes a number, not %s" flag value)
+  | Some n ->
+      Ok
+        (match flag with
+        | "--destination-start" -> { f with destination = Some n }
+        | "--limit" -> { f with limit = Some n }
+        | "--batch-size" -> { f with batch_size = n }
+        | _ -> { f with batch = n })
+
+let parse_positional f arg =
+  if String.starts_with ~prefix:"--" arg then Error ("unknown argument " ^ arg)
+  else if f.inventory = None then Ok { f with inventory = Some arg }
+  else Error "supply one inventory JSON file"
 
 let rec parse f = function
   | [] -> Ok f
@@ -59,19 +70,8 @@ let rec parse f = function
   | (("--destination-start" | "--limit" | "--batch-size" | "--verify-batch") as
      flag)
     :: v :: rest ->
-      Result.bind (number flag v (set_number f flag)) (fun f -> parse f rest)
-  | a :: _ when String.starts_with ~prefix:"--" a ->
-      Error ("unknown argument " ^ a)
-  | path :: rest when f.inventory = None ->
-      parse { f with inventory = Some path } rest
-  | _ :: _ -> Error "supply one inventory JSON file"
-
-and set_number f flag n =
-  match flag with
-  | "--destination-start" -> { f with destination = Some n }
-  | "--limit" -> { f with limit = Some n }
-  | "--batch-size" -> { f with batch_size = n }
-  | _ -> { f with batch = n }
+      Result.bind (parse_number f flag v) (fun f -> parse f rest)
+  | arg :: rest -> Result.bind (parse_positional f arg) (fun f -> parse f rest)
 
 let ( let* ) = Result.bind
 
