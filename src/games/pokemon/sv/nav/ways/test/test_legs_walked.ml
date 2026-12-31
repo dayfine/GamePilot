@@ -249,6 +249,14 @@ let test_a_landmark_lost_ahead_is_not_passed _ =
        [ (1, tree 10. 30.); (1, tree 0. 20.); (9, nothing) ])
     (is "tree")
 
+(* A rock hides the tree, and the camera has turned to where the tree was. *)
+let test_a_landmark_hidden_by_a_rock_is_not_passed _ =
+  let lost_with_the_camera camera =
+    after (past_tree Right) [ (1, tree 33. 41.); (9, { nothing with camera }) ]
+  in
+  assert_that (lost_with_the_camera 25.) (is "tree");
+  assert_that (lost_with_the_camera 0.) (is "last")
+
 (* The side is told from where the camera looks, across the circle's cut. *)
 let test_a_side_from_where_the_camera_looks _ =
   let turned = { (tree (-175.) (-165.)) with camera = 170. } in
@@ -332,6 +340,8 @@ let () =
            "another across the cut" >:: test_another_across_the_cut;
            "a landmark lost ahead is not passed"
            >:: test_a_landmark_lost_ahead_is_not_passed;
+           "a landmark hidden by a rock is not passed"
+           >:: test_a_landmark_hidden_by_a_rock_is_not_passed;
            "a side from where the camera looks"
            >:: test_a_side_from_where_the_camera_looks;
            "a scene is not ended by pictures"
