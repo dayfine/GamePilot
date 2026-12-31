@@ -29,7 +29,7 @@ let frame_case label (image, probes) =
   assert_that (Relearner_list.row m)
     (is_row (row_in_name ~prefix:"list-row" image))
 
-(* The forget list as Frlg_battle.Level_up_screens knows it. *)
+(* The forget list as Level_up_screens knows it. *)
 let forget_case label (image, probes) =
   let m = measurements probes in
   Printf.sprintf "%s: %s" label image >:: fun _ ->

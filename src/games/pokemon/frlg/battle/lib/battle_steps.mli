@@ -8,7 +8,7 @@
 
 val make :
   ?read_move_name:(Effects.measurements -> slot:int -> string option) ->
-  ?read_forget_list:(unit -> Pokemon_battle.Level_up.forget_list) ->
+  ?level_up:Pokemon_battle.Level_up.game_steps ->
   ?is_switch_offer:(unit -> bool) ->
   ?active_hp_low:(unit -> bool) ->
   ?choose_slots:(unit -> int list option) ->
@@ -17,7 +17,8 @@ val make :
   ?log:(string -> unit) ->
   unit ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps
-(** Optional readers: [read_move_name] checks a script's move names,
-    [read_forget_list] reads the list to forget a move from (empty without it),
-    and [is_switch_offer] tells a trainer's switch offer from a move learn
-    (every YES/NO is a move learn without it); [on_frame] sees each frame. *)
+(** Optional steps and readers: [read_move_name] checks a script's move names,
+    [level_up] answers post-battle and mid-battle level-ups (times out if
+    omitted), and [is_switch_offer] tells a trainer's switch offer from a move
+    learn (every YES/NO is a move learn without it); [on_frame] sees each frame.
+*)

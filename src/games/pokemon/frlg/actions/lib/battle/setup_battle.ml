@@ -245,8 +245,12 @@ let run_battle t policy ~budget ~foes ~reserve script =
   let log = t.config.log in
   let rt = new_runtime ?budget () in
   let choose_slots = choose_slots_for ~log ~reserve rt foes t.party_moves in
+  let level_up =
+    Battle_level_up_steps.make ~read_forget_list
+      ~is_switch_offer:Switch_offer.read ~log ()
+  in
   let base =
-    Frlg_battle.Battle_steps.make ~log ~read_forget_list
+    Frlg_battle.Battle_steps.make ~log ~level_up
       ~is_switch_offer:Switch_offer.read ~choose_slots ()
   in
   let steps = wrap_steps ~log policy foes rt base in

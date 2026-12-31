@@ -241,8 +241,12 @@ let use_battle_heal ~log mem
 let battle_game_steps ~log ?on_frame () =
   let history = ref Heal_policy.Hit_history.start in
   let mem = fresh_cure_memory () in
+  let level_up =
+    Battle_level_up_steps.make ~read_forget_list
+      ~is_switch_offer:Switch_offer.read ~log ()
+  in
   let base =
-    Frlg_battle.Battle_steps.make ~log ?on_frame ~read_forget_list
+    Frlg_battle.Battle_steps.make ~log ?on_frame ~level_up
       ~is_switch_offer:Switch_offer.read
       ~active_hp_low:(active_hp_low ~log history mem)
       ()
