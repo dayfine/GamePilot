@@ -83,7 +83,7 @@ let choose_save ~log =
       M.close "the Start menu" Start_menu.start_menu_open;
       M.fail ~repeats:true "save_not_on_menu" "no SAVE row on the Start menu"
 
-let save ~log () =
+let save_body ~log () =
   log "Saving the game.";
   choose_save ~log;
   Switch.Switch_presses.wait save_press_ms;
@@ -92,5 +92,5 @@ let save ~log () =
        "the save's YES/NO" (fun m -> classify m = Yes_no));
   dialog ~log ~deadline:(Effects.now () +. float_of_int save_timeout_ms) D.start
 
-let save_game ~log () =
-  M.run (fun () -> Effects.with_probes Dialog.yes_no_probes (save ~log))
+let save ~log () = Effects.with_probes Dialog.yes_no_probes (save_body ~log)
+let save_game ~log () = M.run (save ~log)

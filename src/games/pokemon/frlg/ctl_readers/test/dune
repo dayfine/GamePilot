@@ -1,6 +1,10 @@
 (test
  (name test_ctl_readers)
- (deps ../../readers/test/fixtures/switch.probes.jsonl)
+ (deps
+  ../../readers/test/fixtures/switch.probes.jsonl
+  ../../readers/test/fixtures/battle.switch.probes.jsonl
+  ../../readers/test/fixtures/menus.switch.probes.jsonl
+  ../../readers/test/fixtures/card.switch.probes.jsonl)
  (libraries
   ounit2
   matchers

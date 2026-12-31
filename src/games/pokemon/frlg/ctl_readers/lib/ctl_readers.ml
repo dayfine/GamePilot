@@ -105,7 +105,8 @@ let battle =
 
 let yes_no_reader =
   fields
-    (R.Battle_yes_no.probes @ R.Dialog.yes_no_probes)
+    (R.Battle_yes_no.probes @ R.Battle_screen.probes @ R.Dialog.probes
+   @ R.Dialog.yes_no_probes)
     [
       ("battle_yes_no_box", flag R.Battle_yes_no.yes_no_box);
       ("move_learn", flag R.Battle_yes_no.move_learn);
