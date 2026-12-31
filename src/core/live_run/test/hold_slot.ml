@@ -1,5 +1,5 @@
 (* Holds a console's run slot in its own process for test_run_slot: acquires
-   the slot, prints "held" (or an error), waits until stdin closes, and then
+   the slot, prints "held <pid>" (or an error), waits until stdin closes, and then
    either releases cleanly ("release") or exits without releasing ("crash"). *)
 
 open Live_run

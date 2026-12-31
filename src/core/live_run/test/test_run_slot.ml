@@ -294,10 +294,11 @@ let with_other_process ~mode body =
   Fun.protect ~finally:finish (fun () ->
       let child_pid =
         match String.split_on_char ' ' started with
-        | [ "held"; raw ] -> int_of_string raw
-        | _ -> assert_failure ("expected held <pid>, got: " ^ started)
+        | [ "held"; raw ] -> int_of_string_opt raw
+        | _ -> None
       in
-      body root child_pid);
+      assert_that child_pid (is_some_and __);
+      body root (Option.get child_pid));
   root
 
 let test_other_process_contention _ =
