@@ -98,6 +98,18 @@ let test_known_where_walks_ran _ =
   assert_that (known { x = 10.; y = 2.5 }) (equal_to ~printer true);
   assert_that (known { x = 10.; y = -30. }) (equal_to ~printer false)
 
+(* A look a second, this much ground gained in each. *)
+let gained_in seconds ~a_second =
+  let place s =
+    (Float.of_int s *. 1_000., { World.x = Float.of_int s *. a_second; y = 0. })
+  in
+  Walk.gained (List.rev (List.init (seconds + 1) place))
+
+let test_gained _ =
+  assert_that (gained_in 20 ~a_second:1.) is_none;
+  assert_that (gained_in 40 ~a_second:0.) (is_some_and (float_equal 0.));
+  assert_that (gained_in 40 ~a_second:1.) (is_some_and (float_equal 25.))
+
 (* It stands on the way, 4 s ahead. *)
 let test_dodges _ =
   let wild = [ World.thing "wild" Herd { x = 6.; y = 1.9 } ] in
@@ -140,6 +152,7 @@ let () =
            "nothing is in sight where no walk looked"
            >:: test_nothing_in_sight_behind;
            "known where walks ran" >:: test_known_where_walks_ran;
+           "how far he really came" >:: test_gained;
            "dodges a Pokemon ahead" >:: test_dodges;
            "on after a battle" >:: on_after_a_battle 0.;
            "on after a battle that turned the camera right"
