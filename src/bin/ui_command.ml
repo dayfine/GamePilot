@@ -1,15 +1,13 @@
 (* gamepilot ui [--port N] [--listen ADDR] [--config FILE]
-     [--manual-control local|lan]
-   Local HTTP control hub (docs/design/Release-and-Onboarding.md): binds a
-   localhost TCP socket and dispatches HTTP requests to Ui_hub.Http_router.
-   --manual-control turns on driving consoles by hand from the page
-   (docs/design/Hub-Manual-Control.md): from this machine only, or [lan] from
-   any; off without it. Viewing a console's picture (Console_view) is always
-   on. Who may start a run on a console: Ui_hub.Run_gate. *)
+     [--manual-control local|lan] [--no-restore]
+   Local HTTP control hub (docs/design/Release-and-Onboarding.md): dispatches
+   HTTP requests to Ui_hub.Http_router. --manual-control turns on driving by
+   hand (local or lan); Console_view is always on; Session_restorer keeps Free
+   Switch consoles in watch sessions unless --no-restore is passed. *)
 
 let usage =
   "  gamepilot ui [--port N] [--listen ADDR] [--config FILE] [--runs-dir DIR] \
-   [--manual-control local|lan]\n"
+   [--manual-control local|lan] [--no-restore]\n"
 
 let default_port = 47902
 let default_listen = "127.0.0.1"
@@ -25,6 +23,7 @@ type flags = {
   listen : string;
   config : string option;
   manual : Ui_hub.Manual_access.access option;
+  restore : bool;
 }
 
 let rec parse f = function
@@ -38,6 +37,7 @@ let rec parse f = function
   | "--manual-control" :: a :: rest ->
       Result.bind (Ui_hub.Manual_access.access_of_string a) (fun a ->
           parse { f with manual = Some a } rest)
+  | "--no-restore" :: rest -> parse { f with restore = false } rest
   | args -> (
       match Console_cli.step ~runs_dir:true f.cli args with
       | Some (cli, rest) -> parse { f with cli } rest
@@ -142,6 +142,38 @@ let handle_client ?manual ?views ~gate st (client, peer) =
       | () -> ()
       | exception Unix.Unix_error ((Unix.EPIPE | Unix.ECONNRESET), _, _) -> ())
 
+let make_restorer st views enabled =
+  if not enabled then None
+  else
+    let steps = Ui_hub.Session_restorer.hub_game_steps ~views st in
+    Some (Ui_hub.Session_restorer.create steps)
+
+let open_socket ~listen ~port =
+  let sock = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
+  Unix.setsockopt sock Unix.SO_REUSEADDR true;
+  (* The runs and view daemons the hub starts must not keep its port. *)
+  Unix.set_close_on_exec sock;
+  let addr = Unix.inet_addr_of_string listen in
+  Unix.bind sock (Unix.ADDR_INET (addr, port));
+  Unix.listen sock backlog;
+  sock
+
+let run_loop ~sock ?manual ~views ?restorer ~gate st =
+  let running = ref true in
+  let rec loop () =
+    if !running then (
+      Ui_hub.Run_manager.reap_all st;
+      Option.iter Ui_hub.Manual_control.sweep manual;
+      Ui_hub.Console_view.sweep views;
+      Option.iter Ui_hub.Session_restorer.tick restorer;
+      let ready, _, _ = Unix.select [ sock ] [] [] poll_timeout_s in
+      if ready <> [] then
+        handle_client ?manual ~views ~gate st (Unix.accept sock);
+      loop ())
+    else 0
+  in
+  loop ()
+
 let serve (f : flags) =
   (* A browser closing an HTTP socket mid-response must raise EPIPE, not kill
      the server with SIGPIPE (no SIGPIPE on Windows). *)
@@ -161,16 +193,11 @@ let serve (f : flags) =
       f.manual
   in
   let views = Ui_hub.View_session.create st in
+  let restorer = make_restorer st views f.restore in
   (* Made here, given only to the hub's page (Run_gate): a run started with it
      is a person's. *)
   let gate = Ui_hub.Run_gate.create (Ui_hub.Person_token.create ()) in
-  let sock = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
-  Unix.setsockopt sock Unix.SO_REUSEADDR true;
-  (* The runs and view daemons the hub starts must not keep its port. *)
-  Unix.set_close_on_exec sock;
-  let addr = Unix.inet_addr_of_string f.listen in
-  Unix.bind sock (Unix.ADDR_INET (addr, f.port));
-  Unix.listen sock backlog;
+  let sock = open_socket ~listen:f.listen ~port:f.port in
   Printf.printf "GamePilot Hub listening on http://%s:%d (config: %s)\n%!"
     f.listen f.port config_path;
   Option.iter
@@ -178,19 +205,7 @@ let serve (f : flags) =
       Printf.printf "Manual control on (%s)\n%!"
         (Ui_hub.Manual_access.access_name a))
     f.manual;
-  let running = ref true in
-  let rec loop () =
-    if !running then (
-      Ui_hub.Run_manager.reap_all st;
-      Option.iter Ui_hub.Manual_control.sweep manual;
-      Ui_hub.Console_view.sweep views;
-      let ready, _, _ = Unix.select [ sock ] [] [] poll_timeout_s in
-      if ready <> [] then
-        handle_client ?manual ~views ~gate st (Unix.accept sock);
-      loop ())
-    else 0
-  in
-  loop ()
+  run_loop ~sock ?manual ~views ?restorer ~gate st
 
 let main args =
   let defaults =
@@ -200,6 +215,7 @@ let main args =
       listen = default_listen;
       config = None;
       manual = None;
+      restore = true;
     }
   in
   Result.map serve (parse defaults args)
