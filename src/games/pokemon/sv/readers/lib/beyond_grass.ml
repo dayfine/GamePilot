@@ -1,5 +1,11 @@
 type sight = Rock | Riverbed | No_grass | Other
-type strip = { sight : sight; top : float option  (** of the grass *) }
+
+type strip = {
+  sight : sight;
+  top : float option;  (** of the grass *)
+  far : float;  (** rows of grass with other ground before them *)
+}
+
 type t = strip array
 
 let probe_id i = "sv.beyond_grass." ^ string_of_int i
@@ -56,17 +62,41 @@ let share_above row blobs =
   List.fold_left (fun sum b -> sum +. pixels ~from ~until:row b) 0. blobs
   /. (float_of_int strip_width *. (row -. from))
 
+type bank = {
+  ground_before : float;  (** rows of other ground, above the waist *)
+  head_top : float;
+      (** what begins lower is as near as the player's head: a green backpack *)
+  least_rows : float;  (** less is a tuft, or leaves over a rock *)
+  least_strips : int;
+}
+
+(* Grass across other ground, such as the far bank of a river. *)
+let bank =
+  { ground_before = 40.; head_top = 440.; least_rows = 16.; least_strips = 3 }
+
+let far_grass grass =
+  let is_far (b : Wire.Blob_find.blob) =
+    b.y < bank.head_top
+    && b.y +. b.h <= float_of_int height -. bank.ground_before
+  in
+  List.filter is_far grass
+  |> List.fold_left
+       (fun sum (b : Wire.Blob_find.blob) -> sum +. (b.h *. b.fill))
+       0.
+
 let strip_of blobs =
-  match largest (List.filter is_grass blobs) with
-  | None -> { sight = No_grass; top = None }
+  let grass = List.filter is_grass blobs in
+  let far = far_grass grass in
+  match largest grass with
+  | None -> { sight = No_grass; top = None; far }
   | Some grass when grass.y <= at_the_top ->
-      { sight = Other; top = Some grass.y }
+      { sight = Other; top = Some grass.y; far }
   | Some grass ->
       let fills is = share_above grass.y (List.filter is blobs) > least_share in
       let sight =
         if fills is_rock then Rock else if fills is_bed then Riverbed else Other
       in
-      { sight; top = Some grass.y }
+      { sight; top = Some grass.y; far }
 
 let read m =
   let strip i =
@@ -142,3 +172,25 @@ let riverbed t =
   else
     let middle = float_of_int (List.nth at (count / 2)) +. 0.5 in
     Some (degrees_right middle)
+
+(* Runs of strips next to each other, as (first, last). *)
+let runs is =
+  List.fold_left
+    (fun runs i ->
+      match runs with
+      | _ when not (is i) -> runs
+      | (first, last) :: rest when last = i - 1 -> (first, i) :: rest
+      | _ -> (i, i) :: runs)
+    [] (List.init strips Fun.id)
+
+let grass_beyond t =
+  let width (first, last) = last - first + 1 in
+  let wider best run =
+    match best with Some b when width b >= width run -> best | _ -> Some run
+  in
+  match
+    List.fold_left wider None (runs (fun i -> t.(i).far >= bank.least_rows))
+  with
+  | Some ((first, last) as run) when width run >= bank.least_strips ->
+      Some (degrees_right (float_of_int (first + last + 1) /. 2.))
+  | Some _ | None -> None
