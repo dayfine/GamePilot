@@ -1,7 +1,7 @@
 (** GamePilot's own: where a walk led by its legs ({!Sv_rules.Route_legs}) runs
-    next, always ahead: to where its leg leads, nearer the leg's wall
-    ({!Sv_ways.Wall_beside}) or round rock close ahead ({!Sv_ways.Round_rock}).
-    No place is read or counted on.
+    next, always ahead: to where its leg leads, between the leg's two sides
+    ({!Sv_ways.Lane}) or round rock close ahead ({!Sv_ways.Round_rock}). No
+    place is read or counted on.
 
     A search for a leg's landmark in vain ({!Sv_ways.Leg_lead.in_vain}) sets the
     walk back a leg, then two, then three; the leg goes on once its landmark

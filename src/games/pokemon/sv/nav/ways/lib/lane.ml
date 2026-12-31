@@ -64,7 +64,7 @@ let turning t =
   in
   { t with shown = List.map without t.shown }
 
-let leave t = { t with along = None; heading = None }
+let leave t = { t with along = None; heading = None; open_since_ms = None }
 let heading t = t.heading
 
 (* What the side is, and its heading in degrees to the right of [ahead]. *)

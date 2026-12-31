@@ -94,6 +94,13 @@ let test_not_to_the_wall_once_the_way_has_opened _ =
   assert_that (led 14) (is_some_and (gt (module Float_ord) 20.));
   assert_that (led 17) (leads ~within:3. (-3.))
 
+(* The river leads for a second, a landmark for four, then the river again. *)
+let test_time_led_by_a_landmark_opens_no_way _ =
+  let river = on_ground (sides ~river:(-6.) ()) in
+  let lane = Lane.leave (following Lane.start [ (5, river) ]) in
+  let lane = following ~from_ms:5_000. lane [ (3, river); (15, strayed) ] in
+  assert_that (Lane.heading lane) (is_some_and (gt (module Float_ord) 20.))
+
 let test_the_next_leg_is_not_open_yet _ =
   let lane = Lane.begin_leg (after_the_river_led 17) in
   assert_that (Lane.heading lane) is_none;
@@ -123,6 +130,8 @@ let () =
            "back to a wall strayed from" >:: test_back_to_a_wall_strayed_from;
            "not to the wall once the way has opened"
            >:: test_not_to_the_wall_once_the_way_has_opened;
+           "time led by a landmark opens no way"
+           >:: test_time_led_by_a_landmark_opens_no_way;
            "the next leg is not open yet" >:: test_the_next_leg_is_not_open_yet;
            "sides seen while turning are not the leg's"
            >:: test_sides_seen_while_turning_are_not_the_legs;
