@@ -1,4 +1,5 @@
 module S = Frlg_readers.Pc_screen
+module W = Pc_box_walk
 
 type look = {
   view : S.view;
@@ -9,7 +10,7 @@ type look = {
   hands : int list;
 }
 
-type press =
+type press = W.press =
   | A
   | B
   | Up
@@ -38,23 +39,21 @@ type panel_phase =
 type t = {
   targets : target list;  (** Still to store, the next first. *)
   stored : string list;  (** Newest first. *)
-  booted : bool;
-  boot_looks : int;
+  boot : W.boot;
   others : int;
   storing : bool;  (** A on the chooser, the store not yet seen. *)
   box : Pc_box_choice.t;
-  message_seen : bool;  (** The last settled look read a message: B now. *)
   panel : panel_phase;
   saw_mail : bool;  (** A slot for the current target held Mail. *)
   last_hands : (int list * int) option;
       (** The last party panel look's lit hand areas and the cursor taken. *)
 }
 
-let pc_list_tops = [ "SOMEONE'S PC"; "BILL'S PC" ]
+let pc_list_tops = W.pc_list_tops
 let deposit_row = "DEPOSIT POKéMON"
 let store_row = "STORE"
 let max_others = 10
-let boot_reads = 4
+let boot_reads = W.boot_reads
 let last_slot = 5
 
 let start_targets ?(boxes = []) targets =
@@ -62,11 +61,9 @@ let start_targets ?(boxes = []) targets =
     box = Pc_box_choice.start boxes;
     targets;
     stored = [];
-    booted = false;
-    boot_looks = 0;
+    boot = W.boot_start;
     others = 0;
     storing = false;
-    message_seen = false;
     panel = Rewind;
     saw_mail = false;
     last_hands = None;
@@ -82,30 +79,18 @@ let settled t (v : S.view) =
   | Party_panel -> finished t || v.cursor <> None
   | _ -> true
 
-let overworld t =
-  if finished t then (t, Done)
-  else if not t.booted then ({ t with booted = true }, A)
-  else if t.boot_looks + 1 < boot_reads then
-    ({ t with boot_looks = t.boot_looks + 1 }, Wait)
-  else (t, Fail "the overworld came back before the deposit")
-
-let label_is l (look : look) = look.label = Some l
-
-let pc_list t (look : look) =
-  match look.view.cursor with
-  | _ when finished t -> (t, B)
-  | Some c when c > 0 -> (t, Up)
-  | _ when List.exists (fun l -> label_is l look) pc_list_tops -> (t, A)
-  | _ -> (t, Fail "the PC list's top row did not read as a storage PC")
-
-(* DEPOSIT is row 1; the menu wraps: the shorter way round. *)
-let storage_menu t (look : look) =
-  match look.view.cursor with
-  | _ when finished t -> (t, B)
-  | None -> (t, Fail "the storage menu's cursor did not read")
-  | Some 1 when label_is deposit_row look -> (t, A)
-  | Some 1 -> (t, Fail "the storage menu's row 2 did not read as DEPOSIT")
-  | Some c -> (t, if c = 0 then Down else Up)
+let open_screen t (look : look) =
+  if finished t && look.view.screen <> Text then
+    (t, if look.view.screen = Overworld then Done else B)
+  else
+    let mismatch = Fail "the storage menu's row 2 did not read as DEPOSIT" in
+    match
+      W.open_storage ~row:1 ~label:deposit_row ~fail_before:"deposit" ~mismatch
+        t.boot look.view look.label
+    with
+    | `Chosen -> (t, A)
+    | `Step (boot, p) -> ({ t with boot }, p)
+    | `Outside -> (t, Wait)
 
 let holds_mail target =
   target
@@ -227,7 +212,7 @@ let party_panel t (look : look) =
 (* A only on STORE: RELEASE, three rows below, is never reached. *)
 let mon_menu t (look : look) =
   if finished t then (t, B)
-  else if look.view.cursor = Some 0 && label_is store_row look then (t, A)
+  else if look.view.cursor = Some 0 && look.label = Some store_row then (t, A)
   else (t, Fail "the Pokemon's menu is not on STORE")
 
 (* After "The BOX is full." ([Task_DepositMenu] waits for a key) B brings the
@@ -245,37 +230,27 @@ let box_chooser t (look : look) =
     | Some (box, Turn_left) -> ({ t with box }, Left)
     | None -> ({ t with storing = true }, A)
 
-(* B on a message only at the second look in a row: one still printing can
-   have a menu right behind it ("Which PC should be accessed?", pokefirered
-   pc.inc: message, waitmessage, then the list), and a B that lands as the
-   list opens cancels it and turns the PC off. The fork presses B on any
-   message. *)
-let on_message t =
-  let t = { t with boot_looks = boot_reads } in
-  if t.message_seen then ({ t with message_seen = false }, B)
-  else ({ t with message_seen = true }, Wait)
-
 let on_screen t (look : look) =
   match look.view.screen with
-  | Overworld -> overworld t
-  | Text -> on_message t
-  | Pc_list -> pc_list t look
-  | Storage_menu -> storage_menu t look
+  | Overworld | Text | Pc_list | Storage_menu -> open_screen t look
   | Party_panel -> party_panel t look
   | Mon_menu -> mon_menu t look
   | Box_chooser -> box_chooser t look
-  | Yes_no when finished t -> (t, B)
-  | Yes_no -> (t, Fail "a YES/NO before the deposit")
+  | Yes_no ->
+      if finished t then (t, B) else (t, Fail "a YES/NO before the deposit")
   | Box_grid -> (t, Fail "the box grid opened for a deposit")
   | Other -> (t, Wait)
 
 let next t (look : look) =
   if settled t look.view then
-    let message_seen = t.message_seen && look.view.screen = Text in
+    let boot =
+      if look.view.screen = Text then t.boot
+      else { t.boot with message_seen = false }
+    in
     let last_hands =
       if look.view.screen = Party_panel then t.last_hands else None
     in
-    on_screen { t with others = 0; message_seen; last_hands } look
+    on_screen { t with others = 0; boot; last_hands } look
   else if t.others + 1 >= max_others then
     (t, Fail (Printf.sprintf "no PC screen settled in %d looks" max_others))
   else ({ t with others = t.others + 1 }, Wait)
