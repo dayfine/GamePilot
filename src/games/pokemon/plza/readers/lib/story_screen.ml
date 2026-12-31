@@ -57,16 +57,20 @@ let fade m =
   | Some s -> Screen_state.Fade.of_color_stats ~mean:s.mean ~stddev:s.stddev
   | None -> No_fade
 
+let read_if on f m = if on then f m else None
+
+(* A choice box shows when its arrow does, or a dialogue box with rows; it
+   counts as a dialogue box. *)
+let choice_shown ~boxes ~box rows m =
+  boxes && (Choice_arrow.shown m || (box && Option.is_some rows))
+
 let read m =
   let fade = fade m in
   let boxes = fade = No_fade in
   let box = boxes && Dialog_box.shown ~white:Box_only m in
   let rows = Choice_rows.read m in
-  (* A choice box shows when its arrow does, or a dialogue box with rows; it
-     counts as a dialogue box. *)
-  let choice =
-    boxes && (Choice_arrow.shown m || (box && Option.is_some rows))
-  in
+  let choice = choice_shown ~boxes ~box rows m in
+  let no_fade_or_box = boxes && not box in
   let battle = boxes && Battle_hud.shown m in
   {
     fade;
@@ -77,18 +81,18 @@ let read m =
     autosave = Autosave_badge.shown m;
     tutorial_card = Tutorial_card.shown m;
     choice_rows = (if choice then rows else None);
-    interact_prompt = boxes && (not box) && Interact_prompt.shown m;
+    interact_prompt = no_fade_or_box && Interact_prompt.shown m;
     battle;
-    lead_hp = (if boxes then Battle_hud.lead_hp m else None);
+    lead_hp = read_if boxes Battle_hud.lead_hp m;
     story_dialog = Dialog_box.shown ~white:Box_and_arrow m;
     moves = Move_symbols.read m;
-    party_bar = boxes && (not box) && Party_bar.shown m;
+    party_bar = no_fade_or_box && Party_bar.shown m;
     map_pin = Map_pin.read m;
     minimap_arrow = Minimap_arrow.read m;
     run_prompt = Run_prompt.shown m;
     main_menu = Main_menu.shown m;
     alert_eye = Alert_eye.shown m;
-    minimap = (if boxes && not box then Minimap.read m else None);
+    minimap = read_if no_fade_or_box Minimap.read m;
   }
 
 let fade_names = function

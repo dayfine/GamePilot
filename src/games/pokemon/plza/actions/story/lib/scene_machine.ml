@@ -122,7 +122,8 @@ let classify_control config tl (l : L.t) =
   | _ -> classify_held tl l
 
 let classify_rest config tl (l : L.t) =
-  if L.card_shows l then Card
+  if config.stop_at_battle && Lock_on.due tl.lock l then Lock_on
+  else if L.card_shows l then Card
   else if L.control_shows l then classify_control config tl l
   else Other
 
@@ -138,7 +139,6 @@ let classify config tl (l : L.t) =
     if config.end_on_black_fade && l.fade_black then Black_fade_end else Fade
   else if l.choice_box then if config.stop_at_choice then Choice_end else Choice
   else if L.text_shows l then Text
-  else if config.stop_at_battle && Lock_on.due tl.lock l then Lock_on
   else classify_rest config tl l
 
 (* stop_at_choice with A: a new page (its arrow came or went), or the last
