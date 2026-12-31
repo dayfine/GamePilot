@@ -103,6 +103,7 @@ void Server::start_run(int conn, const HelloRun& run) {
     scope->inputs.emplace(run.folder, clock_zero_unix_ms_);
   }
   run_ = std::move(scope);
+  update_registry(run.folder, run.checkpoint, unix_now_ms());
   std::fprintf(stderr, "daemon: run %s attached on client %d: %s\n",
                run.checkpoint.c_str(), conn, run.folder.c_str());
   record_frames(run.folder, run_->record);
@@ -115,6 +116,7 @@ void Server::end_run() {
   std::fprintf(stderr, "daemon: run on client %d ended: %s\n", run_->conn,
                run_->folder.c_str());
   run_.reset();
+  update_registry(options_.run_folder, options_.checkpoint, watch_started_ms_);
   record_frames(options_.record != RecordMode::kOff ? options_.run_folder : "",
                 options_.record);
 }
