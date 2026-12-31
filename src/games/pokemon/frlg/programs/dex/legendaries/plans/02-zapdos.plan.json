@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-zapdos",
+    "title": "In front of Zapdos in the Power Plant: hard reset timed for a shiny Zapdos, caught, summary star checked, saved",
+    "start": {
+      "map": "PowerPlant",
+      "tiles": [
+        [5, 12]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {
+          "item": "full-heal"
+        }
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+      },
+      {
+        "id": "static_rng",
+        "kind": "game_action",
+        "action": "static_rng",
+        "args": {
+          "species": "zapdos",
+          "advances": [900, 4000],
+          "ball": "luxury-ball",
+          "balls": 99,
+          "catch_mode": "phase1",
+          "visual_shiny_check": true,
+          "cal_ball_row": 1
+        },
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Zapdos (Lv 50, pret PowerPlant/scripts.inc: setwildbattle SPECIES_ZAPDOS, 50) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). The intro check skips non-shiny encounters, caught with the cal_ball_row ball (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy: Scyther's False Swipe, Parasect's Spore, Luxury Balls (catch rate 3: a few percent a ball at 1 HP asleep, so up to 99 are thrown)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "notes": "Starts where 01-zapdos-front saves, in front of Zapdos with the Spore Parasect leading, Scyther (False Swipe) second and a free party slot. A static RNG resets the console, so it runs on the Switch: on mGBA only its plan is checked. Zapdos is not a version exclusive: run it with --options target=specific-list --options species=zapdos."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-zapdos-front",
+    "title": "From Power Plant's entrance: walk through the Power Plant to stand facing Zapdos, the Spore Parasect leading, saved",
+    "start": {
+      "map": "PowerPlant",
+      "tiles": [
+        [5, 37]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "fragment": "lead_with_sweeper_under_repel",
+        "args": {}
+      },
+      {
+        "id": "to_zapdos",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "power_plant_zapdos_front"
+          }
+        },
+        "why": "Walk through the Power Plant (171 steps, within one Super or Max Repel, clear of the Electrode item balls at (30, 38) and (36, 5)) to (5, 12), directly south of Zapdos (5, 11), facing north."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "The Spore Parasect leads again for 02-zapdos's catch; the sweeper goes back to its slot."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "postconditions": {
+      "position": {
+        "map": "PowerPlant",
+        "tiles": [
+          [5, 12]
+        ],
+        "facing": "north"
+      }
+    },
+    "notes": "Catches nothing: walks through the Power Plant under one Super or Max Repel (171 wild floor steps, all Lv 22-35) with the sweeper leading, then puts the Spore Parasect back in slot 1. The runner saves after the checkpoint passes, at PowerPlant (5, 12) facing Zapdos (5, 11) for 02-zapdos."
+  }
+}

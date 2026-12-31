@@ -1,0 +1,49 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-to-power-plant",
+    "title": "From anywhere outdoors: Fly to Route 10, Surf down the river and enter the Power Plant, saved",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "go",
+        "fragment": "power_plant_crossing",
+        "args": {}
+      },
+      {
+        "id": "into_power_plant",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "power_plant_floor"
+          },
+          "fight_trainers": true
+        },
+        "why": "Walk east across the island and into the Power Plant's main entrance to (5, 37) facing north \u2014 the exact start tile of 01-zapdos-front."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "preconditions": {
+      "free_party_slots": 1
+    },
+    "postconditions": {
+      "position": {
+        "map": "PowerPlant",
+        "tiles": [
+          [5, 37]
+        ],
+        "facing": "north"
+      }
+    },
+    "notes": "Travel-in checkpoint for Zapdos: starts anywhere outdoors in Kanto with Fly, Surf, and a free party slot. Flies to Route 10, surfs down the river onto the Power Plant island, and enters the Power Plant. The runner saves after the checkpoint passes, leaving the save at PowerPlant (5, 37) facing north for 01-zapdos-front."
+  }
+}

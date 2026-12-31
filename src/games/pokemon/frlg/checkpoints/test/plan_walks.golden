@@ -1544,6 +1544,16 @@ misdreavus.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
 misdreavus.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 misdreavus.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 misdreavus.outside: ok, on VermilionCity (15, 7) south
+== dex/legendaries/plans/00-to-power-plant.plan.json
+go.to_shore: ok, on Route10 (18, 4) east
+into_power_plant: ok (no trainer on the sim), on PowerPlant (5, 37) north
+== dex/legendaries/plans/01-zapdos-front.plan.json
+to_zapdos: ok, on PowerPlant (5, 12) north
+== dex/legendaries/plans/03-leave-power-plant.plan.json
+exit_power_plant: ok, on Route10 (2, 37) west
+to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
+zapdos.to_nurse: ok, on LavenderTown_PokemonCenter_1F (7, 4) north
+zapdos.outside: ok, on LavenderTown (6, 6) south
 == dex/legendaries/plans/10-seafoam-west-entrance.plan.json
 heal_fuchsia.walk: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 to_beach: ok (no trainer on the sim), on Route19 (16, 8) south
@@ -1838,4 +1848,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1523 route events: 1353 ok, 30 failed, 140 not walked
+== 1530 route events: 1360 ok, 30 failed, 140 not walked
