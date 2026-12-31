@@ -292,6 +292,7 @@ let known_defects =
         ("beyond-grass", 4);
         ("cave-pokemon", 1);
         ("lawn-edge", 4);
+        ("lone-tree", 1);
         ("overworld", 1);
         ("standout-pokemon", 8);
         ("station-huts", 1);

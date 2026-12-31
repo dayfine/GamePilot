@@ -230,6 +230,12 @@ lone-tree/crown-over-middle.jpg
 lone-tree/cut-by-right-edge.jpg
 lone-tree/far-from-riverbank.jpg
 lone-tree/far-left-in-shade.jpg
+lone-tree/lawn-by-boulder-and-cliff.jpg
+lone-tree/lawn-strip-over-river-1.jpg
+lone-tree/lawn-strip-over-river-2.jpg
+lone-tree/lawn-strip-over-river-3.jpg
+lone-tree/lawn-strip-over-river-4.jpg
+lone-tree/lawn-strip-over-river-5.jpg
 lone-tree/none-tree-above-view.jpg
 lone-tree/whole-tree-ahead.jpg
 map-place-menu/river-bed-crossing.jpg
