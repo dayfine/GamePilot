@@ -21,7 +21,7 @@ let () =
       print_endline ("io " ^ msg);
       exit 1
   | Ok handle ->
-      print_endline "held";
+      Printf.printf "held %d\n" (Unix.getpid ());
       flush stdout;
       ignore (In_channel.input_all stdin);
       if mode <> "crash" then Run_slot.release handle
