@@ -7,20 +7,6 @@ let fail ?repeats code detail =
   Error (Pokemon_engine.Failure.cause ?repeats code detail)
 
 let party_slots = 6
-let species_reads = 2
-
-let rec read_species (steps : M.game_steps) tries =
-  match steps.read_species () with
-  | Some _ as s -> s
-  | None when tries > 1 -> read_species steps (tries - 1)
-  | None -> None
-
-let repeat_press (steps : M.game_steps) n btn =
-  for _ = 1 to max 0 n do
-    steps.press btn
-  done
-
-let slot_str (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
 
 (* Back to the box title, then out of the PC. *)
 let leave_from (steps : M.game_steps) (s : P.slot) =
@@ -30,12 +16,12 @@ let leave_from (steps : M.game_steps) (s : P.slot) =
 
 (* With the hand on the target slot: PKMN DATA names nothing. *)
 let check_empty steps (to_ : P.slot) =
-  match read_species steps species_reads with
+  match M.read_species steps with
   | None -> Ok ()
   | Some held ->
       let* () = leave_from steps to_ in
       fail ~repeats:true "deposit_slot_occupied"
-        (Printf.sprintf "%s holds %s" (slot_str to_) held)
+        (Printf.sprintf "%s holds %s" (M.slot_label to_) held)
 
 (* With the hand on party slot 1: UP wraps to CANCEL, then slots 6, 5, ... The
    last member of the species, as the PC's DEPOSIT picks it. *)
@@ -45,8 +31,7 @@ let find_last (steps : M.game_steps) species =
     if slot = 0 then None
     else (
       steps.press Wire.Up;
-      if read_species steps species_reads = Some species then Some slot
-      else go (slot - 1))
+      if M.read_species steps = Some species then Some slot else go (slot - 1))
   in
   go party_slots
 
@@ -58,14 +43,14 @@ let expect_member (steps : M.game_steps) ~cause ~where species =
   if species <> Party_species.egg then
     M.expect_species steps ~cause ~where species
   else
-    match read_species steps species_reads with
+    match M.read_species steps with
     | None -> Ok ()
     | Some got when got = species -> Ok ()
     | Some got ->
         fail cause (Printf.sprintf "%s: expected %s, read %s" where species got)
 
 let to_slot (steps : M.game_steps) species slot =
-  repeat_press steps (slot - 1) Wire.Down;
+  M.repeat_press steps (slot - 1) Wire.Down;
   let where = Printf.sprintf "party slot %d" slot in
   let* () = expect_member steps ~cause:"move_species_mismatch" ~where species in
   Ok slot
@@ -107,13 +92,8 @@ let rec to_free_party_slot (steps : M.game_steps) slot =
       fail "party_return_failed" "no party slot offered PLACE"
   | Error _ as e -> e
 
-(* SHIFT refused on [to_], the slot PKMN DATA read as empty: the member goes
-   back to the party and the PC closes, so the caller can store it another
-   way. pret's HidePartyMenu compacted the party when it hid, so the first
-   empty slot is after the last member: the member is the party's last. *)
-let return_to_party ~log (steps : M.game_steps) species (to_ : P.slot)
-    (refused : Pokemon_engine.Failure.cause) =
-  let* () = M.from_pos_to_title steps ~box:to_.box to_.pos in
+let place_in_party (steps : M.game_steps) ~box ~pos species =
+  let* () = M.from_pos_to_title steps ~box pos in
   steps.press Wire.Up;
   steps.press Wire.A;
   let* slot = to_free_party_slot steps 1 in
@@ -123,13 +103,22 @@ let return_to_party ~log (steps : M.game_steps) species (to_ : P.slot)
     expect_member steps ~cause:"move_place_unconfirmed" ~where species
   in
   steps.press Wire.B;
+  Ok where
+
+(* SHIFT refused on [to_], the slot PKMN DATA read as empty: the member goes
+   back to the party and the PC closes, so the caller can store it another
+   way. pret's HidePartyMenu compacted the party when it hid, so the first
+   empty slot is after the last member: the member is the party's last. *)
+let return_to_party ~log (steps : M.game_steps) species (to_ : P.slot)
+    (refused : Pokemon_engine.Failure.cause) =
+  let* where = place_in_party steps ~box:to_.box ~pos:to_.pos species in
   steps.press Wire.Up;
   steps.close ();
   log (Printf.sprintf "PC move: %s back to %s." species where);
   Error { refused with detail = refused.detail ^ "; back in " ^ where }
 
 let place ~log (steps : M.game_steps) species (to_ : P.slot) =
-  let where = slot_str to_ in
+  let where = M.slot_label to_ in
   steps.press Wire.B;
   let* () = from_first_to_pos steps to_ in
   steps.press Wire.A;

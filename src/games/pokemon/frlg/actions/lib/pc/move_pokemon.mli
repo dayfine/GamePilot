@@ -59,6 +59,15 @@ val from_pos_to_title :
   game_steps -> box:int -> int -> (unit, Pokemon_engine.Failure.cause) result
 (** From this position in [box] back to the box title ({!hand_to}). *)
 
+val repeat_press : game_steps -> int -> Wire.button -> unit
+(** Presses this button [n] times, doing nothing when [n <= 0]. *)
+
+val read_species : game_steps -> string option
+(** PKMN DATA's species, read twice before giving up. *)
+
+val slot_label : Living_dex_plan.slot -> string
+(** ["Box <b> pos <p>"] (1-based position) for logs and error messages. *)
+
 val expect_species :
   game_steps ->
   cause:string ->

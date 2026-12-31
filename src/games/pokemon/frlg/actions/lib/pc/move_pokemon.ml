@@ -106,58 +106,48 @@ let from_title_to_pos steps ~box pos =
 let from_pos_to_title steps ~box pos =
   hand_to steps ~box ~from:(Box_hand.Slot pos) ~to_:Box_hand.Title
 
-let rec read_species_retry steps tries =
-  match steps.read_species () with
+let rec retry_read f tries =
+  match f () with
   | Some _ as s -> s
-  | None when tries > 1 -> read_species_retry steps (tries - 1)
+  | None when tries > 1 -> retry_read f (tries - 1)
   | None -> None
 
-let rec read_menu_retry steps tries =
-  match steps.read_menu_row0 () with
-  | Some _ as s -> s
-  | None when tries > 1 -> read_menu_retry steps (tries - 1)
-  | None -> None
+let read_species steps = retry_read steps.read_species species_reads
 
 let expect_species steps ~cause ~where want =
-  match read_species_retry steps species_reads with
+  match read_species steps with
   | Some got when got = want -> Ok ()
   | Some got ->
       fail cause (Printf.sprintf "%s: expected %s, read %s" where want got)
   | None ->
       fail cause (Printf.sprintf "%s: expected %s, PKMN DATA unread" where want)
 
-let expect_grab_menu steps ~where =
-  match read_menu_retry steps menu_reads with
-  | Some "MOVE" -> Ok ()
-  | Some other ->
-      steps.press Wire.B;
-      fail "move_menu_unexpected"
-        (Printf.sprintf "%s: expected MOVE menu, read %S" where other)
-  | None ->
-      steps.press Wire.B;
-      fail "move_menu_unexpected"
-        (Printf.sprintf "%s: Pokémon menu did not read" where)
-
-let expect_place_menu steps ~where =
-  match read_menu_retry steps menu_reads with
-  | Some "PLACE" -> Ok ()
-  | Some "SHIFT" ->
-      steps.press Wire.B;
-      fail "move_slot_occupied"
+let expect_menu steps ~want ~where ~unread ?refuse_shift () =
+  let back code msg =
+    steps.press Wire.B;
+    fail code msg
+  in
+  match retry_read steps.read_menu_row0 menu_reads with
+  | Some row when row = want -> Ok ()
+  | Some "SHIFT" when refuse_shift = Some true ->
+      back "move_slot_occupied"
         (Printf.sprintf "%s: target slot is occupied (SHIFT refused)" where)
   | Some other ->
-      steps.press Wire.B;
-      fail "move_menu_unexpected"
-        (Printf.sprintf "%s: expected PLACE menu, read %S" where other)
-  | None ->
-      steps.press Wire.B;
-      fail "move_menu_unexpected"
-        (Printf.sprintf "%s: target slot menu did not read" where)
+      back "move_menu_unexpected"
+        (Printf.sprintf "%s: expected %s menu, read %S" where want other)
+  | None -> back "move_menu_unexpected" (where ^ ": " ^ unread)
 
-let slot_str (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
+let expect_grab_menu steps ~where =
+  expect_menu steps ~want:"MOVE" ~where ~unread:"Pokémon menu did not read" ()
+
+let expect_place_menu steps ~where =
+  expect_menu steps ~want:"PLACE" ~where ~unread:"target slot menu did not read"
+    ~refuse_shift:true ()
+
+let slot_label (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
 
 let do_move ~log steps cur_box (mv : P.move) =
-  let src = slot_str mv.from and dst = slot_str mv.to_ in
+  let src = slot_label mv.from and dst = slot_label mv.to_ in
   scroll_title steps ~from:cur_box ~to_:mv.from.box;
   let* () = from_title_to_pos steps ~box:mv.from.box mv.from.pos in
   let* () =
@@ -226,13 +216,7 @@ let new_game_boxes =
   List.init total_boxes (fun i -> (new_game_name (i + 1), i + 1))
 
 let new_game_names = List.map fst new_game_boxes
-
-let read_row0_line line =
-  match
-    Text.Line_reading.read (Text_data.glyphs ()) line mon_menu_candidates
-  with
-  | Ok (Read { text; _ }) -> Some text
-  | Ok (No_match _) | Error _ -> None
+let read_row0_line line = Pc_deposit.read_line line mon_menu_candidates
 
 (* PC Pokémon menus are bottom-aligned: MOVE/SHIFT have 6 rows (top at row -1
    relative to 5-row WITHDRAW), PLACE/CANCEL has 2 rows (top at row 3). *)

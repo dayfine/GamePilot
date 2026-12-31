@@ -1,5 +1,20 @@
 module S = Frlg_readers.Pc_screen
-module D = Pc_deposit_steps
+
+type press =
+  | A
+  | B
+  | Up
+  | Down
+  | Left
+  | Right
+  | Box_title
+  | Box_left
+  | Box_right
+  | Wait
+  | Done
+  | Fail of string
+
+type boot = { booted : bool; boot_looks : int; message_seen : bool }
 
 type look = {
   view : S.view;
@@ -10,9 +25,9 @@ type look = {
 }
 
 type walk =
-  | Opening of { booted : bool; boot_looks : int; message_seen : bool }
+  | Opening of boot
   | Browsing of { box : int; slot : int; blank_looks : int }
-  | Turning of { presses : D.press list; box : int }
+  | Turning of { presses : press list; box : int }
 
 type slot_read =
   | Off_screen
@@ -20,8 +35,12 @@ type slot_read =
   | Look_again of walk
   | Passed
 
-type moved = Moved of walk * D.press | Out_of_boxes
+type moved = Moved of walk * press | Out_of_boxes
 
+let pc_list_tops = [ "SOMEONE'S PC"; "BILL'S PC" ]
+let boot_reads = 4
+let grid_reads = 6
+let boot_start = { booted = false; boot_looks = 0; message_seen = false }
 let withdraw_row = "WITHDRAW POKéMON"
 let columns = 6
 let box_slots = 30
@@ -32,56 +51,100 @@ let slot_position k =
   let c = if row mod 2 = 0 then col else columns - 1 - col in
   (row * columns) + c
 
-(* The most presses a box change takes: START, RIGHT twice, DOWN, LEFT
-   twice. *)
 let box_change_presses = 6
-
-(* Looks at a slot whose panel shows something but no species, before the
-   hand moves on: the panel may still be drawing. *)
 let blank_reads = 2
-
-(* Looks at a Pokémon's menu before its cursor and first row read: its first
-   frame may not. *)
 let menu_reads = 3
-let start = Opening { booted = false; boot_looks = 0; message_seen = false }
+let start = Opening boot_start
 
-(* B on a message only at the second look in a row: one still printing can
-   have a menu right behind it ("Which PC should be accessed?", pokefirered
-   pc.inc: message, waitmessage, then the list), and a B that lands as the
-   list opens cancels it and turns the PC off. *)
-let on_message ~message_seen =
-  let open_state seen =
-    Opening { booted = true; boot_looks = D.boot_reads; message_seen = seen }
+let boot_overworld ?fail_before (b : boot) =
+  let step ?(boot_looks = b.boot_looks) ?(booted = b.booted) p =
+    `Step ({ booted; boot_looks; message_seen = false }, p)
   in
-  if message_seen then (open_state false, D.B) else (open_state true, D.Wait)
+  match fail_before with
+  | _ when not b.booted -> step ~booted:true ~boot_looks:0 A
+  | None when b.boot_looks = 0 -> step ~boot_looks:1 Wait
+  | None -> step ~booted:true ~boot_looks:0 A
+  | Some _ when b.boot_looks + 1 < boot_reads ->
+      step ~boot_looks:(b.boot_looks + 1) Wait
+  | Some w -> step (Fail ("the overworld came back before the " ^ w))
 
-let opening ~booted ~boot_looks ~message_seen (l : look) : walk * D.press =
-  let clear = Opening { booted; boot_looks; message_seen = false } in
-  let label_is s = l.label = Some s in
-  match (l.view.screen, l.view.cursor) with
-  | Overworld, _ when not booted ->
-      (Opening { booted = true; boot_looks; message_seen = false }, A)
-  | Overworld, _ when boot_looks + 1 < D.boot_reads ->
-      ( Opening { booted; boot_looks = boot_looks + 1; message_seen = false },
-        Wait )
-  | Overworld, _ -> (clear, Fail "the overworld came back before the withdraw")
-  | Text, _ -> on_message ~message_seen
-  | Pc_list, Some 0 when List.exists label_is D.pc_list_tops -> (clear, A)
-  | Pc_list, Some _ -> (clear, Up)
-  | Pc_list, None -> (clear, Fail "the PC list's cursor did not read")
-  | Storage_menu, Some 0 when label_is withdraw_row ->
-      (Browsing { box = 0; slot = 0; blank_looks = 0 }, A)
-  | Storage_menu, Some 0 ->
-      (clear, Fail "the storage menu's row 1 did not read as WITHDRAW")
-  | Storage_menu, Some _ -> (clear, Up)
-  | Storage_menu, None -> (clear, Fail "the storage menu's cursor did not read")
-  | (Box_grid | Party_panel | Mon_menu | Box_chooser | Yes_no), _ ->
-      (clear, Fail "a box screen before WITHDRAW POKéMON")
-  | Other, _ -> (Opening { booted; boot_looks; message_seen }, Wait)
+let pc_list_press ~retry cursor label =
+  let top = List.exists (fun l -> label = Some l) pc_list_tops in
+  match (cursor, top) with
+  | Some c, _ when c > 0 -> Up
+  | Some _, true -> A
+  | None, true when not retry -> A
+  | _ ->
+      if not retry then
+        Fail "the PC list's top row did not read as a storage PC"
+      else if cursor = None then Wait
+      else Up
+
+let storage_menu_step ~row ~label ~mismatch clear cursor seen =
+  match cursor with
+  | Some c when c = row && seen = Some label -> `Chosen
+  | Some c when c <> row -> `Step (clear, if c < row then Down else Up)
+  | Some _ -> `Step (clear, Option.value ~default:Up mismatch)
+  | None when mismatch = None -> `Step (clear, Wait)
+  | None -> `Step (clear, Fail "the storage menu's cursor did not read")
+
+(* B on a message only at the second look: a printing message can have the PC
+   list right behind it (pokefirered pc.inc), and an early B turns the PC off. *)
+let open_storage ~row ~label ?fail_before ?mismatch (b : boot) (view : S.view)
+    seen =
+  let retry = fail_before = None in
+  let clear =
+    if retry then { boot_start with booted = true }
+    else { b with message_seen = false }
+  in
+  match view.screen with
+  | Overworld -> boot_overworld ?fail_before b
+  | Text ->
+      let m, p = if b.message_seen then (false, B) else (true, Wait) in
+      let boot_looks = if retry then 0 else boot_reads in
+      `Step ({ booted = true; boot_looks; message_seen = m }, p)
+  | Pc_list -> `Step (clear, pc_list_press ~retry view.cursor seen)
+  | Storage_menu ->
+      storage_menu_step ~row ~label ~mismatch clear view.cursor seen
+  | _ -> `Outside
+
+let opening boot (l : look) : walk * press =
+  let mismatch = Fail "the storage menu's row 1 did not read as WITHDRAW" in
+  match
+    open_storage ~row:0 ~label:withdraw_row ~fail_before:"withdraw" ~mismatch
+      boot l.view l.label
+  with
+  | `Chosen -> (Browsing { box = 0; slot = 0; blank_looks = 0 }, A)
+  | `Step (b, p) -> (Opening b, p)
+  | `Outside when l.view.screen = Other -> (Opening boot, Wait)
+  | `Outside ->
+      ( Opening { boot with message_seen = false },
+        Fail "a box screen before WITHDRAW POKéMON" )
+
+let leave_step ~overworld_seen (screen : S.screen) =
+  match screen with
+  | Overworld when overworld_seen -> (true, Done)
+  | Overworld -> (true, Wait)
+  | Other -> (overworld_seen, Wait)
+  | _ -> (false, B)
+
+let settle_grid_step ~last ~looks grid =
+  match grid with
+  | Some g when last = Some g -> `Settled (Some g)
+  | _ when looks + 1 >= grid_reads -> `Settled None
+  | _ -> `Again (grid, looks + 1)
+
+let settle_grid read =
+  let rec go last looks =
+    match settle_grid_step ~last ~looks (read ()) with
+    | `Settled g -> g
+    | `Again (last, looks) -> go last looks
+  in
+  go None 0
 
 (* The walk's slot [k] in the box: RIGHT along even rows, LEFT along odd ones,
    DOWN at a row's end. *)
-let move_from k : D.press =
+let move_from k : press =
   if (k + 1) mod columns = 0 then Down
   else if k / columns mod 2 = 0 then Right
   else Left
@@ -98,15 +161,15 @@ let on_box_screen (l : look) =
    (from a slot or the buttons alike, [HandleInput_InBox_Normal]), LEFT or
    RIGHT there for each box over ([HandleInput_BoxTitle]: L and R scroll only
    in Button Mode LR), DOWN back into the box (slot 2), LEFT twice to slot 0. *)
-let box_change scrolls : D.press list =
-  (D.Box_title :: scrolls) @ [ D.Down; D.Left; D.Left ]
+let box_change scrolls : press list =
+  (Box_title :: scrolls) @ [ Down; Left; Left ]
 
 (* Presses one press of [presses] (never empty), the last one into the walk
    of [box] from its first slot. *)
 let turn ~box = function
   | [ p ] -> (Browsing { box; slot = 0; blank_looks = 0 }, p)
   | p :: rest -> (Turning { presses = rest; box }, p)
-  | [] -> (Browsing { box; slot = 0; blank_looks = 0 }, D.Wait)
+  | [] -> (Browsing { box; slot = 0; blank_looks = 0 }, Wait)
 
 let next_slot ~scrolls ~box slot =
   if slot + 1 < box_slots then
@@ -121,8 +184,7 @@ let next_slot ~scrolls ~box slot =
 (* On the way to the next box: each press waits for the box screen, as the
    walk does. *)
 let turning ~presses ~box (l : look) =
-  if on_box_screen l then turn ~box presses
-  else (Turning { presses; box }, D.Wait)
+  if on_box_screen l then turn ~box presses else (Turning { presses; box }, Wait)
 
 let read_slot ~box ~slot ~blank_looks (l : look) =
   match (l.species, l.holds_item) with

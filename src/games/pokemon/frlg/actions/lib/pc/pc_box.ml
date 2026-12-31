@@ -1,5 +1,6 @@
 open Frlg_readers
 module Steps = Pc_deposit_steps
+module W = Pc_box_walk
 module Text = Frlg_text
 
 type target = Move_pokemon | Withdraw_item
@@ -37,56 +38,26 @@ let withdraw_item = "WITHDRAW ITEM"
 let player_pc_menu_tops = [ item_storage; withdraw_item ]
 let max_looks = 40
 
-(* B on a message only when the look before, a wait earlier, read a message
-   too: a message still printing can have a menu right behind it ("Which PC
-   should be accessed?", pokefirered pc.inc: message, waitmessage, then the
-   list), and a B that lands as the list opens cancels it and turns the PC
-   off. As {!Pc_deposit} gives an overworld frame a second
-   look. *)
-let on_message o =
-  if o.message_seen then Press (B, { o with message_seen = false })
-  else Press (Wait, { o with message_seen = true })
-
-(* The overworld after A went in at the PC: a frame between two menus, or a PC
-   that a B on its last message turned off. A second look tells them apart;
-   then A turns it on again. *)
-let on_overworld o =
-  if o.booted && not o.overworld_seen then
-    Press (Wait, { o with message_seen = false; overworld_seen = true })
-  else Press (A, { opening with booted = true })
-
-let pc_top (l : Steps.look) =
-  List.exists (fun t -> l.label = Some t) Steps.pc_list_tops
-
-(* Toward the storage system, the PC list's top row. *)
-let pc_list_next on (l : Steps.look) =
-  match l.view.cursor with
-  | Some 0 when pc_top l -> Press (A, on)
-  | Some _ -> Press (Up, on)
-  | None -> Press (Wait, on)
-
-(* Toward MOVE POKéMON. *)
-let storage_menu_next on (l : Steps.look) =
-  match l.view.cursor with
-  | Some c when c = move_row && l.label = Some move_label ->
-      Press (A, { on with chosen = true })
-  | Some c when c < move_row -> Press (Down, on)
-  | Some _ -> Press (Up, on)
-  | None -> Press (Wait, on)
+let open_step o view label =
+  let { booted; message_seen; overworld_seen; _ } = o in
+  let b : W.boot =
+    { booted; boot_looks = Bool.to_int overworld_seen; message_seen }
+  in
+  let on = { opening with booted = true; chosen = o.chosen } in
+  match W.open_storage ~row:move_row ~label:move_label b view label with
+  | `Chosen -> Press (A, { on with chosen = true })
+  | `Outside -> Press (Wait, on)
+  | `Step ({ booted; message_seen; boot_looks }, p) ->
+      Press (p, { o with booted; message_seen; overworld_seen = boot_looks > 0 })
 
 (* Once MOVE POKéMON was chosen, a settled frame read as the overworld is the
    box screen with a Pokémon's data shown, and one read as the box chooser is a
    box with a yellow-green wallpaper (Savanna): nothing opens a chooser here. *)
 let move_next o (l : Steps.look) =
-  let on = { opening with booted = true; chosen = o.chosen } in
   match l.view.screen with
   | Box_grid -> Opened
   | (Overworld | Box_chooser) when o.chosen -> Opened
-  | Overworld -> on_overworld o
-  | Text -> on_message { o with booted = true; overworld_seen = false }
-  | Pc_list -> pc_list_next on l
-  | Storage_menu -> storage_menu_next on l
-  | _ -> Press (Wait, on)
+  | _ -> open_step o l.view l.label
 
 (* Toward the player's PC, from the PC list's row [r]. *)
 let to_player_pc r : Steps.press =
@@ -97,13 +68,13 @@ let withdraw_text o on = function
   | Some top when top = item_storage -> Press (A, on)
   | Some top when top = withdraw_item -> Press (A, { on with chosen = true })
   | _ when o.chosen -> Press (Wait, on)
-  | _ -> on_message { o with booted = true; overworld_seen = false }
+  | _ -> open_step o { screen = Text; cursor = None } None
 
 let withdraw_next o l =
   let on = { opening with booted = true; chosen = o.chosen } in
   match (l.pc.view.screen, l.pc.view.cursor) with
   | _ when l.item_list -> Opened
-  | Overworld, _ when not o.chosen -> on_overworld o
+  | Overworld, _ when not o.chosen -> open_step o l.pc.view None
   | Pc_list, Some r -> Press (to_player_pc r, on)
   | Storage_menu, _ -> Press (B, opening)
   | Text, _ -> withdraw_text o on l.menu_top
@@ -154,13 +125,7 @@ let leave ~log steps =
   leave_from ~log steps max_looks
 
 let menu_top () =
-  match
-    Text.Line_reading.read (Text_data.glyphs ())
-      (Text.Item_pc_lines.menu_row 0)
-      player_pc_menu_tops
-  with
-  | Ok (Read { text; _ }) -> Some text
-  | Ok (No_match _) | Error _ -> None
+  Pc_deposit.read_line (Text.Item_pc_lines.menu_row 0) player_pc_menu_tops
 
 let item_list_shown () =
   match Effects.read () with

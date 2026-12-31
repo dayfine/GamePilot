@@ -20,6 +20,10 @@ val deposit_targets :
     room, all or only of [boxes]. Back on the overworld; fails as [pc_deposit]
     naming the screen and why. *)
 
+val read_line : Frlg_text.Text_lines.t -> string list -> string option
+(** Reads one PC text line against English [candidates], [None] on no match or
+    error. *)
+
 val label : Frlg_readers.Pc_screen.view -> string option
 (** The text of the cursor's row on the PC list, the storage menu or a Pokémon's
     menu (STORE or WITHDRAW first), when it reads. *)

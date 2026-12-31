@@ -13,6 +13,15 @@ val to_free_party_slot :
     the held Pokémon, not the slot, so only the menu tells an empty one. Fails
     as [party_return_failed] when no slot offers PLACE. *)
 
+val place_in_party :
+  Move_pokemon.game_steps ->
+  box:int ->
+  pos:int ->
+  string ->
+  (string, Pokemon_engine.Failure.cause) result
+(** Carries a held [species] from [pos] in [box] into the party's first free
+    slot, confirms it, hides the party, and returns ["party slot N"]. *)
+
 type last_box = int option ref
 (** The box this run last left the PC on, set once a look at all 14 boxes found
     one Box 1; [None] before that. The PC opens on the box it was left on
