@@ -24,6 +24,9 @@ val run_id : string -> string
     the command that started it), else the label and the local time,
     ["<label>-YYYYMMDD-HHMMSS"]. *)
 
+val hub_session_prefix : string
+(** ["hub-manual-"]: the ID prefix of a session the hub started for a person. *)
+
 val series_label : Run_record.info -> string
 (** A series' label: its program's name, else its checkpoint range. *)
 
@@ -53,7 +56,6 @@ val with_target :
   ?held:Console_claim.Claim.held ->
   ?root:string ->
   ?consoles:Console_config.t ->
-  ?handover:Session_handover.steps ->
   ?attach:bool ->
   ?session_steps:session_steps ->
   ?run_folder:string ->
@@ -66,9 +68,8 @@ val with_target :
   ('a, string) result
 (** Runs the body on the console's target: attaches to its persistent watch
     session via {!Run_slot} for a configured Switch run when [attach] is [true]
-    (default) and [handover] is unset, else takes an exclusive console claim.
-    Reuses [held] or an inherited hold; calls [busy] on contention or refusal.
-*)
+    (default), else takes an exclusive console claim. Reuses [held] or an
+    inherited hold; calls [busy] on contention or refusal. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)
