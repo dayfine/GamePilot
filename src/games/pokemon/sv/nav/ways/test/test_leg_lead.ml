@@ -330,6 +330,18 @@ let test_seen_before_it_began_with_the_camera_behind _ =
   assert_that (after 47. [ (5, wall 36.) ]) (is 47.);
   assert_that (after 47. [ (5, wall 15.); (3, wall 38.) ]) (is (-22.))
 
+(* First seen to the left, then read to the right: the turn ends there, and the
+   wall counts from then on. *)
+let test_seen_before_it_began_and_read_elsewhere _ =
+  let leg = { to_huts_on_the_left with beside = along_wall.beside } in
+  let after pictures =
+    let start = Lead.start ~seen:(-60.) leg ~came:0. in
+    Lead.heading (watch Lead.look ~step_ms:200. start pictures)
+  in
+  let huts = (3, shows [ sight "huts" 25. 35. ]) in
+  assert_that (after [ huts; (8, wall ~camera:0. 60.) ]) (is 30.);
+  assert_that (after [ huts; (8, wall ~camera:30. 60.) ]) (is 60.)
+
 let test_the_middle_reading_across_the_cut _ =
   assert_that
     (after along_wall [ (1, wall 170.); (1, wall (-178.)); (1, wall (-170.)) ])
@@ -553,6 +565,8 @@ let () =
            >:: test_seen_before_it_began_with_a_wall_beside;
            "seen before it began, with the camera behind"
            >:: test_seen_before_it_began_with_the_camera_behind;
+           "seen before it began and read elsewhere"
+           >:: test_seen_before_it_began_and_read_elsewhere;
            "the middle reading across the cut"
            >:: test_the_middle_reading_across_the_cut;
            "on by the last" >:: test_on_by_the_last;

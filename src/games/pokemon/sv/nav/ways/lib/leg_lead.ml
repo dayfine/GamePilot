@@ -22,8 +22,7 @@ type last_lead = {
 
 type t = {
   leg : Legs.leg;
-  turning : Camera_turn.t option;
-      (** on the way round to where the leg leads *)
+  turning : Leg_turn.t option;  (** on the way round to where the leg leads *)
   search : search option;
   seen_ms : float;  (** the last picture's time *)
   recent : lead list;  (** newest first *)
@@ -50,7 +49,7 @@ let side_deg = 90.
 let cut_off_deg = 25.
 
 (* A picture shows 37 degrees to each side: from here, nearly all between ahead
-   and square to the side. Past the end of a {!Camera_turn} by the 5 degrees a
+   and square to the side. Past the end of a {!Leg_turn} by the 5 degrees a
    camera may stop short. *)
 let search_deg = 50.
 
@@ -66,15 +65,14 @@ let gap_ms = 1_000.
 let lost_ms = 10_000.
 
 (* The same angle to this side, in degrees to the right. *)
-let to_the (side : Legs.side) deg =
-  match side with Right -> deg | Left -> -.deg
+let to_the = Leg_turn.to_the
 
 let setting_off (leg : Legs.leg) ~came =
   let turned side deg = wrap (came +. to_the side deg) in
   let turning =
     match leg.go with
     | Ahead -> None
-    | To_the side -> Some (Camera_turn.round_to side ~came)
+    | To_the side -> Some (Leg_turn.round_to side ~came)
   in
   let heading, search =
     match (leg.go, leg.toward) with
@@ -109,7 +107,7 @@ let start ?seen leg ~came =
   | Some toward ->
       let off = wrap (toward -. came) in
       let on : Legs.side = if off < 0. then Left else Right in
-      let turning = Some (Camera_turn.toward toward ~came) in
+      let turning = Some (Leg_turn.toward toward ~came) in
       let last_lead = Some { toward; on; gone_by = false } in
       { t with turning; search = None; heading = toward; last_lead }
 
@@ -259,7 +257,8 @@ let led t heading =
 let look t (look : Way_shown.t) =
   let turning =
     Option.bind t.turning (fun turn ->
-        if Camera_turn.is_under_way look turn then Some turn else None)
+        if Leg_turn.is_under_way turn ~leads_at:t.heading look then Some turn
+        else None)
   in
   let t = { t with turning } in
   let fresh l = look.at_ms -. l.at_ms <= recent_ms in
