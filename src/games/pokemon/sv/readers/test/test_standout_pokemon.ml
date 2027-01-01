@@ -212,7 +212,7 @@ let expected =
     ("golduck-on-gravel-shade", [ (Standout.Vivid, (356., 512.)) ]);
     ("golduck-on-gravel-shade-far", [ (Standout.Vivid, (387., 210.)) ]);
     ("golducks-across-the-river", [ (Standout.Vivid, (543., 567.)) ]);
-    ("none-penny-hair-by-rock", []);
+    ("penny-hair-by-rock", []);
     ("none-penny-hair-near", []);
     ("none-penny-hair-small", []);
     ( "penny-hair-and-venomoths",
@@ -257,11 +257,14 @@ let missed =
     ("girafarig-over-player-aside", "Girafarig, far, in the sun", 1);
     ("golduck-by-the-lawn", "Golduck, cut off by the edge", 1);
     ("golduck-cut-off-and-arven-vest", "Golduck, cut off by the edge", 1);
-    ("golduck-on-gravel", "a green one beside it", 1);
+    ("golduck-on-gravel", "Bellibolt, beside it", 1);
+    ("golduck-on-gravel-alert", "Bellibolt, beside it", 1);
+    ("golduck-on-gravel-and-companions", "a dark one, cut off, near", 1);
     ("golducks-across-the-river", "two Golduck and a Masquerain", 3);
     ("masquerain-and-own-lycanroc", "Masquerain, in the air", 1);
     ("nemona-and-golduck-far", "Golduck and two Masquerain, far", 3);
     ("penny-hair-and-venomoths", "Venomoth, the nearest one", 1);
+    ("penny-hair-by-rock", "one in the air and a Flamigo, far", 2);
     ("pawmi-pack-and-item-beam", "one of two Pawmi read as one", 1);
     ("pawmi-pack-far", "Pawmi, the one nearest the player", 1);
     ("pawmi-pack-uphill", "Girafarig, half behind a rock", 1);
@@ -404,8 +407,8 @@ let right (path, probes) = same_places (expected_in path) (places_in probes)
 (* Of 945. *)
 let min_shifted_right = 520
 
-(* Of the 270 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 76
+(* Of the 261 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 73
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in
