@@ -163,9 +163,27 @@ let point size ~turned ~toward ~way m =
         m.y > feet_below *. size.height )
   else None
 
+let wrap_rad angle =
+  let full = 2. *. Float.pi in
+  let shifted = Float.rem (angle +. Float.pi) full in
+  (if shifted < 0. then shifted +. full else shifted) -. Float.pi
+
+(* Epipolar residuals do not tell +toward from -toward: when the player slides
+   backward down a steep slope, the fit stays near way = 0 and every ground
+   point gets negative depth. Pick whichever sign puts more points in front. *)
 let placed s size matches ({ move; share } : Camera_move.fit) =
-  let way = camera_way move ~dt_ms:s.since_ms in
-  let turned = Camera_move.turned move and toward = Camera_move.toward move in
+  let turned = Camera_move.turned move in
+  let read_for (m : Camera_move.t) =
+    let way = camera_way m ~dt_ms:s.since_ms in
+    let toward = Camera_move.toward m in
+    (m, way, List.filter_map (point size ~turned ~toward ~way) matches)
+  in
+  let (_, _, fwd_pts) as fwd = read_for move in
+  let rev_move = { move with way = wrap_rad (move.way +. Float.pi) } in
+  let (_, _, rev_pts) as rev = read_for rev_move in
+  let move, way, points =
+    if List.length rev_pts > List.length fwd_pts then rev else fwd
+  in
   let right, ahead = swing move.turn in
   {
     t_ms = s.taken_ms;
@@ -173,7 +191,7 @@ let placed s size matches ({ move; share } : Camera_move.fit) =
     move;
     share;
     ran = ((way *. sin move.way) -. right, (way *. cos move.way) -. ahead);
-    points = List.filter_map (point size ~turned ~toward ~way) matches;
+    points;
   }
 
 let read s =
