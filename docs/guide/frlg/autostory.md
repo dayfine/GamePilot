@@ -199,10 +199,13 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 19.02-route22-approach | Route 22, to the east end of the rival's road |
 | 19.03-route22-rival | The rival on Route 22, at the road's east end |
 | 19.04-route22-gate | Route 22's north gate: the Boulder Badge guard, onto Route 23 |
-| 19.05-route23-badges-surf | Route 23: the seven badge guards and the Surf stretch, to Victory Road's mouth |
+| 19.05-route23-badges-surf | Route 23: Cascade, Thunder, and Rainbow guards to the Surf shore |
+| 19.05a-route23-surf-to-victory-road | Route 23: Surf past Soul and Marsh guards, Volcano and Earth guards to Victory Road |
 | 19.06-victory-road-strength | Victory Road: HM04 Strength over Water Pulse, into the cave |
-| 19.07a-victory-road-1f | Victory Road 1F: the boulder onto the floor switch, up to 2F |
-| 19.07b-victory-road-2f-3f | Victory Road 2F and 3F: the west boulder and the north boulder onto their switches |
+| 19.07a-victory-road-1f | Victory Road 1F: push the boulder onto the floor switch |
+| 19.07a2-victory-road-1f-to-2f | Victory Road 1F: through the 1F barrier and up the ladder to 2F |
+| 19.07b-victory-road-2f-3f | Victory Road 2F: west boulder onto its switch and up to 3F |
+| 19.07b2-victory-road-3f-boulder | Victory Road 3F: push the north boulder onto its switch |
 | 19.07c-victory-road-3f-hole-exit | Victory Road 3F's hole: a boulder down to 2F, onto its switch, out to Route 23 |
 | 19.08-indigo-plateau-heal | Victory Road's exit to Indigo Plateau: heal at its Center |
 | 20.01-indigo-prep-shop | Indigo Plateau: the Magikarp from BOX 1, Full Restores before the Elite Four |
@@ -212,7 +215,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 7d28d8249b23 -->
+<!-- plans: 5f54bc9dd004 -->
 <!-- /generated -->
 
 ## When it stops
@@ -317,10 +320,13 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 19.02-route22-approach | at the start, ViridianCity |
 | 19.03-route22-rival | at the start, Route22 |
 | 19.04-route22-gate | at the start, Route22 |
-| 19.05-route23-badges-surf | a member knows surf (surf); the soul badge (surf); at the start, Route23 |
+| 19.05-route23-badges-surf | at the start, Route23 |
+| 19.05a-route23-surf-to-victory-road | a member knows surf (surf); the soul badge (surf); at the start, Route23 |
 | 19.06-victory-road-strength | at the start, Route23 |
 | 19.07a-victory-road-1f | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_1F |
+| 19.07a2-victory-road-1f-to-2f | at the start, VictoryRoad_1F |
 | 19.07b-victory-road-2f-3f | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_2F |
+| 19.07b2-victory-road-3f-boulder | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_3F |
 | 19.07c-victory-road-3f-hole-exit | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, VictoryRoad_3F |
 | 19.08-indigo-plateau-heal | at the start, Route23 |
 | 20.01-indigo-prep-shop | a member knows fly (fly); the thunder badge (fly); money at least ¥52650 (mart, mart, mart); nugget at least x2 (mart_sell); at the start, IndigoPlateau_PokemonCenter_1F |

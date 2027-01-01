@@ -1327,6 +1327,7 @@ cascade_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1:
 thunder_guard_approach: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route23 (9, 141) north, reckoned on Route23 (7, 141) north
 rainbow_guard_approach: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route23 (12, 124) east, not the target
 soul_shore: dropped turn tap: 2 variants, 0 fail
+== autostory/plans/19.05a-route23-surf-to-victory-road.plan.json
 soul_guard_approach: wild battle: 2 variants, 0 fail
 soul_guard_approach: wild battle, flash missed: 2 variants, 0 fail
 soul_guard_approach: wild battle, flash seen late: 2 variants, 0 fail
@@ -1409,15 +1410,16 @@ behind_boulder_7: wild battle: 1 variants, 0 fail
 behind_boulder_7: wild battle, flash missed: 1 variants, 0 fail
 behind_boulder_7: dropped turn tap: 1 variants, 0 fail
 behind_boulder_7: wild battle, flash seen late: 1 variants, 0 fail
+== autostory/plans/19.07a2-victory-road-1f-to-2f.plan.json
 by_boulder_8_corner: wild battle: 1 variants, 0 fail
 by_boulder_8_corner: wild battle, flash missed: 1 variants, 0 fail
 by_boulder_8_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (20, 15) west, reckoned on VictoryRoad_1F (19, 15) west
 by_boulder_8_corner: wild battle, flash seen late: 1 variants, 0 fail
-before_1f_barrier: wild battle: 9 variants, 2 fail; first: wild step 19 (VictoryRoad_1F (7, 16)): FAILED: on VictoryRoad_1F (7, 16) east, reckoned on VictoryRoad_1F (10, 15) east
+before_1f_barrier: wild battle: 9 variants, 1 fail; first: wild step 16 (VictoryRoad_1F (7, 19)): FAILED: on VictoryRoad_1F (12, 18) east, reckoned on VictoryRoad_1F (10, 15) east
 before_1f_barrier: wild battle, flash missed: 9 variants, 0 fail
-before_1f_barrier: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (16, 17) east, reckoned on VictoryRoad_1F (10, 15) east
+before_1f_barrier: dropped turn tap: 4 variants, 4 fail; first: turn tap 1: FAILED: on VictoryRoad_1F (18, 17) east, reckoned on VictoryRoad_1F (10, 15) east
 before_1f_barrier: wild battle, flash seen late: 5 variants, 0 fail
-before_1f_barrier: wild battle seen after a hold to a wall: 2 variants, 0 fail
+before_1f_barrier: wild battle seen after a hold to a wall: 3 variants, 0 fail
 ladder_2f: wild battle: 3 variants, 0 fail
 ladder_2f: wild battle, flash missed: 3 variants, 0 fail
 ladder_2f: late warp fade: 1 variants, 0 fail
@@ -1454,6 +1456,7 @@ before_2f_barrier: wild battle, flash missed: 5 variants, 0 fail
 before_2f_barrier: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on VictoryRoad_2F (9, 10) east, reckoned on VictoryRoad_2F (11, 10) east
 before_2f_barrier: wild battle, flash seen late: 3 variants, 0 fail
 before_2f_barrier: wild battle seen after a hold to a wall: 1 variants, 0 fail
+== autostory/plans/19.07b2-victory-road-3f-boulder.plan.json
 by_boulder_5_corner: wild battle: 1 variants, 0 fail
 by_boulder_5_corner: wild battle, flash missed: 1 variants, 0 fail
 by_boulder_5_corner: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VictoryRoad_3F (32, 4) east, reckoned on VictoryRoad_3F (33, 4) east
@@ -5182,16 +5185,16 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== wild battle: 2374 variants, 202 fail, on 100 route events
+== wild battle: 2374 variants, 201 fail, on 100 route events
 == wild battle, flash missed: 2374 variants, 331 fail, on 109 route events
 == late warp fade: 590 variants, 0 fail, on 0 route events
 == slow fade-in after every warp: 590 variants, 0 fail, on 0 route events
 == warp no-op once: 786 variants, 52 fail, on 36 route events
 == warp no-op: 786 variants, 0 fail, on 0 route events
-== dropped turn tap: 2998 variants, 1344 fail, on 848 route events
+== dropped turn tap: 2999 variants, 1345 fail, on 848 route events
 == wild battle, flash seen late: 1421 variants, 92 fail, on 45 route events
-== wild battle seen after a hold to a wall: 467 variants, 5 fail, on 5 route events
+== wild battle seen after a hold to a wall: 468 variants, 5 fail, on 5 route events
 == map-seam optical-flow drop: 78 variants, 58 fail, on 56 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
 == unwatched trainer sightline: 1211 variants, 32 fail, on 32 route events
-== repel budget: 187 variants, 9 fail, on 9 route events
+== repel budget: 181 variants, 9 fail, on 9 route events

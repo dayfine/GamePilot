@@ -1496,7 +1496,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/19.05-route23-badges-surf.plan.json
-frlg 19.05-route23-badges-surf from Route23 (8, 153) north: 2 game_action, 10 route, 7 step, 7 scene
+frlg 19.05-route23-badges-surf from Route23 (8, 153) north: 1 game_action, 4 route, 3 step, 3 scene
 repel_route23: [use_item] game_action {"item":"super-repel","if_held":true}
 cascade_guard_approach: [walk] route to Route23 (13, 150) north
 cascade_guard_trigger: step north => Route23 (13, 149) north
@@ -1508,6 +1508,12 @@ rainbow_guard_approach: [walk] route to Route23 (12, 124) north
 rainbow_guard_trigger: step north => Route23 (12, 123) north
 rainbow_guard_scene: scene => Route23 (12, 123) north
 soul_shore: [walk] route to Route23 (13, 118) north
+retries 3
+postconditions:
+position Route23 (13, 118) north
+no repeat
+== autostory/plans/19.05a-route23-surf-to-victory-road.plan.json
+frlg 19.05a-route23-surf-to-victory-road from Route23 (13, 118) north: 1 game_action, 6 route, 4 step, 4 scene
 surf_off_shore: [surf] game_action {"direction":"north"} => Route23 (13, 117) north
 soul_guard_approach: [walk] route to Route23 (13, 113) north
 soul_guard_trigger: step north => Route23 (13, 112) north
@@ -1537,7 +1543,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/19.07a-victory-road-1f.plan.json
-frlg 19.07a-victory-road-1f from VictoryRoad_1F (11, 20) north: 18 route, 8 game_action, 1 legs
+frlg 19.07a-victory-road-1f from VictoryRoad_1F (11, 20) north: 14 route, 7 game_action
 behind_boulder_1: [run] route to VictoryRoad_1F (7, 17)
 push_south: [push_boulder] game_action {"direction":"south","tiles":1,"activate":true} => VictoryRoad_1F (7, 18) south
 by_boulder_2_corner: [run] route to VictoryRoad_1F (6, 18)
@@ -1559,6 +1565,12 @@ push_east_col20: [push_boulder] game_action {"direction":"east","tiles":1} => Vi
 by_boulder_7_corner: [run] route to VictoryRoad_1F (19, 14)
 behind_boulder_7: [run] route to VictoryRoad_1F (20, 14)
 push_onto_switch: [push_boulder] game_action {"direction":"south","tiles":1,"gates_after":{"switches":{"VictoryRoad_1F/floor_switch_1":true}}} => VictoryRoad_1F (20, 15) south
+retries 3
+postconditions:
+position VictoryRoad_1F (20, 15) south
+no repeat
+== autostory/plans/19.07a2-victory-road-1f-to-2f.plan.json
+frlg 19.07a2-victory-road-1f-to-2f from VictoryRoad_1F (20, 15) south: 4 route, 1 game_action, 1 legs
 by_boulder_8_corner: [run] route to VictoryRoad_1F (19, 15)
 repel_1f_after_switch: [use_item] game_action {"item":"super-repel","if_held":true}
 before_1f_barrier: [walk] route to VictoryRoad_1F (10, 15) east
@@ -1570,7 +1582,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/19.07b-victory-road-2f-3f.plan.json
-frlg 19.07b-victory-road-2f-3f from VictoryRoad_2F (1, 9): 18 route, 10 game_action, 1 step, 1 scene, 1 legs
+frlg 19.07b-victory-road-2f-3f from VictoryRoad_2F (1, 9): 7 route, 3 game_action, 1 step, 1 scene, 1 legs
 behind_boulder_1: [run] route to VictoryRoad_2F (7, 17)
 push_west: [push_boulder] game_action {"direction":"west","tiles":2,"activate":true} => VictoryRoad_2F (5, 17) west
 by_boulder_2_corner: [run] route to VictoryRoad_2F (5, 16)
@@ -1584,6 +1596,12 @@ switch_2f_click: scene => VictoryRoad_2F (4, 19) west
 before_2f_barrier: [walk] route to VictoryRoad_2F (11, 10) east
 through_2f_barrier: [taps] legs east 4 => VictoryRoad_2F (15, 10) east
 ladder_3f: [walk] route to VictoryRoad_3F (5, 2)
+retries 3
+postconditions:
+position VictoryRoad_3F (5, 2)
+no repeat
+== autostory/plans/19.07b2-victory-road-3f-boulder.plan.json
+frlg 19.07b2-victory-road-3f-boulder from VictoryRoad_3F (5, 2): 11 route, 7 game_action
 behind_boulder_4: [walk] route to VictoryRoad_3F (32, 6)
 repel_3f: [use_item] game_action {"item":"super-repel","if_held":true}
 push_north: [push_boulder] game_action {"direction":"north","tiles":2,"activate":true} => VictoryRoad_3F (32, 4) north
