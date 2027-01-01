@@ -54,6 +54,10 @@ forest_entrance: warp no-op once: 2 variants, 0 fail
 forest_entrance: warp no-op: 2 variants, 0 fail
 forest_entrance: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == autostory/plans/03.01-viridian-forest.plan.json
+pre_brock_patch: wild battle: 2 variants, 1 fail; first: wild step 1 (ViridianForest (35, 58)): FAILED: on ViridianForest (35, 58) east, reckoned on ViridianForest (35, 57) east
+pre_brock_patch: wild battle, flash missed: 2 variants, 0 fail
+pre_brock_patch: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on ViridianForest (33, 57) east, reckoned on ViridianForest (35, 57) east
+pre_brock_patch: wild battle, flash seen late: 2 variants, 0 fail
 forest_east: wild battle: 4 variants, 0 fail
 forest_east: wild battle, flash missed: 4 variants, 0 fail
 forest_east: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on ViridianForest (38, 55) north, reckoned on ViridianForest (44, 43) north
@@ -5178,16 +5182,16 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== wild battle: 2372 variants, 201 fail, on 99 route events
-== wild battle, flash missed: 2372 variants, 331 fail, on 109 route events
+== wild battle: 2374 variants, 202 fail, on 100 route events
+== wild battle, flash missed: 2374 variants, 331 fail, on 109 route events
 == late warp fade: 590 variants, 0 fail, on 0 route events
 == slow fade-in after every warp: 590 variants, 0 fail, on 0 route events
 == warp no-op once: 786 variants, 52 fail, on 36 route events
 == warp no-op: 786 variants, 0 fail, on 0 route events
-== dropped turn tap: 2996 variants, 1342 fail, on 847 route events
-== wild battle, flash seen late: 1419 variants, 92 fail, on 45 route events
+== dropped turn tap: 2998 variants, 1344 fail, on 848 route events
+== wild battle, flash seen late: 1421 variants, 92 fail, on 45 route events
 == wild battle seen after a hold to a wall: 467 variants, 5 fail, on 5 route events
 == map-seam optical-flow drop: 78 variants, 58 fail, on 56 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1210 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1211 variants, 32 fail, on 32 route events
 == repel budget: 187 variants, 9 fail, on 9 route events

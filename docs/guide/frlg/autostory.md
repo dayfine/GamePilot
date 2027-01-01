@@ -70,7 +70,9 @@ Give each as `--options KEY=VALUE`:
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
+| `gender` | boy \| girl | default `boy` | the player character picked in Oak's intro: boy or girl (boy is the default) |
 | `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto) |
+| `pre_brock_catches` | 0 to 2 | default `0` | wild Pokemon to catch in Viridian Forest before Pewter Gym (0 to 2, default 0; buys 4 extra Poke Balls in Viridian Mart when non-zero) |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
 | `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
 | `snorlax_rng` | true \| false | default `false` | true: 11.01b catches Route 16's Snorlax shiny by Static RNG on the console's TID/SID, with Great Balls 11.01a buys; false: it runs from it. Switch only |
@@ -210,7 +212,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 08b890c0d03e -->
+<!-- plans: 7d28d8249b23 -->
 <!-- /generated -->
 
 ## When it stops
@@ -228,8 +230,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 01.06-starter-and-rival | at the start, PalletTown_ProfessorOaksLab |
 | 02.01-oaks-parcel | at the start, PalletTown_ProfessorOaksLab |
 | 02.02-parcel-to-pokedex | at the start, ViridianCity_Mart |
-| 02.03-viridian-shopping-to-forest | money at least ¥2000 (mart); at the start, PalletTown_ProfessorOaksLab |
-| 03.01-viridian-forest | at the start, ViridianForest |
+| 02.03-viridian-shopping-to-forest | money at least ¥2800 (mart, mart); at the start, PalletTown_ProfessorOaksLab |
+| 03.01-viridian-forest | poke-ball at least x18 (capture); at the start, ViridianForest |
 | 03.02-pewter-gym | at the start, PewterCity_PokemonCenter_1F |
 | 03.03-running-shoes | at the start, PewterCity_Gym |
 | 04.01-route3-trainers | at the start, PewterCity |
