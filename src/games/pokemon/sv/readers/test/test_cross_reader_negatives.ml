@@ -313,10 +313,6 @@ let known_defects =
       "a white shape on a snow slope, bright sky under a tree, or a white \
        Pokémon close to the camera, reads as the triangle"
       [ ("dialog-box", 2); ("remember-moves", 1); ("station-huts", 1) ];
-    defect "Map_place_menu"
-      "a white Pokémon close to the camera reads as the menu, whose strips are \
-       as white"
-      [ ("dialog-box", 2) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"

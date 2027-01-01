@@ -29,8 +29,7 @@ type place_menu_limits = { look_ms : int; presses : int }
 
 let place_menu_limits = { look_ms = 2000; presses = 3 }
 
-(* A menu at the cursor shows once the map's own frame has gone, which a white
-   map (Kitakami's Crystal Pool) would otherwise pass for one. *)
+(* A menu at the cursor shows once the map's own frame has gone. *)
 let place_menu_open s =
   s.map = Not_shown && s.place_menu <> Sv_readers.Map_place_menu.No_menu
 

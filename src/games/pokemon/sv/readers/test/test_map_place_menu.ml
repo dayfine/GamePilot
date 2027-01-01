@@ -3,12 +3,11 @@
    (fixtures/map_app.shifted.probes.jsonl): the three-row fly menu in English
    and Traditional Chinese, the two-row "Clear destination" menu a wrong aim
    opened on 2026-12-05, the other place-menu frames, open maps and fly prompts
-   with no menu; and Kitakami's Crystal Pool (kitakami-anchor), white enough to
-   read as a fly menu, as the fork's detector warns (the fly reads the menu only
-   once the map's frame has gone; shifted, it may read as no menu, never as the
-   menu with no Fly here). And on a river's light grey bed (images/map-place-menu,
-   probed into fixtures/cross.probes.jsonl, and its 9 colour shifts into
-   fixtures/map-place-menu.shifted.probes.jsonl), which is no menu. *)
+   with no menu, Kitakami's white Crystal Pool (kitakami-anchor) among them. And
+   on a river's light grey bed (images/map-place-menu, probed into
+   fixtures/cross.probes.jsonl, and its 9 colour shifts into
+   fixtures/map-place-menu.shifted.probes.jsonl) and a white Pokémon close to
+   the camera (the Altaria of images/dialog-box), which are no menu. *)
 
 open OUnit2
 open Matchers
@@ -36,17 +35,15 @@ let expected : (string * menu) list =
     ("far-off-menu", Destination_menu);
     ("fly-menu-zh-Hant-small", Fly_menu);
     ("gym-card-small", No_menu);
-    ("kitakami-anchor", Fly_menu);
+    ("kitakami-anchor", No_menu);
     ("kitakami-fly-prompt-mossui", No_menu);
     ("map-fixed", No_menu);
     ("map-fixed-zh-Hant", No_menu);
     ("map-place-menu", Fly_menu);
     ("map-rotating", No_menu);
     ("map-rotating-zh-Hant", No_menu);
-    (* Cream tutorial cards overlap the menu strips; Map_place_menu is read
-       only after Map_screen is gone. *)
-    ("map-switch-tutorial", Destination_menu);
-    ("map-tutorial-page-1", Fly_menu);
+    ("map-switch-tutorial", No_menu);
+    ("map-tutorial-page-1", No_menu);
     ("map-tutorial-page-4", No_menu);
     ("off-east-menu", Destination_menu);
     ("off-east-small", No_menu);
@@ -86,19 +83,11 @@ let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (9 * List.length expected))
 
-let white_map = "kitakami-anchor"
-
 let shifted_case (path, probes) =
-  let name = frame_name path in
-  if name <> white_map then
-    path >:: fun _ ->
-    assert_that
-      (List.assoc_opt name expected)
-      (is_some_and (equal_to ~printer:show_menu (read probes)))
-  else
-    path >:: fun _ ->
-    assert_that (read probes)
-      (not_ (equal_to ~printer:show_menu Destination_menu))
+  path >:: fun _ ->
+  assert_that
+    (List.assoc_opt (frame_name path) expected)
+    (is_some_and (equal_to ~printer:show_menu (read probes)))
 
 let river_beds =
   List.filter
@@ -112,51 +101,42 @@ let both_river_beds _ =
   assert_that river_beds (size_is 2);
   assert_that shifted_river_beds (size_is (9 * 2))
 
-let no_menu_on_river_bed (path, probes) =
+let white_pokemon =
+  List.filter
+    (fun (path, _) -> String.starts_with ~prefix:"altaria-" (frame_name path))
+    (fixture "cross")
+
+let both_white_pokemon _ = assert_that white_pokemon (size_is 2)
+
+let no_menu (path, probes) =
   path >:: fun _ ->
   assert_that (read probes) (equal_to ~printer:show_menu No_menu)
 
-(* A strip's mean, red, green and blue added up. *)
-let brightness probes strip =
-  match
-    Switch.Box_color.read
-      { seq = 1; t_ms = 0.; probes }
-      ("sv.map_place_menu_" ^ strip)
-  with
-  | Some { mean = { r; g; b }; _ } -> r +. g +. b
-  | None -> 0.
+(* The share of yellow in the bar's box or, as "under_bar", in the one below. *)
+let yellow box (_, probes) =
+  Option.value ~default:0.
+    (Switch.Color_share.read
+       { seq = 1; t_ms = 0.; probes }
+       ("sv.map_place_menu_" ^ box))
 
-(* The darkest strip a menu must have white, by the menu. *)
-let as_fly_menu probes =
-  Float.min (brightness probes "middle") (brightness probes "bottom")
-
-let as_menu probes = function
-  | Fly_menu -> Some (as_fly_menu probes)
-  | Destination_menu -> Some (brightness probes "top")
-  | No_menu -> None
+let is_menu (path, _) =
+  Option.value ~default:No_menu (List.assoc_opt (frame_name path) expected)
+  <> No_menu
 
 let print_headroom () =
-  let menus =
-    List.filter_map
-      (fun (path, probes) ->
-        let name = frame_name path in
-        if name = white_map then None
-        else Option.bind (List.assoc_opt name expected) (as_menu probes))
-      shifted
-  in
-  let beds =
-    List.map
-      (fun (_, probes) ->
-        Float.max (as_fly_menu probes) (brightness probes "top"))
-      (river_beds @ shifted_river_beds)
+  let menus, others = List.partition is_menu shifted in
+  let others = others @ river_beds @ shifted_river_beds @ white_pokemon in
+  let least box frames =
+    List.fold_left (fun low f -> Float.min low (yellow box f)) 1. frames
+  and most box frames =
+    List.fold_left (fun high f -> Float.max high (yellow box f)) 0. frames
   in
   Printf.printf
-    "map-place-menu: colours shifted, the strips a menu needs white are at \
-     %.0f at least on the menus and at %.0f at most on a river's bed (580 \
-     needed)\n\
+    "map-place-menu: colours shifted, the bar's box is yellow for %.2f at \
+     least on the menus and %.2f at most elsewhere (0.90 needed), the box \
+     under it %.2f at most on the menus (0.10 allowed)\n\
      %!"
-    (List.fold_left Float.min 765. menus)
-    (List.fold_left Float.max 0. beds)
+    (least "bar" menus) (most "bar" others) (most "under_bar" menus)
 
 let () =
   print_headroom ();
@@ -167,6 +147,8 @@ let () =
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "both river beds are there" >:: both_river_beds;
            "no menu on a river's bed"
-           >::: List.map no_menu_on_river_bed (river_beds @ shifted_river_beds);
+           >::: List.map no_menu (river_beds @ shifted_river_beds);
+           "both white Pokémon are there" >:: both_white_pokemon;
+           "no menu on a white Pokémon" >::: List.map no_menu white_pokemon;
          ]
          @ List.map shifted_case shifted)
