@@ -87,8 +87,9 @@ let test_sliding_back_and_forth _ =
     List.init (seconds 12.) (fun i -> if i mod 2 = 0 then forward else back)
   in
   let run =
-    List.fold_left (Distance_gained.add ~camera_at) Distance_gained.start
-      pictures
+    List.fold_left
+      (Distance_gained.add ~camera_at)
+      Distance_gained.start pictures
   in
   assert_that (gained run) (is_some_and (lt (module Float_ord) (3. *. ran)))
 

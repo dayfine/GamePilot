@@ -178,9 +178,9 @@ let placed s size matches ({ move; share } : Camera_move.fit) =
     let toward = Camera_move.toward m in
     (m, way, List.filter_map (point size ~turned ~toward ~way) matches)
   in
-  let (_, _, fwd_pts) as fwd = read_for move in
+  let ((_, _, fwd_pts) as fwd) = read_for move in
   let rev_move = { move with way = wrap_rad (move.way +. Float.pi) } in
-  let (_, _, rev_pts) as rev = read_for rev_move in
+  let ((_, _, rev_pts) as rev) = read_for rev_move in
   let move, way, points =
     if List.length rev_pts > List.length fwd_pts then rev else fwd
   in
