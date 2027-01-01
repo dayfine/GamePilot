@@ -45,6 +45,26 @@ let player_name_option : Run_options.declared =
        characters); the game's default without it";
   }
 
+let gender_option : Run_options.declared =
+  {
+    key = Frlg_actions.New_game_intro.gender_option;
+    value = Run_options.One_of [ "boy"; "girl" ];
+    presence = Run_options.Default "boy";
+    doc =
+      "the player character picked in Oak's intro: boy or girl (boy is the \
+       default)";
+  }
+
+let pre_brock_catches_option : Run_options.declared =
+  {
+    key = "pre_brock_catches";
+    value = Run_options.Int_range (0, 2);
+    presence = Run_options.Default "0";
+    doc =
+      "wild Pokemon to catch in Viridian Forest before Pewter Gym (0 to 2, \
+       default 0; buys 4 extra Poke Balls in Viridian Mart when non-zero)";
+  }
+
 let sid_finder_option : Run_options.declared =
   {
     key = "sid_finder";
@@ -84,7 +104,9 @@ let story_options ~fly_slot =
     fly_slot;
     game_option;
     player_name_option;
+    gender_option;
     fossil_option;
+    pre_brock_catches_option;
     sid_finder_option;
     starter_rng_option;
     snorlax_rng_option;

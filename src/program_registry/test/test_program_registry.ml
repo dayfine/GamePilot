@@ -289,21 +289,28 @@ let () =
         "ok game=firered sweeper=charizard";
       case "options: frlg.autostory defaults to squirtle with mail glitch"
         (fun () -> options_for (Some "frlg.autostory") [])
-        "ok starter=squirtle use_mail_glitch=true game=firered fossil=helix \
-         sid_finder=false starter_rng=false snorlax_rng=false \
-         target_advances=3001 candidates=5";
+        "ok starter=squirtle use_mail_glitch=true game=firered gender=boy \
+         fossil=helix pre_brock_catches=0 sid_finder=false starter_rng=false \
+         snorlax_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory accepts charmander"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("starter", "charmander") ])
-        "ok starter=charmander use_mail_glitch=true game=firered fossil=helix \
-         sid_finder=false starter_rng=false snorlax_rng=false \
-         target_advances=3001 candidates=5";
+        "ok starter=charmander use_mail_glitch=true game=firered gender=boy \
+         fossil=helix pre_brock_catches=0 sid_finder=false starter_rng=false \
+         snorlax_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory accepts use_mail_glitch=false"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("use_mail_glitch", "false") ])
-        "ok starter=squirtle use_mail_glitch=false game=firered fossil=helix \
-         sid_finder=false starter_rng=false snorlax_rng=false \
-         target_advances=3001 candidates=5";
+        "ok starter=squirtle use_mail_glitch=false game=firered gender=boy \
+         fossil=helix pre_brock_catches=0 sid_finder=false starter_rng=false \
+         snorlax_rng=false target_advances=3001 candidates=5";
+      case "options: frlg.autostory accepts gender=girl and pre_brock_catches=2"
+        (fun () ->
+          options_for (Some "frlg.autostory")
+            [ ("gender", "girl"); ("pre_brock_catches", "2") ])
+        "ok starter=squirtle use_mail_glitch=true game=firered gender=girl \
+         fossil=helix pre_brock_catches=2 sid_finder=false starter_rng=false \
+         snorlax_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory refuses invalid starter"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("starter", "pikachu") ])

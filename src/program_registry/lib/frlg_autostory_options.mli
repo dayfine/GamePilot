@@ -27,6 +27,11 @@ val snorlax_rng_option : Run_options.declared
 (** [--options snorlax_rng=true|false] (default [false]): 11.01b catches Route
     16's Snorlax shiny by Static RNG in place of running from it. *)
 
+val pre_brock_catches_option : Run_options.declared
+(** [--options pre_brock_catches=0..2] (default [0]): wild Pokémon caught in
+    Viridian Forest before Pewter Gym (with extra Poké Balls bought in 02.03).
+*)
+
 val program :
   (id:string ->
   name:string ->

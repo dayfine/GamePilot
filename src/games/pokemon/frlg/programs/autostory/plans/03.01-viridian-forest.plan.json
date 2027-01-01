@@ -34,6 +34,74 @@
     },
     "events": [
       {
+        "id": "pre_brock_catches_branch",
+        "kind": "branch",
+        "when": "option:pre_brock_catches!=0",
+        "then": [
+          {
+            "id": "pre_brock_patch",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "ViridianForest",
+                "tiles": [
+                  [35, 57]
+                ],
+                "facing": "east"
+              }
+            },
+            "why": "first tall-grass patch east of the Viridian Forest entrance, clear of trainers"
+          },
+          {
+            "id": "pre_brock_catch_1",
+            "kind": "game_action",
+            "action": "capture",
+            "time_limit_s": 900,
+            "skip_if": ["option:pre_brock_catches!=1"],
+            "args": {
+              "uncaught": ["caterpie", "metapod", "weedle", "kakuna", "pikachu"],
+              "catches": 1,
+              "balls": 9,
+              "encounters": 30,
+              "pace": "east"
+            },
+            "why": "catch 1 wild Pokemon in Viridian Forest before Brock"
+          },
+          {
+            "id": "pre_brock_catch_2",
+            "kind": "game_action",
+            "action": "capture",
+            "time_limit_s": 1200,
+            "skip_if": ["option:pre_brock_catches!=2"],
+            "args": {
+              "uncaught": ["caterpie", "metapod", "weedle", "kakuna", "pikachu"],
+              "catches": 2,
+              "balls": 9,
+              "encounters": 40,
+              "pace": "east"
+            },
+            "why": "catch 2 wild Pokemon in Viridian Forest before Brock"
+          },
+          {
+            "id": "pre_brock_return",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "ViridianForest",
+                "tiles": [
+                  [29, 62]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "back to the entrance mat so forest_east starts from its normal tile"
+          }
+        ],
+        "else": []
+      },
+      {
         "id": "forest_east",
         "kind": "legs",
         "action": "walk",

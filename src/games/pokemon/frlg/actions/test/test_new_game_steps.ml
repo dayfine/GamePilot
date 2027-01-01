@@ -28,9 +28,21 @@ let presses name values ~current ~target expectation =
 
 let speeds = [ "SLOW"; "MID"; "FAST" ]
 
+let gender_text = function N.Boy -> "boy" | N.Girl -> "girl"
+
+let gender_case name pairs expectation =
+  let opts =
+    List.fold_left (fun acc (k, v) -> Run_options.set acc k v) Run_options.none
+      pairs
+  in
+  case name (fun () -> gender_text (N.gender_of_options opts)) expectation
+
 let () =
   Table_test.run "new_game_steps"
     [
+      gender_case "gender defaults to boy" [] "boy";
+      gender_case "gender=boy" [ ("gender", "boy") ] "boy";
+      gender_case "gender=girl" [ ("gender", "girl") ] "girl";
       name_step "the first keyboard is the player's" Keyboard ~keyboards_seen:0
         ~presets_picked:0 "player keyboard";
       name_step "a later keyboard is the rival's" Keyboard ~keyboards_seen:1

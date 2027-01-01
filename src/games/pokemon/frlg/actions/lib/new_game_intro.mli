@@ -1,11 +1,16 @@
 (** FireRed's new game, from the title screen to the bedroom: the plan's
     [new_game] event. Ported from the fork's [NewGameIntro] and
     [play_new_game_intro] (AutoStory/PokemonFRLG_AutoStoryActions.cpp) with its
-    timings. It plays only as the boy (the GIRL pick is not ported); the name is
-    the game's default or one typed. The fork's stop for SID Helper is
+    timings. Picks boy or girl ({!gender}, boy by default); the name is the
+    game's default or one typed. The fork's stop for SID Helper is
     {!play_to_name_screen}. GamePilot's own, not in the fork: a save's load menu
     on the way is passed by NEW GAME, so a new game can start over a save and
     keep its options ({!over_save}). *)
+
+(** The player character picked on Oak's BOY/GIRL prompt. *)
+type gender =
+  | Boy  (** BOY (top row, the default). *)
+  | Girl  (** GIRL (bottom row). *)
 
 (** What the intro reads on a naming screen. *)
 type screen =
@@ -34,16 +39,19 @@ val probes : Wire.probe_spec list
 
 val play :
   ?name:string ->
+  ?gender:gender ->
   log:(string -> unit) ->
   unit ->
   (unit, Pokemon_engine.Failure.cause) result
 (** From the title screen (a save's load menu passed by NEW GAME), the player
-    named [name] ({!Naming_entry}; the game's default without one). Fails as
-    [new_game_no_message] (no message after 80 A on the title) or
-    [new_game_timeout] (10 minutes without the bedroom). *)
+    named [name] ({!Naming_entry}; the game's default without one) and character
+    [gender] (default {!Boy}). Fails as [new_game_no_message] (no message after
+    80 A on the title) or [new_game_timeout] (10 minutes without the bedroom).
+*)
 
 val play_to_name_screen :
   ?name:string ->
+  ?gender:gender ->
   log:(string -> unit) ->
   unit ->
   (unit, Pokemon_engine.Failure.cause) result
@@ -52,6 +60,7 @@ val play_to_name_screen :
 
 val over_save :
   ?name:string ->
+  ?gender:gender ->
   log:(string -> unit) ->
   unit ->
   (unit, Pokemon_engine.Failure.cause) result
@@ -64,6 +73,12 @@ val name_option : string
 
 val name_of_options : Run_options.t -> string option
 (** {!name_option}'s value; [None] when unset or empty (the game's default). *)
+
+val gender_option : string
+(** ["gender"]: the run option picking [boy] or [girl]. *)
+
+val gender_of_options : Run_options.t -> gender
+(** {!gender_option}'s value; {!Boy} unless ["girl"]. *)
 
 val new_game :
   log:(string -> unit) ->

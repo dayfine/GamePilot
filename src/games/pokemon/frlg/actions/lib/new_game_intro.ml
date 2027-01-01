@@ -26,11 +26,15 @@ let list_tap_ms = 300
 let rival_preset_tries = 3
 let first_preset_row = 1
 
+type gender = Boy | Girl
+
 type t = {
   log : string -> unit;
   stop_at_name : bool;
   name : string option;
+  gender : gender;
   mutable at_name : bool;
+  mutable gender_picked : bool;
   mutable last_dialog : float;
   mutable last_press : float;
   mutable dialog_seen : bool;
@@ -55,8 +59,9 @@ let name_step screen ~keyboards_seen ~presets_picked =
   | Rival_list _ | Other -> None_
 
 let probes =
-  Dialog.yes_no_probes @ Naming_screen.probes @ Rival_name_list.probes
-  @ Load_menu.probes @ Screen_facts.probes @ Start_menu.probes
+  Dialog.probes @ Dialog.yes_no_probes @ Naming_screen.probes
+  @ Rival_name_list.probes @ Load_menu.probes @ Screen_facts.probes
+  @ Start_menu.probes
 
 let press ?(cooldown_ms = 0) button = M.press ~cooldown_ms button
 let wait ms = Switch.Switch_presses.wait ms
@@ -188,6 +193,19 @@ let on_dialog t now =
     t.last_press <- now)
   else wait poll_ms
 
+let should_pick_girl t m =
+  t.gender = Girl && (not t.gender_picked) && t.keyboards_seen = 0
+  && Dialog.selection_dialog m
+
+let pick_girl t =
+  t.log "New game: picking GIRL.";
+  press ~cooldown_ms:list_tap_ms Wire.Down;
+  press ~cooldown_ms:confirm_ms Wire.A;
+  t.gender_picked <- true;
+  let now = Effects.now () in
+  t.last_dialog <- now;
+  t.last_press <- now
+
 (* True once the bedroom shows, or the player's keyboard when stopping there. *)
 let step t =
   let now = Effects.now () in
@@ -199,6 +217,9 @@ let step t =
       t.last_dialog <- Effects.now ();
       t.last_press <- t.last_dialog;
       t.at_name
+  | Some m when should_pick_girl t m ->
+      pick_girl t;
+      false
   | Some m when Option.is_some (Dialog.yes_no_cursor m) || Dialog.dialog_up m ->
       on_dialog t now;
       false
@@ -213,8 +234,10 @@ let rec loop t ~deadline =
        else "New game: the bedroom.")
   else loop t ~deadline
 
-let body ~stop_at_name ~name ~log () =
-  log "New game: from the title screen, as the boy.";
+let body ~stop_at_name ~name ~gender ~log () =
+  log
+    (Printf.sprintf "New game: from the title screen, as the %s."
+       (match gender with Boy -> "boy" | Girl -> "girl"));
   press_a_until_dialog ~log ();
   let now = Effects.now () in
   let t =
@@ -222,7 +245,9 @@ let body ~stop_at_name ~name ~log () =
       log;
       stop_at_name;
       name;
+      gender;
       at_name = false;
+      gender_picked = false;
       last_dialog = now;
       last_press = now;
       dialog_seen = false;
@@ -232,17 +257,21 @@ let body ~stop_at_name ~name ~log () =
   in
   loop t ~deadline:(now +. intro_timeout_ms)
 
-let run ~stop_at_name ~name ~log =
-  M.run (fun () -> Effects.with_probes probes (body ~stop_at_name ~name ~log))
+let run ~stop_at_name ~name ~gender ~log =
+  M.run (fun () ->
+      Effects.with_probes probes (body ~stop_at_name ~name ~gender ~log))
 
-let play ?name ~log () = run ~stop_at_name:false ~name ~log
-let play_to_name_screen ?name ~log () = run ~stop_at_name:true ~name ~log
+let play ?name ?(gender = Boy) ~log () =
+  run ~stop_at_name:false ~name ~gender ~log
 
-let over_save ?name ~log () =
+let play_to_name_screen ?name ?(gender = Boy) ~log () =
+  run ~stop_at_name:true ~name ~gender ~log
+
+let over_save ?name ?(gender = Boy) ~log () =
   Result.bind
     (M.run (fun () ->
          Effects.with_probes Soft_reset.probes (Soft_reset.to_new_game ~log)))
-    (play_to_name_screen ?name ~log)
+    (play_to_name_screen ?name ~gender ~log)
 
 let name_option = "player_name"
 
@@ -251,11 +280,17 @@ let name_of_options options =
   | None | Some "" -> None
   | Some name -> Some name
 
-let new_game ~log options = play ?name:(name_of_options options) ~log ()
+let gender_option = "gender"
+
+let gender_of_options options =
+  match Run_options.find options gender_option with Some "girl" -> Girl | _ -> Boy
+
+let new_game ~log options =
+  play ?name:(name_of_options options) ~gender:(gender_of_options options) ~log ()
 
 let handlers ~log ~options =
-  let name = name_of_options options in
+  let name = name_of_options options and gender = gender_of_options options in
   [
-    ("new_game_over_save", fun _ _ -> over_save ?name ~log ());
-    ("new_game_to_name_screen", fun _ _ -> play_to_name_screen ?name ~log ());
+    ("new_game_over_save", fun _ _ -> over_save ?name ~gender ~log ());
+    ("new_game_to_name_screen", fun _ _ -> play_to_name_screen ?name ~gender ~log ());
   ]

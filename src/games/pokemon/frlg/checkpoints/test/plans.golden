@@ -87,9 +87,10 @@ postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) south
 no repeat
 == autostory/plans/02.03-viridian-shopping-to-forest.plan.json
-frlg 02.03-viridian-shopping-to-forest from PalletTown_ProfessorOaksLab (6, 4) south: 5 route, 1 game_action, 1 heal, 1 step, 1 scene
+frlg 02.03-viridian-shopping-to-forest from PalletTown_ProfessorOaksLab (6, 4) south: 5 route, 1 game_action, 1 branch, 1 heal, 1 step, 1 scene
 mart_clerk: [walk] route to ViridianCity_Mart (4, 3) west
 potions_and_antidotes: [mart] game_action {"map":"ViridianCity_Mart","items":[{"item":"potion","quantity":5},{"item":"antidote","quantity":3},{"item":"parlyz-heal","quantity":1}]}
+pre_brock_balls: branch when option:pre_brock_catches!=0 { then: [buy_pre_brock_balls: [mart] game_action {"map":"ViridianCity_Mart","items":[{"item":"poke-ball","quantity":4}]}]; else: [] }
 viridian_nurse: [walk] route to ViridianCity_PokemonCenter_1F (7, 4) north
 heal_viridian: heal
 below_old_man_trigger: [walk] route to ViridianCity (20, 9) north
@@ -102,7 +103,8 @@ postconditions:
 position ViridianForest (29, 62) north
 no repeat
 == autostory/plans/03.01-viridian-forest.plan.json
-frlg 03.01-viridian-forest from ViridianForest (29, 62) north: 2 legs, 3 route, 1 heal
+frlg 03.01-viridian-forest from ViridianForest (29, 62) north: 1 branch, 2 legs, 3 route, 1 heal
+pre_brock_catches_branch: branch when option:pre_brock_catches!=0 { then: [pre_brock_patch: [walk] route to ViridianForest (35, 57) east; pre_brock_catch_1: [capture] game_action {"uncaught":["caterpie","metapod","weedle","kakuna","pikachu"],"catches":1,"balls":9,"encounters":30,"pace":"east"} skip_if option:pre_brock_catches!=1 time_limit_s 900; pre_brock_catch_2: [capture] game_action {"uncaught":["caterpie","metapod","weedle","kakuna","pikachu"],"catches":2,"balls":9,"encounters":40,"pace":"east"} skip_if option:pre_brock_catches!=2 time_limit_s 1200; pre_brock_return: [walk] route to ViridianForest (29, 62) north]; else: [] }
 forest_east: [walk] legs fighting east 1, north 4, east 14, north 15
 forest_north: [walk] route to ViridianForest (39, 25) fighting
 forest_exit: [walk] legs fighting north 10, west 12, south 10, west 6, north 20, south 1, west 10, south 27, west 8, north 20, east 1 time_limit_s 600

@@ -67,6 +67,29 @@
         "why": "5 Potions, 3 Antidotes, 1 Parlyz Heal. 2000 of the 3000 a new game starts with, plus the rival's prize."
       },
       {
+        "id": "pre_brock_balls",
+        "kind": "branch",
+        "when": "option:pre_brock_catches!=0",
+        "then": [
+          {
+            "id": "buy_pre_brock_balls",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "ViridianCity_Mart",
+              "items": [
+                {
+                  "item": "poke-ball",
+                  "quantity": 4
+                }
+              ]
+            },
+            "why": "4 extra Poke Balls (800 Pokedollars; 9 total with Oak's 5) for pre_brock_catches"
+          }
+        ],
+        "else": []
+      },
+      {
         "id": "viridian_nurse",
         "kind": "route",
         "action": "walk",
