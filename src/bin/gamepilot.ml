@@ -51,10 +51,17 @@ let rec daemon_flag = function
   | _ :: rest -> daemon_flag rest
   | [] -> None
 
+let rec watch_port_flag = function
+  | "--watch-port" :: v :: _ -> int_of_string_opt v
+  | _ :: rest -> watch_port_flag rest
+  | [] -> None
+
 let run_target (args : Run_args.t) =
   let keep_session = List.mem "--keep-session" args.flags in
   let daemon = daemon_flag args.flags in
-  Live_run.Console_hold.with_attach_options ?daemon ~keep_session (fun () ->
+  let watch_port = watch_port_flag args.flags in
+  Live_run.Console_hold.with_attach_options ?daemon ~keep_session ?watch_port
+    (fun () ->
       let expanded f =
         Result.bind (Console_config.expand_console_flag args.flags) f
       in

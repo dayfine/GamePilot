@@ -242,25 +242,26 @@ no `lsof`). `--holder-pid` also covers per-run daemons (mGBA) and lands first.
 
 ## Phases
 
-Each is one PR unless said. Console A first; B after three days without surprises.
+Each is one PR unless said. All seven software phases have landed; the hardware soak gate (three
+console passes on console A, then console B after three days without surprises) remains before
+closing [#1000](https://github.com/dayfine/GamePilot/issues/1000).
 
-1. **No more dance (stopgap, OCaml only).** `run` on a console whose session is idle (slot-less
-   today: no lease held, the hub not driving) stops that session, runs as now on the console's
-   `watch_port`, and starts a session again as it ends, pass or fail. `console watch` detaches.
-   The URL is stable and the page comes back live a few seconds after the run. It still blinks
-   between checkpoints.
-2. **`--holder-pid`.** Orphans end themselves. Stale-claim cleanup at session start.
-3. **Run-scoped records in the daemon** (protocol v1.29): `hello`'s `run`, `viewport.set`, the
-   session log without `frame` lines. Nothing uses it yet; the replay test of a routed log is its
-   gate.
-4. **Attach.** The run slot; `Console_hold` attaches on the Switch; Stop Run stops the slot; the
-   page keeps the last run. Phase 1's stop-and-restart is deleted. Three console passes of one
-   checkpoint series, with a replay of each wire log.
-5. **One page for hand control.** Take Control takes the slot; the hub's own session and its
-   30 s keep-up go; #978's recording as the `on_input` mode.
-6. **Disk.** The floor, gzip at run end, `runs gc`.
-7. **Links and the hub.** Redirects, the hub's restorer for Free consoles, the stale-daemon
-   restart, guide and contract table.
+1. **No more dance (stopgap, OCaml only)** *(landed, later deleted in #2432)*. `run` on a console
+   whose session is idle stops that session, runs on the console's `watch_port`, and starts a
+   session again as it ends. `console watch` detaches.
+2. **`--holder-pid`** *(landed)*. Orphans end themselves. Stale-claim cleanup at session start.
+3. **Run-scoped records in the daemon** *(landed, #2419)* (protocol v1.29): `hello`'s `run`,
+   `viewport.set`, the session log without `frame` lines, and the routed-log replay test.
+4. **Attach** *(landed, #2398, #2402, #2426, #2432)*. The run slot (`Run_slot`); `Console_hold`
+   attaches on the Switch; Stop Run stops the slot; the page keeps the last run; Phase 1's
+   stop-and-restart deleted.
+5. **One page for hand control** *(landed, #2444)*. Take Control takes the slot; the hub's own
+   session and its 30 s keep-up removed; #978's recording as the `on_input` mode.
+6. **Disk** *(landed, #2435 and `runs gc`)*. The free-space floor, gzip at run end, `runs gc`.
+7. **Links and the hub** *(landed, #2453, #2455, #2458, #2460, plus this migration/docs PR)*.
+   Hub redirects for live Switch runs, the hub's `Session_restorer` for Free consoles, the
+   stale-daemon restart (`--keep-session` to opt out), `--watch-port` warning on attached Switch
+   runs, guide and contract table.
 
 ## Open questions
 

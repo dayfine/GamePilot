@@ -228,8 +228,14 @@ touching the console.
 
 ## 9. Hand the console back
 
-Stop every daemon and harness (Ctrl-C, or `kill -TERM`): they release the keys and close the port
-and the card, and the board's mode was never changed. Then check:
+For a configured Switch console, turn it Off so its persistent watch session exits and releases the
+hardware (`gamepilot console on --console ID` brings the session back later):
+
+    gamepilot console off --console ID --note "using another app"
+
+For a standalone daemon or harness started by hand, stop it with Ctrl-C or `kill -TERM`: it
+releases the keys and closes the port and the card, and the board's mode was never changed. Then
+check:
 
     pgrep -fl 'gamepilot_daemon|press_latency'    # prints nothing
     lsof PORT                                      # prints nothing
@@ -299,10 +305,11 @@ idle time) and a line in `daemon.out`. `--keepawake SECONDS` changes the wait (0
 
 ### Looking at the console by hand
 
-With a daemon holding the console (a run's, or an idle one, for example on port 47920),
-`gamepilot ctl` looks and presses through it. Any number of clients may connect. Reads need no lease;
-a press takes the daemon's input lease and is refused, naming the holder, while a program or another
-person holds it.
+On a configured Switch console, `gamepilot ctl --console ID ...` connects straight to the console's
+watch session (no port needed). Any number of clients may connect. Reads (`status`, `shot`, `read`)
+need no lease and work even while a program is running; a press takes the daemon's input lease and
+is refused, naming the holder, while a program or another person holds it. With a standalone daemon
+(for example on port 47920), pass `--port 47920` instead:
 
     gamepilot ctl --port 47920 status                 # health and who holds the lease
     gamepilot ctl --port 47920 shot now.png           # the current frame

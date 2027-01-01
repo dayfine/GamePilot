@@ -49,9 +49,9 @@ val default_session_steps : session_steps
     {!Stale_session.file_mtime} and {!Stale_session.lease_holder}. *)
 
 val with_attach_options :
-  ?daemon:string -> ?keep_session:bool -> (unit -> 'a) -> 'a
-(** Scopes default [~daemon] and [~keep_session] attach options for nested
-    {!with_target} calls. *)
+  ?daemon:string -> ?keep_session:bool -> ?watch_port:int -> (unit -> 'a) -> 'a
+(** Scopes default [~daemon], [~keep_session] and explicit [~watch_port] attach
+    options for nested {!with_target} calls. *)
 
 val with_inherited_claim : Console_claim.Claim.held -> (unit -> 'a) -> 'a
 (** Runs a thunk while making [held] the active console claim for any nested
@@ -69,6 +69,8 @@ val with_target :
   ?attach:bool ->
   ?daemon:string ->
   ?keep_session:bool ->
+  ?watch_port:int ->
+  ?warn:(string -> unit) ->
   ?session_steps:session_steps ->
   ?run_folder:string ->
   ?args:string list ->
@@ -80,8 +82,8 @@ val with_target :
   ('a, string) result
 (** Runs the body on the console's target: attaches to its persistent watch
     session via {!Run_slot} for a configured Switch run when [attach] is [true]
-    (restarting a stale idle session unless [keep_session]), else takes an
-    exclusive claim. Calls [busy] on contention or refusal. *)
+    (warning when [watch_port] is set), else takes an exclusive claim. Calls
+    [busy] on contention or refusal. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

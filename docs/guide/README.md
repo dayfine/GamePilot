@@ -88,6 +88,34 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 The Mail Glitch has a second page for its last checkpoint:
 [item duplication](frlg/mail_glitch.item_duplication.md).
 
+## Starting and stopping Switch consoles
+
+Each configured Switch console has one persistent watch session (`gamepilot console watch --console
+ID`) that owns its daemon and fixed watch page (`watch_port` in `consoles.json`). `gamepilot run`
+attaches to that session, starts one if the console is Free, and prints the console's URL.
+
+- On an attached Switch run, `--watch-port` is ignored with a warning (the session owns the port).
+- If the session's daemon binary is older than `gamepilot`'s and the console is idle, `run`
+  restarts the session first; pass `--keep-session` to attach without restarting.
+- To hand the hardware to another app, turn the console Off (`gamepilot console off --console ID`);
+  turn it back on with `gamepilot console on --console ID`.
+
+| Action | Hub | CLI | Watch page |
+|---|---|---|---|
+| See who holds each console | console card | `gamepilot console status` | header |
+| Start or view the watch session | console card | `gamepilot console watch --console ID` | console `watch_port` |
+| Start a program run | **Run** | `gamepilot run PROGRAM --console ID` (`--detach`, `--keep-session`) | – |
+| Stop a run | **Stop Run** | Ctrl-C, `gamepilot stop RUN_ID` (or `--console ID`) | **Stop Run** |
+| Force a stuck run to end | **Stop Run** again | Ctrl-C again, `gamepilot stop RUN_ID --force` | **Stop Run** again |
+| Take a console out (Off) | **Turn Off** | `gamepilot console off --console ID [--note TEXT]` | **Turn Off** |
+| Put it back (hub restores session) | **Turn On** | `gamepilot console on --console ID` | – |
+| Lend it to one owner | **Reserve** | `gamepilot console reserve --console ID --for OWNER [--note TEXT]` | – |
+| End the loan | **Release** | `gamepilot console release --console ID` | – |
+| Use a reserved console anyway | **Use anyway** | `--override` on `run` / `ctl` | – |
+| Keep-awake on or off, now | toggle | `gamepilot console keepawake on\|off --console ID` | toggle |
+| Drive by hand | **Take Control** | `gamepilot ctl --console ID ...` | **Take Control** / **Leave** |
+| Take a screenshot (any time) | live picture | `gamepilot ctl --console ID shot FILE` | live picture |
+
 ## Playing with a game controller
 
 You can play a console yourself from the Mac with a game controller, between program runs or to

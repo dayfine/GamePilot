@@ -106,6 +106,21 @@ let print_session_url (d : R.daemon) =
       Watch_urls.print ~listen:(Watch_urls.default_listen ()) ~token ~port
   | _ -> ()
 
+let ignored_watch_port_target (d : R.daemon) =
+  match d.watch_port with
+  | Some p -> Printf.sprintf "using session watch port %d" p
+  | None -> "using the console's session"
+
+let ignored_watch_port_msg k d requested =
+  let target = ignored_watch_port_target d in
+  Printf.sprintf
+    "[Console] warning: --watch-port %d is ignored on attached Switch console \
+     %s (%s)"
+    requested k target
+
+let warn_ignored_watch_port ~warn k (d : R.daemon) watch_port =
+  Option.iter (fun p -> warn (ignored_watch_port_msg k d p)) watch_port
+
 let clear_toggle ~root k =
   let had_toggle =
     match Console_claim.Keepawake_toggle.read ~root k with
@@ -145,8 +160,8 @@ let acquire_slot ?run_folder ~root k ~id ~owner =
   | Error (Run_slot.Busy info) -> Error (slot_busy_message k info)
   | Error (Run_slot.Io e) -> Error e
 
-let attach_on_console ?run_folder ~root ~steps ~keep_session k backend ~id ~busy
-    body =
+let attach_on_console ?run_folder ~root ~steps ~keep_session ~watch_port ~warn k
+    backend ~id ~busy body =
   let owner = Console_claim.Owner.current () in
   let override = Console_claim.Console_access.override_requested () in
   let ready =
@@ -162,6 +177,7 @@ let attach_on_console ?run_folder ~root ~steps ~keep_session k backend ~id ~busy
   | Error e -> busy e
   | Ok (slot, daemon) ->
       announce k R.Run id;
+      warn_ignored_watch_port ~warn k daemon watch_port;
       print_session_url daemon;
       end_toggle ~session_port:daemon.port ~root k R.Run;
       let attached : Daemon_process.attached =
@@ -220,28 +236,37 @@ let resolve_existing ~held backend =
       | Some (Inherited_target t) -> Some t
       | None -> None)
 
-type attach_options = { daemon : string option; keep_session : bool }
+type attach_options = {
+  daemon : string option;
+  keep_session : bool;
+  watch_port : int option;
+}
 
 let scoped_attach : attach_options ref =
-  ref { daemon = None; keep_session = false }
+  ref { daemon = None; keep_session = false; watch_port = None }
 
-let with_attach_options ?daemon ?keep_session f =
+let with_attach_options ?daemon ?keep_session ?watch_port f =
   let prev = !scoped_attach in
   let next =
     {
       daemon = (if Option.is_some daemon then daemon else prev.daemon);
       keep_session = Option.value keep_session ~default:prev.keep_session;
+      watch_port =
+        (if Option.is_some watch_port then watch_port else prev.watch_port);
     }
   in
   scoped_attach := next;
   Fun.protect ~finally:(fun () -> scoped_attach := prev) f
 
-let acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session ?session_steps
-    ?run_folder ?args backend ~kind ~id ~busy body =
+let acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session ?watch_port
+    ~warn ?session_steps ?run_folder ?args backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
   let scoped = !scoped_attach in
   let daemon = if Option.is_some daemon then daemon else scoped.daemon in
   let keep_session = Option.value keep_session ~default:scoped.keep_session in
+  let watch_port =
+    if Option.is_some watch_port then watch_port else scoped.watch_port
+  in
   let steps =
     Option.value session_steps
       ~default:(Stale_session.session_steps_for ?daemon ())
@@ -253,15 +278,16 @@ let acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session ?session_steps
   | Dry_run frames, _ -> Ok (body (Daemon_process.dry_run frames))
   | Configured_switch k, R.Run when attach ->
       Ok
-        (attach_on_console ?run_folder ~root ~steps ~keep_session k backend ~id
-           ~busy body)
+        (attach_on_console ?run_folder ~root ~steps ~keep_session ~watch_port
+           ~warn k backend ~id ~busy body)
   | (Configured_switch k | Claimed_console k), _ ->
       Ok (claim_on_console ?args ~root k backend ~kind ~id ~busy body)
 
 let with_target ?held ?root ?consoles ?(attach = true) ?daemon ?keep_session
-    ?session_steps ?run_folder ?args backend ~kind ~id ~busy body =
+    ?watch_port ?(warn = prerr_endline) ?session_steps ?run_folder ?args backend
+    ~kind ~id ~busy body =
   match resolve_existing ~held backend with
   | Some target -> Ok (with_existing_target target body)
   | None ->
-      acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session
-        ?session_steps ?run_folder ?args backend ~kind ~id ~busy body
+      acquire_and_run ?root ?consoles ~attach ?daemon ?keep_session ?watch_port
+        ~warn ?session_steps ?run_folder ?args backend ~kind ~id ~busy body
