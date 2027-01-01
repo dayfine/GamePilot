@@ -64,3 +64,19 @@ val json :
 (** One console of [GET /api/consoles]: [id], [name], [ready], [status],
     [detail], [watch_port], [active_run], [claim], [slot], [occupant],
     [keepawake] and its backend's fields. *)
+
+val disk_floor_line : Run_record.Disk_floor.status -> string option
+(** Banner line for [gamepilot console status] when free space is below the warn
+    or refuse floor; [None] when ok or unknown. *)
+
+val disk_floor_json : Run_record.Disk_floor.status -> Yojson.Safe.t
+(** JSON object ([status], [free_gib], [message]) for a disk-floor verdict,
+    where [status] is ["ok"], ["warn"], ["refuse"], or ["unknown"]. *)
+
+val disk_floor_for_runs_dir :
+  ?free_bytes:(string -> (int64, string) result) ->
+  ?getenv:(string -> string option) ->
+  string ->
+  Yojson.Safe.t
+(** Evaluates the disk floor for [runs_dir] into {!disk_floor_json}, reporting
+    ["ok"] without probing when [GAMEPILOT_DISK_FLOOR=off]. *)

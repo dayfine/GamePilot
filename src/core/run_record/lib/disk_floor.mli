@@ -10,8 +10,15 @@ val refuse_gib : float
 (** Free space below this threshold (10 GiB) produces {!Full}. *)
 
 val off_env : string
-(** ["GAMEPILOT_DISK_FLOOR"]: when set to ["off"], {!check} passes without
-    querying the disk. *)
+(** ["GAMEPILOT_DISK_FLOOR"]: when set to ["off"], {!check} and {!poll_monitor}
+    pass without querying the disk. *)
+
+val check_interval_s : float
+(** Default interval (60 s) between periodic disk-floor checks in a console
+    session. *)
+
+val is_disabled : ?getenv:(string -> string option) -> unit -> bool
+(** True when {!off_env} is set to ["off"]. *)
 
 (** Free-space verdict for a directory's filesystem. *)
 type status =
@@ -59,3 +66,24 @@ val check :
 (** Pre-run floor gate for [runs_dir]: silent on {!Ok} or when {!off_env} is
     ["off"], logs via [log] and passes on {!Low} or {!Unknown}, and returns
     [Error] on {!Full}. *)
+
+type monitor
+(** Periodic disk-floor monitor that probes at most once per interval and emits
+    a log line only on transitions into {!Low}/{!Full} or recovery to {!Ok}. *)
+
+val create_monitor :
+  ?interval_s:float ->
+  ?free_bytes:(string -> (int64, string) result) ->
+  ?warn_gib:float ->
+  ?refuse_gib:float ->
+  ?getenv:(string -> string option) ->
+  runs_dir:string ->
+  unit ->
+  monitor
+(** Creates a periodic monitor for [runs_dir] with interval [interval_s]
+    (default {!check_interval_s}). *)
+
+val poll_monitor : now_s:float -> monitor -> string option
+(** Advances [monitor] at timestamp [now_s] (seconds): probes only when due and
+    returns a log line when entering {!Low}, entering {!Full}, or recovering to
+    {!Ok}. *)

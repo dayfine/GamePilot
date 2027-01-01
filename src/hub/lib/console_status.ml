@@ -182,3 +182,33 @@ let json ~active_run ~claim ?(slot = fun _ -> None) ~keepawake
        ("keepawake", Keepawake_api.toggled_json (keepawake c));
      ]
     @ backend_fields c)
+
+let disk_floor_line = function
+  | Run_record.Disk_floor.Ok _ | Unknown _ -> None
+  | Low _ as s -> Some ("WARNING: " ^ Run_record.Disk_floor.message s)
+  | Full _ as s -> Some ("DISK FULL: " ^ Run_record.Disk_floor.message s)
+
+let disk_floor_obj ~status ~free_gib ~message =
+  `Assoc
+    [
+      ("status", `String status);
+      ("free_gib", opt_json (fun g -> `Float g) free_gib);
+      ("message", `String message);
+    ]
+
+let disk_floor_json (s : Run_record.Disk_floor.status) =
+  let message = Run_record.Disk_floor.message s in
+  match s with
+  | Ok { free_gib } ->
+      disk_floor_obj ~status:"ok" ~free_gib:(Some free_gib) ~message
+  | Low { free_gib; _ } ->
+      disk_floor_obj ~status:"warn" ~free_gib:(Some free_gib) ~message
+  | Full { free_gib; _ } ->
+      disk_floor_obj ~status:"refuse" ~free_gib:(Some free_gib) ~message
+  | Unknown _ -> disk_floor_obj ~status:"unknown" ~free_gib:None ~message
+
+let disk_floor_for_runs_dir ?free_bytes ?getenv runs_dir =
+  if Run_record.Disk_floor.is_disabled ?getenv () then
+    disk_floor_obj ~status:"ok" ~free_gib:None
+      ~message:"disk floor check disabled"
+  else disk_floor_json (Run_record.Disk_floor.status_of ?free_bytes runs_dir)

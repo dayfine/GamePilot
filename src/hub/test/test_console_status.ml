@@ -311,6 +311,81 @@ let test_session_hand_slot_hub_and_describe _ =
                      contains_substring "watch http://127.0.0.1:47913/";
                    ]))))
 
+let test_disk_floor_line _ =
+  let module D = Run_record.Disk_floor in
+  assert_that (Console_status.disk_floor_line (D.Ok { free_gib = 80. })) is_none;
+  assert_that (Console_status.disk_floor_line (D.Unknown "df failed")) is_none;
+  assert_that
+    (Console_status.disk_floor_line (D.Low { free_gib = 25.; warn_gib = 50. }))
+    (is_some_and
+       (all_of
+          [
+            contains_substring "WARNING:";
+            contains_substring "25.00 GiB";
+            contains_substring "gamepilot runs gc --apply";
+          ]));
+  assert_that
+    (Console_status.disk_floor_line
+       (D.Full { free_gib = 4.; refuse_gib = 10. }))
+    (is_some_and
+       (all_of
+          [
+            contains_substring "DISK FULL:";
+            contains_substring "4.00 GiB";
+            contains_substring "gamepilot runs gc --apply";
+          ]))
+
+let test_disk_floor_json _ =
+  let module D = Run_record.Disk_floor in
+  let ok_j = Console_status.disk_floor_json (D.Ok { free_gib = 80. }) in
+  assert_that (member "status" ok_j) (is_some_and (equal_to (`String "ok")));
+  assert_that (member "free_gib" ok_j) (is_some_and (equal_to (`Float 80.)));
+  let warn_j =
+    Console_status.disk_floor_json (D.Low { free_gib = 25.; warn_gib = 50. })
+  in
+  assert_that (member "status" warn_j) (is_some_and (equal_to (`String "warn")));
+  assert_that (member "message" warn_j)
+    (is_some_and
+       (matching
+          (function `String s -> Some s | _ -> None)
+          (contains_substring "25.00 GiB")));
+  let ref_j =
+    Console_status.disk_floor_json (D.Full { free_gib = 4.; refuse_gib = 10. })
+  in
+  assert_that (member "status" ref_j)
+    (is_some_and (equal_to (`String "refuse")));
+  let unk_j = Console_status.disk_floor_json (D.Unknown "no df") in
+  assert_that (member "status" unk_j)
+    (is_some_and (equal_to (`String "unknown")));
+  assert_that (member "free_gib" unk_j) (is_some_and (equal_to `Null));
+  let off_j =
+    Console_status.disk_floor_for_runs_dir
+      ~getenv:(fun k -> if k = D.off_env then Some "off" else None)
+      ~free_bytes:(fun _ -> Stdlib.Ok 0L)
+      "/fake/runs"
+  in
+  assert_that (member "status" off_j) (is_some_and (equal_to (`String "ok")))
+
+let test_consoles_endpoint_has_disk_floor _ =
+  with_hub (fun _ mgr ->
+      let code, _, body = Http_router.route mgr "GET" "/api/consoles" "" in
+      assert_that code (equal_to 200);
+      let disk = member "disk_floor" (Yojson.Safe.from_string body) in
+      assert_that
+        (Option.bind disk (member "status"))
+        (is_some_and
+           (matching
+              (function
+                | `String ("ok" | "warn" | "refuse" | "unknown") -> Some true
+                | _ -> None)
+              (equal_to true)));
+      assert_that
+        (Option.bind disk (member "message"))
+        (is_some_and
+           (matching
+              (function `String s -> Some (s <> "") | _ -> None)
+              (equal_to true))))
+
 let () =
   run_test_tt_main
     ("console_status"
@@ -360,4 +435,10 @@ let () =
            >:: test_session_run_slot_hub_and_describe;
            "a session with a Hand slot reads hand and driven by owner"
            >:: test_session_hand_slot_hub_and_describe;
+           "disk_floor_line omits ok/unknown and formats warn/refuse"
+           >:: test_disk_floor_line;
+           "disk_floor_json encodes status, free_gib, message and off env"
+           >:: test_disk_floor_json;
+           "GET /api/consoles includes disk_floor object"
+           >:: test_consoles_endpoint_has_disk_floor;
          ])

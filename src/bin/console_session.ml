@@ -120,7 +120,17 @@ let run_watch (o : options) (c : Console_config.console) target =
     else Printf.sprintf " --port %d" d.port
   in
   Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!" port_flag;
-  Daemon_process.wait ~until:(fun () -> Daemon_process.stop_asked target) d;
+  let disk_monitor =
+    Run_record.Disk_floor.create_monitor ~runs_dir:o.runs_dir ()
+  in
+  let until () =
+    Option.iter
+      (fun msg -> prerr_endline ("[Console] " ^ msg))
+      (Run_record.Disk_floor.poll_monitor ~now_s:(Unix.gettimeofday ())
+         disk_monitor);
+    Daemon_process.stop_asked target
+  in
+  Daemon_process.wait ~until d;
   Ok 0
 
 (* The session process: the claim and its daemon held until the daemon ends,
