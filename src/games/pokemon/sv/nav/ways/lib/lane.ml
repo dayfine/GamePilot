@@ -162,16 +162,21 @@ let follow t (leg : Legs.leg) ~lead =
       let road, heading = steer_road t ~at_ms:now_ms ~has_cue:true target in
       { (opened t) with along = from_ahead river; road; heading = Some heading }
   | Between aim ->
-      let way =
-        Open_ground.toward (within t remembered_ms) ~aim ~ahead
-        |> Option.value ~default:aim
-      in
+      let open_way = Open_ground.toward (within t remembered_ms) ~aim ~ahead in
+      let way = Option.value open_way ~default:aim in
       let way = wrap (ahead +. way) in
       let way =
         if t.has_opened then way
         else Wall_beside.heading t.wall leg.beside ~lead:way
       in
-      let has_cue = Option.is_some left || Option.is_some right in
+      let leg_has_sides =
+        Option.is_some (Legs.led_from leg Left)
+        || Option.is_some (Legs.led_from leg Right)
+      in
+      let has_cue =
+        if leg_has_sides then Option.is_some left || Option.is_some right
+        else Option.is_some open_way
+      in
       let road, heading = steer_road t ~at_ms:now_ms ~has_cue way in
       {
         t with
