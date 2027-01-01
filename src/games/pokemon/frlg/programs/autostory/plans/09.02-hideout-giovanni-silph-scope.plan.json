@@ -6,15 +6,30 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Ported from the fork's AutoStory plan (StoryData/frlg-09.02.plan.json)."
+    "notes": "Ported from the fork's AutoStory plan (StoryData/frlg-09.02.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "RocketHideout_B4F",
+        "tiles": [
+          [
+            20,
+            24
+          ]
+        ],
+        "facing": "south"
+      }
+    }
   },
   "checkpoint": {
     "id": "09.02-hideout-giovanni-silph-scope",
-    "title": "Rocket Hideout: B2F's arrows and the MOON STONE, the lift to B4F, the two door guards, Giovanni, the SILPH SCOPE and an Escape Rope out",
+    "title": "Rocket Hideout: B2F arrows, Moon Stone, and lift to B4F",
     "start": {
       "map": "RocketHideout_B3F",
       "tiles": [
-        [12, 13]
+        [
+          12,
+          13
+        ]
       ],
       "facing": "north"
     },
@@ -63,7 +78,10 @@
           "target": {
             "map": "RocketHideout_B2F",
             "tiles": [
-              [21, 2]
+              [
+                21,
+                2
+              ]
             ],
             "facing": "west"
           }
@@ -122,7 +140,10 @@
           "target": {
             "map": "RocketHideout_B2F",
             "tiles": [
-              [2, 4]
+              [
+                2,
+                4
+              ]
             ],
             "facing": "south"
           }
@@ -242,7 +263,10 @@
           "target": {
             "map": "RocketHideout_B2F",
             "tiles": [
-              [28, 17]
+              [
+                28,
+                17
+              ]
             ],
             "facing": "north"
           }
@@ -260,199 +284,14 @@
         "declared_after": {
           "map": "RocketHideout_B4F",
           "tiles": [
-            [20, 24]
+            [
+              20,
+              24
+            ]
           ],
           "facing": "south"
         },
         "why": "the lift script: in through the door (28, 16), to the panel, B4F with the LIFT KEY, out a tile south of B4F's lift door (20, 23), on (20, 24) (console B, 2026-11-11); no map of the lift"
-      },
-      {
-        "id": "below_left_guard",
-        "kind": "legs",
-        "action": "walk",
-        "args": {
-          "legs": [
-            {
-              "direction": "south",
-              "tiles": 1
-            },
-            {
-              "direction": "west",
-              "tiles": 4
-            },
-            {
-              "direction": "north",
-              "tiles": 10
-            }
-          ]
-        },
-        "why": "not_using_planner_route: from the lift's exit (20, 24) (console B, 2026-11-11), and B4F has no arrows: run, south to the bottom row 25, west to (16, 25) and up column 16 to below the left door Grunt (16, 14); row 24 west of x 14 has potted plants (12, 24) and (13, 24)"
-      },
-      {
-        "id": "talk_left_guard",
-        "kind": "talk",
-        "why": "the left door guard"
-      },
-      {
-        "id": "left_guard",
-        "kind": "battle",
-        "declared_after": {
-          "map": "RocketHideout_B4F",
-          "tiles": [
-            [16, 15]
-          ],
-          "facing": "north"
-        },
-        "why": "Rocket Grunt (TRAINER_TEAM_ROCKET_GRUNT_16): Sandshrew, Sandslash, Ekans Lv23"
-      },
-      {
-        "id": "below_right_guard",
-        "kind": "legs",
-        "action": "taps",
-        "args": {
-          "legs": [
-            {
-              "direction": "south",
-              "tiles": 1
-            },
-            {
-              "direction": "east",
-              "tiles": 3
-            },
-            {
-              "direction": "north",
-              "tiles": 1
-            }
-          ]
-        },
-        "why": "not_using_planner_route: a tap a tile: down to (16, 16), east along row 16 to (19, 16) and up to below the right door Grunt (19, 14)"
-      },
-      {
-        "id": "talk_right_guard",
-        "kind": "talk",
-        "why": "the right door guard"
-      },
-      {
-        "id": "right_guard",
-        "kind": "battle",
-        "declared_after": {
-          "map": "RocketHideout_B4F",
-          "tiles": [
-            [19, 15]
-          ],
-          "facing": "north"
-        },
-        "why": "Rocket Grunt (TRAINER_TEAM_ROCKET_GRUNT_17): Ekans, Sandshrew, Arbok Lv23 (Arbok's Glare paralysed pokeguy's Wartortle, 59:44)"
-      },
-      {
-        "id": "west_of_right_guard",
-        "kind": "legs",
-        "action": "taps",
-        "args": {
-          "legs": [
-            {
-              "direction": "west",
-              "tiles": 2
-            }
-          ]
-        },
-        "why": "not_using_planner_route: a tap a tile: west from below the right door Grunt (19, 15) to the foot of column 17 (17, 15)"
-      },
-      {
-        "id": "up_column_17",
-        "kind": "legs",
-        "action": "run",
-        "args": {
-          "legs": [
-            {
-              "direction": "north",
-              "tiles": 10
-            }
-          ]
-        },
-        "why": "not_using_planner_route: run up column 17 between the doors (17..18, 12..13) to the wall at (17, 5): both door Grunts are beaten, and the wall stops any overshoot"
-      },
-      {
-        "id": "beside_giovanni",
-        "kind": "legs",
-        "action": "taps",
-        "args": {
-          "legs": [
-            {
-              "direction": "east",
-              "tiles": 2
-            }
-          ]
-        },
-        "why": "not_using_planner_route: a tap a tile: east from (17, 5) to below Giovanni (19, 4), on (19, 5); his sight starts here, so no run"
-      },
-      {
-        "id": "below_giovanni",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "RocketHideout_B4F",
-            "tiles": [
-              [19, 5]
-            ],
-            "facing": "north"
-          }
-        },
-        "why": "turn to face Giovanni (19, 4): no tile to walk"
-      },
-      {
-        "id": "talk_giovanni",
-        "kind": "talk",
-        "why": "Giovanni"
-      },
-      {
-        "id": "giovanni",
-        "kind": "battle",
-        "declared_after": {
-          "map": "RocketHideout_B4F",
-          "tiles": [
-            [19, 5]
-          ],
-          "facing": "south"
-        },
-        "why": "Giovanni (TRAINER_BOSS_GIOVANNI): Onix, Rhyhorn, Kangaskhan. His scene after the battle takes him away and leaves the player on (19, 5) facing south (console B runs 7 and 9, 2026-11-11)"
-      },
-      {
-        "id": "face_silph_scope",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "RocketHideout_B4F",
-            "tiles": [
-              [19, 5]
-            ],
-            "facing": "east"
-          }
-        },
-        "why": "turn to face the SILPH SCOPE (20, 5), right east of where Giovanni's scene leaves the player: no tile to walk (console B runs 7 and 9 failed walking round it to (21, 5))"
-      },
-      {
-        "id": "silph_scope",
-        "kind": "talk",
-        "why": "pick up the SILPH SCOPE (pokeguy 1:02:10)"
-      },
-      {
-        "id": "escape_rope_hideout",
-        "kind": "game_action",
-        "action": "use_item",
-        "args": {
-          "item": "escape-rope"
-        },
-        "declared_after": {
-          "map": "CeladonCity",
-          "tiles": [
-            [34, 22]
-          ],
-          "facing": "south"
-        },
-        "why": "out to the Game Corner's door (pokeguy 1:02:17)"
       }
     ]
   }

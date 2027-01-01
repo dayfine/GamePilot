@@ -283,6 +283,7 @@ lift_room_to_row_17: not walked: no start pose: b2f_arrows_to_lift_room (legs) w
 row_17_to_wall: not walked: no start pose: lift_room_to_row_17 (legs) was not walked
 below_lift: not walked: no start pose: row_17_to_wall (legs) was not walked
 face_lift: not walked: no start pose: below_lift (legs) was not walked
+== autostory/plans/09.02a-hideout-b4f-giovanni.plan.json
 below_left_guard: ok, on RocketHideout_B4F (16, 15) north
 below_right_guard: ok, on RocketHideout_B4F (19, 15) north
 west_of_right_guard: ok, on RocketHideout_B4F (17, 15) west
@@ -360,6 +361,7 @@ fuchsia_mart_wall: ok, on FuchsiaCity_Mart (4, 2) north
 fuchsia_mart_clerk: ok, on FuchsiaCity_Mart (4, 3) west
 above_mart_tree: ok, on FuchsiaCity (24, 21) south
 gym_east_wall: ok, on FuchsiaCity_Gym (14, 21) north
+== autostory/plans/12.01a-fuchsia-gym-jugglers-to-koga.plan.json
 below_kayden_line: ok, on FuchsiaCity_Gym (14, 17) north
 east_column_to_kirk: not walked: no start pose: heal_after_kayden (heal_to_full) declares no single-tile end
 east_column_to_wall: not walked: no start pose: heal_after_kirk (heal_to_full) declares no single-tile end
@@ -378,6 +380,7 @@ below_mart_tree: ok, on FuchsiaCity (24, 23) north
 fuchsia_mart_wall: ok, on FuchsiaCity_Mart (4, 2) north
 fuchsia_mart_clerk: ok, on FuchsiaCity_Mart (4, 3) west
 above_mart_tree: ok, on FuchsiaCity (24, 21) south
+== autostory/plans/12.03a-route21-surf-to-cinnabar.plan.json
 pallet_shore: ok, on PalletTown (10, 16) south
 land_north_sand_bar: ok, on Route21_North (7, 32) south
 down_to_west_rock: ok, on Route21_North (7, 38) south
