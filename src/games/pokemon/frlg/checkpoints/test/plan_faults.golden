@@ -753,7 +753,7 @@ b3f_from_b4f: warp no-op: 1 variants, 0 fail
 b3f_from_b4f: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 b3f_down_to_row_20: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B3F (15, 18) south, reckoned on RocketHideout_B3F (15, 20) south
 b3f_row_20_to_wall: dropped turn tap: 1 variants, 0 fail
-== autostory/plans/09.02-hideout-giovanni-silph-scope.plan.json
+== autostory/plans/09.02a-hideout-b4f-giovanni.plan.json
 below_left_guard: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (18, 24) north, reckoned on RocketHideout_B4F (16, 15) north
 below_right_guard: dropped turn tap: 2 variants, 0 fail
 west_of_right_guard: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on RocketHideout_B4F (19, 15) west, reckoned on RocketHideout_B4F (17, 15) west
@@ -1009,6 +1009,7 @@ above_mart_tree: slow fade-in after every warp: 1 variants, 0 fail
 above_mart_tree: warp no-op once: 1 variants, 0 fail
 above_mart_tree: warp no-op: 1 variants, 0 fail
 above_mart_tree: dropped turn tap: 2 variants, 0 fail
+== autostory/plans/12.03a-route21-surf-to-cinnabar.plan.json
 pallet_shore: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on PalletTown (8, 10) south, reckoned on PalletTown (10, 16) south
 land_north_sand_bar: wild battle: 11 variants, 0 fail
 land_north_sand_bar: wild battle, flash missed: 11 variants, 8 fail; first: wild step 10 (Route21_North (10, 7)): FAILED: walk_uncounted: south 31: a battle seen late may have cut the leg short, and the screen does not tell how many tiles were walked.
