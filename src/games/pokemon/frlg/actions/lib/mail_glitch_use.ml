@@ -134,9 +134,7 @@ let on_slot party ~action read perform =
   fun (_ : Pokemon_engine.Plan.event) args ->
     run_with ~action decode
       (fun (member, v) ->
-        match Party_roster.resolve !party member with
-        | Ok slot -> perform slot v
-        | Error cause -> raise (M.Action_failed cause))
+        perform (M.raise_error (Party_roster.resolve !party member)) v)
       args
 
 let duplicate ~log slot plan =

@@ -108,14 +108,14 @@ let to_new_game ~log () =
   pick_new_game ()
 
 let rec attempts_from n ~log =
-  match Effects.with_probes probes (attempt ~log) with
-  | () -> log "Soft reset completed."
-  | exception M.Action_failed cause when n < attempts ->
+  match M.attempt (fun () -> Effects.with_probes probes (attempt ~log)) with
+  | Ok () -> log "Soft reset completed."
+  | Error cause when n < attempts ->
       log
         (Printf.sprintf "Soft reset: attempt %d failed: %s" n
            (Pokemon_engine.Failure.cause_to_string cause));
       attempts_from (n + 1) ~log
-  | exception M.Action_failed cause ->
+  | Error cause ->
       M.fail ~repeats:true "soft_reset_failed"
         (Printf.sprintf "%d attempts; the last: %s" attempts
            (Pokemon_engine.Failure.cause_to_string cause))

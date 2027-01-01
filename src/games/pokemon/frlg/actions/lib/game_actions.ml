@@ -12,9 +12,7 @@ type context = {
 }
 
 let resolve ctx member =
-  match Party_roster.resolve !(ctx.party) member with
-  | Ok slot -> slot
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  Menu_input.raise_error (Party_roster.resolve !(ctx.party) member)
 
 let mart ctx (plan : Mart_plan.t) =
   let stock =
@@ -38,10 +36,11 @@ let swap_slot ctx (id : R.identity) =
   ctx.party :=
     Party_roster.of_list
       (List.map (fun (m : Room_policy.member) -> m.species) members);
-  match Deposit_members.resolve (Some members) [ id ] with
-  | Ok [ { Pc_deposit_steps.slot = Some slot; _ } ] -> slot
-  | Ok _ -> Menu_input.fail ~repeats:true "no_member" (R.identity_text id)
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  match
+    Menu_input.raise_error (Deposit_members.resolve (Some members) [ id ])
+  with
+  | [ { Pc_deposit_steps.slot = Some slot; _ } ] -> slot
+  | _ -> Menu_input.fail ~repeats:true "no_member" (R.identity_text id)
 
 let swap ctx (swap : R.swap) =
   let a, b =
@@ -163,10 +162,9 @@ let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
     Result.bind
       (Deposit_target.choice names t.species to_)
       (move_to_choice ctx t)
+    |> Menu_input.raise_error
   in
-  match stored with
-  | Ok t -> ctx.party := Deposit_members.after_deposit !(ctx.party) [ t ]
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  ctx.party := Deposit_members.after_deposit !(ctx.party) [ stored ]
 
 (* MOVE POKéMON finds a member named by species by PKMN DATA, which may read
    no egg ({!Party_to_box}): an egg goes by its slot, the last egg on the party
@@ -194,10 +192,7 @@ let deposit_to ctx deposit to_ =
   let to_ = stand_in_target ctx deposit to_ in
   match slot_targets ctx deposit with
   | [ t ] -> deposit_one ctx to_ t
-  | _ ->
-      raise
-        (Menu_input.Action_failed
-           (Pokemon_engine.Failure.cause "bad_args" "to stores one member"))
+  | _ -> Menu_input.fail "bad_args" "to stores one member"
 
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
@@ -230,11 +225,9 @@ let body ctx (request : R.t) () =
   | Pc_deposit (deposit, Some (Deposit_target.Boxes boxes)) ->
       pc_deposit ~boxes ctx deposit
   | Pc_deposit (deposit, Some to_) -> deposit_to ctx deposit to_
-  | Pc_withdraw w -> (
-      match Box_to_party.withdraw ~log w with
-      | Ok species ->
-          ctx.party := List.fold_left Party_roster.add !(ctx.party) species
-      | Error cause -> raise (Menu_input.Action_failed cause))
+  | Pc_withdraw w ->
+      let species = Menu_input.raise_error (Box_to_party.withdraw ~log w) in
+      ctx.party := List.fold_left Party_roster.add !(ctx.party) species
   | Verify_mail_glitch member ->
       Party_actions.verify_mail_glitch ~log
         ~who:(Action_args.member_to_string member)
