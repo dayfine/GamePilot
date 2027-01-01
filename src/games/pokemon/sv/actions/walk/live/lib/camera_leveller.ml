@@ -3,12 +3,14 @@ module Estimate = Sv_place.Walk_estimate
 
 type edge = { at_ms : float; below : float }
 
+(* Pictures in a row that show no end of grass: the first and the last. *)
+type bare = { from_ms : float; to_ms : float }
+
 type t = {
   probes : Wire.probe_spec list;
   when_lost : Level.ground;
   edge : edge option;  (** of the last picture that was read *)
-  bare_from_ms : float option;
-      (** the first of the last pictures in a row that show no end of grass *)
+  bare : bare option;  (** of the last pictures, unless one showed its end *)
   pushed_ms : float;  (** the start of the last sticks with a push *)
 }
 
@@ -17,28 +19,18 @@ let make ~picture ~when_lost =
     when_lost;
     probes = Sv_readers.Grass_edge.probes ~picture;
     edge = None;
-    bare_from_ms = None;
+    bare = None;
     pushed_ms = Float.neg_infinity;
   }
-
-let saw t (m : Effects.measurements) =
-  let looked (p : Wire.probe_spec) = Option.is_some (Effects.probe m p.id) in
-  let edge row =
-    { at_ms = m.t_ms; below = Sv_readers.Grass_edge.degrees_below row }
-  in
-  if List.exists looked t.probes then
-    match Sv_readers.Grass_edge.read m with
-    | Some row -> { t with edge = Some (edge row); bare_from_ms = None }
-    | None ->
-        let from_ms = Option.value t.bare_from_ms ~default:m.t_ms in
-        { t with edge = None; bare_from_ms = Some from_ms }
-  else t
 
 type times = {
   edge_holds_ms : float;  (** the player has run on since *)
   rests_ms : float;  (** from one push to the next *)
   lost_ms : float;  (** so long without a map that reads the pictures *)
   bare_ms : float;  (** no end of grass for so long is no missed reading *)
+  bare_gap_ms : float;
+      (** bare pictures further apart are not in a row, and the last one is old
+          after so long: under [bare_ms], so that two never make a row *)
 }
 
 let times =
@@ -47,12 +39,32 @@ let times =
     rests_ms = 1_500.;
     lost_ms = 6_000.;
     bare_ms = 500.;
+    bare_gap_ms = 400.;
   }
+
+let is_recent bare ~t_ms = t_ms -. bare.to_ms <= times.bare_gap_ms
+
+let saw t (m : Effects.measurements) =
+  let looked (p : Wire.probe_spec) = Option.is_some (Effects.probe m p.id) in
+  let edge row =
+    { at_ms = m.t_ms; below = Sv_readers.Grass_edge.degrees_below row }
+  in
+  if List.exists looked t.probes then
+    match Sv_readers.Grass_edge.read m with
+    | Some row -> { t with edge = Some (edge row); bare = None }
+    | None ->
+        let from_ms =
+          match t.bare with
+          | Some bare when is_recent bare ~t_ms:m.t_ms -> bare.from_ms
+          | _ -> m.t_ms
+        in
+        { t with edge = None; bare = Some { from_ms; to_ms = m.t_ms } }
+  else t
 
 let on t : Sv_dodging.Way_source.event -> t = function
   | Picture m -> saw t m
   | Battle_began _ -> t
-  | Fled _ -> { t with edge = None; bare_from_ms = None }
+  | Fled _ -> { t with edge = None; bare = None }
 
 (* The tilt for sticks that begin at [start_ms], and how far down the camera
    looks then: at most as far as a lowered one, as near its low stop a push
@@ -85,8 +97,9 @@ let due t estimate ~on_level_ground ~t_ms ~start_ms =
    mid-picture for a level camera, so the camera goes there by its tilt alone. *)
 let raised t estimate ~t_ms ~start_ms =
   let bare =
-    match t.bare_from_ms with
-    | Some from_ms -> t_ms -. from_ms >= times.bare_ms
+    match t.bare with
+    | Some bare ->
+        is_recent bare ~t_ms && bare.to_ms -. bare.from_ms >= times.bare_ms
     | None -> false
   in
   let tilt = Estimate.tilt estimate ~t_ms:start_ms in

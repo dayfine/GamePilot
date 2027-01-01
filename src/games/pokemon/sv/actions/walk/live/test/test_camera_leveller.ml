@@ -418,6 +418,35 @@ let test_a_missed_reading_is_not_bare_ground _ =
   in
   assert_that tilts is_empty
 
+(* Bare pictures taken at these times, on level ground. *)
+let after_bare_pictures
+    ?(t = on_the_way ~on_level_ground:(fun ~t_ms:_ -> true) ()) times =
+  List.iter (fun at_ms -> shown t (bare at_ms)) times;
+  t
+
+let test_old_bare_pictures_tell_nothing _ =
+  let asked ~after:times t_ms = wish (after_bare_pictures times) t_ms in
+  let in_a_row = [ 1_000.; 1_300.; 1_600. ] in
+  assert_that (asked ~after:in_a_row 1_700.) asks_to_look_up;
+  assert_that (asked ~after:in_a_row 2_100.) as_it_is;
+  assert_that (asked ~after:[ 1_000. ] 11_000.) as_it_is
+
+(* One before and one after a stretch without pictures are not in a row. *)
+let test_bare_pictures_far_apart _ =
+  let t = after_bare_pictures [ 1_000.; 9_000. ] in
+  assert_that (wish t 9_100.) as_it_is;
+  let t = after_bare_pictures ~t [ 9_300.; 9_600. ] in
+  assert_that (wish t 9_700.) asks_to_look_up
+
+(* A battle leaves the camera above a lowered one, yet not level. *)
+let test_bare_ground_after_a_battle _ =
+  let t = on_the_way ~on_level_ground:(fun ~t_ms:_ -> true) () in
+  fled_at t 9_000.;
+  let t = after_bare_pictures ~t [ 9_100.; 9_400. ] in
+  assert_that (wish t 9_500.) as_it_is;
+  let t = after_bare_pictures ~t [ 9_700. ] in
+  assert_that (wish t 9_800.) asks_to_look_up
+
 let () =
   run_test_tt_main
     ("camera leveller"
@@ -462,4 +491,7 @@ let () =
            "level soon after the slope" >:: test_level_soon_after_the_slope;
            "bare ground that may slope" >:: test_bare_ground_that_may_slope;
            "a missed reading" >:: test_a_missed_reading_is_not_bare_ground;
+           "old bare pictures" >:: test_old_bare_pictures_tell_nothing;
+           "bare pictures far apart" >:: test_bare_pictures_far_apart;
+           "bare ground after a battle" >:: test_bare_ground_after_a_battle;
          ])
