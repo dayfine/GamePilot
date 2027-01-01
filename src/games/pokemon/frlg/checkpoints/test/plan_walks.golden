@@ -15,6 +15,8 @@ below_old_man_trigger: ok, on ViridianCity (20, 9) north
 past_old_man: ok, on ViridianCity (20, 5) north
 forest_entrance: ok, on ViridianForest (29, 62) north
 == autostory/plans/03.01-viridian-forest.plan.json
+pre_brock_patch: ok, on ViridianForest (35, 57) east
+pre_brock_return: not walked: no start pose: pre_brock_catch_2 (capture) declares no single-tile end
 forest_east: ok, on ViridianForest (44, 43) north
 forest_north: ok, on ViridianForest (39, 25) west
 forest_exit: ok, on ViridianForest (4, 13) east
@@ -1848,4 +1850,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1530 route events: 1360 ok, 30 failed, 140 not walked
+== 1532 route events: 1361 ok, 30 failed, 141 not walked
