@@ -365,6 +365,88 @@ let test_an_old_picture_tells_nothing _ =
   assert_that (asked 9_500.) asks_to_look_up;
   assert_that (asked 9_600.) as_it_is
 
+(* {1 Over bare ground, as a riverbed at the foot of a slope} *)
+
+let bare at_ms = { at_ms; edge_row = None; tilt = None }
+
+(* Its tilts, by when they start, over bare ground from 1 s on: a lowered
+   camera, on ground known to be level from [level_from_ms] on. *)
+let tilts_over_bare_ground ?(grass_at = []) ~level_from_ms ~until_ms () =
+  let on_level_ground ~t_ms = t_ms >= level_from_ms in
+  let t = on_the_way ~on_level_ground ~opening:[ move 1_000 ] () in
+  let ask i =
+    let t_ms = 1_000. +. float_of_int (i * 100) in
+    shown t (if List.mem t_ms grass_at then grass ~row:mid t_ms else bare t_ms);
+    match wish t t_ms with
+    | As_it_is -> None
+    | Tilt { by; _ } as wished ->
+        let from_ms = t_ms +. swap_ms in
+        let moves =
+          Sticks.tilted Sv_motion.Motion.on_foot wished [ move 4_000 ]
+        in
+        t.estimate :=
+          Estimate.sent !(t.estimate) { asked_ms = t_ms; from_ms; moves };
+        Some (from_ms, by)
+  in
+  let asked = List.init ((until_ms - 1_000) / 100) ask in
+  ( List.filter_map Fun.id asked,
+    Estimate.tilt !(t.estimate) ~t_ms:(float_of_int until_ms) )
+
+let test_level_soon_after_the_slope _ =
+  let tilts, looks_down =
+    tilts_over_bare_ground ~level_from_ms:3_000. ~until_ms:11_000 ()
+  in
+  assert_that (fst (List.hd tilts)) (float_equal (3_000. +. swap_ms));
+  List.iter (fun (_, by) -> assert_that by (lt (module Float_ord) 0.)) tilts;
+  assert_that looks_down (is_between (module Float_ord) ~low:(-1.) ~high:6.)
+
+let test_bare_ground_that_may_slope _ =
+  let tilts, _ =
+    tilts_over_bare_ground ~level_from_ms:Float.infinity ~until_ms:9_000 ()
+  in
+  assert_that tilts is_empty
+
+(* Grass that ends mid-picture asks for nothing, nor does a picture or two
+   between that miss it. *)
+let test_a_missed_reading_is_not_bare_ground _ =
+  let grass_at =
+    List.init 80 (fun i -> 1_000. +. float_of_int (i * 100))
+    |> List.filteri (fun i _ -> i mod 3 = 0)
+  in
+  let tilts, _ =
+    tilts_over_bare_ground ~grass_at ~level_from_ms:0. ~until_ms:9_000 ()
+  in
+  assert_that tilts is_empty
+
+(* Bare pictures taken at these times, on level ground. *)
+let after_bare_pictures
+    ?(t = on_the_way ~on_level_ground:(fun ~t_ms:_ -> true) ()) times =
+  List.iter (fun at_ms -> shown t (bare at_ms)) times;
+  t
+
+let test_old_bare_pictures_tell_nothing _ =
+  let asked ~after:times t_ms = wish (after_bare_pictures times) t_ms in
+  let in_a_row = [ 1_000.; 1_300.; 1_600. ] in
+  assert_that (asked ~after:in_a_row 1_700.) asks_to_look_up;
+  assert_that (asked ~after:in_a_row 2_100.) as_it_is;
+  assert_that (asked ~after:[ 1_000. ] 11_000.) as_it_is
+
+(* One before and one after a stretch without pictures are not in a row. *)
+let test_bare_pictures_far_apart _ =
+  let t = after_bare_pictures [ 1_000.; 9_000. ] in
+  assert_that (wish t 9_100.) as_it_is;
+  let t = after_bare_pictures ~t [ 9_300.; 9_600. ] in
+  assert_that (wish t 9_700.) asks_to_look_up
+
+(* A battle leaves the camera above a lowered one, yet not level. *)
+let test_bare_ground_after_a_battle _ =
+  let t = on_the_way ~on_level_ground:(fun ~t_ms:_ -> true) () in
+  fled_at t 9_000.;
+  let t = after_bare_pictures ~t [ 9_100.; 9_400. ] in
+  assert_that (wish t 9_500.) as_it_is;
+  let t = after_bare_pictures ~t [ 9_700. ] in
+  assert_that (wish t 9_800.) asks_to_look_up
+
 let () =
   run_test_tt_main
     ("camera leveller"
@@ -406,4 +488,10 @@ let () =
            >:: test_left_level_after_a_battle_elsewhere;
            "never up on a slope" >:: test_never_up_on_a_slope;
            "an old picture" >:: test_an_old_picture_tells_nothing;
+           "level soon after the slope" >:: test_level_soon_after_the_slope;
+           "bare ground that may slope" >:: test_bare_ground_that_may_slope;
+           "a missed reading" >:: test_a_missed_reading_is_not_bare_ground;
+           "old bare pictures" >:: test_old_bare_pictures_tell_nothing;
+           "bare pictures far apart" >:: test_bare_pictures_far_apart;
+           "bare ground after a battle" >:: test_bare_ground_after_a_battle;
          ])
