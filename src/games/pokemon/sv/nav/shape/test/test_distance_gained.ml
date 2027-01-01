@@ -75,6 +75,24 @@ let test_no_ground_in_view _ =
   in
   assert_that (gained_by one_on_the_ground) stands
 
+(* Climbing a steep slope and sliding back down gains no ground. *)
+let test_sliding_back_and_forth _ =
+  let read older =
+    match Seen_points.read (shifts ~older []) with
+    | None -> assert_failure "the scene shows how it moved"
+    | Some seen -> seen
+  in
+  let forward = read (came ran) and back = read (came (-.ran)) in
+  let pictures =
+    List.init (seconds 12.) (fun i -> if i mod 2 = 0 then forward else back)
+  in
+  let run =
+    List.fold_left
+      (Distance_gained.add ~camera_at)
+      Distance_gained.start pictures
+  in
+  assert_that (gained run) (is_some_and (lt (module Float_ord) (3. *. ran)))
+
 let suite =
   "distance_gained"
   >::: [
@@ -86,6 +104,7 @@ let suite =
          "what was gained long ago does not count"
          >:: test_what_was_gained_long_ago_does_not_count;
          "no ground in view" >:: test_no_ground_in_view;
+         "sliding back and forth" >:: test_sliding_back_and_forth;
        ]
 
 let () = run_test_tt_main suite
