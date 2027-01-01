@@ -16,7 +16,7 @@ on a console. What is counted over these cases, and the target of each count, is
 |---|---|---|
 | Entrance to Station 1 | 13:30-15:40 | `99.92-entrance-to-station-1-maps` |
 | Station 1 to 2 | 19:30-21:20 | `99.97-area-zero-station-1-to-2` |
-| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-13 |
+| Station 2 to 3 | 28:20-29:55 | `99.98-area-zero-station-2-to-3`, `99.90-station-2-to-3-by-legs` 1-18 |
 | Station 3 to the cavern | 35:50-36:26 | `20.10-station-3-to-cavern` |
 | Cavern to Station 4 | 37:59-39:52 | `20.11-cavern-to-station-4` |
 
@@ -67,6 +67,11 @@ been: elsewhere the outcome is unknown.
 | 11 | after a battle the camera stayed too level to show the slope, and he slid off its left edge beside a boulder | the camera: "down again after a battle on a slope" in `test_camera_leveller`; the edge itself: none |
 | 12 | he steered by ground seen before a battle, and by a heading that was off after running along a wall; more than eight battles ended the walk | `test_way_ahead` for the ground, `test_sent_sticks` and `test_ground_ahead` for the heading, on made-up readings; the battles: none |
 | 13 | with wall and river both known he turned to the far wall, was held along it, came out far left and ran off the lawn's far edge | none |
+| 14 | on the river bed he kept the heading he came down with, right of the crossing, into a gap between two rocks, and stayed there | none (far-grass rule in #2428 showed no gain in sim and needs a rethink) |
+| 15 | past the river a rock hid the tree, which counted as passed; the huts behind a near rock were read in too few looks; then he was sent back over the river | `test_legs_walked` for the tree and for going back, on made-up pictures; `test_station_huts` for the huts, on two pictures of the walk |
+| 16 | a white Pokémon (Altaria) was read as the dialog box, falsely ending the walk before the huts | `test_dialog_box` (`altaria-fills-the-screen`, `altaria-turning-to-battle`) |
+| 17 | led 75-90 right into the cliff wall, swung ~80 degrees left when blocked, ran over one lawn edge onto a lower lawn, then straight over the next ledge into the abyss ("You hurried back" unhandled) | `test_turn_from_wall` ("no long turn toward an edge", #2468), `test_round_rock` ("round a drop on grass", #2469); the fall-recovery screen: none |
+| 18 | after fleeing Floette, jumped from 68 to 107-116 right into the cliff foot as `along_river` flipped across 30 degrees, swung to -54, pinned on a boulder, and timed out wedged in rocks | `test_lane` ("blends smoothly as the sides part", "road heading turns gradually", #2470) |
 
 ## Not covered
 
