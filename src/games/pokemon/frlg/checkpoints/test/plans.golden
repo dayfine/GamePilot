@@ -897,13 +897,11 @@ postconditions:
 position Route16 (28, 13) west
 no repeat
 == autostory/plans/11.02-cycling-road-to-fuchsia.plan.json
-frlg 11.02-cycling-road-to-fuchsia from Route16 (28, 13) west: 3 game_action, 2 route, 3 legs
-count_items_before: [count_items] game_action {"items":["rare-candy","max-elixir"]}
+frlg 11.02-cycling-road-to-fuchsia from Route16 (28, 13) west: 2 route, 3 legs, 1 game_action
 through_cycling_gate: [walk] route to Route16 (20, 13) west
-east_of_bikers: [bike] legs west 2 => Route16 (17, 13) west
+east_of_bikers: [bike] legs west 3 => Route16 (17, 13) west
 top_of_cycling_road: [bike] legs west 1, west 1, west 1, west 1, south 1, south 1, south 4, east 1
-down_the_slope: [slope] game_action {"moves":["step south 1","roll 30","step east 3","brake 42","step east 1","search south 21 rare-candy","step east 1","roll 55","step west 3","step south 2","step west 2","search south 19 max-elixir","step west 2","roll 4","step south 12"]} => Route18 (12, 10) south
-count_items_after: [count_items] game_action {"items":["rare-candy","max-elixir"],"found":true}
+down_the_slope: [slope] game_action {"moves":["step south 1","roll 30","step east 3","roll 115","step east 5","step west 6","step south 2","step west 2","roll 25","step south 12"]} => Route18 (12, 10) south
 route18_west_wall: [bike] legs north 1, west 4, south 1
 safari_zone_door: [bike] route to FuchsiaCity (24, 6) north
 retries 3

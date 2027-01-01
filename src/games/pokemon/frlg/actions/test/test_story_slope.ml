@@ -298,6 +298,23 @@ let test_slope_trailing_dialog_starts_battle _ =
     (List.mem "Slope: Biker battle started; fighting it." (List.rev !logs))
     (bool true)
 
+let test_slope_roll_interrupt_fights_and_resumes _ =
+  let logs = ref [] in
+  let t = make_state ~log:(fun s -> logs := s :: !logs) () in
+  let fn = action_of (Story_slope.actions t) "slope" in
+  let screen = S.create () in
+  S.show screen ~at_ms:200 S.Battle;
+  S.show screen ~at_ms:4200 S.Overworld;
+  let res =
+    S.run screen (fun () ->
+        fn (dummy_event "slope")
+          [ ("moves", `List [ `String "roll 10"; `String "step south 1" ]) ])
+  in
+  assert_that res is_ok;
+  assert_that
+    (List.mem "Slope: Biker battle started; fighting it." (List.rev !logs))
+    (bool true)
+
 let test_slope_search_not_found _ =
   let t = make_state ~log:ignore () in
   let fn = action_of (Story_slope.actions t) "slope" in
@@ -504,6 +521,8 @@ let suite =
          "slope battle stop fights" >:: test_slope_battle_stop_fights;
          "slope trailing dialog starts battle"
          >:: test_slope_trailing_dialog_starts_battle;
+         "slope roll interrupt fights and resumes"
+         >:: test_slope_roll_interrupt_fights_and_resumes;
          "slope search not found fails" >:: test_slope_search_not_found;
          "slope rejects bad args" >:: test_slope_bad_args;
          "flee_battle timeout does not flee"

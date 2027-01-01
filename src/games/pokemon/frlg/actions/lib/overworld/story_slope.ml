@@ -10,16 +10,18 @@ let roll_tile_ms = 100
 let roll_tile_slowest_ms = 150
 let brake_settle_ms = 300
 
-(* Longer than the C++'s 40 ms, which sometimes only turned the player; shorter
-   than a tile's walk, so a tap never moves two. *)
-let step_tap_ms = 66
-let step_hold_ms = 320
+(* Longer than C++ 40 ms / mGBA 66 ms, which on Switch sometimes only turned
+   the player; still shorter than a two-tile bike step (~200 ms). *)
+type step_ms = { tap : int; hold : int }
+
+let step_ms = { tap = 100; hold = 320 }
 let search_a_ms = 160
 let search_wait_ms = 900
 let close_presses = 4
 let close_press_ms = 160
 let close_wait_ms = 700
 let battle_watch_ms = 2500
+let max_roll_interrupts = 5
 
 let parse_dir = function
   | "north" -> Some Grid_geometry.Direction.North
@@ -67,9 +69,9 @@ let hold_b_with btn ms = Wire.press ~hold_ms:ms ~cooldown_ms:0 [ Wire.B; btn ]
 
 let step_cmds dir n =
   let pair =
-    [ hold_b_with (Menu_input.dpad dir) step_tap_ms; hold_b step_hold_ms ]
+    [ hold_b_with (Menu_input.dpad dir) step_ms.tap; hold_b step_ms.hold ]
   in
-  hold_b step_hold_ms :: List.concat (List.init n (fun _ -> pair))
+  hold_b step_ms.hold :: List.concat (List.init n (fun _ -> pair))
 
 let close_item_cmds () =
   let pair = [ hold_b_with Wire.A close_press_ms; hold_b close_wait_ms ] in
@@ -104,8 +106,8 @@ let clear_unexpected_dialog t () =
 
 let search_one_tile dir =
   [
-    hold_b_with (Menu_input.dpad dir) step_tap_ms;
-    hold_b step_hold_ms;
+    hold_b_with (Menu_input.dpad dir) step_ms.tap;
+    hold_b step_ms.hold;
     hold_b_with Wire.A search_a_ms;
     hold_b search_wait_ms;
   ]
@@ -118,7 +120,7 @@ let move_cmds = function
       [ Wire.Wait { wait_ms = roll_tile_ms * n }; hold_b brake_settle_ms ]
   | Search { dir; tiles; _ } ->
       let tile = search_one_tile dir in
-      hold_b step_hold_ms :: List.concat (List.init tiles (fun _ -> tile))
+      hold_b step_ms.hold :: List.concat (List.init tiles (fun _ -> tile))
 
 let split_chunks moves =
   let rec go acc = function
@@ -154,11 +156,22 @@ let run_search_chunk t prefix (s : search_move) =
       Error
         (Failure.cause "slope_not_found" ("hidden item not found: " ^ s.item))
 
+let rec run_roll t n left =
+  match Effects.race (move_cmds (Roll n)) ~stop:slope_stop with
+  | Effects.Finished _ -> Ok ()
+  | Effects.Stopped _ ->
+      let* () = clear_unexpected_dialog t () in
+      if left <= 1 then Ok () else run_roll t n (left - 1)
+
+let run_plain_move t = function
+  | Roll n -> run_roll t n max_roll_interrupts
+  | m ->
+      ignore (Effects.submit (move_cmds m));
+      clear_unexpected_dialog t ()
+
 let run_chunk t (prefix, search) =
   match search with
-  | None ->
-      ignore (Effects.submit (List.concat_map move_cmds prefix));
-      clear_unexpected_dialog t ()
+  | None -> J.iter_list (run_plain_move t) prefix
   | Some s -> run_search_chunk t prefix s
 
 let decode_moves args =
