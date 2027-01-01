@@ -632,6 +632,27 @@ let goes_back_to_a_leg_it_skipped _ =
   view 47_100. 75_000. grass;
   assert_that (last_leg ()) (equal_to ~printer:Fun.id "down")
 
+(* It cannot go back over the river, so it stays on the leg past the tree. The
+   huts end that leg, and the tree seen after them is behind him. *)
+let a_leg_it_could_not_go_back_from_is_not_lost _ =
+  let asked, legs = asked_for () in
+  let over = leg "over" (On_ground { ground = Grass; after = Some Bare }) in
+  let past = leg "past the tree" ~toward:(To "tree") (In_sight "huts") in
+  let t =
+    lead ~asked
+      (route ~landmarks:[ "tree"; "huts" ] [ over; past; to_the_huts ])
+  in
+  let view from_ms to_ms look =
+    ignore (answers_ahead t (every_100_ms ~from_ms ~to_ms) look);
+    List.hd (List.rev (legs ()))
+  in
+  let grass = { nothing with ground = Some Grass } in
+  let showing name = { grass with sights = [ sees name 0. ] } in
+  ignore (view 1_000. 3_000. { nothing with ground = Some Bare });
+  assert_that (view 3_100. 25_000. grass) (equal_to "past the tree");
+  assert_that (view 25_100. 27_000. (showing "huts")) (equal_to "to the huts");
+  assert_that (view 27_100. 29_000. (showing "tree")) (equal_to "to the huts")
+
 let gives_up_after_three_times_back _ =
   let t = ends_too_early ~asked:ignore in
   let until from_ms to_ms = every_100_ms ~from_ms ~to_ms in
@@ -713,6 +734,8 @@ let () =
            >:: goes_back_a_leg_then_two_then_three;
            "it runs the leg again from its heading"
            >:: runs_the_leg_again_from_its_heading;
+           "a leg it could not go back from is not lost"
+           >:: a_leg_it_could_not_go_back_from_is_not_lost;
            "it gives up after three times back"
            >:: gives_up_after_three_times_back;
          ])

@@ -27,18 +27,31 @@ val run_id : string -> string
 val series_label : Run_record.info -> string
 (** A series' label: its program's name, else its checkpoint range. *)
 
-type session_steps = {
+type session_steps = Stale_session.session_steps = {
   start_session : console:string -> (string, string) result;
       (** Starts a detached session for [console]; returns its log file path. *)
   wait_for_daemon : root:string -> string -> Session_start.started;
       (** Waits for [console]'s session claim to publish a daemon port. *)
+  stop_session : root:string -> string -> owner:string -> (unit, string) result;
+      (** Stops a stale session claim and waits for it to free. *)
+  daemon_mtime : unit -> float option;
+      (** Modification time of the current daemon binary, for staleness checks.
+      *)
+  lease_holder : port:int -> string option;
+      (** Active input lease holder on [port], or [None] when free. *)
 }
-(** How {!with_target} starts and awaits a console's persistent watch session.
-*)
+(** How {!with_target} starts, checks, stops and awaits a console's persistent
+    watch session. *)
 
 val default_session_steps : session_steps
-(** Real session startup: {!Session_start.detached} of this executable and
-    {!Session_start.wait_for_daemon} for 15 s. *)
+(** Real session steps: {!Session_start.detached},
+    {!Session_start.wait_for_daemon} (15 s), {!Stale_session.stop_session},
+    {!Stale_session.file_mtime} and {!Stale_session.lease_holder}. *)
+
+val with_attach_options :
+  ?daemon:string -> ?keep_session:bool -> (unit -> 'a) -> 'a
+(** Scopes default [~daemon] and [~keep_session] attach options for nested
+    {!with_target} calls. *)
 
 val with_inherited_claim : Console_claim.Claim.held -> (unit -> 'a) -> 'a
 (** Runs a thunk while making [held] the active console claim for any nested
@@ -54,6 +67,8 @@ val with_target :
   ?root:string ->
   ?consoles:Console_config.t ->
   ?attach:bool ->
+  ?daemon:string ->
+  ?keep_session:bool ->
   ?session_steps:session_steps ->
   ?run_folder:string ->
   ?args:string list ->
@@ -65,8 +80,8 @@ val with_target :
   ('a, string) result
 (** Runs the body on the console's target: attaches to its persistent watch
     session via {!Run_slot} for a configured Switch run when [attach] is [true]
-    (default), else takes an exclusive console claim. Reuses [held] or an
-    inherited hold; calls [busy] on contention or refusal. *)
+    (restarting a stale idle session unless [keep_session]), else takes an
+    exclusive claim. Calls [busy] on contention or refusal. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

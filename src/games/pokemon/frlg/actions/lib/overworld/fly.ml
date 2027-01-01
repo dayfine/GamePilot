@@ -185,10 +185,12 @@ let fly_steps ~log ~read_menu plan =
   log
     (Printf.sprintf "Fly with slot %d to %s (cell %d, %d)." plan.slot
        plan.town.name plan.town.cell.x plan.town.cell.y);
-  match (to_fly_map ~read_menu plan, departure) with
-  | exception Menu_input.Action_failed cause -> Error cause
-  | (), None -> fail "fly_no_landing" "no screen before the Fly"
-  | (), Some before -> fly_from_map ~log plan before
+  match
+    (Menu_input.attempt (fun () -> to_fly_map ~read_menu plan), departure)
+  with
+  | Error cause, _ -> Error cause
+  | Ok (), None -> fail "fly_no_landing" "no screen before the Fly"
+  | Ok (), Some before -> fly_from_map ~log plan before
 
 let fly ~log ?(read_menu = read_member_menu) plan =
   Effects.with_probes (Menu_input.probes @ Frlg_readers.Scene_signature.probes)

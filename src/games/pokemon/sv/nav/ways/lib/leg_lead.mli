@@ -19,8 +19,8 @@ val start : ?seen:float -> Sv_rules.Route_legs.leg -> came:float -> t
 val look : t -> Way_shown.t -> t
 (** After this picture, the next in time. A heading is the middle one of at
     least three readings within a second. What is beside the way counts once the
-    camera is half round to the leg's side, or to what was [seen]; within 10
-    degrees of it, it leads as the camera looks. A river cut off is left out. *)
+    turn the leg begins with is over ({!Leg_turn}); within 10 degrees of the
+    camera, it leads as the camera looks. A river cut off is left out. *)
 
 val beside :
   Sv_rules.Route_legs.leg ->

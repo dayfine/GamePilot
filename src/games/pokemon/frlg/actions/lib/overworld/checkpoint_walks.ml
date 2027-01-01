@@ -226,14 +226,22 @@ let trainer_or_wild m =
 let trainer_line_probes =
   Frlg_readers.Screen_facts.probes @ Frlg_battle.Battle_look.probes
 
+let await_trainer_dialog () =
+  match
+    Effects.with_probes Frlg_readers.Screen_facts.probes (fun () ->
+        Effects.await ~timeout_ms:trainer_wait_watch_ms
+          Frlg_readers.Dialog.dialog_up)
+  with
+  | Effects.Holds _ -> Ok ()
+  | Effects.Timeout ->
+      Error
+        (Failure.cause "trainer_wait_timeout"
+           "trainer dialog did not show before timeout")
+
 let step_trainer_wait t at direction =
   let* ended = step_from t at direction in
   arrived t ended;
-  Effects.with_probes Frlg_readers.Screen_facts.probes (fun () ->
-      ignore
-        (Effects.await ~timeout_ms:trainer_wait_watch_ms
-           Frlg_readers.Dialog.dialog_up));
-  Ok ()
+  await_trainer_dialog ()
 
 let await_trainer_line () =
   Effects.with_probes trainer_line_probes (fun () ->
