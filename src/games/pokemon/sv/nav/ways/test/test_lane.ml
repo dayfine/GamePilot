@@ -113,6 +113,23 @@ let test_sides_seen_while_turning_are_not_the_legs _ =
   let next = Lane.follow (Lane.turning (Lane.begin_leg seen)) to_the_river in
   assert_that (Lane.heading (next ~lead:80.)) (leads 80.)
 
+let test_blends_smoothly_as_the_sides_part _ =
+  (* 30 deg apart is halfway between 25 and 35: halfway between wall (20) and
+     river (-10), i.e. 5 deg. *)
+  let mid = sides ~wall:20. ~river:(-10.) () in
+  assert_that (after [ (5, mid) ]) (leads 5.)
+
+let test_road_heading_turns_gradually _ =
+  (* After settling at 10 deg, a sudden 50 deg shift to -40 moves at most
+     28 deg/s (5.6 deg per 200 ms), never snapping in one frame. *)
+  let settled = following Lane.start [ (3, sides ~wall:10. ~river:0. ()) ] in
+  let shifted =
+    following ~from_ms:3_600. settled [ (3, sides ~river:(-40.) ()) ]
+  in
+  let deg = Option.get (Lane.heading shifted) in
+  assert_that deg (lt (module Float_ord) 10.);
+  assert_that deg (gt (module Float_ord) (-30.))
+
 let () =
   run_test_tt_main
     ("lane"
@@ -135,4 +152,7 @@ let () =
            "the next leg is not open yet" >:: test_the_next_leg_is_not_open_yet;
            "sides seen while turning are not the leg's"
            >:: test_sides_seen_while_turning_are_not_the_legs;
+           "blends smoothly as the sides part"
+           >:: test_blends_smoothly_as_the_sides_part;
+           "road heading turns gradually" >:: test_road_heading_turns_gradually;
          ])

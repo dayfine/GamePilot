@@ -112,7 +112,7 @@ let test_gained _ =
 
 (* It stands on the way, 4 s ahead. *)
 let test_dodges _ =
-  let wild = [ World.thing "wild" Herd { x = 6.; y = 1.9 } ] in
+  let wild = [ World.thing "wild" Herd { x = 6.; y = 2.3 } ] in
   let w = walks from_the_start wild in
   assert_that (List.length w.dodges) (gt (module Int_ord) 0)
 
