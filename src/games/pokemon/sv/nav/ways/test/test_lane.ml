@@ -148,11 +148,15 @@ let test_sideless_leg_turns_gradually _ =
   assert_that (start_h -. deg) (lt (module Float_ord) 10.)
 
 let test_lane_stays_within_corridor_of_lead _ =
-  (* A bogus wall/river reading 80 deg left of the leg's lead is clamped to the
-     60 deg corridor rather than steering over a cliff edge. *)
-  let bogus = sides ~river:(-80.) () in
-  let settled = following ~lead:0. Lane.start [ (15, bogus) ] in
-  assert_that (Lane.heading settled) (leads ~within:1. (-60.))
+  (* Even if both side readings and [~lead] drift 110 deg left (orbiting a
+     boulder), the lane never turns backwards past 90 deg from the leg's
+     initial lead. *)
+  let first = following ~lead:0. Lane.start [ (3, sides ~river:(-20.) ()) ] in
+  let drifted =
+    following ~from_ms:600. ~lead:(-100.) first
+      [ (15, sides ~river:(-120.) ()) ]
+  in
+  assert_that (Lane.heading drifted) (leads ~within:1. (-90.))
 
 let () =
   run_test_tt_main
