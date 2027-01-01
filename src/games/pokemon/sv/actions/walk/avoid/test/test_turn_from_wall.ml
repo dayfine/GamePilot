@@ -379,26 +379,41 @@ let test_from_a_line_begun_anew _ =
     (held_between ~held_ms:held_in_two_turns_ms ~restarted:40. None (Some Wall))
     (turns_are always_left)
 
-(* The third turn, too, ends after 1.5 s where it goes toward the edge. *)
+(* Toward an edge, every turn backs straight up first (750 ms) and then takes
+   a short 600 ms step aside, so it never walks 1.5 s sideways off a cliff. *)
 let test_no_long_turn_toward_an_edge _ =
-  let shortened turns =
-    let sooner t =
-      if t = 7600. then 4600. else if t = 9200. then 6200. else t
-    in
-    List.map (fun (t, deg) -> (sooner t, deg)) turns
+  let backed deg =
+    [
+      (1000., 180.);
+      (1800., deg);
+      (2400., 0.);
+      (3400., 180.);
+      (4200., deg);
+      (4800., 0.);
+    ]
+  in
+  let alternating =
+    [
+      (1000., 180.);
+      (1800., 120.);
+      (2400., 0.);
+      (3400., 180.);
+      (4200., -120.);
+      (4800., 0.);
+    ]
   in
   List.iter
     (fun edge ->
       assert_that
         (held_between ~held_ms:held_in_two_turns_ms edge (Some Wall))
-        (turns_are (shortened always_left));
+        (turns_are (backed (-120.)));
       assert_that
         (held_between ~held_ms:held_in_two_turns_ms (Some Wall) edge)
-        (turns_are (shortened always_right)))
+        (turns_are (backed 120.)))
     [ Some Sv_rules.Route_legs.Drop; Some River ];
   assert_that
-    (held_between (Some Drop) (Some River))
-    (turns_are (shortened right_left_right))
+    (held_between ~held_ms:held_in_two_turns_ms (Some Drop) (Some River))
+    (turns_are alternating)
 
 let test_away_from_a_fall_on_one_side _ =
   let held = held_between ~held_ms:held_in_two_turns_ms in
