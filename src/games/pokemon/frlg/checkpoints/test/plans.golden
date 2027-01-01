@@ -429,7 +429,7 @@ postconditions:
 position VermilionCity_PokemonCenter_1F (7, 4) north
 no repeat
 == autostory/plans/06.01-ss-anne.plan.json
-frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 12 route, 2 game_action, 3 step, 4 scene, 2 legs, 1 battle, 1 talk, 1 heal
+frlg 06.01-ss-anne from VermilionCity_PokemonCenter_1F (7, 4) north: 6 route, 2 game_action, 1 step, 1 scene, 1 legs
 mart_sign_anchor: [walk] route to VermilionCity (33, 18) east
 vermilion_mart_clerk: [walk] route to VermilionCity_Mart (4, 3) west
 sell_nuggets: [mart_sell] game_action {"item":"nugget","quantity":3}
@@ -441,6 +441,12 @@ show_ss_ticket: scene => VermilionCity (23, 33) east
 aboard: [walk] route to SSAnne_1F_Corridor (19, 2) south
 past_the_cabins: [walk] legs east 1, south 8, north 1, west 7, north 1
 below_rival_trigger: [walk] route to SSAnne_2F_Corridor (30, 7) north
+retries 3
+postconditions:
+position SSAnne_2F_Corridor (30, 7) north
+no repeat
+== autostory/plans/06.01a-ss-anne-rival-and-cut.plan.json
+frlg 06.01a-ss-anne-rival-and-cut from SSAnne_2F_Corridor (30, 7) north: 1 step, 1 battle, 8 route, 1 talk, 2 scene, 1 legs, 1 game_action, 1 heal
 rival_trigger: step north
 rival_ss_anne: battle => SSAnne_2F_Corridor (30, 6) north
 behind_captain: [run] route to SSAnne_CaptainsOffice (5, 5) north
@@ -449,10 +455,11 @@ hm01_cut: scene => SSAnne_CaptainsOffice (5, 5) north
 off_2f: [walk] route to SSAnne_1F_Corridor (13, 8)
 round_the_sailor: [walk] legs east 4, south 1, east 2
 below_ship_door: [walk] route to SSAnne_1F_Corridor (19, 2) north
-off_the_ship: step north
+off_the_ship: [walk] route to SSAnne_Exterior (32, 14) north
 ss_anne_sails: scene => VermilionCity (23, 32) north
-ss_anne_sails_finish: scene => VermilionCity (23, 32) north
+wait_after_ss_anne_sails: [wait_free_control] game_action {} => VermilionCity (23, 32) north
 pier_north_edge: [walk] route to VermilionCity (23, 28) north
+north_building_anchor: [walk] route to VermilionCity (26, 7) north
 center_flower_anchor: [walk] route to VermilionCity (13, 7) west
 vermilion_nurse: [walk] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal_vermilion: heal

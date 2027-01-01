@@ -398,6 +398,7 @@ below_rival_trigger: slow fade-in after every warp: 1 variants, 0 fail
 below_rival_trigger: warp no-op once: 1 variants, 0 fail
 below_rival_trigger: warp no-op: 1 variants, 0 fail
 below_rival_trigger: dropped turn tap: 3 variants, 1 fail; first: turn tap 6: FAILED: on SSAnne_2F_Corridor (30, 9) north, reckoned on SSAnne_2F_Corridor (30, 7) north
+== autostory/plans/06.01a-ss-anne-rival-and-cut.plan.json
 behind_captain: late warp fade: 1 variants, 0 fail
 behind_captain: slow fade-in after every warp: 1 variants, 0 fail
 behind_captain: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -411,7 +412,12 @@ off_2f: dropped turn tap: 4 variants, 1 fail; first: turn tap 1: FAILED: no_warp
 round_the_sailor: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SSAnne_1F_Corridor (17, 8) east, reckoned on SSAnne_1F_Corridor (19, 9) east
 below_ship_door: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SSAnne_1F_Corridor (19, 4) north, reckoned on SSAnne_1F_Corridor (19, 2) north
 below_ship_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 1: FAILED: on SSAnne_Exterior (32, 14) north, reckoned on SSAnne_1F_Corridor (19, 2) north
-center_flower_anchor: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (18, 9) west, reckoned on VermilionCity (13, 7) west
+off_the_ship: late warp fade: 1 variants, 0 fail
+off_the_ship: slow fade-in after every warp: 1 variants, 0 fail
+off_the_ship: warp no-op once: 1 variants, 0 fail
+off_the_ship: warp no-op: 1 variants, 0 fail
+north_building_anchor: dropped turn tap: 2 variants, 0 fail
+center_flower_anchor: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (26, 7) west, reckoned on VermilionCity (13, 7) west
 vermilion_nurse: late warp fade: 1 variants, 0 fail
 vermilion_nurse: slow fade-in after every warp: 1 variants, 0 fail
 vermilion_nurse: warp no-op once: 1 variants, 0 fail
@@ -5184,14 +5190,14 @@ to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == wild battle: 2374 variants, 202 fail, on 100 route events
 == wild battle, flash missed: 2374 variants, 331 fail, on 109 route events
-== late warp fade: 590 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 590 variants, 0 fail, on 0 route events
-== warp no-op once: 786 variants, 52 fail, on 36 route events
-== warp no-op: 786 variants, 0 fail, on 0 route events
-== dropped turn tap: 2998 variants, 1344 fail, on 848 route events
+== late warp fade: 591 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 591 variants, 0 fail, on 0 route events
+== warp no-op once: 787 variants, 52 fail, on 36 route events
+== warp no-op: 787 variants, 0 fail, on 0 route events
+== dropped turn tap: 2999 variants, 1344 fail, on 848 route events
 == wild battle, flash seen late: 1421 variants, 92 fail, on 45 route events
 == wild battle seen after a hold to a wall: 467 variants, 5 fail, on 5 route events
 == map-seam optical-flow drop: 78 variants, 58 fail, on 56 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1211 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1213 variants, 32 fail, on 32 route events
 == repel budget: 187 variants, 9 fail, on 9 route events

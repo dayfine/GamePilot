@@ -130,6 +130,9 @@ let decoding =
     case "spin_for_encounter with its default"
       (decode "spin_for_encounter" "{}")
       "spin for an encounter, 25 batches at most";
+    case "wait_free_control"
+      (decode "wait_free_control" "{}")
+      "wait for overworld free control";
     case "pc_deposit: species"
       (decode "pc_deposit" {|{"species": ["eevee", "magikarp"]}|})
       "deposit eevee, magikarp at the PC";
