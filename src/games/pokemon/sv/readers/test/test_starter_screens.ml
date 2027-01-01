@@ -127,7 +127,6 @@ let overworld_shifted_case (path, probes) =
   | Some want ->
       assert_that (reading probes) (equal_to ~printer:show_reading want)
 
-(* The auto-heal tutorial's two pages, plain and in the 9 colour shifts. *)
 (* An Altaria's white body over the whole screen: as pale and plain as a card,
    and not cream. *)
 let white_is_no_card _ =
@@ -138,6 +137,7 @@ let white_is_no_card _ =
        (find_frame (fixture "cross") name))
     (is_some_and (equal_to ~printer:string_of_bool false))
 
+(* The auto-heal tutorial's two pages, plain and in the 9 colour shifts. *)
 let every_card_read _ =
   let pages = [ "auto-heal-card-page-2"; "auto-heal-card-page-3" ] in
   let plain =
