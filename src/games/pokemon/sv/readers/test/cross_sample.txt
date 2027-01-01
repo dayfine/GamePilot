@@ -99,6 +99,7 @@ standout-pokemon/braviary-flying-off.jpg
 standout-pokemon/buizel-on-gravel.jpg
 standout-pokemon/corviknight-and-girafarig.jpg
 standout-pokemon/corviknight-wings.jpg
+standout-pokemon/crystal-by-a-tree.jpg
 standout-pokemon/espeon-beside-arven.jpg
 standout-pokemon/espeon-far.jpg
 standout-pokemon/farigiraf-before-rock.jpg
@@ -126,7 +127,14 @@ standout-pokemon/girafarig-shade-near.jpg
 standout-pokemon/girafarig-shade-right.jpg
 standout-pokemon/girafarig-tail-over-grass.jpg
 standout-pokemon/golduck-and-flamigo.jpg
+standout-pokemon/golduck-by-the-lawn.jpg
 standout-pokemon/golduck-cut-off-and-arven-vest.jpg
+standout-pokemon/golduck-on-gravel-alert.jpg
+standout-pokemon/golduck-on-gravel-and-companions.jpg
+standout-pokemon/golduck-on-gravel-shade-far.jpg
+standout-pokemon/golduck-on-gravel-shade.jpg
+standout-pokemon/golduck-on-gravel.jpg
+standout-pokemon/golducks-across-the-river.jpg
 standout-pokemon/masquerain-and-own-lycanroc.jpg
 standout-pokemon/masquerain-beside-companion.jpg
 standout-pokemon/nemona-and-golduck-far.jpg
@@ -139,6 +147,8 @@ standout-pokemon/none-nemona-far-sun.jpg
 standout-pokemon/none-nemona-near-shoes.jpg
 standout-pokemon/none-penny-and-arven-near.jpg
 standout-pokemon/none-penny-far-sun.jpg
+standout-pokemon/none-penny-hair-near.jpg
+standout-pokemon/none-penny-hair-small.jpg
 standout-pokemon/none-penny-near.jpg
 standout-pokemon/none-penny-running-sun.jpg
 standout-pokemon/none-pennys-hood-in-station.jpg
@@ -162,6 +172,8 @@ standout-pokemon/pawmi-pack-and-item-beam.jpg
 standout-pokemon/pawmi-pack-far.jpg
 standout-pokemon/pawmi-pack-near.jpg
 standout-pokemon/pawmi-pack-uphill.jpg
+standout-pokemon/penny-hair-and-venomoths.jpg
+standout-pokemon/penny-hair-by-rock.jpg
 standout-pokemon/players-hair-and-masquerain-far.jpg
 standout-pokemon/players-hair-and-venomoth-far.jpg
 standout-pokemon/raichu-and-girafarig-sun.jpg
@@ -172,6 +184,7 @@ standout-pokemon/raichu-tail-far.jpg
 standout-pokemon/small-orange-in-text-rows.jpg
 standout-pokemon/sparkles-and-girafarig.jpg
 standout-pokemon/station-floor-plates.jpg
+standout-pokemon/station-wall-painting.jpg
 standout-pokemon/talonflame-by-nemona.jpg
 standout-pokemon/two-venomoths-by-waterfall.jpg
 standout-pokemon/venomoth-and-arven-leaping.jpg

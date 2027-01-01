@@ -155,8 +155,8 @@ let is_skin rule around box ~ring =
           (around.yellows @ around.paints))
 
 (* Penny's hair is as blue as a Golduck in the shade, and its ends are red: of
-   the blue, 0.23 and more. A wild one that low in the picture touches less,
-   unless it stands against a red pack. *)
+   the blue, 0.23 and more on every picture seen. A wild one that low in the
+   picture touches less, unless it stands against a red pack. *)
 let least_red_of_hair = 0.2
 
 let is_hair rule around box ~px =
