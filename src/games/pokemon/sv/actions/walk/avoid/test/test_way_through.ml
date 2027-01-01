@@ -138,6 +138,13 @@ let what_it_passes_while_turning _ =
   assert_that (best [ standing (0.6, 0.1) ]) (all [ -45. ]);
   assert_that (best [ standing (0.3, 0.2) ]) (first 0.)
 
+(* A held turn stays on its side when both sides are clear rather than flipping
+   across to the opposite side on small room differences. *)
+let held_turn_stays_on_its_side _ =
+  let pair = [ standing (2.0, 0.05); standing (2.4, -0.1) ] in
+  let chosen = List.hd (best ~held:45. pair) in
+  assert_that chosen (gt (module Float_ord) 0.)
+
 let () =
   run_test_tt_main
     ("Sv_avoid.Way_through"
@@ -160,4 +167,5 @@ let () =
            "to the edge of the room" >:: to_the_edge_of_the_room;
            "a walking one during the turn" >:: a_walking_one_during_the_turn;
            "what it passes while turning" >:: what_it_passes_while_turning;
+           "held turn stays on its side" >:: held_turn_stays_on_its_side;
          ])

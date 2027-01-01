@@ -98,7 +98,7 @@ let of_request (e : P.event) : R.t -> step = function
   | Mart _ | Use_item _ | Give_bag_item _ | Party_swap _ | Mart_sell _
   | Buy_coins _ | Spin_for_encounter _ | Cut_tree _ | Surf
   | Verify_mail_glitch _ | Pick_up_item _ | Read_caught _ | Register_item _
-  | Heal_party _ ->
+  | Heal_party _ | Wait_free_control ->
       Keeps_boxes
 
 let of_pokemon_action (e : P.event) : Pokemon_engine.Pokemon_action.t -> step =

@@ -130,6 +130,34 @@ let test_road_heading_turns_gradually _ =
   assert_that deg (lt (module Float_ord) 10.);
   assert_that deg (gt (module Float_ord) (-30.))
 
+let test_sideless_leg_turns_gradually _ =
+  let across = leg (On_ground { ground = Grass; after = Some Bare }) in
+  let follow lane (i, picture) =
+    Lane.follow
+      (Lane.look lane (shown_at (200. *. float_of_int i) picture))
+      across ~lead:0.
+  in
+  let right_open = on_ground ~blocked:(fun turn -> turn < 15.) nothing in
+  let left_open = on_ground ~blocked:(fun turn -> turn > -15.) nothing in
+  let settled =
+    List.fold_left follow Lane.start (List.init 3 (fun i -> (i, right_open)))
+  in
+  let start_h = Option.get (Lane.heading settled) in
+  let next = follow settled (3, left_open) in
+  let deg = Option.get (Lane.heading next) in
+  assert_that (start_h -. deg) (lt (module Float_ord) 10.)
+
+let test_lane_stays_within_corridor_of_lead _ =
+  (* Even if both side readings and [~lead] drift 110 deg left toward the river
+     (a fall side), the lane stays clamped within 65 deg of the leg's initial
+     lead rather than steering over the cliff or orbiting a boulder. *)
+  let first = following ~lead:0. Lane.start [ (3, sides ~river:(-20.) ()) ] in
+  let drifted =
+    following ~from_ms:600. ~lead:(-100.) first
+      [ (15, sides ~river:(-120.) ()) ]
+  in
+  assert_that (Lane.heading drifted) (leads ~within:1. (-65.))
+
 let () =
   run_test_tt_main
     ("lane"
@@ -155,4 +183,7 @@ let () =
            "blends smoothly as the sides part"
            >:: test_blends_smoothly_as_the_sides_part;
            "road heading turns gradually" >:: test_road_heading_turns_gradually;
+           "sideless leg turns gradually" >:: test_sideless_leg_turns_gradually;
+           "lane stays within corridor of lead"
+           >:: test_lane_stays_within_corridor_of_lead;
          ])

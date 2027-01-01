@@ -146,11 +146,14 @@ above_ticket_check: ok, on VermilionCity (23, 32) south
 aboard: ok, on SSAnne_1F_Corridor (19, 2) south
 past_the_cabins: ok, on SSAnne_1F_Corridor (13, 8) north
 below_rival_trigger: ok, on SSAnne_2F_Corridor (30, 7) north
+== autostory/plans/06.01a-ss-anne-rival-and-cut.plan.json
 behind_captain: ok, on SSAnne_CaptainsOffice (5, 5) north
 off_2f: ok, on SSAnne_1F_Corridor (13, 8) east
 round_the_sailor: ok, on SSAnne_1F_Corridor (19, 9) east
 below_ship_door: ok, on SSAnne_1F_Corridor (19, 2) north
+off_the_ship: ok, on SSAnne_Exterior (32, 14) north
 pier_north_edge: ok, on VermilionCity (23, 28) north
+north_building_anchor: ok, on VermilionCity (26, 7) north
 center_flower_anchor: ok, on VermilionCity (13, 7) west
 vermilion_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 == autostory/plans/06.02-vermilion-gym-puzzle.plan.json
@@ -1853,4 +1856,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1532 route events: 1361 ok, 30 failed, 141 not walked
+== 1534 route events: 1363 ok, 30 failed, 141 not walked

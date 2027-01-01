@@ -76,15 +76,19 @@ let way t ~late_s ~held deg =
 let even = 0.05
 
 (* What a degree of a turn, and one of a change of it, must gain in room over
-   the seconds ahead: else a walk in the middle between two weaves there. *)
-type price = { turn : float; change : float }
+   the seconds ahead: else a walk in the middle between two weaves there.
+   Crossing to the opposite side carries an extra penalty so detection jitter
+   does not flip +45 deg to -45 deg mid-dodge. *)
+type price = { turn : float; change : float; flip : float }
 
-let price = { turn = 0.001; change = 0.002 }
+let price = { turn = 0.001; change = 0.002; flip = 0.15 }
 
 let gain ~held (deg, way) =
+  let flip_cost = if held *. deg < 0. then price.flip else 0. in
   (grid *. way.sum)
   -. (price.turn *. Float.abs deg)
   -. (price.change *. Float.abs (deg -. held))
+  -. flip_cost
 
 let best ~late_s t ~held turns =
   let ways = List.map (fun deg -> (deg, way t ~late_s ~held deg)) turns in
