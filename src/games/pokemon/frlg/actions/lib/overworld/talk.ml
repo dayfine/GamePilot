@@ -55,6 +55,58 @@ let scene ~log () =
   Scene_readings.settle Talk ~label:"scene" ~battle_ends:false
     ~ignore_battle:true ~log
 
+let free_control_tries = 40
+let free_control_start_cooldown_ms = 500
+let free_control_b_cooldown_ms = 400
+let free_control_late_ms = 250
+
+let press_start_probe () =
+  Wire.press ~hold_ms:a_hold_ms ~cooldown_ms:free_control_start_cooldown_ms
+    [ Wire.Start ]
+
+let press_b_probe () =
+  Wire.press ~hold_ms:a_hold_ms ~cooldown_ms:free_control_b_cooldown_ms
+    [ Wire.B ]
+
+let start_menu_opened () =
+  match
+    Effects.race
+      [ press_start_probe () ]
+      ~stop:Frlg_readers.Start_menu.start_menu_open
+  with
+  | Effects.Stopped _ -> true
+  | Effects.Finished _ -> (
+      match
+        Effects.await ~timeout_ms:free_control_late_ms
+          Frlg_readers.Start_menu.start_menu_open
+      with
+      | Effects.Holds _ -> true
+      | Effects.Timeout -> false)
+
+let close_start_menu ~log () =
+  log "Free control: Start menu opened; closing.";
+  Menu_input.run (fun () ->
+      Menu_input.close "the Start menu" Frlg_readers.Start_menu.start_menu_open)
+
+let rec wait_free_control_loop ~log n =
+  if n <= 0 then
+    Error
+      (Pokemon_engine.Failure.cause "no_free_control"
+         "the Start menu did not open within the cutscene wait")
+  else if
+    Option.fold ~none:false ~some:Frlg_readers.Dialog.dialog_up
+      (Effects.read ())
+  then (
+    ignore (Effects.submit [ press_b_probe () ]);
+    wait_free_control_loop ~log (n - 1))
+  else if start_menu_opened () then close_start_menu ~log ()
+  else wait_free_control_loop ~log (n - 1)
+
+let wait_free_control ~log () =
+  Effects.with_probes
+    (Frlg_readers.Start_menu.probes @ Frlg_readers.Dialog.probes) (fun () ->
+      wait_free_control_loop ~log free_control_tries)
+
 (* No screen ends the question but the question itself: the YES box's default
    is taken only by our deliberate A. *)
 let never_past_question (_ : Effects.measurements) = false

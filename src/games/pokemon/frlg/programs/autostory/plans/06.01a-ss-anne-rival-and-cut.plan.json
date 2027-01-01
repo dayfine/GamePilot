@@ -1,0 +1,244 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Second half of the S.S. Anne (SSAnne_* and VermilionCity scripts.inc): rival fight on 2F (30, 6), HM01 Cut from the Captain (5, 4), exit the ship, wait out the silent ship-sailing cutscene with wait_free_control (Start-menu probe) so pier_north_edge does not start while input is still locked, then walk back to Vermilion's Pokemon Center and heal.",
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity_PokemonCenter_1F",
+        "tiles": [
+          [7, 4]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "06.01a-ss-anne-rival-and-cut",
+    "title": "The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center",
+    "start": {
+      "map": "SSAnne_2F_Corridor",
+      "tiles": [
+        [30, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "rival_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (30, 6): the rival comes out of the Captain's door"
+      },
+      {
+        "id": "rival_ss_anne",
+        "kind": "battle",
+        "declared_after": {
+          "map": "SSAnne_2F_Corridor",
+          "tiles": [
+            [30, 6]
+          ],
+          "facing": "north"
+        },
+        "why": "Pidgeotto, Raticate, Kadabra and Ivysaur"
+      },
+      {
+        "id": "behind_captain",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SSAnne_CaptainsOffice",
+            "tiles": [
+              [5, 5]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "into the Captain's office, behind the Captain (5, 4)"
+      },
+      {
+        "id": "captain",
+        "kind": "talk",
+        "why": "\"Ooargh... I feel hideous... Urrp! Seasick...\""
+      },
+      {
+        "id": "hm01_cut",
+        "kind": "scene",
+        "declared_after": {
+          "map": "SSAnne_CaptainsOffice",
+          "tiles": [
+            [5, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "the player rubs his back; HM01, and what Cut does"
+      },
+      {
+        "id": "off_2f",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_1F_Corridor",
+            "tiles": [
+              [13, 8]
+            ]
+          }
+        },
+        "why": "back along 2F, down the stairs and east along 1F's row 8"
+      },
+      {
+        "id": "round_the_sailor",
+        "kind": "legs",
+        "action": "walk",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "to the sailor (18, 8), down a step, east to (19, 9): off the cabins' mats on row 10"
+      },
+      {
+        "id": "below_ship_door",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_1F_Corridor",
+            "tiles": [
+              [19, 2]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "up below the door to the gangway"
+      },
+      {
+        "id": "off_the_ship",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "SSAnne_Exterior",
+            "tiles": [
+              [32, 14]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out through the 1F door (19, 1) onto the gangway, watching the warp fade so ss_anne_sails never runs inside 1F"
+      },
+      {
+        "id": "ss_anne_sails",
+        "kind": "scene",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ],
+          "facing": "north"
+        },
+        "why": "the ship sails; the player is walked off the pier to (23, 32)"
+      },
+      {
+        "id": "wait_after_ss_anne_sails",
+        "kind": "game_action",
+        "action": "wait_free_control",
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ],
+          "facing": "north"
+        },
+        "why": "wait out the silent ship-sailing cutscene until the Start menu opens, so pier_north_edge is not eaten while input is still locked"
+      },
+      {
+        "id": "pier_north_edge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [23, 28]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "anchor north against the pier's north water edge at (23, 28)"
+      },
+      {
+        "id": "north_building_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [26, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "anchor north against the row-6 building wall east of the Route 6 gap so the west walk to the Pokemon Center cannot drift onto row 11"
+      },
+      {
+        "id": "center_flower_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity",
+            "tiles": [
+              [13, 7]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "anchor west against the flower box at (12, 7) left of Vermilion Center"
+      },
+      {
+        "id": "vermilion_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "VermilionCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "back to the Pokemon Center"
+      },
+      {
+        "id": "heal_vermilion",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

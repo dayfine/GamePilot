@@ -136,7 +136,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 05.07-bills-cottage | Bill's Sea Cottage: the Cell Separator and the S.S. Ticket |
 | 05.08-route25-to-cerulean | Route 25's south path back to Cerulean's Pokemon Center |
 | 05.10-cerulean-to-vermilion | The Cerulean Rocket, Route 5, the Underground Path and Route 6 to Vermilion's Pokemon Center: Jeff |
-| 06.01-ss-anne | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
+| 06.01-ss-anne | The S.S. Anne: supplies, ticket check, and 2F to the rival |
+| 06.01a-ss-anne-rival-and-cut | The S.S. Anne: the rival, HM01 Cut from the Captain, back to Vermilion's Pokemon Center |
 | 06.02-vermilion-gym-puzzle | Vermilion Gym: Cut and Dig, the tree, Dwayne, Baily and Tucker, the trash cans |
 | 06.03-route6-grind-to-surge | Route 6's grass until the lead is Lv31, then through the open beams to Lt. Surge |
 | 06.04-vermilion-gym-surge | Vermilion Gym: Lt. Surge, the THUNDERBADGE, then the Center |
@@ -215,7 +216,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 5f54bc9dd004 -->
+<!-- plans: 6ab3f67589c8 -->
 <!-- /generated -->
 
 ## When it stops
@@ -258,6 +259,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 05.08-route25-to-cerulean | at the start, Route25 |
 | 05.10-cerulean-to-vermilion | at the start, CeruleanCity_PokemonCenter_1F |
 | 06.01-ss-anne | money at least ¥13000 (mart); nugget at least x1 (mart_sell); at the start, VermilionCity_PokemonCenter_1F |
+| 06.01a-ss-anne-rival-and-cut | at the start, SSAnne_2F_Corridor |
 | 06.02-vermilion-gym-puzzle | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
 | 06.03-route6-grind-to-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_PokemonCenter_1F |
 | 06.04-vermilion-gym-surge | a member knows cut (cut_tree); the cascade badge (cut_tree); at the start, VermilionCity_Gym |

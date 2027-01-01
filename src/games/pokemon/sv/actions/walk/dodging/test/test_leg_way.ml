@@ -160,6 +160,34 @@ let gets_out_when_held _ =
   assert_that (headings (fun _ -> held)) out_and_on;
   assert_that (headings wall_behind) out_and_on
 
+(* A tree seen behind while backing out of a rock does not pull the leg back
+   the way it came. *)
+let landmark_behind_while_backing_out_does_not_lead _ =
+  let held = { nothing with gained = Some 2. } in
+  let tree_behind t_ms =
+    if t_ms > 28_000. && t_ms < 31_000. then
+      { (tree_at (-150.)) with camera = -155.; gained = Some 2. }
+    else held
+  in
+  let times = every_100_ms ~from_ms:1_000. ~to_ms:40_000. in
+  let to_ = function
+    | Source.Run { stretch = Path path; _ } -> Some (leads path)
+    | _ -> None
+  in
+  let once kept heading =
+    match kept with
+    | last :: _ when Float.abs (last -. heading) < 1. -> kept
+    | _ -> heading :: kept
+  in
+  let headings =
+    fst (taken_as (lead two_legs) times tree_behind)
+    |> List.filter_map to_ |> List.fold_left once [] |> List.rev
+  in
+  let deg = float_equal ~epsilon:0.5 in
+  assert_that headings
+    (elements_are
+       [ deg 50.; deg (-130.); deg (-40.); deg 50.; deg 140.; deg 50. ])
+
 (* Running back up the slope, the river is on his right. *)
 let sides_swap_on_the_way_back _ =
   let held = { nothing with gained = Some 2. } in
@@ -703,6 +731,8 @@ let () =
            "a wall that is not close is left out"
            >:: a_wall_that_is_not_close_is_left_out;
            "it gets out when held" >:: gets_out_when_held;
+           "a landmark behind while backing out does not lead"
+           >:: landmark_behind_while_backing_out_does_not_lead;
            "it runs back at once when held" >:: runs_back_at_once_when_held;
            "the sides swap on the way back" >:: sides_swap_on_the_way_back;
            "one turn at a time" >:: one_turn_at_a_time;
