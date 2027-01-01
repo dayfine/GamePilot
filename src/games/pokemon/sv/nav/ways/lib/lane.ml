@@ -88,7 +88,14 @@ let turning t =
   { t with shown = List.map without t.shown }
 
 let leave t =
-  { t with along = None; road = None; heading = None; open_since_ms = None }
+  {
+    t with
+    along = None;
+    anchor = None;
+    road = None;
+    heading = None;
+    open_since_ms = None;
+  }
 
 let heading t = t.heading
 
