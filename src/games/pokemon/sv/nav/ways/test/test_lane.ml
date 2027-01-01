@@ -147,6 +147,13 @@ let test_sideless_leg_turns_gradually _ =
   let deg = Option.get (Lane.heading next) in
   assert_that (start_h -. deg) (lt (module Float_ord) 10.)
 
+let test_lane_stays_within_corridor_of_lead _ =
+  (* A bogus wall/river reading 80 deg left of the leg's lead is clamped to the
+     60 deg corridor rather than steering over a cliff edge. *)
+  let bogus = sides ~river:(-80.) () in
+  let settled = following ~lead:0. Lane.start [ (15, bogus) ] in
+  assert_that (Lane.heading settled) (leads ~within:1. (-60.))
+
 let () =
   run_test_tt_main
     ("lane"
@@ -173,4 +180,6 @@ let () =
            >:: test_blends_smoothly_as_the_sides_part;
            "road heading turns gradually" >:: test_road_heading_turns_gradually;
            "sideless leg turns gradually" >:: test_sideless_leg_turns_gradually;
+           "lane stays within corridor of lead"
+           >:: test_lane_stays_within_corridor_of_lead;
          ])

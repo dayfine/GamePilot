@@ -44,8 +44,10 @@ let opens_high_deg = 35.
 
 (* A remembered road heading turns gradually as the slope bends (~3-5 deg/s);
    capping the rate prevents single-frame noise from whipping the walk off
-   course. *)
+   course. A lane never turns further than [max_off_lead_deg] from the leg's
+   own starting direction, blocking cliff plunges after bogus side readings. *)
 let max_turn_deg_per_s = 28.
+let max_off_lead_deg = 60.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -140,7 +142,13 @@ let slew ~at_ms ~prev_ms ~prev_h target =
   let delta = wrap (target -. prev_h) in
   wrap (prev_h +. Float.max (-.limit) (Float.min limit delta))
 
-let steer_road t ~at_ms ~has_cue target =
+let clamp_to_lead ~lead target =
+  let delta = wrap (target -. lead) in
+  wrap
+    (lead +. Float.max (-.max_off_lead_deg) (Float.min max_off_lead_deg delta))
+
+let steer_road t ~at_ms ~lead ~has_cue target =
+  let target = clamp_to_lead ~lead target in
   if not has_cue then (t.road, target)
   else
     let heading =
@@ -159,7 +167,9 @@ let follow t (leg : Legs.leg) ~lead =
   match way_on ~lead:(wrap (lead -. ahead)) left right with
   | River river ->
       let target = wrap (ahead +. river) in
-      let road, heading = steer_road t ~at_ms:now_ms ~has_cue:true target in
+      let road, heading =
+        steer_road t ~at_ms:now_ms ~lead ~has_cue:true target
+      in
       { (opened t) with along = from_ahead river; road; heading = Some heading }
   | Between aim ->
       let open_way = Open_ground.toward (within t remembered_ms) ~aim ~ahead in
@@ -177,7 +187,7 @@ let follow t (leg : Legs.leg) ~lead =
         if leg_has_sides then Option.is_some left || Option.is_some right
         else Option.is_some open_way
       in
-      let road, heading = steer_road t ~at_ms:now_ms ~has_cue way in
+      let road, heading = steer_road t ~at_ms:now_ms ~lead ~has_cue way in
       {
         t with
         along = from_ahead aim;
