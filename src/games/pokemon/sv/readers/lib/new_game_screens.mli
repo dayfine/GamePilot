@@ -22,7 +22,8 @@ val looks : int
 (** The picker's look count (8): its two rows of four. *)
 
 val look_picker_shown : Effects.measurements -> bool
-(** Every circle's inside reads light grey. *)
+(** Every circle's inside reads light grey, and no circle's ring does: a white
+    screen is not the picker. *)
 
 val highlighted_look : Effects.measurements -> int option
 (** On the look picker, the look (1 to 8) whose ring is yellow, the others' dark

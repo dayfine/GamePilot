@@ -52,6 +52,7 @@
  (name test_new_game_screens)
  (modules test_new_game_screens)
  (deps
+  fixtures/cross.probes.jsonl
   (glob_files fixtures/*.jsonl))
  (preprocess
   (pps ppx_deriving.show))
@@ -126,6 +127,7 @@
  (name test_starter_screens)
  (modules test_starter_screens)
  (deps
+  fixtures/cross.probes.jsonl
   (glob_files fixtures/*.jsonl))
  (preprocess
   (pps ppx_deriving.show))

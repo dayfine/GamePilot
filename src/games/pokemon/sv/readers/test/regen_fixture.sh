@@ -235,7 +235,8 @@
 # Chinese, and bright blue-white ground under the band: Montenevera's snow,
 # one frame the 1080p failure.png of the run that read it as a box, and a
 # stage floor; 640 wide but that one; PNG, each redacted to the probed boxes
-# by redact_frame.py with KEEP 'sv\.dialog') probed with Dialog_box
+# by redact_frame.py with KEEP 'sv\.dialog'; and whole frames of Area Zero,
+# JPEG at 1280x720: boxes, and an Altaria that fills the band) probed with Dialog_box
 # (write_probe_spec.exe dialog-box), shifted as the radar's. And
 # fixtures/destination-marker.probes.jsonl and its .shifted.probes.jsonl:
 # images/minimap-destination-marker (console A's and B's run frames of
@@ -1132,12 +1133,12 @@ mkdir -p "$dbx/shifted"
 for dir in "$dbx" "$dbx/shifted"; do
   "_build/default/$here/write_probe_spec.exe" dialog-box > "$dir/spec.json"
 done
-cp "$here"/images/dialog-box/*.png "$dbx"
-(cd "$dbx" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+cp "$here"/images/dialog-box/*.png "$here"/images/dialog-box/*.jpg "$dbx"
+(cd "$dbx" && "$tool" --spec spec.json --viewport native $(ls *.png *.jpg)) \
   > "$here/fixtures/dialog-box.probes.jsonl"
 (cd "$here/images/dialog-box" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$dbx/shifted" $(ls *.png))
-(cd "$dbx/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  "$dbx/shifted" $(ls *.png *.jpg))
+(cd "$dbx/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png */*.jpg)) \
   > "$here/fixtures/dialog-box.shifted.probes.jsonl"
 
 dm="$work/destination-marker"

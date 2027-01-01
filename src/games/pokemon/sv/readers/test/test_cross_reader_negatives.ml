@@ -239,6 +239,12 @@ let menu_overlaps =
     overlap "Yes_no" "the fly prompt's Yes and No" "map_app" fly_prompt;
   ]
 
+let white_screen_overlaps =
+  [
+    overlap "Evolution_scene" "a white screen, as the scene's flash is"
+      "dialog-box" (Only [ "altaria-fills-the-screen" ]);
+  ]
+
 let defect reader cause wrong : defect = { reader; cause; wrong }
 
 (* Not fixed here: each is its reader's own follow-up. *)
@@ -248,7 +254,11 @@ let known_defects =
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
       [
-        ("main_menu", 2); ("new-game", 4); ("remember-moves", 1); ("starter", 1);
+        ("dialog-box", 1);
+        ("main_menu", 2);
+        ("new-game", 4);
+        ("remember-moves", 1);
+        ("starter", 1);
       ];
     defect "Lock_plate" "a dark pill-sized patch reads as the level pill"
       [
@@ -272,6 +282,7 @@ let known_defects =
        keyboard"
       [
         ("cave-pokemon", 1);
+        ("dialog-box", 2);
         ("map_app", 28);
         ("new-game", 1);
         ("overworld", 1);
@@ -299,9 +310,9 @@ let known_defects =
         ("station-huts", 1);
       ];
     defect "White_triangle"
-      "a white shape on a snow slope, or bright sky under a tree, reads as the \
-       triangle"
-      [ ("remember-moves", 1); ("station-huts", 1) ];
+      "a white shape on a snow slope, bright sky under a tree, or a white \
+       Pokémon close to the camera, reads as the triangle"
+      [ ("dialog-box", 2); ("remember-moves", 1); ("station-huts", 1) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
@@ -309,7 +320,12 @@ let known_defects =
     defect "Esp_training_screen"
       "a black or near-black frame, or a smooth grey cliff, reads as the \
        bubble's white edges"
-      [ ("bare-patch", 1); ("floor-underfoot", 2); ("overworld", 1) ];
+      [
+        ("bare-patch", 1);
+        ("dialog-box", 2);
+        ("floor-underfoot", 2);
+        ("overworld", 1);
+      ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"
@@ -361,7 +377,8 @@ let one_scene_readers : one_scene list =
 let lists : C.lists =
   {
     true_overlaps =
-      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps;
+      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps
+      @ white_screen_overlaps;
     known_defects;
     one_scene_readers;
   }

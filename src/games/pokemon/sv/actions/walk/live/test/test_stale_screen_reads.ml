@@ -247,6 +247,7 @@ let ft_blob ~x ~y : Wire.Blob_find.blob =
 let map_exit_on = Wire.Template_match { score = 0.02; x = 0.8; y = 0.14 }
 let map_exit_off = Wire.Template_match { score = 0.60; x = 0.8; y = 0.14 }
 let white = solid (240., 240., 240.)
+let yellow_share fraction = Wire.Color_count { fraction; mean = None }
 
 let map_probes ~exit ~icons =
   ("sv.map_exit", exit)
@@ -260,6 +261,8 @@ let place_menu_probes =
     ("sv.map_place_menu_middle", white);
     ("sv.map_place_menu_top", white);
     ("sv.map_place_menu_bottom", white);
+    ("sv.map_place_menu_bar", yellow_share 1.);
+    ("sv.map_place_menu_under_bar", yellow_share 0.);
   ]
 
 type map_stage = Field | On_map | Place_menu | Confirm_prompt
