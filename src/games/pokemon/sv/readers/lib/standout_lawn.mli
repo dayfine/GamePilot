@@ -1,4 +1,5 @@
-(** The wild Pokémon of Area Zero's open ground, on grass in sun or shade, for
+(** The wild Pokémon of Area Zero's open ground, on grass in sun or shade, and
+    those of a strong colour ({!Vivid_body}) on bare ground too, for
     {!Standout_pokemon}. {!Overworld_pokemon} knows one sunlit yellow; this one
     takes whatever is not grass-coloured, joins the pieces that touch, and keeps
     a shape that is ringed by grass, solid, and coloured as no companion, rock,

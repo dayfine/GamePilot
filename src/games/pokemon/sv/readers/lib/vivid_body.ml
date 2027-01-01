@@ -17,6 +17,7 @@ type around = {
   warms : Wire.Blob_find.blob list;
   paints : Wire.Blob_find.blob list;
   yellows : Wire.Blob_find.blob list;
+  reds : Wire.Blob_find.blob list;
 }
 
 let any_ring = 0.
@@ -68,6 +69,17 @@ let light_blue =
     possible = Standout_place.possible;
   }
 
+(* A Golduck on a river's bed or a path, with no grass round it: as wide as tall
+   when it comes with its arms out. Most of a water's edge is narrower, and most
+   of a hall's painted wall less solid. *)
+let light_blue_on_bare_ground =
+  {
+    light_blue with
+    aspect = { low = 0.5; high = 1.15 };
+    solid = { low = 0.22; high = 0.55 };
+    least_ring = any_ring;
+  }
+
 (* A Flamigo. A "!" and a light beam are narrow and solid, a pack is redder. *)
 let hot_pink =
   {
@@ -93,7 +105,11 @@ let shaded_pink =
   }
 
 (* The whole body before its bright part: the first one read is kept. *)
-let rules = [ yellow; orange; light_blue; shaded_pink; hot_pink ]
+let rules =
+  [
+    yellow; orange; light_blue; light_blue_on_bare_ground; shaded_pink; hot_pink;
+  ]
+
 let of_colour colour = List.filter (Standout_colours.is colour)
 
 (* Arven's vest is yellow, and his pack beside it olive: in the sun half as large
@@ -138,6 +154,18 @@ let is_skin rule around box ~ring =
           (fun b -> touch box (box_around b []))
           (around.yellows @ around.paints))
 
+(* Penny's hair is as blue as a Golduck in the shade, and its ends are red: of
+   the blue, 0.23 and more on every picture seen. A wild one that low in the
+   picture touches less, unless it stands against a red pack. *)
+let least_red_of_hair = 0.2
+
+let is_hair rule around box ~px =
+  rule.colour = Standout_colours.Light_blue
+  && Player_parts.as_low_as_a_head box
+  &&
+  let ends = List.filter (fun b -> touch box (box_around b [])) around.reds in
+  pixels_of_all ends >= least_red_of_hair *. px
+
 let fits rule around box ~px ~ring =
   let w = width box and h = height box in
   within rule.aspect (w /. h)
@@ -145,6 +173,7 @@ let fits rule around box ~px ~ring =
   && within rule.tall h && w >= rule.least_width && px >= rule.least_px
   && ring >= rule.least_ring
   && (not (is_skin rule around box ~ring))
+  && (not (is_hair rule around box ~px))
   && possible rule around box
 
 let body around rule pieces =
@@ -169,6 +198,7 @@ let seen all =
       warms = of_colour Standout_colours.Warm all;
       paints = of_colour Standout_colours.Wall_paint all;
       yellows = of_colour Standout_colours.Yellow all;
+      reds = List.filter Standout_colours.(among [ Red; Pink; Hot_pink ]) all;
     }
   in
   List.concat_map

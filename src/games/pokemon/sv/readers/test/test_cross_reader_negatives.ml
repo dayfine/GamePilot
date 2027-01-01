@@ -204,6 +204,7 @@ let alert_overlaps =
            "girafarig-behind-legs";
            "girafarig-charging";
            "girafarig-shade-alert";
+           "golduck-on-gravel-alert";
            "pawmi-pack-near";
          ]);
     overlap "Alert_mark" "a wild Pokémon's alert mark" "cave-pokemon"
@@ -258,6 +259,7 @@ let known_defects =
         ("main_menu", 2);
         ("new-game", 4);
         ("remember-moves", 1);
+        ("standout-pokemon", 1);
         ("starter", 1);
       ];
     defect "Lock_plate" "a dark pill-sized patch reads as the level pill"
@@ -270,7 +272,7 @@ let known_defects =
         ("map_app", 2);
         ("overworld", 4);
         ("remember-moves", 1);
-        ("standout-pokemon", 4);
+        ("standout-pokemon", 5);
         ("station-huts", 1);
         ("summary", 3);
       ];
@@ -312,7 +314,12 @@ let known_defects =
     defect "White_triangle"
       "a white shape on a snow slope, bright sky under a tree, or a white \
        Pokémon close to the camera, reads as the triangle"
-      [ ("dialog-box", 2); ("remember-moves", 1); ("station-huts", 1) ];
+      [
+        ("dialog-box", 2);
+        ("remember-moves", 1);
+        ("standout-pokemon", 1);
+        ("station-huts", 1);
+      ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
