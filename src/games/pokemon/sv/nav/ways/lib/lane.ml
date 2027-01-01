@@ -53,6 +53,7 @@ let opens_high_deg = 35.
 let max_turn_deg_per_s = 28.
 let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
+let max_toward_fall_deg = 65.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -148,15 +149,23 @@ let slew ~at_ms ~prev_ms ~prev_h target =
   let delta = wrap (target -. prev_h) in
   wrap (prev_h +. Float.max (-.limit) (Float.min limit delta))
 
-let clamp_around ~center ~limit target =
+let clamp_between ~center ~left_limit ~right_limit target =
   let delta = wrap (target -. center) in
-  wrap (center +. Float.max (-.limit) (Float.min limit delta))
+  wrap (center +. Float.max (-.left_limit) (Float.min right_limit delta))
 
-let steer_road t ~at_ms ~anchor ~lead ~has_cue target =
+let anchor_bounds (beside : Legs.beside) =
+  let limit side =
+    if Legs.can_fall side then max_toward_fall_deg else max_off_anchor_deg
+  in
+  (limit beside.left, limit beside.right)
+
+let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue target =
+  let left_limit, right_limit = anchor_bounds leg.beside in
   let target =
     target
-    |> clamp_around ~center:lead ~limit:max_off_lead_deg
-    |> clamp_around ~center:anchor ~limit:max_off_anchor_deg
+    |> clamp_between ~center:lead ~left_limit:max_off_lead_deg
+         ~right_limit:max_off_lead_deg
+    |> clamp_between ~center:anchor ~left_limit ~right_limit
   in
   if not has_cue then (t.road, target)
   else
@@ -184,7 +193,9 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     if leg_has_sides then Option.is_some left || Option.is_some right
     else Option.is_some open_way
   in
-  let road, heading = steer_road t ~at_ms:now_ms ~anchor ~lead ~has_cue way in
+  let road, heading =
+    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue way
+  in
   {
     t with
     along = Some (wrap (ahead +. aim));
@@ -204,7 +215,7 @@ let follow t (leg : Legs.leg) ~lead =
   | River river ->
       let target = wrap (ahead +. river) in
       let road, heading =
-        steer_road t ~at_ms:now_ms ~anchor ~lead ~has_cue:true target
+        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true target
       in
       {
         (opened t) with
