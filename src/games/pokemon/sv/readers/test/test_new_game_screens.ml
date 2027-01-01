@@ -81,6 +81,17 @@ let expected =
     ("opening-enrollment", blank, blank);
   ]
 
+(* An Altaria's white body over the whole screen: the circles' insides are as
+   white as the picker's, and so are their rings. *)
+let white_is_no_picker _ =
+  assert_that
+    (Option.map
+       (fun (_, probes) -> (reading probes).look_picker)
+       (find_frame
+          (Image_probe_fixtures.read_image_probes "fixtures/cross.probes.jsonl")
+          "altaria-fills-the-screen"))
+    (is_some_and (equal_to ~printer:string_of_bool false))
+
 let tags = [ ("en", fst); ("zh-Hant", snd) ]
 
 let frame_cases (tag, pick) =
@@ -102,4 +113,7 @@ let frame_cases (tag, pick) =
        expected
 
 let () =
-  run_test_tt_main ("SV new-game screens" >::: List.concat_map frame_cases tags)
+  run_test_tt_main
+    ("SV new-game screens"
+    >::: ("a white screen is no look picker" >:: white_is_no_picker)
+         :: List.concat_map frame_cases tags)

@@ -1029,6 +1029,24 @@ A link in a `.md` to a file of another folder starts with `/`, the repo root, an
 - Good: a link to `/docs/design/sv/SV-Route-Legs.md`.
 - Find: `python3 dev/lint/lint_doc_links.py`, which CI runs.
 
+### R43 A UI reader checks that its element ends where it should
+
+A reader of a drawn UI element (a menu, a cursor, a box, a button) checks two places: inside the
+element at least about 90% of the pixels are the target colour, and just outside it most are not.
+The second check is what tells the element from a large patch of the same colour. A misread of a UI
+element is fixed in the reader, never added to the known defects of R40.
+
+- Why: "shouldn't UI element reader be quite exact?" and "UI area is of target color -- other area
+  is not of target color? mostly? like 90%" (user, 2026-12-31, in session, on
+  [#2456](https://github.com/dayfine/GamePilot/pull/2456), where a white Pokémon close to the camera
+  read as the map's "Fly here" menu).
+- Bad: a menu reader that asks only whether its box is pale; a white body over the whole screen
+  passes.
+- Good: `Map_place_menu`, which wants its highlighted row yellow and the strip under it not.
+- Find: in a changed `readers/lib/*.ml` of a UI element, look for a probe outside the element's
+  edge that must not be the target colour; if every probe lies inside, ask what the reader says on a
+  picture filled with that colour.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

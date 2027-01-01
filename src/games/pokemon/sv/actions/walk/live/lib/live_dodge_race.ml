@@ -33,8 +33,11 @@ let look_probes ~picture =
   @ Curious_mark.probes ~picture
   @ Walkable_ground.probes ~picture
 
+(* A dialog ends the run, so it is read with its edges: a white Pokémon that
+   comes close is no talk. *)
 let race_probes ~picture =
   Battle_menu.probes ~picture
+  @ Dialog_box.edge_probes ~picture
   @ Sv_walk.Ground_flow.probes ~picture
   @ look_probes ~picture
 

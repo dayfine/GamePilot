@@ -68,9 +68,12 @@ let read_all m ids =
   if List.length stats = List.length ids then Some stats else None
 
 let look_picker_shown m =
-  match read_all m (List.map inside_id all_looks) with
-  | Some insides -> List.for_all Menu_colors.light_grey insides
-  | None -> false
+  let all_read ids f =
+    Option.fold ~none:false ~some:(List.for_all f) (read_all m ids)
+  in
+  all_read (List.map inside_id all_looks) Menu_colors.light_grey
+  && all_read (List.map ring_id all_looks) (fun ring ->
+         not (Menu_colors.light_grey ring))
 
 let highlighted_look m =
   if not (look_picker_shown m) then None

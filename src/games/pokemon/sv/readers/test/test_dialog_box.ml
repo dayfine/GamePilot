@@ -3,14 +3,13 @@
    printing and finished, in English and Traditional Chinese; and bright
    blue-white ground under the band, which is no box: Montenevera's snow
    (one frame the failure.png of the run that read it as a box and pressed A
-   for 60 s after a wild win) and a stage floor. Each frame with its colours
+   for 60 s after a wild win) and a stage floor. Whole frames of Area Zero too:
+   boxes over dark and bright ground, one with a shout's spiked edge, and an
+   Altaria whose white body fills the band, close to the camera. Each frame with its colours
    shifted as another capture card might show it
    (fixtures/dialog-box.shifted.probes.jsonl, regen_fixture.sh), named
-   <shift>/<frame>, reads as the frame itself, but two: brightened by 10%, the
-   stage floor and one snow frame clip their green and blue at 255 and come
-   within 15 and 17 of neutral, as close as a box with one channel shifted by
-   12 (13), and read as a box printing. The band's headroom against the
-   reader's limits is printed. *)
+   <shift>/<frame>, reads as the frame itself. The headroom of the boxes' band
+   and of every frame's edges against the reader's limits is printed. *)
 
 open OUnit2
 open Matchers
@@ -28,12 +27,16 @@ let frame_name path = Filename.remove_extension (Filename.basename path)
 
 let expected =
   [
-    ("grey-montenevera-nurse", Printing);
-    ("grey-kofu", Printing);
-    ("grey-larry-menu", Printing);
-    ("grey-levincia-nurse-arrow", Finished);
-    ("grey-orthworm-arrow", Finished);
-    ("grey-clive-grunt-arrow", Finished);
+    ("grey-in-lab", Printing);
+    ("grey-on-the-lawn-arrow", Finished);
+    ("grey-in-cave-arrow", Finished);
+    ("grey-before-the-station", Printing);
+    ("grey-in-station-arrow", Finished);
+    ("grey-spiked-by-station", Printing);
+    ("grey-over-night-floor-arrow", Finished);
+    ("grey-in-cavern-arrow", Finished);
+    ("altaria-fills-the-screen", No_dialog);
+    ("altaria-turning-to-battle", No_dialog);
     ("snow-montenevera-failure", No_dialog);
     ("snow-montenevera-after-win", No_dialog);
     ("snow-montenevera-slope", No_dialog);
@@ -52,26 +55,21 @@ let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (9 * List.length expected))
 
-let clipped =
-  [ "bright110/stage-floor-atticus.png"; "bright110/snow-montenevera-ride.png" ]
-
-let expected_of path =
-  if List.mem path clipped then Some Printing
-  else List.assoc_opt (frame_name path) expected
+let expected_of path = List.assoc_opt (frame_name path) expected
 
 let case (path, probes) =
   path >:: fun _ ->
   assert_that (expected_of path)
     (is_some_and (equal_to ~printer:show_dialog (reading probes)))
 
-let band probes =
-  Switch.Solid_color.stats (measurements probes) "sv.dialog_band"
+let stats id probes =
+  Option.get (Switch.Solid_color.stats (measurements probes) id)
 
-let stats_where keep =
+let probes_where keep =
   List.filter_map
     (fun (path, probes) ->
-      match List.assoc_opt (frame_name path) expected with
-      | Some d when keep d && not (List.mem path clipped) -> band probes
+      match expected_of path with
+      | Some d when keep d -> Some probes
       | _ -> None)
     (frames @ shifted)
 
@@ -83,28 +81,48 @@ let least (s : Switch.Solid_color.stats) =
   Float.min s.mean.r (Float.min s.mean.g s.mean.b)
 
 let fold f init xs = List.fold_left f init xs
+let grey_limit = 18.
 
-(* Boxes: the most their channels spread (limit 18), the least channel
-   (limit 200) and the most the stddevs sum to (limit 8); the rest but the
-   two clipped: the least their channels spread. *)
+let has_a_grey_band probes =
+  let band = stats "sv.dialog_band" probes in
+  channel_spread band <= grey_limit
+  && least band >= 200.
+  && Switch.Solid_color.sum band.stddev <= 8.
+
+(* How uneven the less uneven of the two edges is, over its limit: 50 for the
+   top, 20 for the bottom. *)
+let unevenness probes =
+  let over id limit =
+    Switch.Solid_color.sum (stats id probes).stddev /. limit
+  in
+  Float.min
+    (over "sv.dialog_top_border" 50.)
+    (over "sv.dialog_bottom_border" 20.)
+
 let headroom _ =
-  let open Switch.Solid_color in
-  let boxes = stats_where (fun d -> d <> No_dialog)
-  and others = stats_where (fun d -> d = No_dialog) in
-  let max_by f = fold (fun a s -> Float.max a (f s)) 0. in
-  let min_by f = fold (fun a s -> Float.min a (f s)) Float.infinity in
+  let boxes = probes_where (fun d -> d <> No_dialog)
+  and grey_others =
+    List.filter has_a_grey_band (probes_where (fun d -> d = No_dialog))
+  in
+  let bands = List.map (stats "sv.dialog_band") boxes in
+  let most f = fold (fun a s -> Float.max a (f s)) 0. in
+  let least_of f = fold (fun a s -> Float.min a (f s)) Float.infinity in
   Printf.printf
     "dialog band: boxes spread <= %.1f (limit 18), least channel >= %.1f \
-     (limit 200), stddev sum <= %.1f (limit 8); not boxes spread >= %.1f\n"
-    (max_by channel_spread boxes)
-    (min_by least boxes)
-    (max_by (fun s -> sum s.stddev) boxes)
-    (min_by channel_spread others);
+     (limit 200), stddev sum <= %.1f (limit 8)\n\
+     dialog edges, over their limit: boxes >= %.2f, as grey but no box <= %.2f\n"
+    (most channel_spread bands)
+    (least_of least bands)
+    (most
+       (fun (s : Switch.Solid_color.stats) -> Switch.Solid_color.sum s.stddev)
+       bands)
+    (least_of unevenness boxes)
+    (most unevenness grey_others);
   assert_that
-    (List.length boxes, List.length others)
+    (List.length boxes, List.length grey_others)
     (equal_to
-       ~printer:(fun (a, b) -> Printf.sprintf "%d boxes, %d not" a b)
-       (60, 48))
+       ~printer:(fun (a, b) -> Printf.sprintf "%d boxes, %d as grey" a b)
+       (80, 13))
 
 let () =
   run_test_tt_main

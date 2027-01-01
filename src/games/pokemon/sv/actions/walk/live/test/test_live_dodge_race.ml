@@ -231,6 +231,7 @@ let test_every_picture_is_looked_at _ =
     (id_list
        (ids
           (Sv_readers.Battle_menu.probes ~picture
+          @ Sv_readers.Dialog_box.edge_probes ~picture
           @ Sv_walk.Ground_flow.probes ~picture
           @ Sv_readers.Standout_pokemon.probes Sv_readers.Standout_lawn.area
               ~picture

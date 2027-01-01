@@ -1,8 +1,9 @@
 (** {!Sv_walk.Walk_and_talk_steps.game_steps}' [race_dodging] on the live effect
-    handler: a batch of sticks raced with the battle menu, the ground's motion,
-    the floor underfoot, the wild Pokémon, their "!" and "?" and the walkable
-    ground read on each frame. They are placed on the ground by the tilt in its
-    estimate and by whether it runs downhill. GamePilot's own. *)
+    handler: a batch of sticks raced with the battle menu, the dialog's edges,
+    the ground's motion, the floor underfoot, the wild Pokémon, their "!" and
+    "?" and the walkable ground read on each frame. They are placed on the
+    ground by the tilt in its estimate and by whether it runs downhill.
+    GamePilot's own. *)
 
 val race :
   listeners:Sv_dodging.Frame_listener.t list ->
