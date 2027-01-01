@@ -1,5 +1,5 @@
 (* Sv_readers.Standout_lawn over real frames of Area Zero's open ground:
-   console A's runs of 2026-12-22 to 29, with wild Pokémon in shade and sun, or
+   console A's runs of 2026-12-22 to 31, with wild Pokémon in shade and sun, or
    with companions, trees, flowers, sparkles, water, station walls or the
    player's own Pokémon; and some of the hand drives of 2026-12-14 (640 wide,
    enlarged) with companions on sunlit grass. What it misses in them is listed
@@ -206,6 +206,29 @@ let expected =
     ("buizel-on-gravel", [ (Standout.Vivid, (568., 630.)) ]);
     ("masquerain-beside-companion", [ (Standout.Violet, (189., 498.)) ]);
     ("braviary-flying-off", [ (Standout.Violet, (842., 234.)) ]);
+    ("golduck-on-gravel", [ (Standout.Vivid, (454., 132.)) ]);
+    ("golduck-on-gravel-alert", [ (Standout.Vivid, (483., 382.)) ]);
+    ("golduck-on-gravel-and-companions", [ (Standout.Vivid, (157., 484.)) ]);
+    ("golduck-on-gravel-shade", [ (Standout.Vivid, (356., 512.)) ]);
+    ("golduck-on-gravel-shade-far", [ (Standout.Vivid, (387., 210.)) ]);
+    ("golducks-across-the-river", [ (Standout.Vivid, (543., 567.)) ]);
+    ("none-penny-hair-by-rock", []);
+    ("none-penny-hair-near", []);
+    ("none-penny-hair-small", []);
+    ( "penny-hair-and-venomoths",
+      [ (Standout.Violet, (927., 256.)); (Standout.Violet, (1179., 384.)) ] );
+    (* Golduck, Girafarig and a known misreading: the player's own face, turned
+       to the side with grass behind it. *)
+    ( "golduck-by-the-lawn",
+      [
+        (Standout.Vivid, (436., 442.));
+        (Standout.Vivid, (778., 600.));
+        (Standout.Warm, (1874., 525.));
+      ] );
+    (* Known misreadings: a light blue crystal at the foot of a tree, and light
+       blue paint on a station's wall. *)
+    ("crystal-by-a-tree", [ (Standout.Vivid, (1216., 478.)) ]);
+    ("station-wall-painting", [ (Standout.Vivid, (807., 154.)) ]);
     (* A known misreading: two yellow plates of a station's floor. *)
     ( "station-floor-plates",
       [ (Standout.Vivid, (828., 1080.)); (Standout.Vivid, (1018., 1080.)) ] );
@@ -232,9 +255,13 @@ let missed =
     ("girafarig-downhill", "Girafarig, far, before a rock", 1);
     ("girafarig-low-in-sun", "small orange ones, far", 5);
     ("girafarig-over-player-aside", "Girafarig, far, in the sun", 1);
+    ("golduck-by-the-lawn", "Golduck, cut off by the edge", 1);
     ("golduck-cut-off-and-arven-vest", "Golduck, cut off by the edge", 1);
+    ("golduck-on-gravel", "a green one beside it", 1);
+    ("golducks-across-the-river", "two Golduck and a Masquerain", 3);
     ("masquerain-and-own-lycanroc", "Masquerain, in the air", 1);
     ("nemona-and-golduck-far", "Golduck and two Masquerain, far", 3);
+    ("penny-hair-and-venomoths", "Venomoth, the nearest one", 1);
     ("pawmi-pack-and-item-beam", "one of two Pawmi read as one", 1);
     ("pawmi-pack-far", "Pawmi, the one nearest the player", 1);
     ("pawmi-pack-uphill", "Girafarig, half behind a rock", 1);
@@ -255,7 +282,7 @@ let missed =
 let read_twice = 3
 
 (* The known misreadings of {!expected}. *)
-let misread = 2
+let misread = 5
 
 (* A shift drops a leg or a wing's edge from the box. *)
 let near = 30.
@@ -287,7 +314,8 @@ let frame_case (path, probes) =
 module Colours = Sv_readers.Standout_colours
 
 (* A blob of this colour, by its place in the probe's filters. *)
-let piece ?(ring = 0.5) colour (x, y) (w, h) : Wire.Blob_find.blob =
+let piece ?(ring = 0.5) ?(fill = 0.8) colour (x, y) (w, h) : Wire.Blob_find.blob
+    =
   let blob filter : Wire.Blob_find.blob =
     {
       filter;
@@ -295,7 +323,7 @@ let piece ?(ring = 0.5) colour (x, y) (w, h) : Wire.Blob_find.blob =
       y;
       w;
       h;
-      fill = 0.8;
+      fill;
       stray = None;
       score = None;
       overlap = None;
@@ -356,13 +384,28 @@ let the_players_hair_is_no_pokemon _ =
   assert_that (warm (1084., 501.) (42., 75.)) (kinds [ Warm ]);
   assert_that (warm (1400., 535.) (76., 48.)) (kinds [ Warm ])
 
+(* A Golduck with its arms out and no grass round it, one too wide, and Penny's
+   hair: as blue, as low as a head and with red ends. *)
+let blue_on_bare_ground _ =
+  let blue ?(y = 500.) ?(w = 80.) ?ends () =
+    let red h = piece Colours.Red (1400., y +. 80.) (w, h) in
+    kinds_in
+      (piece ~ring:0. ~fill:0.4 Light_blue (1400., y) (w, 90.)
+      :: Option.to_list (Option.map red ends))
+  in
+  assert_that (blue ()) (kinds [ Vivid ]);
+  assert_that (blue ~w:120. ()) (kinds []);
+  assert_that (blue ~ends:40. ()) (kinds []);
+  assert_that (blue ~ends:8. ()) (kinds [ Vivid ]);
+  assert_that (blue ~y:200. ~ends:40. ()) (kinds [ Vivid ])
+
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 828. *)
-let min_shifted_right = 480
+(* Of 945. *)
+let min_shifted_right = 520
 
-(* Of the 243 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 69
+(* Of the 270 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 76
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in
@@ -497,6 +540,7 @@ let () =
          :: ("a light violet pack is no Pokémon"
            >:: a_light_violet_pack_is_no_pokemon)
          :: ("skin is no wing" >:: skin_is_no_wing)
+         :: ("blue on bare ground" >:: blue_on_bare_ground)
          :: ("the player's hair is no Pokémon"
            >:: the_players_hair_is_no_pokemon)
          :: List.map frame_case frames)

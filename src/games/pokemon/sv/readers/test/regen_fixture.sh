@@ -390,7 +390,7 @@
 # the radar's.
 #
 # And fixtures/standout-pokemon.probes.jsonl and its .shifted.probes.jsonl:
-# images/standout-pokemon (console A's Area Zero runs of 2026-12-22 to 29 and
+# images/standout-pokemon (console A's Area Zero runs of 2026-12-22 to 31 and
 # hand drives of 2026-12-14: wild Pokémon in shade and sun, and companions,
 # trees, flowers, sparkles and station walls) probed with Standout_pokemon's
 # probe (write_probe_spec.exe standout-pokemon), the same way.
