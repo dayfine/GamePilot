@@ -4,6 +4,8 @@ let bytes_per_gib = Runs_gc.bytes_per_gib
 let warn_gib = 50.
 let refuse_gib = 10.
 let off_env = "GAMEPILOT_DISK_FLOOR"
+let check_interval_s = 60.
+let is_disabled ?(getenv = Sys.getenv_opt) () = getenv off_env = Some "off"
 let is_space = function ' ' | '\t' | '\r' -> true | _ -> false
 
 let split_words s =
@@ -128,9 +130,8 @@ let status_of ?(free_bytes = free_bytes) ?(warn_gib = warn_gib)
   | Stdlib.Ok bytes -> judge ~warn_gib ~refuse_gib bytes
   | Stdlib.Error reason -> Unknown reason
 
-let check ?free_bytes ?warn_gib ?refuse_gib ?(getenv = Sys.getenv_opt) ~runs_dir
-    ~log () =
-  if getenv off_env = Some "off" then Stdlib.Ok ()
+let check ?free_bytes ?warn_gib ?refuse_gib ?getenv ~runs_dir ~log () =
+  if is_disabled ?getenv () then Stdlib.Ok ()
   else
     match status_of ?free_bytes ?warn_gib ?refuse_gib runs_dir with
     | Ok _ -> Stdlib.Ok ()
@@ -138,3 +139,49 @@ let check ?free_bytes ?warn_gib ?refuse_gib ?(getenv = Sys.getenv_opt) ~runs_dir
         log (message s);
         Stdlib.Ok ()
     | Full _ as s -> Stdlib.Error (message s)
+
+type level = Level_ok | Level_low | Level_full
+
+type monitor = {
+  interval_s : float;
+  disabled : bool;
+  probe : unit -> status;
+  mutable last_check_s : float option;
+  mutable last_level : level option;
+}
+
+let create_monitor ?(interval_s = check_interval_s) ?free_bytes ?warn_gib
+    ?refuse_gib ?getenv ~runs_dir () =
+  let disabled = is_disabled ?getenv () in
+  let probe () = status_of ?free_bytes ?warn_gib ?refuse_gib runs_dir in
+  { interval_s; disabled; probe; last_check_s = None; last_level = None }
+
+let is_due ~now_s m =
+  match m.last_check_s with
+  | None -> true
+  | Some prev -> now_s -. prev >= m.interval_s
+
+let transition m = function
+  | Unknown _ -> None
+  | Low _ as s ->
+      let changed = m.last_level <> Some Level_low in
+      m.last_level <- Some Level_low;
+      if changed then Some (message s) else None
+  | Full _ as s ->
+      let changed = m.last_level <> Some Level_full in
+      m.last_level <- Some Level_full;
+      if changed then Some (message s) else None
+  | Ok { free_gib } ->
+      let recovered =
+        m.last_level = Some Level_low || m.last_level = Some Level_full
+      in
+      m.last_level <- Some Level_ok;
+      if recovered then
+        Some (Printf.sprintf "disk space recovered: %.2f GiB free" free_gib)
+      else None
+
+let poll_monitor ~now_s m =
+  if m.disabled || not (is_due ~now_s m) then None
+  else (
+    m.last_check_s <- Some now_s;
+    transition m (m.probe ()))

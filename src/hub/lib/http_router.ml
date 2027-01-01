@@ -77,6 +77,14 @@ let handle_resume_sequence ?views st ~admit seq_id body =
   | Ok j -> json_resp http_created j
   | Error (code, msg) -> err_resp code msg
 
+let with_disk_floor st = function
+  | `Assoc fields ->
+      let disk =
+        Console_status.disk_floor_for_runs_dir (Run_manager.runs_dir st)
+      in
+      `Assoc (fields @ [ ("disk_floor", disk) ])
+  | other -> other
+
 let handle_get_consoles st =
   let ext = Run_manager.detect_external () in
   let path = Run_manager.config_path st in
@@ -89,7 +97,7 @@ let handle_get_consoles st =
       ~keepawake:(Keepawake_api.in_force ~root)
       ()
   with
-  | Ok j -> json_resp http_ok j
+  | Ok j -> json_resp http_ok (with_disk_floor st j)
   | Error e -> err_resp http_server_error e
 
 let of_result = function

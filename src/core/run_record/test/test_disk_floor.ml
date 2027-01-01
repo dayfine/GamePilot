@@ -188,6 +188,71 @@ let live_cases =
         assert_that (D.free_bytes missing) non_negative );
   ]
 
+let monitor_cases =
+  [
+    ( "periodic monitor logs transitions and suppresses repeats within interval"
+    >:: fun _ ->
+      let current = ref (Stdlib.Ok (gib 80)) in
+      let probes = ref 0 in
+      let free_bytes _ =
+        incr probes;
+        !current
+      in
+      let m =
+        D.create_monitor ~interval_s:60. ~free_bytes ~getenv:no_env
+          ~runs_dir:"/fake/runs" ()
+      in
+      assert_that (D.poll_monitor ~now_s:100. m) is_none;
+      assert_that !probes (equal_to ~printer:string_of_int 1);
+      (* Within 60 s: does not probe again. *)
+      current := Stdlib.Ok (gib 20);
+      assert_that (D.poll_monitor ~now_s:130. m) is_none;
+      assert_that !probes (equal_to ~printer:string_of_int 1);
+      (* At 60 s: transitions Ok -> Low and emits warning. *)
+      assert_that
+        (D.poll_monitor ~now_s:160. m)
+        (is_some_and (contains_substring "low disk space"));
+      assert_that !probes (equal_to ~printer:string_of_int 2);
+      (* Next interval still Low: silent. *)
+      assert_that (D.poll_monitor ~now_s:220. m) is_none;
+      assert_that !probes (equal_to ~printer:string_of_int 3);
+      (* Drops to Full: emits refuse message once. *)
+      current := Stdlib.Ok (gib 5);
+      assert_that
+        (D.poll_monitor ~now_s:280. m)
+        (is_some_and (contains_substring "refusing run"));
+      assert_that (D.poll_monitor ~now_s:340. m) is_none;
+      (* Unknown probe error is silent and does not erase Full state. *)
+      current := Stdlib.Error "df failed";
+      assert_that (D.poll_monitor ~now_s:400. m) is_none;
+      (* Recovers to Ok: emits recovery message once. *)
+      current := Stdlib.Ok (gib 70);
+      assert_that
+        (D.poll_monitor ~now_s:460. m)
+        (is_some_and (contains_substring "recovered"));
+      assert_that (D.poll_monitor ~now_s:520. m) is_none );
+    ( "monitor starting in Low logs immediately on first tick" >:: fun _ ->
+      let m =
+        D.create_monitor ~interval_s:60.
+          ~free_bytes:(fun _ -> Stdlib.Ok (gib 20))
+          ~getenv:no_env ~runs_dir:"/fake/runs" ()
+      in
+      assert_that
+        (D.poll_monitor ~now_s:0. m)
+        (is_some_and (contains_substring "20.00 GiB")) );
+    ( "monitor with GAMEPILOT_DISK_FLOOR=off never probes" >:: fun _ ->
+      let probes = ref 0 in
+      let getenv k = if k = D.off_env then Some "off" else None in
+      let free_bytes _ =
+        incr probes;
+        Stdlib.Ok 0L
+      in
+      let m = D.create_monitor ~free_bytes ~getenv ~runs_dir:"/fake/runs" () in
+      assert_that (D.poll_monitor ~now_s:0. m) is_none;
+      assert_that (D.poll_monitor ~now_s:120. m) is_none;
+      assert_that !probes (equal_to ~printer:string_of_int 0) );
+  ]
+
 let () =
   run_test_tt_main
     ("disk_floor"
@@ -195,5 +260,6 @@ let () =
            "parse_df_k_output" >::: parse_cases;
            "judge" >::: judge_cases;
            "check" >::: check_cases;
+           "monitor" >::: monitor_cases;
            "live" >::: live_cases;
          ])

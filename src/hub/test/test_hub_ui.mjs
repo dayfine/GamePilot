@@ -133,6 +133,7 @@ function createHubSandbox(mockRoutes, opts = {}) {
   const ids = [
     'cfgPath',
     'liveRunLink',
+    'diskBanner',
     'addSection',
     'addId',
     'addName',
@@ -177,6 +178,7 @@ function createHubSandbox(mockRoutes, opts = {}) {
     'historyNext',
   ];
   const els = Object.fromEntries(ids.map((id) => [id, makeFakeElement(id)]));
+  els.diskBanner.classList.toggle('hidden', true);
   els.addSection.classList.toggle('hidden', true);
   els.modeSelect.value = 'default';
   els.addBackend.value = 'switch';
@@ -1922,4 +1924,39 @@ test('Manual control: console stop with --force releases the Hand Run_slot witho
   } finally {
     await hub.stop();
   }
+});
+
+test('Disk-floor banner is hidden when ok and shown with warn/refuse classes', async () => {
+  const routes = sampleFixtures();
+  routes['GET /api/consoles'].json.disk_floor = {
+    status: 'ok',
+    free_gib: 80,
+    message: 'disk free: 80.00 GiB',
+  };
+  const { els, sandbox } = createHubSandbox(routes);
+  await sandbox.loadConsoles();
+  assert.equal(els.diskBanner.classList.contains('hidden'), true);
+  assert.equal(els.diskBanner.textContent, '');
+
+  routes['GET /api/consoles'].json.disk_floor = {
+    status: 'warn',
+    free_gib: 25,
+    message: 'low disk space: 25.00 GiB free (under 50 GiB floor)',
+  };
+  await sandbox.loadConsoles();
+  assert.equal(els.diskBanner.classList.contains('hidden'), false);
+  assert.equal(els.diskBanner.classList.contains('warn'), true);
+  assert.equal(els.diskBanner.classList.contains('refuse'), false);
+  assert.match(els.diskBanner.textContent, /25\.00 GiB/);
+
+  routes['GET /api/consoles'].json.disk_floor = {
+    status: 'refuse',
+    free_gib: 4,
+    message: 'refusing run: 4.00 GiB free (under 10 GiB floor)',
+  };
+  await sandbox.loadConsoles();
+  assert.equal(els.diskBanner.classList.contains('hidden'), false);
+  assert.equal(els.diskBanner.classList.contains('warn'), false);
+  assert.equal(els.diskBanner.classList.contains('refuse'), true);
+  assert.match(els.diskBanner.textContent, /4\.00 GiB/);
 });

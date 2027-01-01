@@ -86,12 +86,20 @@ let keys ~root (consoles : Console_config.t) =
   in
   configured @ List.filter (fun k -> not (List.mem k configured)) extra
 
+let print_disk_floor_banner () =
+  if not (Run_record.Disk_floor.is_disabled ()) then
+    let status =
+      Run_record.Disk_floor.status_of (Run_record.default_runs_dir ())
+    in
+    Option.iter print_endline (Ui_hub.Console_status.disk_floor_line status)
+
 let main args =
   let ( let* ) = Result.bind in
   let* f = parse { cli = Console_cli.empty; history = default_history } args in
   let* consoles = Console_config.load () in
   let root = Console_cli.claim_root () in
   let* chosen_opt = Console_cli.resolve_console_key_opt f.cli in
+  print_disk_floor_banner ();
   let chosen =
     match chosen_opt with Some k -> [ k ] | None -> keys ~root consoles
   in

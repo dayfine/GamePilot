@@ -236,10 +236,21 @@ async function saveConsole() {
   await loadConsoles();
 }
 
+function renderDiskBanner(disk) {
+  const el = document.getElementById('diskBanner');
+  if (!el) return;
+  const show = Boolean(disk && (disk.status === 'warn' || disk.status === 'refuse'));
+  el.classList.toggle('hidden', !show);
+  el.classList.toggle('warn', Boolean(show && disk.status === 'warn'));
+  el.classList.toggle('refuse', Boolean(show && disk.status === 'refuse'));
+  el.textContent = show ? disk.message || '' : '';
+}
+
 async function loadConsoles() {
   const r = await fetch('/api/consoles');
   const j = await r.json();
   document.getElementById('cfgPath').textContent = 'Config: ' + (j.config_path || '');
+  renderDiskBanner(j.disk_floor);
   consoles = j.consoles || [];
   if (!selectedConsole && consoles.length) selectedConsole = consoles[0].id;
   document.getElementById('consoleCount').textContent = consoles.length + ' configured';
