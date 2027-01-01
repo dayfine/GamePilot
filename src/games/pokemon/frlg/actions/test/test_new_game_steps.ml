@@ -27,13 +27,13 @@ let presses name values ~current ~target expectation =
     expectation
 
 let speeds = [ "SLOW"; "MID"; "FAST" ]
-
 let gender_text = function N.Boy -> "boy" | N.Girl -> "girl"
 
 let gender_case name pairs expectation =
   let opts =
-    List.fold_left (fun acc (k, v) -> Run_options.set acc k v) Run_options.none
-      pairs
+    List.fold_left
+      (fun acc (k, v) -> Run_options.set acc k v)
+      Run_options.none pairs
   in
   case name (fun () -> gender_text (N.gender_of_options opts)) expectation
 

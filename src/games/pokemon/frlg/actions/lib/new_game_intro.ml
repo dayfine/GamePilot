@@ -274,23 +274,26 @@ let over_save ?name ?(gender = Boy) ~log () =
     (play_to_name_screen ?name ~gender ~log)
 
 let name_option = "player_name"
+let gender_option = "gender"
 
 let name_of_options options =
   match Run_options.find options name_option with
   | None | Some "" -> None
   | Some name -> Some name
 
-let gender_option = "gender"
-
 let gender_of_options options =
-  match Run_options.find options gender_option with Some "girl" -> Girl | _ -> Boy
+  match Run_options.find options gender_option with
+  | Some "girl" -> Girl
+  | _ -> Boy
 
 let new_game ~log options =
-  play ?name:(name_of_options options) ~gender:(gender_of_options options) ~log ()
+  let name = name_of_options options and gender = gender_of_options options in
+  play ?name ~gender ~log ()
 
 let handlers ~log ~options =
   let name = name_of_options options and gender = gender_of_options options in
   [
     ("new_game_over_save", fun _ _ -> over_save ?name ~gender ~log ());
-    ("new_game_to_name_screen", fun _ _ -> play_to_name_screen ?name ~gender ~log ());
+    ( "new_game_to_name_screen",
+      fun _ _ -> play_to_name_screen ?name ~gender ~log () );
   ]
