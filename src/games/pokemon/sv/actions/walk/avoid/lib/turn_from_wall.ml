@@ -30,11 +30,11 @@ let away_deg = 120.
 let back_deg = 180.
 let back_ms = 750.
 
-(* The first turn, about 1.3 s of running aside. The second and the third are
-   each longer by the same, unless they go toward a side to fall from: what one
-   turn did not get past needs more, and one to the other side first undoes the
-   one before. Chosen, not measured. *)
+(* The first turn, about 1.3 s of running aside. Toward a side to fall from,
+   a shorter turn (0.6 s, about 0.5 s sideways) after backing straight up keeps
+   the player from stepping off a narrow ledge beside a boulder. *)
 let away_ms = 1500.
+let fall_away_ms = 600.
 
 (* The longest turn, in first turns: longer would leave the way for good. *)
 let longest = 3
@@ -67,15 +67,18 @@ let to_the_right t ~tried beside =
 let first_back t beside =
   Option.is_some t.turn && Option.is_some (better_right beside)
 
-(* Never longer than the first turn toward a side to fall from. *)
+(* Never longer than a short step toward a side to fall from, and back straight
+   up first so the player clears the boulder over known safe ground. *)
 let next t (beside : Legs.beside) ~restarted ~t_ms =
   let tried = if t_ms -. t.last_ms > same_wall_ms then 0 else t.tried in
   let right = to_the_right t ~tried beside in
   let neighbour = if right then beside.right else beside.left in
-  let times = if Legs.can_fall neighbour then 1 else min longest (1 + tried) in
-  let back = first_back t beside in
+  let toward_fall = Legs.can_fall neighbour in
+  let times = if toward_fall then 1 else min longest (1 + tried) in
+  let step_ms = if toward_fall then fall_away_ms else away_ms in
+  let back = toward_fall || first_back t beside in
   let aside_from_ms = if back then t_ms +. back_ms else t_ms in
-  let until_ms = aside_from_ms +. (away_ms *. float_of_int times) in
+  let until_ms = aside_from_ms +. (step_ms *. float_of_int times) in
   let deg = (if right then away_deg else -.away_deg) +. restarted in
   let aside = { deg; until_ms; aside = None } in
   let straight_back =
