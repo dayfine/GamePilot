@@ -39,9 +39,10 @@ inspection.
 
 - Why: a run that shows only on a localhost page cannot be watched (said in a working session,
   2026-11-25).
-- Apply: run `gamepilot checkpoints ...` with `--watch`. A bare daemon (an idle keep-awake holder,
-  say) gets `--listen 0.0.0.0 --registry <the runs folder's .watch> --run-folder <named dir>
-  --no-record`, so it shows under a readable name. Check the hub's `/runs.json` lists it.
+- Apply: on a configured Switch, `gamepilot run ... --console ID` attaches to the console's
+  persistent watch session (which stays on the hub and is started automatically if Free). On mGBA,
+  pass `--watch`. Never start a bare `gamepilot_daemon` by hand on a configured console; use
+  `gamepilot console watch --console ID`. Check the hub's `/runs.json` lists the run.
 
 ### Per-run choices are program options, never local plan edits
 
@@ -69,9 +70,11 @@ alone is enough.
   still slept after about an hour (2026-12-01). The user asked for parking at HOME as the standing
   habit when a console was left idle in the overworld with only keep-awake, and keep-awake alone
   when no game is open (2026-12-05).
-- Apply: game open: park first, then turn keep-awake on (its presses are safe on HOME). No game
-  open: turn keep-awake on. Resume or reload the save before the next run. Before every run, take a
-  shot and check the capture is not colour bars.
+- Apply: game open: park first (`gamepilot console park --console ID`), then leave the console's
+  persistent watch session running (its keep-awake is on by default, and `gamepilot run` attaches
+  without stopping or restarting `console watch`). No game open: the watch session's keep-awake is
+  enough. Resume or reload the save before the next run, and take a shot (`gamepilot ctl --console
+  ID shot`) to check the capture is not colour bars.
 
 ### Near the usage limit, park and schedule a wake-up
 

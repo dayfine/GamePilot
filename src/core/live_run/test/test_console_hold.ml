@@ -782,6 +782,73 @@ let test_session_start_argv_and_own_flags _ =
            (Session_start.own_flags rest)
            (elements_are (List.map equal_to flags))))
 
+let test_attach_warns_and_ignores_explicit_watch_port _ =
+  let root = temp_root () in
+  let session = hold_session ~id:"sess-wp" ~port:47955 root in
+  let warnings = ref [] in
+  let warn msg = warnings := msg :: !warnings in
+  let attached_watch_port target =
+    Ok
+      (Option.bind (Daemon_process.target_session target)
+         (fun (a : Daemon_process.attached) -> a.watch_port))
+  in
+  Fun.protect
+    ~finally:(fun () -> Claim.release session)
+    (fun () ->
+      let res =
+        Console_hold.with_target ~root ~consoles ~watch_port:47999 ~warn board_a
+          ~kind:R.Run ~id:"run-wp-direct"
+          ~busy:(fun e -> Error e)
+          attached_watch_port
+      in
+      assert_that res
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47911))));
+      assert_that !warnings
+        (elements_are
+           [
+             all_of
+               [
+                 contains_substring "--watch-port 47999";
+                 contains_substring "console-a";
+                 contains_substring "47911";
+               ];
+           ]);
+      warnings := [];
+      let scoped =
+        Console_hold.with_attach_options ~watch_port:47998 (fun () ->
+            Console_hold.with_target ~root ~consoles ~warn board_a ~kind:R.Run
+              ~id:"run-wp-scoped"
+              ~busy:(fun e -> Error e)
+              attached_watch_port)
+      in
+      assert_that scoped
+        (is_ok_and_holds
+           (is_ok_and_holds
+              (is_some_and (equal_to ~printer:string_of_int 47911))));
+      assert_that !warnings
+        (elements_are [ contains_substring "--watch-port 47998" ]);
+      warnings := [];
+      ignore
+        (Console_hold.with_target ~root ~consoles ~warn board_a ~kind:R.Run
+           ~id:"run-wp-none"
+           ~busy:(fun e -> Error e)
+           attached_watch_port);
+      assert_that !warnings is_empty;
+      ignore
+        (Console_hold.with_target ~root ~consoles ~watch_port:47999 ~warn
+           mgba_backend ~kind:R.Run ~id:"run-wp-mgba"
+           ~busy:(fun e -> Error e)
+           (fun _ -> Ok ()));
+      assert_that !warnings is_empty;
+      ignore
+        (Console_hold.with_target ~root ~consoles ~watch_port:47999 ~warn
+           (switch None) ~kind:R.Run ~id:"run-wp-dry"
+           ~busy:(fun e -> Error e)
+           (fun _ -> Ok ()));
+      assert_that !warnings is_empty)
+
 let () =
   run_test_tt_main
     ("console_hold"
@@ -842,4 +909,6 @@ let () =
            >:: test_stale_session_helpers;
            "Session_start argv and own_flags round-trip"
            >:: test_session_start_argv_and_own_flags;
+           "attached Switch run warns and ignores explicit --watch-port"
+           >:: test_attach_warns_and_ignores_explicit_watch_port;
          ])

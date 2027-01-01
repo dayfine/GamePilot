@@ -126,9 +126,12 @@ run ends and prints its result line, `PASS <checkpoint> <run folder>` or `FAIL <
 serves its folder and its wire log is quiet) prints `UNKNOWN (no result, no daemon) <run folder>`.
 `--timeout S` gives up after S seconds.
 
-Checkpoint runs start their own daemons: `gamepilot run ... --watch` gives each run a page on a
-free port and prints its address, with the hub's, `http://127.0.0.1:47901/`, which lists every
-live run on this machine and links to each page. More in `docs/design/Watch-Page.md`.
+On mGBA (and dry runs), `gamepilot run ... --watch` starts one daemon per run on a free port and
+prints its address alongside the hub (`http://127.0.0.1:47901/`). On a configured Switch console,
+a persistent watch session (`gamepilot console watch --console ID`, started automatically by
+`gamepilot run` or the hub) owns the daemon and serves one fixed page on the console's
+`watch_port`; `run` attaches to it, prints its URL, and ignores `--watch-port` with a warning. More
+in `docs/design/Console-Watch-Session.md` and `docs/design/Watch-Page.md`.
 
 ## Watch from another device
 
