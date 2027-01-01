@@ -22,6 +22,7 @@ let near ?(at_ms = 0.) ?(camera = 0.) ?(grass = 0.) met : Sv_ways.Way_shown.near
   { at_ms; camera; grass; ways = List.map way turns }
 
 let rock from until at = (from, until, Ways.Blocked, at)
+let drop from until at = (from, until, Ways.Drop, at)
 let ahead = rock (-20.) 10. 1.5
 
 let after ?(wanted = 0.) nears =
@@ -109,10 +110,19 @@ let test_the_same_ground_again _ =
   let t = Rock.look t one ~wanted:0. in
   assert_that (Rock.heading t ~at_ms:0.) is_none
 
+let test_round_a_drop_on_grass _ =
+  let cliff = drop (-20.) 10. 1.2 in
+  assert_that (heading (twice (near ~grass:1. [ cliff ]))) (sets_off_to 20.);
+  assert_that (heading (twice (near ~grass:1. [ drop (-20.) 10. 2.0 ]))) is_none;
+  assert_that
+    (heading (twice (near [ ahead; drop (-60.) (-15.) 3.5; drop 15. 60. 3.5 ])))
+    is_none
+
 let suite =
   "round a rock"
   >::: [
          "round it" >:: test_round_it;
+         "round a drop on grass" >:: test_round_a_drop_on_grass;
          "three ways of the five" >:: test_three_ways_of_the_five;
          "the side nearest to the leg" >:: test_nearest_to_the_leg;
          "not past the opening" >:: test_not_past_the_opening;
