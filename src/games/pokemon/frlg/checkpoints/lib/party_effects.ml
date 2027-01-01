@@ -96,7 +96,7 @@ let of_request : R.t -> change list = function
   | Use_item { on = None; _ }
   | Mart _ | Mart_sell _ | Give_bag_item _ | Buy_coins _ | Redeem_prize_mon _
   | Cut_tree _ | Surf | Verify_mail_glitch _ | Pc_withdraw _ | Pick_up_item _
-  | Read_caught _ | Register_item _ | Heal_party _ ->
+  | Read_caught _ | Register_item _ | Heal_party _ | Wait_free_control ->
       [ Keeps ]
 
 let option_slot options =

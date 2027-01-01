@@ -40,6 +40,7 @@ type t =
   | Read_caught of { at_least : int option }
   | Register_item of string
   | Heal_party of Party_heal.config
+  | Wait_free_control
 
 let default_spin_batches = 25
 let holding_no_mail = "holding_no_mail"
@@ -206,6 +207,7 @@ let readers ~options stocks =
     ("read_caught", read_caught);
     ("register_item", into (fun i -> Register_item i) item);
     ("heal_party", into (fun c -> Heal_party c) Party_heal.of_args);
+    ("wait_free_control", no_args Wait_free_control);
   ]
 
 let names = List.map fst (readers ~options:Run_options.none Mart_plan.empty)
@@ -284,3 +286,4 @@ let to_string = function
       match cfg.hp_item with
       | Some hp -> Printf.sprintf "heal party (%s, %s)" cfg.status_item hp
       | None -> Printf.sprintf "heal party (%s)" cfg.status_item)
+  | Wait_free_control -> "wait for overworld free control"
