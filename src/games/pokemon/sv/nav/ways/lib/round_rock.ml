@@ -13,6 +13,10 @@ let start = { read_ms = Float.neg_infinity; in_a_row = 0; round = None }
 (* In seconds of running. *)
 let close = 2.
 
+(* A long gentle slope can read as a drop 2-3 s off; closer than this is a real
+   cliff edge or drop ahead. *)
+let drop_close = 1.6
+
 (* A side is open where the ground goes on for this much longer. *)
 let further = 1.
 
@@ -33,16 +37,22 @@ let apart_deg = 5.
 let ms_per_s = 1000.
 
 let blocked_ahead (near : Way_shown.near) =
+  let is_rock (w : Ways.way) =
+    near.grass < most_grass && w.found = Blocked && w.at < close
+  in
+  let is_edge (w : Ways.way) =
+    (w.found = Drop || w.found = Edge) && w.at < drop_close
+  in
   List.filter
     (fun (w : Ways.way) ->
-      Float.abs w.turn <= ahead_deg && w.found = Blocked && w.at < close)
+      Float.abs w.turn <= ahead_deg && (is_rock w || is_edge w))
     near.ways
 
 (* The openings, each as its first and last way. *)
 let openings (near : Way_shown.near) =
   let is_open (w : Ways.way) =
     let aside = Float.abs w.turn in
-    aside >= nearest_side_deg && aside <= furthest_side_deg && w.found <> Unseen
+    aside >= nearest_side_deg && aside <= furthest_side_deg && w.found = Clear
     && w.at >= close +. further
   in
   let widen openings turn =
@@ -71,10 +81,10 @@ let into (near : Way_shown.near) ~wanted openings =
   | [] -> None
   | turn :: _ -> Some (wrap (near.camera +. turn))
 
-(* Where to run instead, and until the rock is passed. *)
+(* Where to run instead, and until the rock or edge is passed. *)
 let round_it (near : Way_shown.near) ~wanted =
   let blocked = blocked_ahead near in
-  if List.length blocked < least_blocked || near.grass >= most_grass then None
+  if List.length blocked < least_blocked then None
   else
     let far =
       List.fold_left (fun far (w : Ways.way) -> Float.max far w.at) 0. blocked
