@@ -240,3 +240,5 @@ let look t (look : Way_shown.t) =
       | Some true, None -> { t with since_ms = Some look.at_ms }
       | Some true, Some since when look.at_ms -. since < hold_ms -> t
       | Some true, Some _ -> from rest ~behind:(leg :: t.behind))
+
+let passed_camera t = Option.bind t.passing (fun p -> p.seen_camera)

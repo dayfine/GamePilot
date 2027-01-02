@@ -506,19 +506,27 @@ let left_after_passed_uses_camera _ =
   let t =
     lead (route ~landmarks:[ "tree"; "huts" ] [ past_tree; to_left_huts ])
   in
-  ignore
-    (answers t
-       (every_100_ms ~from_ms:1_000. ~to_ms:1_400.)
-       {
-         nothing with
-         camera = 0.;
-         sights = [ { landmark = "tree"; left = 16.; right = 24. } ];
-       });
+  let approach =
+    {
+      nothing with
+      camera = 0.;
+      sights = [ { landmark = "tree"; left = -4.; right = 4. } ];
+    }
+  in
+  let passing =
+    {
+      nothing with
+      camera = 0.;
+      sights = [ { landmark = "tree"; left = 16.; right = 24. } ];
+    }
+  in
+  ignore (answers t (every_100_ms ~from_ms:1_000. ~to_ms:1_200.) approach);
+  ignore (answers t (every_100_ms ~from_ms:1_300. ~to_ms:1_500.) passing);
   let other_tree =
-    { nothing with camera = 0.; sights = [ sees "tree" (-22.) ] }
+    { nothing with camera = -20.; sights = [ sees "tree" (-22.) ] }
   in
   let turns =
-    runs (answers t (every_100_ms ~from_ms:1_500. ~to_ms:3_000.) other_tree)
+    runs (answers t (every_100_ms ~from_ms:1_600. ~to_ms:3_000.) other_tree)
   in
   assert_that (List.hd (List.rev turns)) (leads_to (-50.))
 

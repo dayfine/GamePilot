@@ -120,7 +120,9 @@ let begin_next t (look : Shown.t) walked =
   let ended = Option.to_list t.on_leg @ t.ended in
   let came =
     match t.on_leg with
-    | None | Some { leg = { until = Passed _; _ }; _ } -> look.camera
+    | None -> look.camera
+    | Some { leg = { until = Passed _; _ }; _ } ->
+        Option.value (Walked.passed_camera t.walked) ~default:look.camera
     | Some on_leg -> wanted t.lane on_leg
   in
   let on_leg = on ?seen walked ~came in
