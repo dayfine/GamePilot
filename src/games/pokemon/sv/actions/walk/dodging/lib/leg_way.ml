@@ -118,7 +118,11 @@ let begin_next t (look : Shown.t) walked =
     Option.bind (Walked.leg walked) (Seen.lead t.seen ~at_ms:look.at_ms)
   in
   let ended = Option.to_list t.on_leg @ t.ended in
-  let came = Option.fold t.on_leg ~none:look.camera ~some:(wanted t.lane) in
+  let came =
+    match t.on_leg with
+    | None | Some { leg = { until = Passed _; _ }; _ } -> look.camera
+    | Some on_leg -> wanted t.lane on_leg
+  in
   let on_leg = on ?seen walked ~came in
   let lane = Lane.begin_leg t.lane in
   { t with walked; ended; on_leg; lane; held = Held.start }

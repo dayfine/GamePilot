@@ -490,6 +490,36 @@ let what_was_seen_is_of_one_leg _ =
 let seen_long_ago_does_not_count _ =
   assert_that (to_huts_seen_early ~gone_ms:12_000.) (leads_to (-50.))
 
+(* After a Passed leg, a second landmark off to the side during the hold frames
+   must not skew the next leg's left turn away from the camera's real course. *)
+let left_after_passed_uses_camera _ =
+  let past_tree =
+    leg "past tree"
+      ~toward:(Pass { landmark = "tree"; on = Right })
+      (Passed "tree")
+  in
+  let to_left_huts =
+    leg "huts" ~go:(To_the Left) ~toward:(To "huts") (Scene Dialog)
+  in
+  let t =
+    lead (route ~landmarks:[ "tree"; "huts" ] [ past_tree; to_left_huts ])
+  in
+  ignore
+    (answers t
+       (every_100_ms ~from_ms:1_000. ~to_ms:1_400.)
+       {
+         nothing with
+         camera = 0.;
+         sights = [ { landmark = "tree"; left = 16.; right = 24. } ];
+       });
+  let other_tree =
+    { nothing with camera = 0.; sights = [ sees "tree" (-22.) ] }
+  in
+  let turns =
+    runs (answers t (every_100_ms ~from_ms:1_500. ~to_ms:3_000.) other_tree)
+  in
+  assert_that (List.hd (List.rev turns)) (leads_to (-50.))
+
 (* The camera is at 40 degrees as the first leg ends, which led at 0. *)
 let left_is_from_where_it_was_led _ =
   let to_the_left = leg "left" ~go:(To_the Left) (Scene Dialog) in
@@ -742,6 +772,7 @@ let () =
            "it runs on as the sticks run out" >:: runs_on_as_the_sticks_run_out;
            "the next leg leads on" >:: the_next_leg_leads_on;
            "left is from where it was led" >:: left_is_from_where_it_was_led;
+           "left after passed uses camera" >:: left_after_passed_uses_camera;
            "it begins to what was seen early" >:: begins_to_what_was_seen_early;
            "it goes on to what it lost once it shows"
            >:: goes_on_to_what_it_lost_once_it_shows;
