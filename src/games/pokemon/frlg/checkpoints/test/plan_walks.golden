@@ -339,11 +339,11 @@ east_of_snorlax: ok, on Route16 (32, 13) west
 == autostory/plans/11.01b-snorlax-encounter.plan.json
 east_of_cycling_road_gate: FAILED: bad legs: no step west from (32, 13)
 == autostory/plans/11.02-cycling-road-to-fuchsia.plan.json
-through_cycling_gate: not walked: no start pose: count_items_before (count_items) declares no single-tile end
-east_of_bikers: FAILED: on Route16 (18, 13) west, not its declared end Route16 (17, 13) west
-top_of_cycling_road: not walked: no start pose: east_of_bikers (legs) was not walked
-route18_west_wall: not walked: no start pose: count_items_after (count_items) declares no single-tile end
-safari_zone_door: not walked: no start pose: route18_west_wall (legs) was not walked
+through_cycling_gate: ok, on Route16 (20, 13) west
+east_of_bikers: ok, on Route16 (17, 13) west
+top_of_cycling_road: ok, on Route16 (14, 19) east
+route18_west_wall: ok, on Route18 (8, 10) south
+safari_zone_door: ok, on FuchsiaCity (24, 6) north
 == autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
 below_safari_counter: not walked: no start pose: count_full_restore_before (count_items) declares no single-tile end
 center_to_east: ok, on SafariZone_East (9, 27) east
@@ -1856,4 +1856,4 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
-== 1534 route events: 1363 ok, 30 failed, 141 not walked
+== 1534 route events: 1368 ok, 29 failed, 137 not walked

@@ -163,7 +163,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 10.06-pokemon-tower-7f-poke-flute | Pokemon Tower 7F: three Rocket Grunts, Mr. Fuji and the POKE FLUTE |
 | 11.01a-walk-to-snorlax | Fly to Celadon City and bike to Route 16's Snorlax |
 | 11.01b-snorlax-encounter | Wake Route 16's Snorlax with the POKE FLUTE and run from it, or catch it shiny with snorlax_rng=true |
-| 11.02-cycling-road-to-fuchsia | Down the Cycling Road (Route 17) with its RARE CANDY and MAX ELIXIR, to the Safari Zone's door in Fuchsia City |
+| 11.02-cycling-road-to-fuchsia | Down the Cycling Road (Route 17) to the Safari Zone's door in Fuchsia City |
 | 11.03-safari-zone-surf-and-teeth | The Safari Zone: the FULL RESTORE, the GOLD TEETH and HM03 SURF from the Secret House, and Fly back to Fuchsia City |
 | 12.01-fuchsia-gym-to-koga | Fuchsia: heal, HM03 Surf, Mart supplies, and enter Fuchsia Gym |
 | 12.01a-fuchsia-gym-jugglers-to-koga | Fuchsia Gym: Jugglers Kayden and Kirk, round the top edge to west of Koga |
@@ -216,7 +216,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 8b939b2f095e -->
+<!-- plans: d9d5532d0ac2 -->
 <!-- /generated -->
 
 ## When it stops
