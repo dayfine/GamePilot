@@ -33,6 +33,10 @@ let drop_near = 1.
 (* Of the wall's near end, by where the player runs. *)
 let off_wall_deg = 35.
 
+(* Never pull further into the wall than this past the wall's own heading. *)
+let max_into_wall_deg = 10.
+let ahead_deg = 90.
+
 (* A wall's near end may stand a little across the way. *)
 let across_deg = 30.
 
@@ -93,14 +97,23 @@ let kept t side wall ~lead =
   in
   let begins = List.filter is_recent t.nears |> List.filter_map begins in
   let lead = from_camera lead in
+  let wall_rel = from_camera wall.heading in
+  let wall_cap = wall_rel +. max_into_wall_deg in
+  let toward_wall target =
+    let capped =
+      if Float.abs wall_rel < ahead_deg then Float.min target wall_cap
+      else target
+    in
+    Float.max lead capped
+  in
   let kept =
     match middle begins with
     | None -> lead
     | Some _ when List.length begins < least_grounds -> lead
     | Some begins when begins = Float.infinity ->
         let turned = if lead > 0. then lead else lead +. turn_deg in
-        Float.max turned (from_camera wall.heading)
-    | Some begins -> Float.max lead (begins -. off_wall_deg)
+        toward_wall (Float.max turned (from_camera wall.heading))
+    | Some begins -> toward_wall (begins -. off_wall_deg)
   in
   wrap (t.camera +. (to_side side *. kept))
 

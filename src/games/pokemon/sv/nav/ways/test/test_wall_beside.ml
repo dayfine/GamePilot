@@ -146,10 +146,19 @@ let test_old_news _ =
   assert_that (heading (later 1_500. no_ground)) (is 30.);
   assert_that (heading (later 2_000. no_ground)) (is 0.)
 
+let test_caps_pull_past_wall_heading _ =
+  let ahead : Shown.walls = { on_left = Some 0.; on_right = Some 0. } in
+  let t = after ~walls:ahead strayed in
+  assert_that (Beside.heading t on_the_right ~lead:0.) (is 10.);
+  assert_that (Beside.heading t on_the_left ~lead:0.) (is (-10.));
+  let t = after ~walls:ahead (times 5 (Some (55., 60., 2.9))) in
+  assert_that (Beside.heading t on_the_right ~lead:0.) (is 10.)
+
 let suite =
   "the wall beside"
   >::: [
          "back to the wall" >:: test_back_to_the_wall;
+         "caps pull past wall heading" >:: test_caps_pull_past_wall_heading;
          "to the wall far ahead" >:: test_to_the_wall_far_ahead;
          "not toward ground that falls away" >:: test_not_toward_a_drop;
          "down a long slope" >:: test_down_a_slope;
