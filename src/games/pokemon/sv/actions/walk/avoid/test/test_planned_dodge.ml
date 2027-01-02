@@ -586,4 +586,30 @@ let () =
            >:: from_a_mark_while_along_the_edge;
            "the turn back in stays in the room"
            >:: the_turn_back_in_stays_in_the_room;
+           ( "companions at start are tracked without dodging" >:: fun _ ->
+             let run =
+               {
+                 (start Line.on_line) with
+                 plan =
+                   Planned.start ~companions:true
+                     Sv_motion.Loop_delays.on_console;
+               }
+             in
+             (* Three companions stand ahead at start and jog alongside as
+                    the walk moves forward: continuity absorbs them, 0 dodges. *)
+             let step run i =
+               let dt = float_of_int i *. step_ms /. 1000. in
+               let ahead = 2.0 -. (0.7 *. dt) in
+               picture run [ (ahead, -0.8); (ahead +. 0.2, 0.0); (ahead, 0.7) ]
+             in
+             let run = List.fold_left step run (ticks 20) in
+             assert_that run.dodged is_empty;
+             assert_that (believed run) (count 0);
+             (* Past the start pad, a wild Pokémon ahead is still dodged. *)
+             let wild run i =
+               let dt = float_of_int i *. step_ms /. 1000. in
+               picture run [ (2.5 -. dt, 0.1) ]
+             in
+             let run = List.fold_left wild run (ticks 15) in
+             assert_that (dodges run.dodged) (not_ is_empty) );
          ])

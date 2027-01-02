@@ -3,9 +3,10 @@ module Estimate = Sv_place.Walk_estimate
 
 let standing_at estimate ~way ~now line =
   let ground = Option.fold ~none:[] ~some:Next_way.ground way in
+  let companions = Option.fold ~none:false ~some:Next_way.companions way in
   let from = Estimate.at estimate ~t_ms:now in
   let delays = Estimate.delays estimate in
-  Known_on_plane.start delays
+  Known_on_plane.start ~companions delays
     (Sv_avoid.Line_place.on_path ~from line)
     ~ground ~at_ms:now
 

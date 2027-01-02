@@ -16,6 +16,7 @@ type t = private {
 (** The walk's plane at one time. *)
 
 val start :
+  ?companions:bool ->
   Sv_motion.Loop_delays.t ->
   Sv_avoid.Line_place.t ->
   ground:Sv_avoid.Rock_room.points ->

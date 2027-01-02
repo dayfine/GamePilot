@@ -132,6 +132,26 @@ let a_stray_is_forgotten_soon _ =
   let stray = Tracks.seen ~scale ~from [] [ (2., 0.) ] in
   assert_that (Tracks.moved ~scale ~from ~dt:(ms 500.) stray) is_empty
 
+(* Companions placed at the start stay friendly and absorb their own later
+   sightings, while a sure wild Pokémon sighting nearby is not absorbed. *)
+let companions_absorb_later_sightings _ =
+  let f0 = from 0. in
+  let tracks = Tracks.seen ~scale ~from:f0 ~companions:[ (2., 0.5) ] [] [] in
+  let tracks = Tracks.moved ~scale ~from:(from 0.2) ~dt:(ms 200.) tracks in
+  let tracks = Tracks.seen ~scale ~from:(from 0.2) tracks [ (2.05, 0.5) ] in
+  assert_that tracks
+    (elements_are
+       [ field (fun (t : Tracks.track) -> t.friendly) (equal_to true) ]);
+  let with_wild =
+    Tracks.seen ~scale ~from:(from 0.2) ~sure:[ (2.05, 0.5) ] tracks []
+  in
+  assert_that (List.length with_wild) (equal_to 2);
+  assert_that
+    (List.exists
+       (fun (t : Tracks.track) -> (not t.friendly) && t.sure)
+       with_wild)
+    (equal_to true)
+
 let () =
   run_test_tt_main
     ("Sv_avoid.Pokemon_tracks"
@@ -146,4 +166,6 @@ let () =
            "glimpses do not hide time" >:: glimpses_do_not_hide_time;
            "the nearest pair first" >:: nearest_pair_first;
            "a stray is forgotten soon" >:: a_stray_is_forgotten_soon;
+           "companions absorb later sightings"
+           >:: companions_absorb_later_sightings;
          ])

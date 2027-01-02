@@ -8,8 +8,13 @@ type t = {
   at_ms : float;
 }
 
-let start delays walk ~ground ~at_ms =
-  { walk; ground; plan = Sv_avoid.Planned_dodge.start delays; at_ms }
+let start ?companions delays walk ~ground ~at_ms =
+  {
+    walk;
+    ground;
+    plan = Sv_avoid.Planned_dodge.start ?companions delays;
+    at_ms;
+  }
 
 let with_walk t walk = { t with walk }
 let with_plan t plan = { t with plan }

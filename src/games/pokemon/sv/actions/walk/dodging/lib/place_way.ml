@@ -278,6 +278,7 @@ let rec source t ~camera : Way_source.t =
     downhill = false;
     beside = Sv_rules.Route_legs.nothing_beside;
     ground = Ground_room.outline t.ground;
+    companions = false;
     camera;
   }
 

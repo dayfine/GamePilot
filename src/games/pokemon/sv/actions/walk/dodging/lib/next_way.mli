@@ -31,6 +31,9 @@ val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
 val ground : t -> Sv_avoid.Rock_room.points
 (** {!Way_source.t}'s [ground]. *)
 
+val companions : t -> bool
+(** {!Way_source.t}'s [companions]. *)
+
 val downhill : t -> bool
 (** {!Way_source.t}'s. *)
 

@@ -30,6 +30,9 @@ type track = {
   sure : bool;
       (** believed from one sighting: its reader takes no friend and no item for
           a Pokémon *)
+  friendly : bool;
+      (** a companion walking along, tracked in continuity so its sightings are
+          not taken for a wild Pokémon to dodge *)
 }
 (** One Pokémon the walk has seen: where it stands, how sure, how it moves. *)
 
@@ -66,13 +69,14 @@ val seen :
   scale:scale ->
   from:Sv_motion.Plane_frame.t ->
   ?sure:(float * float) list ->
+  ?companions:(float * float) list ->
   track list ->
   (float * float) list ->
   track list
-(** The tracks after a frame's sightings, seen by the player at [from]: one
-    within a track's gate is that Pokémon again; with {!by_tilt} so is one on
-    the line of sight to a track not seen now. The others are new. Those at
-    [sure], given beside the others, are believed at once. *)
+(** The tracks after a frame's sightings, seen from [from]: sightings within a
+    track's gate or line of sight update it; others start new tracks. [sure]
+    sightings are believed at once and never match friendly tracks; [companions]
+    are placed as friendly tracks whose later sightings are absorbed. *)
 
 val glimpsed : scale:scale -> track list -> (float * float) list -> track list
 (** A believed track with one of these places at its own is not forgotten for

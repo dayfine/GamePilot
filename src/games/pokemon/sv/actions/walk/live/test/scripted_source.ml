@@ -51,6 +51,7 @@ let rec source ?(battles = 0) ~wish answer : Source.t =
     downhill = false;
     beside = Sv_rules.Route_legs.nothing_beside;
     ground = [];
+    companions = false;
     camera = camera wish;
   }
 

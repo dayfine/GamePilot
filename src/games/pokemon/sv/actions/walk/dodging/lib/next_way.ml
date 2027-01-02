@@ -132,6 +132,7 @@ let course t = t.source.course
 let beside t = t.source.beside
 let downhill t = t.source.downhill
 let ground t = t.source.ground
+let companions t = t.source.companions
 
 let camera t estimate ~t_ms ~start_ms =
   let wish, source = Way_source.camera_wish t.source estimate ~t_ms ~start_ms in

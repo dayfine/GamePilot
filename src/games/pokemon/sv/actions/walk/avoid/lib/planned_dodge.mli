@@ -16,8 +16,10 @@ type ground = {
 }
 (** The ground around the walk's line, on its plane. *)
 
-val start : Sv_motion.Loop_delays.t -> t
-(** Nothing seen, by a walk whose sticks come this late. *)
+val start : ?companions:bool -> Sv_motion.Loop_delays.t -> t
+(** Nothing seen, by a walk whose sticks come this late. With [companions],
+    objects seen directly ahead at the start of the walk are placed in
+    continuity as friendly companions that do not need dodging. *)
 
 val moved : t -> walk:Line_place.t -> dt_ms:float -> t
 (** The Pokémon and the player's pace [dt_ms] on, the walk now at [walk]. *)
