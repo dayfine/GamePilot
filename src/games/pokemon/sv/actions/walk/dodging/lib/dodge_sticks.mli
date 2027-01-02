@@ -43,8 +43,8 @@ val play :
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** These moves, with [room] beside them, on after each battle or dialog that
-    lets it. [Ok] also at a talk or a battle that ends the walk. [estimate] is
-    told all that is sent. Fails by [stick_refused], [leg_interrupted]
+    lets it. [Ok] also at a talk or battle that ends the walk. [estimate] is
+    told all that is sent. Fails by [stick_refused], [leg_interrupted], [fell]
     ({!Dodge_failures}) and as [check_interrupt] does. *)
 
 (** Whether a scene is sure to start where a way ends. *)
@@ -62,5 +62,5 @@ val play_asking :
   (unit, Engine_run.Failure.cause) result
 (** The same for a walk that asks its way as it runs: it sets off on this until
     its source's first way. [Ok] only at a talk or battle that ends it, or at
-    the way's end if a scene [May_come]. Fails too by [way_lost], or by
+    the way's end if a scene [May_come]. Fails too by [way_lost], [fell], or by
     [unknown_screen] and [no_way] ({!Dodge_failures}). *)
