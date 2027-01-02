@@ -129,6 +129,16 @@
         "why": "press the 3F statue switch (YES) to open barrier (17-19, 11-12)"
       },
       {
+        "id": "super_repel_3f",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "12.03's Super Repel can still be active at 2F (causing the game to refuse super_repel_mansion) and then wear off before the open 3F floor, triggering a wild encounter during mansion_holes that blocks the end-of-checkpoint save; reapply here before mansion_holes"
+      },
+      {
         "id": "mansion_holes",
         "kind": "legs",
         "action": "taps",

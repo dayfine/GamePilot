@@ -54,6 +54,8 @@ let max_turn_deg_per_s = 28.
 let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
 let max_toward_fall_deg = 65.
+let max_toward_river_deg = 80.
+let max_toward_wall_deg = 28.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -160,14 +162,20 @@ let clamp_between ~center ~left_limit ~right_limit target =
   let delta = wrap (target -. center) in
   wrap (center +. Float.max (-.left_limit) (Float.min right_limit delta))
 
-let anchor_bounds (beside : Legs.beside) =
+let anchor_bounds ~river_open (beside : Legs.beside) =
+  let fall_limit =
+    if river_open then max_toward_river_deg else max_toward_fall_deg
+  in
   let limit side =
-    if Legs.can_fall side then max_toward_fall_deg else max_off_anchor_deg
+    if Legs.can_fall side then fall_limit
+    else if side = Some Legs.Wall then max_toward_wall_deg
+    else max_off_anchor_deg
   in
   (limit beside.left, limit beside.right)
 
-let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue target =
-  let left_limit, right_limit = anchor_bounds leg.beside in
+let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue ~river_open
+    target =
+  let left_limit, right_limit = anchor_bounds ~river_open leg.beside in
   let target =
     target
     |> clamp_between ~center:lead ~left_limit:max_off_lead_deg
@@ -201,7 +209,8 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     else Option.is_some open_way
   in
   let road, heading =
-    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue way
+    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue
+      ~river_open:t.has_opened way
   in
   {
     t with
@@ -222,7 +231,8 @@ let follow t (leg : Legs.leg) ~lead =
   | River river ->
       let target = wrap (ahead +. river) in
       let road, heading =
-        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true target
+        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true
+          ~river_open:true target
       in
       {
         (opened t) with
