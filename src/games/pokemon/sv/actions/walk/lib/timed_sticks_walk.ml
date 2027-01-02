@@ -17,34 +17,62 @@ let dialog_ms = 300.
    fades to black, which reads as the teal box printing. *)
 let dialog_up (s : screen) = s.dialog <> No_dialog && (s.overworld || s.grey_box)
 
+(* Area Zero's separation dialog ("You hurried back to the others...") is a
+   finished teal box with its white advance arrow on a pure-black screen; a
+   fade-to-black has no white arrow and a story talk has a grey box or the
+   overworld. *)
+let least_black_overhead = 0.95
+
+let fell_dialog (s : screen) (m : Effects.measurements) =
+  (not s.overworld) && (not s.grey_box) && s.dialog = Finished
+  && Option.fold ~none:false
+       ~some:(fun dark -> dark >= least_black_overhead)
+       (Sv_readers.Floor_underfoot.dark_overhead m)
+
+let held_for since_ref ~t_ms active =
+  let since = Option.value ~default:t_ms !since_ref in
+  since_ref := if active then Some since else None;
+  active && t_ms -. since >= dialog_ms
+
+let stop_reason ~dialog_at ~fell_at ~first_gone
+    ({ screen; measured; battle_slot } : raced_frame) =
+  let t_ms = measured.t_ms in
+  let dialog = dialog_up screen in
+  let fell = fell_dialog screen measured in
+  if held_for fell_at ~t_ms fell then `Stop Sv_dodging.Dodge_sticks.Fell
+  else if Option.is_some battle_slot || held_for dialog_at ~t_ms dialog then
+    `Stop (Sv_dodging.Dodge_sticks.Battle first_gone)
+  else if dialog || fell || not screen.overworld then `Off
+  else `Overworld
+
 (* The battle menu or a dialog that stays stops the race, cut at the first frame
    off the overworld before it; so does [turn], asked on overworld frames alone.
    [heading] keeps the camera's, for a battle that turns it. *)
 let race_dodge steps ~heading ~estimate ~probes cs ~course ~downhill ~started
     ~turn ~keep : Sv_dodging.Dodge_sticks.stop option =
-  let gone_at = ref None and dialog_at = ref None and stopped = ref None in
-  let stop ({ screen; measured; battle_slot } : raced_frame) seen =
+  let gone_at = ref None
+  and dialog_at = ref None
+  and fell_at = ref None
+  and stopped = ref None in
+  let stop ({ screen; measured; _ } as frame : raced_frame) seen =
     let t_ms = measured.t_ms in
     let first_gone = Option.value ~default:t_ms !gone_at in
-    let dialog = dialog_up screen in
-    let since = Option.value ~default:t_ms !dialog_at in
-    dialog_at := if dialog then Some since else None;
-    if Option.is_some battle_slot || (dialog && t_ms -. since >= dialog_ms) then
-      stopped := Some (Sv_dodging.Dodge_sticks.Battle first_gone)
-    else if dialog || not screen.overworld then gone_at := Some first_gone
-    else (
-      gone_at := None;
-      Option.iter
-        (fun n -> heading := Some (Camera_turn.heading_of_north_angle n))
-        screen.north;
-      if turn measured seen then
-        stopped := Some (Sv_dodging.Dodge_sticks.Turn t_ms));
+    (match stop_reason ~dialog_at ~fell_at ~first_gone frame with
+    | `Stop reason -> stopped := Some reason
+    | `Off -> gone_at := Some first_gone
+    | `Overworld ->
+        gone_at := None;
+        Option.iter
+          (fun n -> heading := Some (Camera_turn.heading_of_north_angle n))
+          screen.north;
+        if turn measured seen then
+          stopped := Some (Sv_dodging.Dodge_sticks.Turn t_ms));
     Option.is_some !stopped
   in
   let on_a_turn keep () =
     match !stopped with
     | Some (Sv_dodging.Dodge_sticks.Turn _) -> keep ()
-    | Some (Battle _) | None -> false
+    | Some (Battle _ | Fell) | None -> false
   in
   let keep = Option.map on_a_turn keep in
   let walk : Sv_dodging.Frame_listener.walk = { estimate; course; downhill } in

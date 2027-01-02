@@ -1,6 +1,6 @@
 module Estimate = Sv_place.Walk_estimate
 
-type stop = Battle of float | Turn of float
+type stop = Battle of float | Turn of float | Fell
 
 type game_steps = {
   race :
@@ -137,6 +137,7 @@ and after_race setup (batch : Batch.t) stop ~now =
   | Some (Turn at_ms), None ->
       Next.turned walk ~at_ms
       |> go_on setup batch ~wish:Sv_ways.Path_sticks.As_it_is ~at_ms
+  | Some Fell, _ -> Error (Fail.fell setup.steps.failed)
   | Some (Battle at_ms), _ -> into_battle setup batch at_ms
   | None, _ -> finish setup batch
 
@@ -176,6 +177,7 @@ and off_the_overworld setup ({ walk; _ } as batch : Batch.t) =
       ~turn:(fun _ _ -> true)
       ~keep:None
   with
+  | Some Fell -> Error (Fail.fell setup.steps.failed)
   | Some (Battle _) -> into_battle setup batch (Batch.last_seen_ms batch)
   | None when Option.is_some walk.way ->
       Error (Fail.unknown_screen setup.steps.failed)

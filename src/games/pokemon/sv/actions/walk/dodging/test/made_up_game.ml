@@ -24,13 +24,21 @@ type script = {
   stops : (float * (Interrupt.t, Failure.cause) result) list;
       (** when something else comes up, and what the check then says *)
   gone : float -> bool;  (** the overworld is not in the pictures *)
+  fell_at : float option;
+      (** when a separation dialog on a black screen appears *)
 }
 
 let shows things = { Known_after_a_run.unread with things = Some things }
 let nothing = shows Known_after_a_run.nothing_seen
 
 (* The overworld, with nothing in view. *)
-let quiet = { sees = (fun _ -> nothing); stops = []; gone = (fun _ -> false) }
+let quiet =
+  {
+    sees = (fun _ -> nothing);
+    stops = [];
+    gone = (fun _ -> false);
+    fell_at = None;
+  }
 
 (* What came of the walk. *)
 type outcome = {
@@ -97,6 +105,10 @@ let frame game (script : script) ~turn : Dodge_sticks.stop option =
       let first_ms = game.clock in
       game.clock <- first_ms +. frame_ms;
       Some (Battle first_ms)
+  | _
+    when Option.fold ~none:false ~some:(fun t -> game.clock >= t) script.fell_at
+    ->
+      Some Fell
   | _ when script.gone game.clock -> None
   | _ ->
       let m : Effects.measurements =

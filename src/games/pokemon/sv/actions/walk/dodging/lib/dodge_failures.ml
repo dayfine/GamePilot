@@ -27,5 +27,9 @@ let unknown_screen failed =
         overworld came in %d s."
        (unknown_screen_ms / ms_per_s))
 
+let fell failed =
+  failed "fell"
+    "fell off the path: separation dialog on a black screen off the overworld."
+
 let no_way failed =
   failed "no_way" "the walk stood for a minute and got no way."

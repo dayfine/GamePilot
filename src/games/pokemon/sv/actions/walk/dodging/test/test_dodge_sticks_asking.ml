@@ -360,6 +360,14 @@ let a_screen_nobody_knows _ =
   assert_that walk.waits
     (elements_are [ equal_to ~printer:string_of_int 40_000 ])
 
+let a_fall_fails_immediately _ =
+  let script =
+    { quiet with gone = (fun t_ms -> t_ms > 1_000.); fell_at = Some 1_500. }
+  in
+  let walk = asks script silent in
+  fails walk "fell" ~saying:"fell off the path";
+  assert_that walk.ended_ms (lt (module Float_ord) 3_000.)
+
 let () =
   run_test_tt_main
     ("Dodge_sticks asking its way"
@@ -392,4 +400,5 @@ let () =
            "a dialog is no battle" >:: a_dialog_is_no_battle;
            "a battle opens as it ends" >:: a_battle_opens_as_it_ends;
            "a screen nobody knows" >:: a_screen_nobody_knows;
+           "a fall fails immediately" >:: a_fall_fails_immediately;
          ])
