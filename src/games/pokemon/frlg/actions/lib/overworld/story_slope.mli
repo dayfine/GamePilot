@@ -3,8 +3,10 @@
     Programs/AutoStory/PokemonFRLG_AutoStorySlope*, SlopeRun*, and
     HealingSteps*.
 
-    One deliberate difference: a slope step taps for 66 ms, where the C++ taps
-    for 40 ms, which sometimes only turned the player. *)
+    Two deliberate differences from the C++: a slope step taps for 100 ms (where
+    the C++ taps for 40 ms, which sometimes only turned the player), and
+    non-search rolls watch for interrupting Biker battles and resume rolling
+    after the battle ends. *)
 
 val actions :
   Checkpoint_state.t -> (string * Pokemon_engine.Game.game_action) list

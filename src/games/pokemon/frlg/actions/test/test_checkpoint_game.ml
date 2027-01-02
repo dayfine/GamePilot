@@ -71,7 +71,11 @@ let config ?console_id ~world ~party () : Checkpoint_game.config =
 let run ?(world = Frlg_world.pallet) ?(react = react) ?(checkpoint = checkpoint)
     ?(party = []) ?console_id start () =
   let screen = S.create ~react () in
-  let t = Checkpoint_game.create (config ?console_id ~world ~party ()) ~start in
+  let t =
+    Checkpoint_game.create ~events:checkpoint.events
+      (config ?console_id ~world ~party ())
+      ~start
+  in
   let result =
     S.run screen (fun () ->
         Pokemon_engine.Runner.run (Checkpoint_game.game t) checkpoint)
@@ -249,6 +253,12 @@ let () =
       case "a step: one tile on, facing its way"
         (run ~checkpoint:(step_checkpoint West) (Some (in_pallet (Some West))))
         "ok; at PalletTown (11, 9) west; left 267";
+      case "a step outside Pallet with no battle ahead does not scan the party"
+        (run
+           ~world:
+             (Frlg_world.world ~edge_stalls:false [ "CeladonCity"; "Route16" ])
+           ~checkpoint:(step_checkpoint West) (Some below_tree))
+        "ok; at Route16 (40, 12) west; left, left 267";
       case "a step facing another way: a turn tap first"
         (run ~checkpoint:(step_checkpoint West) (Some (in_pallet (Some South))))
         "ok; at PalletTown (11, 9) west; left, left 267";

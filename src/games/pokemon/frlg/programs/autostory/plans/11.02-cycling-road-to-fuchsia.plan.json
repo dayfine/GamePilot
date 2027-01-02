@@ -9,11 +9,11 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: From east of the Cycling Road gate (11.01b), pokeguy's way down Route 17: the hidden RARE CANDY (18, 83) and MAX ELIXIR (14, 157) only; the FULL RESTORE, PP UP and MAX REVIVE are left, and no Biker is fought by choice (pokefirered Route17 map.json). His brief START menu near the Bikers is left out: it changes nothing. The slope's speeds and B's brake are not measured on the console yet (SlopeMechanics in PokemonFRLG_AutoStorySlope.h): measure them on Route 17 before a counted run. The save is in front of the Safari Zone's door, FUCHSIA CITY on the save card. Ported from the fork's AutoStory plan (StoryData/frlg-11.02.plan.json)."
+    "notes": "checkpoint: From east of the Cycling Road gate (11.01b), down Route 17 using wall-anchored rolls to the Safari Zone's door in Fuchsia City. Route 17's hidden RARE CANDY and MAX ELIXIR are skipped (the run already has two RARE CANDYs from Rocket Hideout and Pokemon Tower, and MAX ELIXIR is unused), avoiding uncalibrated brake timing on Switch. The save is in front of the Safari Zone's door, FUCHSIA CITY on the save card. Ported from the fork's AutoStory plan (StoryData/frlg-11.02.plan.json)."
   },
   "checkpoint": {
     "id": "11.02-cycling-road-to-fuchsia",
-    "title": "Down the Cycling Road (Route 17) with its RARE CANDY and MAX ELIXIR, to the Safari Zone's door in Fuchsia City",
+    "title": "Down the Cycling Road (Route 17) to the Safari Zone's door in Fuchsia City",
     "start": {
       "map": "Route16",
       "tiles": [
@@ -22,15 +22,6 @@
       "facing": "west"
     },
     "events": [
-      {
-        "id": "count_items_before",
-        "kind": "game_action",
-        "action": "count_items",
-        "args": {
-          "items": ["rare-candy", "max-elixir"]
-        },
-        "why": "the Items pocket's counts before the slope, on flat ground: the items found on it are confirmed against them on Route 18"
-      },
       {
         "id": "through_cycling_gate",
         "kind": "route",
@@ -54,7 +45,7 @@
           "legs": [
             {
               "direction": "west",
-              "tiles": 2
+              "tiles": 3
             }
           ]
         },
@@ -65,7 +56,7 @@
           ],
           "facing": "west"
         },
-        "why": "west on the Bicycle from the gate exit (19, 13) to (17, 13), east of the six Bikers' sight"
+        "why": "west on the Bicycle from the gate exit (20, 13) to (17, 13), east of the six Bikers' sight"
       },
       {
         "id": "top_of_cycling_road",
@@ -114,7 +105,7 @@
         "kind": "game_action",
         "action": "slope",
         "args": {
-          "moves": ["step south 1", "roll 30", "step east 3", "brake 42", "step east 1", "search south 21 rare-candy", "step east 1", "roll 55", "step west 3", "step south 2", "step west 2", "search south 19 max-elixir", "step west 2", "roll 4", "step south 12"]
+          "moves": ["step south 1", "roll 30", "step east 3", "roll 115", "step east 5", "step west 6", "step south 2", "step west 2", "roll 25", "step south 12"]
         },
         "declared_after": {
           "map": "Route18",
@@ -123,17 +114,7 @@
           ],
           "facing": "south"
         },
-        "why": "Route 17 has no map (mapless): onto the slope at (14, 0), rolled to the water (14, 29); 3 east to (17, 29), rolled and braked in rows 62..81 (past Zeek's row 61, above Corey), 1 east to column 18, south a tap and an A at a time until the hidden RARE CANDY (18, 83) answers at (18, 82); 1 east, rolled to the wall (19, 136); 3 west to (16, 136), 2 south through the gap (14..16, 137), 2 west to (14, 138), south a tap and an A at a time until the hidden MAX ELIXIR (14, 157) answers at (14, 156); 2 west to (12, 156), rolled through the ledges' gap (12, 158) to the slope's foot (12, 159), and south onto Route 18 to the water (12, 10)"
-      },
-      {
-        "id": "count_items_after",
-        "kind": "game_action",
-        "action": "count_items",
-        "args": {
-          "items": ["rare-candy", "max-elixir"],
-          "found": true
-        },
-        "why": "each one more than before the slope: both items were found"
+        "why": "Route 17 has no map (mapless): onto the slope at (14, 0), rolled to the pond (14, 29); 3 east onto the white lane (17, 29), rolled to the row-136 fence, 5 east to the east fence wall (20, 136), 6 west to the middle of the row-137 gap (14, 136), 2 south through the gap to (14, 138), 2 west to (12, 138), rolled through the ledges' gap (12, 158) to the slope's foot (12, 159), and south onto Route 18 to the water (12, 10)"
       },
       {
         "id": "route18_west_wall",

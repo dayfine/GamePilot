@@ -265,9 +265,14 @@ let step_trainer_line t at direction =
   in
   go trainer_line_max_tiles at
 
+let step_may_battle t (event : Pokemon_engine.Plan.event) =
+  match event.way with
+  | Some ("trainer_line" | "trainer_wait") -> true
+  | _ -> battle_ahead t event
+
 let step t (event : Pokemon_engine.Plan.event) direction =
   let run at =
-    ensure_party_moves t;
+    if step_may_battle t event then ensure_party_moves t;
     match event.way with
     | Some "trainer_line" -> step_trainer_line t at direction
     | Some "trainer_wait" -> step_trainer_wait t at direction

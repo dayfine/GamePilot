@@ -148,15 +148,30 @@ let test_sideless_leg_turns_gradually _ =
   assert_that (start_h -. deg) (lt (module Float_ord) 10.)
 
 let test_lane_stays_within_corridor_of_lead _ =
-  (* Even if both side readings and [~lead] drift 110 deg left toward the river
-     (a fall side), the lane stays clamped within 65 deg of the leg's initial
-     lead rather than steering over the cliff or orbiting a boulder. *)
-  let first = following ~lead:0. Lane.start [ (3, sides ~river:(-20.) ()) ] in
-  let drifted =
-    following ~from_ms:600. ~lead:(-100.) first
+  (* While following the wall (high on the slope), a fall side stays clamped
+     within 65 deg of the leg's initial lead; once the river itself leads, it
+     relaxes to 80 deg so the bend down into the riverbed is not blocked. *)
+  let first = following ~lead:0. Lane.start [ (3, sides ~wall:(-20.) ()) ] in
+  let wall_drifted =
+    following ~from_ms:600. ~lead:(-100.) first [ (15, sides ~wall:(-120.) ()) ]
+  in
+  assert_that (Lane.heading wall_drifted) (leads ~within:1. (-65.));
+  let river_first =
+    following ~lead:0. Lane.start [ (3, sides ~river:(-20.) ()) ]
+  in
+  let river_drifted =
+    following ~from_ms:600. ~lead:(-100.) river_first
       [ (15, sides ~river:(-120.) ()) ]
   in
-  assert_that (Lane.heading drifted) (leads ~within:1. (-65.))
+  assert_that (Lane.heading river_drifted) (leads ~within:1. (-80.));
+  let wall_right_first =
+    following ~lead:0. Lane.start [ (3, sides ~river:0. ~wall:10. ()) ]
+  in
+  let wall_right_drifted =
+    following ~from_ms:600. ~lead:80. wall_right_first
+      [ (15, sides ~river:70. ~wall:80. ()) ]
+  in
+  assert_that (Lane.heading wall_right_drifted) (leads ~within:1. 28.)
 
 let () =
   run_test_tt_main
