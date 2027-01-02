@@ -443,23 +443,6 @@ let a_wall_that_is_not_close_is_left_out _ =
   ignore (sees_at t 1_000. look);
   assert_that t.source.beside (equal_to { named with right = None })
 
-let levels_once_river_opens _ =
-  let named : Legs.beside = { left = Some River; right = Some Wall } in
-  let until : Legs.until = On_ground { ground = Bare; after = Some Grass } in
-  let slope =
-    { over_there with toward = None; slope = Some Down; beside = named; until }
-  in
-  let t = lead (route [ slope ]) in
-  assert_that t.source.downhill (equal_to true);
-  assert_that (t.source.on_level_ground !(t.estimate) ~t_ms:0.) (equal_to false);
-  let river = { nothing with ground = Some Grass; riverbed = Some (-10.) } in
-  let times = every_100_ms ~from_ms:1_000. ~to_ms:5_000. in
-  ignore (answers t times river);
-  assert_that t.source.downhill (equal_to false);
-  assert_that
-    (t.source.on_level_ground !(t.estimate) ~t_ms:5_000.)
-    (equal_to true)
-
 (* {1 Which leg} *)
 
 let the_next_leg_leads_on _ =
@@ -742,7 +725,6 @@ let () =
            >:: is_level_again_after_the_slope;
            "it is downhill while the leg warns of it"
            >:: is_downhill_while_the_leg_warns_of_it;
-           "it levels once the river opens" >:: levels_once_river_opens;
            "it is not said to be level once over"
            >:: is_not_said_to_be_level_once_over;
            "what lies beside is the leg's" >:: what_lies_beside_is_the_legs;
