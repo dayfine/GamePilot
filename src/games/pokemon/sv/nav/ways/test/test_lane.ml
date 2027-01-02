@@ -12,10 +12,12 @@ let sides ?wall ?river () : Shown.t =
   { nothing with walls = { on_left = None; on_right = wall }; riverbed = river }
 
 (* With the ground ahead: clear, but for these turns. *)
-let on_ground ?(blocked = fun _ -> false) picture : Shown.t =
+let on_ground ?(blocked = fun _ -> false) ?(drop = fun _ -> false) picture :
+    Shown.t =
   let way i : Ways.way =
     let turn = (float_of_int i *. 5.) -. 60. in
-    if blocked turn then { turn; found = Blocked; at = 0.8 }
+    if drop turn then { turn; found = Drop; at = 0.9 }
+    else if blocked turn then { turn; found = Blocked; at = 0.8 }
     else { turn; found = Clear; at = 3.5 }
   in
   let near : Shown.near =
@@ -148,9 +150,8 @@ let test_sideless_leg_turns_gradually _ =
   assert_that (start_h -. deg) (lt (module Float_ord) 10.)
 
 let test_lane_stays_within_corridor_of_lead _ =
-  (* While following the wall (high on the slope), a fall side stays clamped
-     within 65 deg of the leg's initial lead; once the river itself leads, it
-     relaxes to 80 deg so the bend down into the riverbed is not blocked. *)
+  (* A fall side stays clamped within 65 deg of the leg's initial lead whether
+     the wall or the river leads, so waterfall mist cannot pull past it. *)
   let first = following ~lead:0. Lane.start [ (3, sides ~wall:(-20.) ()) ] in
   let wall_drifted =
     following ~from_ms:600. ~lead:(-100.) first [ (15, sides ~wall:(-120.) ()) ]
@@ -165,7 +166,7 @@ let test_lane_stays_within_corridor_of_lead _ =
   in
   assert_that (Lane.heading river_drifted) (leads ~within:1. (-65.));
   (* Once the river is no longer leading, even after has_opened, the 65 deg
-     fall-side guardrail is restored instead of letting grass drift to -80. *)
+     fall-side guardrail still holds. *)
   let opened_then_wall =
     following ~from_ms:10_000. ~lead:(-100.)
       (following ~lead:0. Lane.start [ (17, sides ~river:(-20.) ()) ])
@@ -180,6 +181,55 @@ let test_lane_stays_within_corridor_of_lead _ =
       [ (15, sides ~river:70. ~wall:80. ()) ]
   in
   assert_that (Lane.heading wall_right_drifted) (leads ~within:1. 12.)
+
+let test_wall_yield_around_blocking_rock _ =
+  let start = following ~lead:90. Lane.start [ (3, sides ~wall:80. ()) ] in
+  (* 1. Upper ridge waterfall mist (Walk 47): wall at 76 is clear of the 25 deg
+     guardrail, so riverbed at 10 stays clamped at 25. *)
+  let mist =
+    following ~from_ms:600. ~lead:25. start
+      [ (15, on_ground (sides ~wall:76. ~river:10. ())) ]
+  in
+  assert_that (Lane.heading mist) (leads ~within:1. 25.);
+  (* 2. Lower boulder blocking the 25 deg guardrail (Walk 48): wall at 17 with
+     close Blocked across the right half and no left Drop yields past 25 to
+     clear the rock (17 - 10 = 7 deg). *)
+  let blocked_ahead turn = turn >= -5. in
+  let boulder =
+    following ~from_ms:600. ~lead:25. start
+      [ (25, on_ground ~blocked:blocked_ahead (sides ~wall:17. ~river:5. ())) ]
+  in
+  assert_that (Lane.heading boulder) (leads ~within:1. 7.);
+  (* 3. Full rock face across the bow (wall at -1): yields to 0 (90 deg off
+     anchor), never turning west past max_off_anchor_deg into the chasm. *)
+  let rock_face =
+    following ~from_ms:600. ~lead:25. start
+      [
+        ( 30,
+          on_ground ~blocked:blocked_ahead (sides ~wall:(-1.) ~river:(-15.) ())
+        );
+      ]
+  in
+  assert_that (Lane.heading rock_face) (leads ~within:1. 0.);
+  (* 4. No close obstruction in near.ways: a noisy wall at 17 on clear ground
+     never relaxes the 25 deg cliff guardrail. *)
+  let open_grass =
+    following ~from_ms:600. ~lead:25. start
+      [ (15, on_ground (sides ~wall:17. ~river:5. ())) ]
+  in
+  assert_that (Lane.heading open_grass) (leads ~within:1. 25.);
+  (* 5. Active cliff Drop on the fall side (turn < 0): never yield toward it
+     even when blocked ahead. *)
+  let cliff_left =
+    following ~from_ms:600. ~lead:25. start
+      [
+        ( 15,
+          on_ground ~blocked:blocked_ahead
+            ~drop:(fun turn -> turn < -10.)
+            (sides ~wall:17. ~river:5. ()) );
+      ]
+  in
+  assert_that (Lane.heading cliff_left) (leads ~within:1. 25.)
 
 let () =
   run_test_tt_main
@@ -209,4 +259,6 @@ let () =
            "sideless leg turns gradually" >:: test_sideless_leg_turns_gradually;
            "lane stays within corridor of lead"
            >:: test_lane_stays_within_corridor_of_lead;
+           "wall yield around blocking rock"
+           >:: test_wall_yield_around_blocking_rock;
          ])

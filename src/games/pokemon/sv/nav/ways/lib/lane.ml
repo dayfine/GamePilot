@@ -54,8 +54,25 @@ let max_turn_deg_per_s = 28.
 let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
 let max_toward_fall_deg = 65.
-let max_toward_river_deg = 65.
 let max_toward_wall_deg = 12.
+
+type wall_yield = {
+  clear_deg : float;
+  max_intrusion_deg : float;
+  blocked_ahead_s : float;
+  blocked_ahead_deg : float;
+  drop_aside_s : float;
+}
+
+let wall_yield =
+  {
+    clear_deg = 10.;
+    max_intrusion_deg = 110.;
+    blocked_ahead_s = 2.5;
+    blocked_ahead_deg = 30.;
+    drop_aside_s = 1.5;
+  }
+
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -162,20 +179,57 @@ let clamp_between ~center ~left_limit ~right_limit target =
   let delta = wrap (target -. center) in
   wrap (center +. Float.max (-.left_limit) (Float.min right_limit delta))
 
-let anchor_bounds ~river_open (beside : Legs.beside) =
-  let fall_limit =
-    if river_open then max_toward_river_deg else max_toward_fall_deg
+let side_sign = function Legs.Left -> -1. | Right -> 1.
+
+let near_allows_wall_yield t fall_side =
+  let fall_sign = side_sign fall_side in
+  let has_blocked_ahead (w : Sv_ground_shape.Ways_ahead.way) =
+    w.found = Blocked
+    && w.at <= wall_yield.blocked_ahead_s
+    && Float.abs w.turn <= wall_yield.blocked_ahead_deg
   in
-  let limit side =
-    if Legs.can_fall side then fall_limit
+  let has_drop_on_fall (w : Sv_ground_shape.Ways_ahead.way) =
+    w.found = Drop
+    && w.at <= wall_yield.drop_aside_s
+    && fall_sign *. w.turn > 0.
+  in
+  match
+    within t remembered_ms |> List.filter_map (fun (s : Way_shown.t) -> s.near)
+  with
+  | [] -> false
+  | near :: _ ->
+      List.exists has_blocked_ahead near.ways
+      && not (List.exists has_drop_on_fall near.ways)
+
+let wall_yield_limit t ~anchor ~ahead ~opposite_wall fall_side base_limit =
+  match opposite_wall with
+  | Some (Legs.Wall, wall_rel) ->
+      let toward_fall =
+        side_sign fall_side *. wrap (ahead +. wall_rel -. anchor)
+      in
+      if
+        toward_fall > base_limit
+        && toward_fall <= wall_yield.max_intrusion_deg
+        && near_allows_wall_yield t fall_side
+      then Float.min max_off_anchor_deg (toward_fall +. wall_yield.clear_deg)
+      else base_limit
+  | _ -> base_limit
+
+let anchor_bounds t ~anchor ~ahead ~left ~right (beside : Legs.beside) =
+  let limit fall_side side opposite_wall =
+    if Legs.can_fall side then
+      wall_yield_limit t ~anchor ~ahead ~opposite_wall fall_side
+        max_toward_fall_deg
     else if side = Some Legs.Wall then max_toward_wall_deg
     else max_off_anchor_deg
   in
-  (limit beside.left, limit beside.right)
+  (limit Legs.Left beside.left right, limit Legs.Right beside.right left)
 
-let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue ~river_open
-    target =
-  let left_limit, right_limit = anchor_bounds ~river_open leg.beside in
+let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~ahead ~left ~right ~lead
+    ~has_cue target =
+  let left_limit, right_limit =
+    anchor_bounds t ~anchor ~ahead ~left ~right leg.beside
+  in
   let target =
     target
     |> clamp_between ~center:lead ~left_limit:max_off_lead_deg
@@ -209,7 +263,8 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     else Option.is_some open_way
   in
   let road, heading =
-    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue ~river_open:false way
+    steer_road t leg ~at_ms:now_ms ~anchor ~ahead ~left ~right ~lead ~has_cue
+      way
   in
   {
     t with
@@ -230,8 +285,8 @@ let follow t (leg : Legs.leg) ~lead =
   | River river ->
       let target = wrap (ahead +. river) in
       let road, heading =
-        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true
-          ~river_open:true target
+        steer_road t leg ~at_ms:now_ms ~anchor ~ahead ~left ~right ~lead
+          ~has_cue:true target
       in
       {
         (opened t) with
