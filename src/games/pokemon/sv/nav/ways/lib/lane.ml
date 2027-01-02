@@ -249,11 +249,12 @@ let follow_between t (leg : Legs.leg) ~parting ~anchor ~lead ~ahead ~left ~right
     open_since_ms = None;
   }
 
+let side_deg = 90.
+
 let anchor_of ~came (leg : Legs.leg) =
   match (leg.go, leg.toward) with
   | Ahead, None -> Some came
-  | To_the side, None ->
-      Some (wrap (came +. Leg_turn.to_the side limits.off_anchor_deg))
+  | To_the side, None -> Some (wrap (came +. Leg_turn.to_the side side_deg))
   | _, Some _ -> None
 
 let has_wall left right =
