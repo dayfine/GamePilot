@@ -213,6 +213,108 @@ let test_stop_propagates_to_all_held_slots _ =
       assert_that after (equal_to true);
       assert_that each (equal_to [ true; true ])
 
+let session_daemon port : R.daemon =
+  {
+    pid = Unix.getpid ();
+    port;
+    watch_port = Some (port + 1);
+    watch_token = Some "tok";
+    log_dir = "/tmp";
+    daemon_mtime = Some 100.0;
+  }
+
+let fake_session_steps () : Console_hold.session_steps =
+  {
+    start_session = (fun ~console:_ -> Error "unexpected start_session");
+    wait_for_daemon = (fun ~root:_ _ -> Session_start.Timed_out);
+    stop_session = (fun ~root:_ _ ~owner:_ -> Ok ());
+    daemon_mtime = (fun () -> Some 100.0);
+    lease_holder = (fun ~port:_ -> None);
+  }
+
+let seed_session ~root key port =
+  match
+    Claim.take ~root key ~kind:R.Session ~id:("manual-" ^ key) ~owner:"s"
+  with
+  | Error e -> assert_failure e
+  | Ok held -> (
+      match Claim.set_daemon held (Some (session_daemon port)) with
+      | Ok () -> held
+      | Error e ->
+          Claim.release held;
+          assert_failure e)
+
+let test_attach_uses_existing_sessions_and_releases_slots _ =
+  let root = temp_root () in
+  let h_alpha = seed_session ~root "alpha" 47900 in
+  let h_beta = seed_session ~root "beta" 47910 in
+  Fun.protect
+    ~finally:(fun () ->
+      Claim.release h_beta;
+      Claim.release h_alpha)
+    (fun () ->
+      let steps = fake_session_steps () in
+      let res =
+        Multi_hold.with_targets ~root ~consoles ~attach:true ~keep_session:true
+          ~session_steps:steps
+          [ req "right" "/dev/cu.board-beta"; req "left" "/dev/cu.board-alpha" ]
+          ~kind:R.Run ~id:"run-attach"
+          ~busy:(fun e -> failwith ("unexpected busy: " ^ e))
+          (fun slots ->
+            let ports =
+              List.map
+                (fun (s : Multi_hold.held_slot) ->
+                  Option.map
+                    (fun (a : Daemon_process.attached) -> a.port)
+                    (Daemon_process.target_session s.target))
+                slots
+            in
+            Multi_hold.ask_all_stop ~owner:"test" slots;
+            let stopped = Multi_hold.any_stop_requested slots in
+            (ports, stopped))
+      in
+      match res with
+      | Error e -> assert_failure e
+      | Ok (ports, stopped) ->
+          assert_that ports (equal_to [ Some 47910; Some 47900 ]);
+          assert_that stopped (equal_to true);
+          assert_that (Run_slot.read ~root "alpha") (equal_to None);
+          assert_that (Run_slot.read ~root "beta") (equal_to None))
+
+let test_attach_rolls_back_slot_on_busy_console _ =
+  let root = temp_root () in
+  let h_alpha = seed_session ~root "alpha" 47900 in
+  let h_beta = seed_session ~root "beta" 47910 in
+  Fun.protect
+    ~finally:(fun () ->
+      Claim.release h_beta;
+      Claim.release h_alpha)
+    (fun () ->
+      match
+        Run_slot.acquire ~root "beta" ~kind:Run_slot.Run ~id:"other"
+          ~owner:"other" ()
+      with
+      | Error _ -> assert_failure "expected beta slot free"
+      | Ok beta_slot ->
+          let steps = fake_session_steps () in
+          let res =
+            Fun.protect
+              ~finally:(fun () -> Run_slot.release beta_slot)
+              (fun () ->
+                Multi_hold.with_targets ~root ~consoles ~attach:true
+                  ~keep_session:true ~session_steps:steps
+                  [
+                    req "left" "/dev/cu.board-alpha";
+                    req "right" "/dev/cu.board-beta";
+                  ]
+                  ~kind:R.Run ~id:"run-busy"
+                  ~busy:(fun e -> Error e)
+                  (fun _ -> Ok ()))
+          in
+          assert_that res
+            (is_ok_and_holds (is_error_and_holds (contains_substring "beta")));
+          assert_that (Run_slot.read ~root "alpha") (equal_to None))
+
 let () =
   run_test_tt_main
     ("multi_hold"
@@ -231,4 +333,8 @@ let () =
            >:: test_concurrent_opposite_order_no_deadlock;
            "ask_all_stop marks every held slot as stop-requested"
            >:: test_stop_propagates_to_all_held_slots;
+           "attach mode reuses existing watch sessions and releases run slots"
+           >:: test_attach_uses_existing_sessions_and_releases_slots;
+           "attach mode rolls back partial run slots on conflict"
+           >:: test_attach_rolls_back_slot_on_busy_console;
          ])

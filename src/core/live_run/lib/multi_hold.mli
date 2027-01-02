@@ -34,6 +34,10 @@ val ask_all_stop : owner:string -> held_slot list -> unit
 val with_targets :
   ?root:string ->
   ?consoles:Console_config.t ->
+  ?attach:bool ->
+  ?daemon:string ->
+  ?keep_session:bool ->
+  ?session_steps:Console_hold.session_steps ->
   ?args:string list ->
   slot_request list ->
   kind:Console_claim.Claim_record.kind ->
@@ -41,7 +45,7 @@ val with_targets :
   busy:(string -> 'a) ->
   (held_slot list -> 'a) ->
   ('a, string) result
-(** Acquires claims for all non-dry-run slots in canonical key order, runs the
-    body with targets in the original request order, and releases all claims in
-    reverse order on exit. Calls [busy] after releasing partial claims on any
-    conflict. [Error] on duplicate console keys or unreadable [consoles]. *)
+(** Acquires holds in canonical key order, runs the body in request order, and
+    releases on exit. With [attach=true] and [kind=Run], configured Switch
+    captures attach via {!Run_slot}; other slots take claims. Calls [busy] after
+    rollback on conflict. *)
