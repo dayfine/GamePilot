@@ -22,8 +22,11 @@ let start =
   { pushed_ms = None; turn = None; tried = 0; last_ms = 0.; right = true }
 
 (* Back and aside at once: half the run goes back over ground just run, the
-   rest passes a boulder. Chosen, not measured. *)
+   rest passes a boulder. Toward a side to fall from, use a shallower angle
+   (140 deg, 40 deg off straight back) so a step aside clears a rock without
+   lunging sideways off a narrow ledge. Chosen, not measured. *)
 let away_deg = 120.
+let fall_away_deg = 140.
 
 (* Straight back: as far back as the first turn goes, with nothing to the side.
    Chosen, not measured. *)
@@ -45,41 +48,61 @@ let longest = 3
    side of the ground alone. *)
 let same_wall_ms = 6000.
 
-(* Whether the better side is the right one: away from a wall on one side alone,
-   else from a side to fall from. *)
+(* Whether a leg has a wall on one side and a fall on the other: try away from
+   the fall first (a wall is safe to bump; a cliff is lethal), and only step
+   gently toward the fall side if still held up. *)
+let wall_and_fall (beside : Legs.beside) =
+  match (beside.left, beside.right) with
+  | left, Some Wall when Legs.can_fall left -> Some true
+  | Some Wall, right when Legs.can_fall right -> Some false
+  | _ -> None
+
+(* Whether the better side is the right one: away from a wall on one side alone
+   when the other cannot fall, else away from a side to fall from. *)
 let better_right (beside : Legs.beside) =
   match (beside.left, beside.right) with
   | Some Wall, Some Wall -> None
-  | _, Some Wall -> Some false
-  | Some Wall, _ -> Some true
+  | left, Some Wall when not (Legs.can_fall left) -> Some false
+  | Some Wall, right when not (Legs.can_fall right) -> Some true
   | left, right when Legs.can_fall left <> Legs.can_fall right ->
       Some (Legs.can_fall left)
   | _ -> None
 
 (* With neither side better, a new wall is left to the side of the last turn,
-   which most likely got the player loose. *)
+   which most likely got the player loose. Between a wall and a fall, try away
+   from the fall on the first turn, then away from the wall if still held up. *)
 let to_the_right t ~tried beside =
-  let in_turns = if tried = 0 then t.right else not t.right in
-  Option.value (better_right beside) ~default:in_turns
+  match wall_and_fall beside with
+  | Some away_from_fall ->
+      if tried = 0 then away_from_fall else not away_from_fall
+  | None ->
+      let in_turns = if tried = 0 then t.right else not t.right in
+      Option.value (better_right beside) ~default:in_turns
 
 (* A turn to the better side that is itself held up has a rock there too: more
    of the same turn stays there. *)
 let first_back t beside =
-  Option.is_some t.turn && Option.is_some (better_right beside)
+  Option.is_some t.turn
+  && Option.is_some (better_right beside)
+  && Option.is_none (wall_and_fall beside)
 
-(* Never longer than a short step toward a side to fall from, and back straight
-   up first so the player clears the boulder over known safe ground. *)
+let step_duration ~tried ~short_step =
+  if short_step then fall_away_ms
+  else away_ms *. float_of_int (min longest (1 + tried))
+
+(* Never longer than a short, shallow step toward a side to fall from, and back
+   straight up first so the player clears the boulder over known safe ground. *)
 let next t (beside : Legs.beside) ~restarted ~t_ms =
   let tried = if t_ms -. t.last_ms > same_wall_ms then 0 else t.tried in
   let right = to_the_right t ~tried beside in
   let neighbour = if right then beside.right else beside.left in
   let toward_fall = Legs.can_fall neighbour in
-  let times = if toward_fall then 1 else min longest (1 + tried) in
-  let step_ms = if toward_fall then fall_away_ms else away_ms in
+  let short_step = toward_fall || Option.is_some (wall_and_fall beside) in
   let back = toward_fall || first_back t beside in
   let aside_from_ms = if back then t_ms +. back_ms else t_ms in
-  let until_ms = aside_from_ms +. (step_ms *. float_of_int times) in
-  let deg = (if right then away_deg else -.away_deg) +. restarted in
+  let until_ms = aside_from_ms +. step_duration ~tried ~short_step in
+  let angle = if toward_fall then fall_away_deg else away_deg in
+  let deg = (if right then angle else -.angle) +. restarted in
   let aside = { deg; until_ms; aside = None } in
   let straight_back =
     {
