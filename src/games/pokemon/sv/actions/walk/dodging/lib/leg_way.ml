@@ -32,7 +32,9 @@ type t = {
   lost : lost option;  (** until it is on that leg again *)
   held : Held.t;
   shown_ms : float;  (** when the newest picture read was taken *)
-  counted_ms : float option;  (** [None] before the first picture *)
+  counted_ms : float option;
+      (** until when the leg's time is counted; [None] before the first picture
+      *)
   laid : laid option;  (** the stretch given last, taken or not *)
 }
 
@@ -68,11 +70,13 @@ let make (route : Legs.t) ~read ~heading =
 
 let leg t = Option.map (fun on_leg -> on_leg.leg) t.on_leg
 
+(* Where to run on a leg: its way, unless something else leads. *)
 let wanted lane on_leg =
   Option.value (Lane.heading lane) ~default:(Lead.heading on_leg.lead)
 
 let is_out held = Option.is_some (Held.heading held)
 
+(* The way out of where it is held comes before the leg's. *)
 let wanted_now t on_leg =
   Option.value (Held.heading t.held) ~default:(wanted t.lane on_leg)
 
@@ -249,14 +253,15 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
       then run t estimate ~t_ms heading
       else (Nothing_new, t)
 
+(* A leg warns of the slopes on it. *)
 let on_level_ground t =
-  match t.on_leg with Some { leg; _ } -> leg.slope = None | None -> false
+  match t.on_leg with
+  | Some { leg; _ } -> Option.is_none leg.slope
+  | None -> false
 
 let downhill t =
-  Option.fold ~none:false
-    ~some:(fun { leg; _ } ->
-      leg.slope = Some Down && Held.runs_as_wanted t.held)
-    t.on_leg
+  let falls { leg; _ } = leg.slope = Some Down && Held.runs_as_wanted t.held in
+  Option.fold ~none:false ~some:falls t.on_leg
 
 let beside t =
   Option.fold ~none:Legs.nothing_beside
