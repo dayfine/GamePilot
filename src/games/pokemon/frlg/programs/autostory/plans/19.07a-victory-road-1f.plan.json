@@ -6,15 +6,30 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: Starts on Victory Road 1F's south end (11, 20), where 19.04 ends; Strength is HM04 on the lead (19.04). The pushes are the boulder solver's (PokemonFRLG_AutoStoryBoulders_Tests.cpp) for the switch (20, 16), from the map's boulders (pokefirered data/maps/VictoryRoad_1F/map.json) and PokemonSimulation's floor switch and barrier (VAR_MAP_SCENE_VICTORY_ROAD_1F, one-way). Strength stays on until the player leaves the map, so only the first push asks. Ends on Victory Road 2F (1, 9), the foot of 1F's ladder. Ported from the fork's AutoStory plan (StoryData/frlg-19.04b.plan.json)."
+    "notes": "checkpoint: Starts on Victory Road 1F's south end (11, 20), where 19.04 ends; Strength is HM04 on the lead (19.04). The pushes are the boulder solver's (PokemonFRLG_AutoStoryBoulders_Tests.cpp) for the switch (20, 16), from the map's boulders (pokefirered data/maps/VictoryRoad_1F/map.json) and PokemonSimulation's floor switch and barrier (VAR_MAP_SCENE_VICTORY_ROAD_1F, one-way). Strength stays on until the player leaves the map, so only the first push asks. Ends on Victory Road 2F (1, 9), the foot of 1F's ladder. Ported from the fork's AutoStory plan (StoryData/frlg-19.04b.plan.json).",
+    "postconditions": {
+      "position": {
+        "map": "VictoryRoad_1F",
+        "tiles": [
+          [
+            20,
+            15
+          ]
+        ],
+        "facing": "south"
+      }
+    }
   },
   "checkpoint": {
     "id": "19.07a-victory-road-1f",
-    "title": "Victory Road 1F: the boulder onto the floor switch, up to 2F",
+    "title": "Victory Road 1F: push the boulder onto the floor switch",
     "start": {
       "map": "VictoryRoad_1F",
       "tiles": [
-        [11, 20]
+        [
+          11,
+          20
+        ]
       ],
       "facing": "north"
     },
@@ -27,7 +42,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [7, 17]
+              [
+                7,
+                17
+              ]
             ]
           }
         },
@@ -45,7 +63,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [7, 18]
+            [
+              7,
+              18
+            ]
           ],
           "facing": "south"
         },
@@ -59,7 +80,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [6, 18]
+              [
+                6,
+                18
+              ]
             ]
           }
         },
@@ -73,7 +97,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [6, 19]
+              [
+                6,
+                19
+              ]
             ]
           }
         },
@@ -90,7 +117,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [11, 19]
+            [
+              11,
+              19
+            ]
           ],
           "facing": "east"
         },
@@ -104,7 +134,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [10, 20]
+              [
+                10,
+                20
+              ]
             ]
           }
         },
@@ -118,7 +151,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [12, 20]
+              [
+                12,
+                20
+              ]
             ]
           }
         },
@@ -135,7 +171,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [12, 18]
+            [
+              12,
+              18
+            ]
           ],
           "facing": "north"
         },
@@ -149,7 +188,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [11, 18]
+              [
+                11,
+                18
+              ]
             ]
           }
         },
@@ -163,7 +205,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [11, 17]
+              [
+                11,
+                17
+              ]
             ]
           }
         },
@@ -180,7 +225,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [18, 17]
+            [
+              18,
+              17
+            ]
           ],
           "facing": "east"
         },
@@ -194,7 +242,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [18, 18]
+              [
+                18,
+                18
+              ]
             ]
           }
         },
@@ -208,7 +259,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [19, 18]
+              [
+                19,
+                18
+              ]
             ]
           }
         },
@@ -225,7 +279,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [19, 16]
+            [
+              19,
+              16
+            ]
           ],
           "facing": "north"
         },
@@ -239,7 +296,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [20, 14]
+              [
+                20,
+                14
+              ]
             ]
           }
         },
@@ -253,7 +313,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [18, 14]
+              [
+                18,
+                14
+              ]
             ]
           }
         },
@@ -267,7 +330,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [18, 15]
+              [
+                18,
+                15
+              ]
             ]
           }
         },
@@ -284,7 +350,10 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [19, 15]
+            [
+              19,
+              15
+            ]
           ],
           "facing": "east"
         },
@@ -298,7 +367,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [19, 14]
+              [
+                19,
+                14
+              ]
             ]
           }
         },
@@ -312,7 +384,10 @@
           "target": {
             "map": "VictoryRoad_1F",
             "tiles": [
-              [20, 14]
+              [
+                20,
+                14
+              ]
             ]
           }
         },
@@ -334,100 +409,14 @@
         "declared_after": {
           "map": "VictoryRoad_1F",
           "tiles": [
-            [20, 15]
+            [
+              20,
+              15
+            ]
           ],
           "facing": "south"
         },
         "why": "onto the switch (20, 16): VAR_MAP_SCENE_VICTORY_ROAD_1F is set and the barrier (12, 14), (12, 15) opens for good"
-      },
-      {
-        "id": "by_boulder_8_corner",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "VictoryRoad_1F",
-            "tiles": [
-              [19, 15]
-            ]
-          }
-        },
-        "why": "west, off the column of the boulder now on the switch (20, 16), which the maps still show where it started: the planner would walk south through its new tile"
-      },
-      {
-        "id": "repel_1f_after_switch",
-        "kind": "game_action",
-        "action": "use_item",
-        "args": {
-          "item": "super-repel",
-          "if_held": true
-        },
-        "why": "refresh Super Repel after the 1F boulder puzzle"
-      },
-      {
-        "id": "before_1f_barrier",
-        "kind": "route",
-        "action": "walk",
-        "args": {
-          "target": {
-            "map": "VictoryRoad_1F",
-            "tiles": [
-              [10, 15]
-            ],
-            "facing": "east"
-          }
-        },
-        "why": "around the 1F boulders to (10, 15), west of the opened barrier (12, 14..15)"
-      },
-      {
-        "id": "through_1f_barrier",
-        "kind": "legs",
-        "action": "taps",
-        "args": {
-          "legs": [
-            {
-              "direction": "east",
-              "tiles": 4
-            }
-          ]
-        },
-        "declared_after": {
-          "map": "VictoryRoad_1F",
-          "tiles": [
-            [14, 15]
-          ],
-          "facing": "east"
-        },
-        "why": "walk east through the opened 1F barrier (12, 15) to (14, 15)"
-      },
-      {
-        "id": "below_ladder",
-        "kind": "route",
-        "action": "walk",
-        "args": {
-          "target": {
-            "map": "VictoryRoad_1F",
-            "tiles": [
-              [4, 7]
-            ],
-            "facing": "north"
-          }
-        },
-        "why": "over the platform and round to column 4 below the ladder: column 5 is in Rolando's sight (the cooltrainer at (5, 2), facing south, sight 4)"
-      },
-      {
-        "id": "ladder_2f",
-        "kind": "route",
-        "action": "run",
-        "args": {
-          "target": {
-            "map": "VictoryRoad_2F",
-            "tiles": [
-              [1, 9]
-            ]
-          }
-        },
-        "why": "north up column 4, past Rolando's line, and west onto the ladder (3, 2), which leads to 2F's (1, 9)"
       }
     ]
   }
