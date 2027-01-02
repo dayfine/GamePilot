@@ -10,8 +10,8 @@ let roll_tile_ms = 100
 let roll_tile_slowest_ms = 150
 let brake_settle_ms = 300
 
-(* Longer than C++ 40 ms / mGBA 66 ms, which on Switch sometimes only turned
-   the player; still shorter than a two-tile bike step (~200 ms). *)
+(* Longer than the C++'s 40 ms so each tap steps a tile on Switch rather than
+   turning in place, while staying below a two-tile bike step (~200 ms). *)
 type step_ms = { tap : int; hold : int }
 
 let step_ms = { tap = 100; hold = 320 }
