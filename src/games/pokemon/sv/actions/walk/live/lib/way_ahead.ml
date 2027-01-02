@@ -75,6 +75,10 @@ let ground m : Legs.ground option =
     (fun on_grass : Legs.ground -> if on_grass then Grass else Bare)
     (Floor_underfoot.on_grass m)
 
+(* A rock wall read at or left of this angle reached the picture's left border
+   (strip 0 or 1), so no corner is visible to steer around. *)
+let clipped_wall_deg = -35.
+
 let read t (m : Effects.measurements) =
   let ground_ahead, estimate =
     Ground_ahead.look t.ground_ahead !(t.estimate) m
@@ -88,9 +92,17 @@ let read t (m : Effects.measurements) =
   let sight (landmark, (s : Landmark_sight.t)) : Shown.sight =
     { landmark; left = s.left; right = s.right }
   in
+  let beyond_raw = Beyond_grass.read m in
   let beyond reads =
-    Option.bind (Beyond_grass.read m) reads
+    Option.bind beyond_raw reads
     |> Option.map (fun aside -> Sv_rules.Goal_route.wrap (camera +. aside))
+  in
+  let wall_on_right =
+    Option.bind (Option.bind beyond_raw Beyond_grass.rock_on_the_right)
+      (fun aside ->
+        if aside > clipped_wall_deg then
+          Some (Sv_rules.Goal_route.wrap (camera +. aside))
+        else None)
   in
   t.landmarks <- landmarks;
   t.newest <-
@@ -100,8 +112,7 @@ let read t (m : Effects.measurements) =
         camera;
         ground = ground m;
         sights = List.map sight seen;
-        walls =
-          { on_left = None; on_right = beyond Beyond_grass.rock_on_the_right };
+        walls = { on_left = None; on_right = wall_on_right };
         riverbed = beyond Beyond_grass.riverbed;
         near = Ground_ahead.near t.ground_ahead;
         gained = Ground_ahead.gained t.ground_ahead;
