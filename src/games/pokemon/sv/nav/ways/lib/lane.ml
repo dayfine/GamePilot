@@ -100,7 +100,6 @@ let leave t =
   }
 
 let heading t = t.heading
-let is_open t = t.has_opened
 
 (* What the side is, and its heading in degrees to the right of [ahead]. *)
 let side_of t (leg : Legs.leg) ~ahead (side : Legs.side) =
