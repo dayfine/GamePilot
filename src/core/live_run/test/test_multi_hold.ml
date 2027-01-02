@@ -223,6 +223,9 @@ let session_daemon port : R.daemon =
     daemon_mtime = Some 100.0;
   }
 
+(* Stand-in for [Console_hold.default_session_steps] in unit tests: avoids
+   spawning real detached [gamepilot console watch] processes when pre-seeded
+   sessions are already present in the temporary claim root. *)
 let fake_session_steps () : Console_hold.session_steps =
   {
     start_session = (fun ~console:_ -> Error "unexpected start_session");
@@ -232,26 +235,36 @@ let fake_session_steps () : Console_hold.session_steps =
     lease_holder = (fun ~port:_ -> None);
   }
 
-let seed_session ~root key port =
-  match
-    Claim.take ~root key ~kind:R.Session ~id:("manual-" ^ key) ~owner:"s"
-  with
-  | Error e -> assert_failure e
-  | Ok held -> (
-      match Claim.set_daemon held (Some (session_daemon port)) with
-      | Ok () -> held
-      | Error e ->
-          Claim.release held;
-          assert_failure e)
+let with_seeded_sessions ~root keys_ports body =
+  let take_one (key, port) =
+    match
+      Claim.take ~root key ~kind:R.Session ~id:("manual-" ^ key) ~owner:"s"
+    with
+    | Error e -> Error e
+    | Ok held -> (
+        match Claim.set_daemon held (Some (session_daemon port)) with
+        | Ok () -> Ok held
+        | Error e ->
+            Claim.release held;
+            Error e)
+  in
+  let rec acquire acc = function
+    | [] -> Ok acc
+    | entry :: rest -> (
+        match take_one entry with
+        | Ok held -> acquire (held :: acc) rest
+        | Error e ->
+            List.iter Claim.release acc;
+            Error e)
+  in
+  assert_that (acquire [] keys_ports)
+    (is_ok_and_holds (fun held ->
+         Fun.protect ~finally:(fun () -> List.iter Claim.release held) body))
 
 let test_attach_uses_existing_sessions_and_releases_slots _ =
   let root = temp_root () in
-  let h_alpha = seed_session ~root "alpha" 47900 in
-  let h_beta = seed_session ~root "beta" 47910 in
-  Fun.protect
-    ~finally:(fun () ->
-      Claim.release h_beta;
-      Claim.release h_alpha)
+  with_seeded_sessions ~root
+    [ ("alpha", 47900); ("beta", 47910) ]
     (fun () ->
       let steps = fake_session_steps () in
       let res =
@@ -273,47 +286,43 @@ let test_attach_uses_existing_sessions_and_releases_slots _ =
             let stopped = Multi_hold.any_stop_requested slots in
             (ports, stopped))
       in
-      match res with
-      | Error e -> assert_failure e
-      | Ok (ports, stopped) ->
-          assert_that ports (equal_to [ Some 47910; Some 47900 ]);
-          assert_that stopped (equal_to true);
-          assert_that (Run_slot.read ~root "alpha") (equal_to None);
-          assert_that (Run_slot.read ~root "beta") (equal_to None))
+      assert_that res
+        (is_ok_and_holds (fun (ports, stopped) ->
+             assert_that ports (equal_to [ Some 47910; Some 47900 ]);
+             assert_that stopped (equal_to true)));
+      assert_that (Run_slot.read ~root "alpha") (equal_to None);
+      assert_that (Run_slot.read ~root "beta") (equal_to None))
 
 let test_attach_rolls_back_slot_on_busy_console _ =
   let root = temp_root () in
-  let h_alpha = seed_session ~root "alpha" 47900 in
-  let h_beta = seed_session ~root "beta" 47910 in
-  Fun.protect
-    ~finally:(fun () ->
-      Claim.release h_beta;
-      Claim.release h_alpha)
+  with_seeded_sessions ~root
+    [ ("alpha", 47900); ("beta", 47910) ]
     (fun () ->
-      match
+      let beta_acquired =
         Run_slot.acquire ~root "beta" ~kind:Run_slot.Run ~id:"other"
           ~owner:"other" ()
-      with
-      | Error _ -> assert_failure "expected beta slot free"
-      | Ok beta_slot ->
-          let steps = fake_session_steps () in
-          let res =
-            Fun.protect
-              ~finally:(fun () -> Run_slot.release beta_slot)
-              (fun () ->
-                Multi_hold.with_targets ~root ~consoles ~attach:true
-                  ~keep_session:true ~session_steps:steps
-                  [
-                    req "left" "/dev/cu.board-alpha";
-                    req "right" "/dev/cu.board-beta";
-                  ]
-                  ~kind:R.Run ~id:"run-busy"
-                  ~busy:(fun e -> Error e)
-                  (fun _ -> Ok ()))
-          in
-          assert_that res
-            (is_ok_and_holds (is_error_and_holds (contains_substring "beta")));
-          assert_that (Run_slot.read ~root "alpha") (equal_to None))
+      in
+      assert_that beta_acquired
+        (is_ok_and_holds (fun beta_slot ->
+             let steps = fake_session_steps () in
+             let res =
+               Fun.protect
+                 ~finally:(fun () -> Run_slot.release beta_slot)
+                 (fun () ->
+                   Multi_hold.with_targets ~root ~consoles ~attach:true
+                     ~keep_session:true ~session_steps:steps
+                     [
+                       req "left" "/dev/cu.board-alpha";
+                       req "right" "/dev/cu.board-beta";
+                     ]
+                     ~kind:R.Run ~id:"run-busy"
+                     ~busy:(fun e -> Error e)
+                     (fun _ -> Ok ()))
+             in
+             assert_that res
+               (is_ok_and_holds
+                  (is_error_and_holds (contains_substring "beta")));
+             assert_that (Run_slot.read ~root "alpha") (equal_to None))))
 
 let () =
   run_test_tt_main

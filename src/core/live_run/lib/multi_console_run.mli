@@ -1,8 +1,9 @@
 (** Multi-console runtime: unified run folder, one daemon per slot, and shared
     cancellation across slots (docs/design/Multi-Console-Programs.md).
 
-    Spawns one [gamepilot_daemon] per console slot without modifying the daemon,
-    organises per-slot logs under [<dir>/slots/<slot>/] beside a shared
+    Spawns one [gamepilot_daemon] per claimed slot or attaches to each
+    configured Switch slot's persistent watch session without modifying the
+    daemon, organises per-slot logs under [<dir>/slots/<slot>/] beside a shared
     [coord.jsonl], and wires a shared {!Multi_console.Scope.t} so Stop, Ctrl-C,
     or [Fail_fast] cancels every slot cleanly. *)
 
@@ -86,8 +87,8 @@ val live_runner_steps :
 (** Production {!runner_steps} backed by {!Daemon_process} and {!Daemon_run}. *)
 
 val request_stop : context -> reason:string -> unit
-(** Cancels the shared root scope and asks every held console claim in [context]
-    to stop. *)
+(** Cancels the shared root scope and asks every held console target in
+    [context] to stop. *)
 
 val with_run :
   steps:_ runner_steps ->

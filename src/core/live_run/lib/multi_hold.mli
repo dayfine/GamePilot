@@ -16,7 +16,8 @@ type held_slot = {
   claim_key : string option;
       (** Claim key held for this slot, or [None] for a dry run. *)
   target : Daemon_process.target;
-      (** Daemon target bound to the held claim (or dry run). *)
+      (** Daemon target bound to the held claim, attached session, or dry run.
+      *)
 }
 (** One acquired console slot passed to a coordinated multi-slot body. *)
 
@@ -26,10 +27,11 @@ val canonical_order :
     lexicographically by claim key for deadlock-free acquisition. *)
 
 val any_stop_requested : held_slot list -> bool
-(** [true] when any held slot's claim has been asked to stop. *)
+(** [true] when any held slot's target has been asked to stop. *)
 
 val ask_all_stop : owner:string -> held_slot list -> unit
-(** Asks every held slot's claim to stop, recording [owner] as the requester. *)
+(** Asks every held slot's target to stop, recording [owner] as the requester.
+*)
 
 val with_targets :
   ?root:string ->

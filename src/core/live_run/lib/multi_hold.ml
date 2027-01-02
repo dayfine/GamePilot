@@ -59,21 +59,6 @@ let release_one = function
 let release_all acquired_rev =
   List.iter (fun a -> release_one a.hold) acquired_rev
 
-let slot_busy_message key (info : Run_slot.info) =
-  match info.kind with
-  | Run_slot.Run ->
-      Printf.sprintf "console %s is busy: run %s (by %s, PID %d)" key info.id
-        info.owner info.pid
-  | Run_slot.Hand ->
-      Printf.sprintf "console %s is driven by %s (%s, PID %d)" key info.owner
-        info.id info.pid
-
-let acquire_slot ~root key ~id ~owner =
-  match Run_slot.acquire ~root key ~kind:Run_slot.Run ~id ~owner () with
-  | Ok slot -> Ok slot
-  | Error (Run_slot.Busy info) -> Error (slot_busy_message key info)
-  | Error (Run_slot.Io e) -> Error e
-
 let is_configured_switch consoles (backend : Daemon_process.backend) =
   match (Console_hold.console_id consoles backend, backend) with
   | Some _, Switch { serial = Some _; frames = Capture _ } -> true
@@ -95,7 +80,9 @@ let take_attached env key =
     Console_claim.Console_access.admit ~root:env.root key ~owner:env.owner
       ~override:env.override
   in
-  let* slot = acquire_slot ~root:env.root key ~id:env.id ~owner:env.owner in
+  let* slot =
+    Console_hold.acquire_slot ~root:env.root key ~id:env.id ~owner:env.owner
+  in
   match
     Stale_session.ensure_daemon ~root:env.root ~steps:env.steps
       ~keep_session:env.keep_session ~owner:env.owner key
@@ -133,27 +120,6 @@ let acquire_all env ordered =
   let step acc entry = Result.bind acc (fun rev -> acquire_one env rev entry) in
   List.fold_left step (Ok []) ordered
 
-let restore_keepawake = function
-  | None -> ()
-  | Some port ->
-      ignore (Daemon_keepawake.set ~port Daemon_run.default_keepawake)
-
-let end_toggle ?session_port ~root key (kind : Console_claim.Claim_record.kind)
-    =
-  match kind with
-  | Session -> ()
-  | Run ->
-      let had_toggle =
-        match Console_claim.Keepawake_toggle.read ~root key with
-        | Ok (Some _) -> true
-        | Ok None | Error _ -> false
-      in
-      (match Console_claim.Keepawake_toggle.clear ~root key with
-      | Ok () -> ()
-      | Error e ->
-          prerr_endline ("[Console] keep-awake toggle not cleared: " ^ e));
-      if had_toggle then restore_keepawake session_port
-
 let prepare_one ~root ~kind ~id a =
   Printf.printf "[Console] %s: %s %s (stop: gamepilot stop %s)\n%!" a.key
     (Console_claim.Claim_record.kind_name kind)
@@ -161,8 +127,8 @@ let prepare_one ~root ~kind ~id a =
   match a.hold with
   | Held_claim h ->
       Left_daemon.end_left h;
-      end_toggle ~root a.key kind
-  | Held_slot s -> end_toggle ~session_port:s.port ~root a.key kind
+      Console_hold.end_toggle ~root a.key kind
+  | Held_slot s -> Console_hold.end_toggle ~session_port:s.port ~root a.key kind
 
 let prepare_acquired ~root ~kind ~id acquired_order =
   List.iter (prepare_one ~root ~kind ~id) acquired_order

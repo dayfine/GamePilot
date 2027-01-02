@@ -1,7 +1,7 @@
 (* gamepilot run PROGRAM --consoles A,B: the multi-console programs' runners,
    by program id (docs/design/Multi-Console-Programs.md). Takes --options,
-   --daemon, --runs-dir and --retries 0 (a run is one attempt); the per-slot
-   choices come from --slot-options. *)
+   --daemon, --runs-dir, --keep-session and --retries 0 (a run is one attempt);
+   the per-slot choices come from --slot-options. *)
 
 let ( let* ) = Result.bind
 

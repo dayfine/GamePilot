@@ -87,3 +87,21 @@ val with_target :
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)
+
+val acquire_slot :
+  ?run_folder:string ->
+  root:string ->
+  string ->
+  id:string ->
+  owner:string ->
+  (Run_slot.handle, string) result
+(** Acquires a console's {!Run_slot} for a run, formatting contention errors. *)
+
+val end_toggle :
+  ?session_port:int ->
+  root:string ->
+  string ->
+  Console_claim.Claim_record.kind ->
+  unit
+(** Clears any manual keep-awake toggle on [Run], restoring the session default.
+*)
