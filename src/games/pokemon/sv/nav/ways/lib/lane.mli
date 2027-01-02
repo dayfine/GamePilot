@@ -31,3 +31,7 @@ val leave : t -> t
 
 val heading : t -> float option
 (** Where to run. [None] until a leg's first [follow], and after [leave]. *)
+
+val is_open : t -> bool
+(** Whether the leg's way has opened out along the river (after 3 s of river
+    leading, when the upper slope flattens out). *)
