@@ -4,6 +4,7 @@ type passing = {
   last : Way_shown.sight option;
       (** [None] after a break: the player may be on its other side since *)
   beside : bool;  (** it was last seen well to its side *)
+  was_on_side : bool;  (** it was seen ahead or on its pass side at least once *)
 }
 
 type t = {
@@ -93,12 +94,18 @@ let followed t side (look : Way_shown.t) name =
   Option.bind (Way_shown.sight_of look name) (fun sight ->
       if is_it sight then Some sight else None)
 
+let opposite : Legs.side -> Legs.side = function Left -> Right | Right -> Left
+
 let sees_it_pass t side look landmark =
   match followed t side look landmark with
   | None -> t
   | Some sight ->
       let beside = is_beside look side sight in
-      { t with passing = Some { last = Some sight; beside } }
+      let prev =
+        Option.fold ~none:false ~some:(fun p -> p.was_on_side) t.passing
+      in
+      let was_on_side = prev || not (is_beside look (opposite side) sight) in
+      { t with passing = Some { last = Some sight; beside; was_on_side } }
 
 (* What the leg's end needs to have come before it. *)
 let before t (leg : Legs.leg) (look : Way_shown.t) =
@@ -126,9 +133,9 @@ let is_passed t side look name =
   let another_shows = Option.is_some (Way_shown.sight_of look name) in
   match t.passing with
   | None -> false
-  | Some { beside; last } ->
+  | Some { beside; last; was_on_side } ->
       let gone_from_view =
-        another_shows
+        was_on_side && another_shows
         && Option.fold ~none:false ~some:(shows_its_place look) last
       in
       is_gone && ((beside && not (is_hidden look last)) || gone_from_view)
