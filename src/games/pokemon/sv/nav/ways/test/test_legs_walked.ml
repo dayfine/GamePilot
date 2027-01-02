@@ -269,7 +269,21 @@ let test_a_landmark_hidden_by_a_rock_is_not_passed _ =
 let test_a_side_from_where_the_camera_looks _ =
   let turned = { (tree (-175.) (-165.)) with camera = 170. } in
   assert_that
-    (after (past_tree Right) [ (1, turned); (5, nothing) ])
+    (after (past_tree Right)
+       [ (1, turned); (5, { nothing with camera = 170. }) ])
+    (is "last")
+
+(* Turning the camera away from a landmark on the right scrolls it off-screen
+   without walking past it (Walk 52 Leg 3 ended in 1.4 s on a left turn). *)
+let test_camera_turning_away_does_not_pass _ =
+  let seen_right = { (tree 60. 70.) with camera = 44. } in
+  assert_that
+    (after (past_tree Right)
+       [ (1, seen_right); (9, { nothing with camera = 20. }) ])
+    (is "tree");
+  assert_that
+    (after (past_tree Right)
+       [ (1, seen_right); (5, { nothing with camera = 44. }) ])
     (is "last")
 
 let test_a_scene_is_not_ended_by_pictures _ =
@@ -360,6 +374,8 @@ let () =
            >:: test_a_landmark_hidden_by_a_rock_is_not_passed;
            "a side from where the camera looks"
            >:: test_a_side_from_where_the_camera_looks;
+           "camera turning away does not pass landmark"
+           >:: test_camera_turning_away_does_not_pass;
            "a scene is not ended by pictures"
            >:: test_a_scene_is_not_ended_by_pictures;
            "none after the last end" >:: test_none_after_the_last_end;
