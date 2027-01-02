@@ -45,15 +45,15 @@ let longest = 3
    side of the ground alone. *)
 let same_wall_ms = 6000.
 
-(* Whether the better side is the right one: away from a wall on one side alone,
-   else from a side to fall from. *)
+(* Whether the better side is the right one: always away from a side to fall
+   from first, else away from a wall on one side alone. *)
 let better_right (beside : Legs.beside) =
   match (beside.left, beside.right) with
+  | left, right when Legs.can_fall left <> Legs.can_fall right ->
+      Some (Legs.can_fall left)
   | Some Wall, Some Wall -> None
   | _, Some Wall -> Some false
   | Some Wall, _ -> Some true
-  | left, right when Legs.can_fall left <> Legs.can_fall right ->
-      Some (Legs.can_fall left)
   | _ -> None
 
 (* With neither side better, a new wall is left to the side of the last turn,
