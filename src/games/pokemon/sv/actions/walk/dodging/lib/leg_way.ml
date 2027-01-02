@@ -80,10 +80,11 @@ let is_out held = Option.is_some (Held.heading held)
 let wanted_now t on_leg =
   Option.value (Held.heading t.held) ~default:(wanted t.lane on_leg)
 
-let in_lane lane { leg; lead; _ } =
+let in_lane lane { leg; came; lead; _ } =
   let lane = if Lead.is_turning lead then Lane.turning lane else lane in
+  let anchor = Lane.anchor_of ~came leg in
   if Lead.leads_alone lead then Lane.leave lane
-  else Lane.follow lane leg ~lead:(Lead.heading lead)
+  else Lane.follow ?anchor lane leg ~lead:(Lead.heading lead)
 
 let on_the_way t on_leg =
   Rock.heading t.rock ~at_ms:t.shown_ms

@@ -22,9 +22,14 @@ val turning : t -> t
 (** The player still turns to where the leg goes: the sides seen so far are not
     the leg's. *)
 
-val follow : t -> Sv_rules.Route_legs.leg -> lead:float -> t
+val anchor_of : came:float -> Sv_rules.Route_legs.leg -> float option
+(** Fixed corridor anchor for a sideless/wall-led leg before side noise can
+    shift [lead]; [None] for landmark-led legs. *)
+
+val follow : ?anchor:float -> t -> Sv_rules.Route_legs.leg -> lead:float -> t
 (** Takes the way for the leg, from all that is remembered. With neither side
-    known it is the open ground about [lead], the leg's own heading. *)
+    known it is the open ground about [lead]. [anchor] fixes the corridor center
+    before a noisy first side reading can shift [lead]. *)
 
 val leave : t -> t
 (** Something else leads: there is no way to follow until the next [follow]. *)

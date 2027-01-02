@@ -13,6 +13,7 @@ type t = {
   heading : float option;
   open_since_ms : float option;  (** while the river leads *)
   has_opened : bool;  (** on this leg, for good *)
+  seen_wall : bool;  (** a wall side has been read on this leg *)
 }
 
 let start =
@@ -25,6 +26,7 @@ let start =
     heading = None;
     open_since_ms = None;
     has_opened = false;
+    seen_wall = false;
   }
 
 (* One picture's open ground is often off the way; 3 s of them together are off
@@ -45,17 +47,32 @@ let least_readings = 3
 let opens_low_deg = 25.
 let opens_high_deg = 35.
 
-(* A remembered road heading turns gradually as the slope bends (~3-5 deg/s);
-   capping the rate prevents single-frame noise from whipping the walk off
-   course. A lane never turns further than [max_off_lead_deg] from the current
-   lead or [max_off_anchor_deg] from the leg's starting direction, blocking
-   cliff plunges and 360-degree boulder orbits. *)
-let max_turn_deg_per_s = 28.
-let max_off_lead_deg = 60.
-let max_off_anchor_deg = 90.
-let max_toward_fall_deg = 65.
-let max_toward_river_deg = 65.
-let max_toward_wall_deg = 12.
+(* Rate limit and corridor bounds: prevent noise from whipping off course and
+   block cliff plunges or wall dives while keeping chasm river readings from
+   opening the lane prematurely. *)
+type limits = {
+  turn_deg_per_s : float;
+  off_lead_deg : float;
+  off_anchor_deg : float;
+  toward_fall_deg : float;
+  toward_wall_deg : float;
+  initial_chasm_deg : float;
+  chasm_river_deg : float;
+  wall_straight_deg : float;
+}
+
+let limits =
+  {
+    turn_deg_per_s = 28.;
+    off_lead_deg = 60.;
+    off_anchor_deg = 90.;
+    toward_fall_deg = 55.;
+    toward_wall_deg = 12.;
+    initial_chasm_deg = 21.;
+    chasm_river_deg = 33.;
+    wall_straight_deg = 10.;
+  }
+
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -72,16 +89,7 @@ let look t (look : Way_shown.t) =
   let t = { t with shown = look :: t.shown } in
   { t with shown = within t river_ms; wall = Wall_beside.look t.wall look }
 
-let begin_leg t =
-  {
-    t with
-    along = None;
-    anchor = None;
-    road = None;
-    heading = None;
-    open_since_ms = None;
-    has_opened = false;
-  }
+let begin_leg t = { start with shown = t.shown; wall = t.wall }
 
 let turning t =
   let without (s : Way_shown.t) =
@@ -101,12 +109,19 @@ let leave t =
 
 let heading t = t.heading
 
-(* What the side is, and its heading in degrees to the right of [ahead]. *)
+(* What the side is, and its heading in degrees to the right of [ahead].
+   Prefer recent readings within [remembered_ms] so a river bend is not held
+   back by an 8 s median; fall back to [river_ms] only while occluded. *)
 let side_of t (leg : Legs.leg) ~ahead (side : Legs.side) =
   let what = Legs.led_from leg side in
-  let kept_ms = if what = Some Legs.River then river_ms else remembered_ms in
+  let read ms =
+    within t ms |> List.filter_map (fun s -> Leg_lead.beside leg s side)
+  in
+  let recent = read remembered_ms in
   let found =
-    within t kept_ms |> List.filter_map (fun s -> Leg_lead.beside leg s side)
+    if List.length recent >= least_readings || what <> Some Legs.River then
+      recent
+    else read river_ms
   in
   if List.length found < least_readings then None
   else
@@ -116,29 +131,46 @@ let side_of t (leg : Legs.leg) ~ahead (side : Legs.side) =
 
 type way =
   | River of float  (** the way has opened: nothing on its bank pulls aside *)
+  | Parting of float
+      (** the sides are parting toward the river: stay on open ground without
+          letting [Wall_beside] pull back to the receding wall *)
   | Between of float  (** the sides' own heading *)
 
+(* High on the slope, the wall still runs straight along [ahead] while the
+   distant river lies far off to the fall side across the chasm. *)
+let is_chasm_river ~river_off ~wall_off =
+  river_off > limits.chasm_river_deg && wall_off <= limits.wall_straight_deg
+
 (* [apart]: how far the other side's heading lies off, away from the river. *)
-let along_river river other ~apart =
+let along_river ~started river other ~apart ~toward_river =
+  let river_off = toward_river river in
   match other with
-  | None -> River river
+  | None ->
+      if (not started) && river_off > limits.initial_chasm_deg then Between 0.
+      else River river
   | Some (_, heading) ->
       let gap = apart heading in
-      if gap >= opens_high_deg then River river
+      if is_chasm_river ~river_off ~wall_off:(Float.abs heading) then
+        Between heading
+      else if gap >= opens_high_deg then River river
       else if gap <= opens_low_deg then Between heading
       else
         let blend =
           (gap -. opens_low_deg) /. (opens_high_deg -. opens_low_deg)
         in
-        Between (wrap (heading +. (blend *. wrap (river -. heading))))
+        Parting (wrap (heading +. (blend *. wrap (river -. heading))))
 
 (* Alone, a wall only turns the player away from it. *)
-let way_on ~lead left right =
+let way_on ~started ~lead left right =
   match (left, right) with
   | Some (Legs.River, river), other ->
-      along_river river other ~apart:(fun heading -> wrap (heading -. river))
+      along_river ~started river other
+        ~apart:(fun heading -> wrap (heading -. river))
+        ~toward_river:(fun h -> -.h)
   | other, Some (Legs.River, river) ->
-      along_river river other ~apart:(fun heading -> wrap (river -. heading))
+      along_river ~started river other
+        ~apart:(fun heading -> wrap (river -. heading))
+        ~toward_river:Fun.id
   | Some (_, left), Some (_, right) -> Between (Way_shown.halfway left right)
   | Some (Legs.Wall, left), None -> Between (Float.max left 0.)
   | None, Some (Legs.Wall, right) -> Between (Float.min right 0.)
@@ -154,7 +186,7 @@ let slew ~at_ms ~prev_ms ~prev_h target =
   let dt_s =
     Float.max 0. (Float.min max_step_s ((at_ms -. prev_ms) /. ms_per_s))
   in
-  let limit = max_turn_deg_per_s *. dt_s in
+  let limit = limits.turn_deg_per_s *. dt_s in
   let delta = wrap (target -. prev_h) in
   wrap (prev_h +. Float.max (-.limit) (Float.min limit delta))
 
@@ -162,24 +194,20 @@ let clamp_between ~center ~left_limit ~right_limit target =
   let delta = wrap (target -. center) in
   wrap (center +. Float.max (-.left_limit) (Float.min right_limit delta))
 
-let anchor_bounds ~river_open (beside : Legs.beside) =
-  let fall_limit =
-    if river_open then max_toward_river_deg else max_toward_fall_deg
-  in
+let anchor_bounds (beside : Legs.beside) =
   let limit side =
-    if Legs.can_fall side then fall_limit
-    else if side = Some Legs.Wall then max_toward_wall_deg
-    else max_off_anchor_deg
+    if Legs.can_fall side then limits.toward_fall_deg
+    else if side = Some Legs.Wall then limits.toward_wall_deg
+    else limits.off_anchor_deg
   in
   (limit beside.left, limit beside.right)
 
-let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue ~river_open
-    target =
-  let left_limit, right_limit = anchor_bounds ~river_open leg.beside in
+let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue target =
+  let left_limit, right_limit = anchor_bounds leg.beside in
   let target =
     target
-    |> clamp_between ~center:lead ~left_limit:max_off_lead_deg
-         ~right_limit:max_off_lead_deg
+    |> clamp_between ~center:lead ~left_limit:limits.off_lead_deg
+         ~right_limit:limits.off_lead_deg
     |> clamp_between ~center:anchor ~left_limit ~right_limit
   in
   if not has_cue then (t.road, target)
@@ -191,13 +219,13 @@ let steer_road t (leg : Legs.leg) ~at_ms ~anchor ~lead ~has_cue ~river_open
     in
     (Some (at_ms, heading), heading)
 
-let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
-    aim =
+let follow_between t (leg : Legs.leg) ~parting ~anchor ~lead ~ahead ~left ~right
+    ~now_ms aim =
   let open_way = Open_ground.toward (within t remembered_ms) ~aim ~ahead in
   let way = Option.value open_way ~default:aim in
   let way = wrap (ahead +. way) in
   let way =
-    if t.has_opened then way
+    if t.has_opened || parting then way
     else Wall_beside.heading t.wall leg.beside ~lead:way
   in
   let leg_has_sides =
@@ -209,29 +237,44 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     else Option.is_some open_way
   in
   let road, heading =
-    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue ~river_open:false way
+    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue way
   in
+  let along = if has_cue then Some (wrap (ahead +. aim)) else t.along in
   {
     t with
-    along = Some (wrap (ahead +. aim));
+    along;
     anchor = Some anchor;
     road;
     heading = Some heading;
     open_since_ms = None;
   }
 
-let follow t (leg : Legs.leg) ~lead =
-  let anchor = Option.value t.anchor ~default:lead in
-  let ahead = Option.value t.along ~default:lead in
+let anchor_of ~came (leg : Legs.leg) =
+  match (leg.go, leg.toward) with
+  | Ahead, None -> Some came
+  | To_the side, None ->
+      Some (wrap (came +. Leg_turn.to_the side limits.off_anchor_deg))
+  | _, Some _ -> None
+
+let has_wall left right =
+  match (left, right) with
+  | Some (Legs.Wall, _), _ | _, Some (Legs.Wall, _) -> true
+  | _ -> false
+
+let follow ?anchor t (leg : Legs.leg) ~lead =
+  let init_anchor = Option.value anchor ~default:lead in
+  let anchor = Option.value t.anchor ~default:init_anchor in
+  let ahead = Option.value t.along ~default:anchor in
   let side = side_of t leg ~ahead in
   let left = side Left and right = side Right in
   let now_ms = newest_ms t in
-  match way_on ~lead:(wrap (lead -. ahead)) left right with
+  let t = { t with seen_wall = t.seen_wall || has_wall left right } in
+  let started = t.seen_wall || Option.is_some t.open_since_ms in
+  match way_on ~started ~lead:(wrap (lead -. ahead)) left right with
   | River river ->
       let target = wrap (ahead +. river) in
       let road, heading =
-        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true
-          ~river_open:true target
+        steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue:true target
       in
       {
         (opened t) with
@@ -240,5 +283,9 @@ let follow t (leg : Legs.leg) ~lead =
         road;
         heading = Some heading;
       }
+  | Parting aim ->
+      follow_between t leg ~parting:true ~anchor ~lead ~ahead ~left ~right
+        ~now_ms aim
   | Between aim ->
-      follow_between t leg ~anchor ~lead ~ahead ~left ~right ~now_ms aim
+      follow_between t leg ~parting:false ~anchor ~lead ~ahead ~left ~right
+        ~now_ms aim
