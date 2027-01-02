@@ -160,7 +160,10 @@ let test_another_of_its_kind_is_not_it _ =
   assert_that (seen Left ahead (tree 14. 30.)) (is "tree");
   (* Clear of it on the side it is passed on: the same one, further on. *)
   assert_that (seen Right ahead (tree 16. 30.)) (is "tree");
-  assert_that (seen Left ahead (tree (-30.) (-16.))) (is "tree")
+  assert_that (seen Left ahead (tree (-30.) (-16.))) (is "tree");
+  (* Only seen well to the wrong side: shifting further wrong is not passed. *)
+  assert_that (seen Right (tree (-32.) (-23.)) (tree (-54.) (-48.))) (is "tree");
+  assert_that (seen Left (tree 23. 32.) (tree 48. 54.)) (is "tree")
 
 (* A camera that has turned away does not show whether it is still there. *)
 let test_another_seen_with_the_camera_turned _ =
