@@ -274,7 +274,9 @@ let test_a_side_from_where_the_camera_looks _ =
     (is "last")
 
 (* Turning the camera away from a landmark on the right scrolls it off-screen
-   without walking past it (Walk 52 Leg 3 ended in 1.4 s on a left turn). *)
+   without walking past it (Walk 52 Leg 3 ended in 1.4 s on a left turn),
+   whereas a small camera drift while a landmark already at the right edge
+   leaves view must still count as passed (sim seed 10/18). *)
 let test_camera_turning_away_does_not_pass _ =
   let seen_right = { (tree 60. 70.) with camera = 44. } in
   assert_that
@@ -284,6 +286,16 @@ let test_camera_turning_away_does_not_pass _ =
   assert_that
     (after (past_tree Right)
        [ (1, seen_right); (5, { nothing with camera = 44. }) ])
+    (is "last");
+  let near_edge = { (tree (-15.) 2.) with camera = -35. } in
+  assert_that
+    (after (past_tree Right)
+       [ (1, near_edge); (5, { nothing with camera = -44. }) ])
+    (is "last");
+  let approached = { (tree 35. 45.) with camera = 40. } in
+  assert_that
+    (after (past_tree Right)
+       [ (1, approached); (1, seen_right); (5, { nothing with camera = 15. }) ])
     (is "last")
 
 let test_a_scene_is_not_ended_by_pictures _ =

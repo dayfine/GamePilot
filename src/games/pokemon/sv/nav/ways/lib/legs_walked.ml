@@ -4,7 +4,11 @@ type passing = {
   last : Way_shown.sight option;
       (** [None] after a break: the player may be on its other side since *)
   beside : bool;  (** it was last seen well to its side *)
-  was_on_side : bool;  (** it was seen ahead or on its pass side at least once *)
+  was_on_side : bool;
+      (** it was seen ahead or on its pass side at least once *)
+  seen_ahead : bool;  (** it was seen ahead of the camera before passing *)
+  seen_camera : float option;
+      (** camera heading when the landmark was last seen *)
 }
 
 type t = {
@@ -32,6 +36,10 @@ let same_within_deg = 5.
 
 (* Of the ground just ahead, once the player is off the grass. *)
 let most_grass_ahead = 0.1
+
+(* Turning the camera at least this far away from a landmark only seen on its
+   pass side scrolls it off-screen without walking past it. *)
+let turned_away_deg = 15.
 
 (* From the picture's middle to its edge. *)
 let half_view_deg = Sv_rules.Camera_focal.(degrees_right full_hd_width_px)
@@ -96,16 +104,29 @@ let followed t side (look : Way_shown.t) name =
 
 let opposite : Legs.side -> Legs.side = function Left -> Right | Right -> Left
 
+let next_passing prev side look sight =
+  let beside = is_beside look side sight in
+  let was_on_side =
+    Option.fold ~none:false ~some:(fun p -> p.was_on_side) prev
+    || not (is_beside look (opposite side) sight)
+  in
+  let seen_ahead =
+    Option.fold ~none:false ~some:(fun p -> p.seen_ahead) prev
+    || Float.abs (in_picture look sight) < to_the_side_deg
+  in
+  {
+    last = Some sight;
+    beside;
+    was_on_side;
+    seen_ahead;
+    seen_camera = Some look.camera;
+  }
+
 let sees_it_pass t side look landmark =
   match followed t side look landmark with
   | None -> t
   | Some sight ->
-      let beside = is_beside look side sight in
-      let prev =
-        Option.fold ~none:false ~some:(fun p -> p.was_on_side) t.passing
-      in
-      let was_on_side = prev || not (is_beside look (opposite side) sight) in
-      { t with passing = Some { last = Some sight; beside; was_on_side } }
+      { t with passing = Some (next_passing t.passing side look sight) }
 
 (* What the leg's end needs to have come before it. *)
 let before t (leg : Legs.leg) (look : Way_shown.t) =
@@ -128,21 +149,34 @@ let is_hidden look last =
   let is_ahead it = Float.abs (in_picture look it) < to_the_side_deg in
   Option.fold ~none:false ~some:is_ahead last
 
+let turned_away (side : Legs.side) ~seen_camera (look : Way_shown.t) =
+  let away =
+    match side with
+    | Right -> Sv_rules.Goal_route.wrap (seen_camera -. look.camera)
+    | Left -> Sv_rules.Goal_route.wrap (look.camera -. seen_camera)
+  in
+  away >= turned_away_deg
+
+let not_turned_away side look p =
+  p.seen_ahead
+  || Option.fold ~none:true
+       ~some:(fun cam -> not (turned_away side ~seen_camera:cam look))
+       p.seen_camera
+
 let is_passed t side look name =
   let is_gone = Option.is_none (followed t side look name) in
   let another_shows = Option.is_some (Way_shown.sight_of look name) in
   match t.passing with
   | None -> false
-  | Some { beside; last; was_on_side } ->
-      let still_in_view =
-        Option.fold ~none:true ~some:(shows_its_place look) last
-      in
+  | Some p ->
       let gone_from_view =
-        was_on_side && another_shows
-        && Option.fold ~none:false ~some:(shows_its_place look) last
+        p.was_on_side && another_shows
+        && Option.fold ~none:false ~some:(shows_its_place look) p.last
       in
       is_gone
-      && ((beside && still_in_view && not (is_hidden look last))
+      && (p.beside
+          && not_turned_away side look p
+          && not (is_hidden look p.last)
          || gone_from_view)
 
 (* One way in so many must lead on. Rocks stand on the bank too, and leave fewer
@@ -186,7 +220,7 @@ let shows_end t (leg : Legs.leg) (look : Way_shown.t) =
 
 (* A battle may have moved the player. *)
 let set_down t =
-  let anywhere passing = { passing with last = None } in
+  let anywhere passing = { passing with last = None; seen_camera = None } in
   { t with passing = Option.map anywhere t.passing }
 
 let look t (look : Way_shown.t) =
