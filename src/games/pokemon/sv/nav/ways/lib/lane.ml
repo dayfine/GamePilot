@@ -55,6 +55,7 @@ let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
 let max_toward_fall_deg = 65.
 let max_toward_river_deg = 80.
+let max_toward_wall_deg = 28.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -166,7 +167,9 @@ let anchor_bounds ~river_open (beside : Legs.beside) =
     if river_open then max_toward_river_deg else max_toward_fall_deg
   in
   let limit side =
-    if Legs.can_fall side then fall_limit else max_off_anchor_deg
+    if Legs.can_fall side then fall_limit
+    else if side = Some Legs.Wall then max_toward_wall_deg
+    else max_off_anchor_deg
   in
   (limit beside.left, limit beside.right)
 
