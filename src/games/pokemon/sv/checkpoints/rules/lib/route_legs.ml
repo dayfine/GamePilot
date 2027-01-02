@@ -25,7 +25,7 @@ type leg = {
 }
 
 type landmark = { name : string; looks : string; read_by : string }
-type t = { legs : leg list; landmarks : landmark list }
+type t = { legs : leg list; landmarks : landmark list; companions : bool }
 
 let nothing_beside = { left = None; right = None }
 
@@ -90,4 +90,6 @@ let make ~legs ~landmarks =
   @ List.map (check_leg known) legs
   @ List.map (check_named legs) known
   |> first_error
-  |> Result.map (fun () -> { legs; landmarks })
+  |> Result.map (fun () -> { legs; landmarks; companions = false })
+
+let with_companions companions t = { t with companions }

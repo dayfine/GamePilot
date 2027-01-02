@@ -20,6 +20,7 @@ type laid = { start_ms : float; from : Sv_motion.Goal_walk.pose }
 
 type t = {
   read : read;
+  companions : bool;
   rock : Rock.t;
   lane : Lane.t;
   opened : Open.t;
@@ -38,12 +39,7 @@ type t = {
 }
 
 let ms_per_s = 1000.
-
-(* The longest leg of the recorded walks takes about 50 s. *)
 let longest_leg_ms = 120_000.
-
-(* Each time a leg further back: a leg that ended too early may have taken the
-   next with it. *)
 let most_times_back = 3
 
 let begin_leg ?seen ~came leg =
@@ -56,6 +52,7 @@ let make (route : Legs.t) ~read ~heading =
   let walked = Walked.start route.legs in
   {
     read;
+    companions = route.companions;
     rock = Rock.start;
     lane = Lane.start;
     opened = Open.start;
@@ -294,5 +291,6 @@ let rec source t ~camera : Way_source.t =
     downhill = downhill t;
     beside = beside t;
     ground = [];
+    companions = t.companions;
     camera;
   }

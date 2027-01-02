@@ -91,10 +91,13 @@ let landmark ~where (name, json) : (landmark, string) result =
 
 let route ~where json =
   let* obj = F.as_object (where ^ "the file") json in
-  let* () = known_fields_only ~where [ "legs"; "landmarks" ] obj in
+  let* () =
+    known_fields_only ~where [ "legs"; "landmarks"; "companions" ] obj
+  in
+  let* companions = F.bool_or ~where "companions" ~default:false obj in
   let* legs = F.required_records ~where "legs" obj leg in
   let* landmarks = F.entries ~where "landmarks" obj in
   let* landmarks = F.map_list (landmark ~where) landmarks in
   match make ~legs ~landmarks with
-  | Ok route -> Ok route
+  | Ok route -> Ok (with_companions companions route)
   | Error detail -> F.error "%s%s." where detail

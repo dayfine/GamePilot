@@ -16,6 +16,7 @@ let rec source ?(ground = []) ?(beside = Sv_rules.Route_legs.nothing_beside)
     downhill;
     beside;
     ground;
+    companions = false;
     camera;
   }
 

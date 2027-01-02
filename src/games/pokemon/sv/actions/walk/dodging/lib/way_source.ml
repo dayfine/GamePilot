@@ -46,6 +46,7 @@ type t = {
   downhill : bool;
   beside : Sv_rules.Route_legs.beside;
   ground : Sv_avoid.Rock_room.points;
+  companions : bool;
   camera : camera;
 }
 

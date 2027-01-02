@@ -18,6 +18,7 @@ type t = {
   escape : Mark_escape.t;
   sides : Free_way.look;  (** what the last picture shows of them *)
   away : bool;  (** it turns, or is off its line and not back yet *)
+  companions : Companion_start.t;
 }
 
 type ground = {
@@ -28,7 +29,7 @@ type ground = {
 
 let free_sides : Free_way.look = { left_blocked = false; right_blocked = false }
 
-let start delays =
+let start ?(companions = false) delays =
   {
     ahead_s = (Sv_motion.Loop_limits.of_delays delays).turn_ahead_s;
     tracks = [];
@@ -37,6 +38,7 @@ let start delays =
     escape = Mark_escape.calm;
     sides = free_sides;
     away = false;
+    companions = Companion_start.make ~enabled:companions;
   }
 
 let scale = Tracks.by_tilt
@@ -57,6 +59,7 @@ let carried t ~from ~onto =
     t with
     tracks = Tracks.carried ~from ~onto t.tracks;
     pace = Player_pace.carried ~from ~onto t.pace;
+    companions = Companion_start.carried t.companions ~from ~onto;
   }
 
 let standing (t : t) =
@@ -104,8 +107,7 @@ let own_room ?horizon walk ways =
     Dodge_ways.line_room ?horizon ways (along_line pose)
   else Dodge_ways.pokemon_room ?horizon ways (Line.to_line walk)
 
-(* What a new turn is made from. Farther off a Pokémon's speed is not known, and
-   one gone from the picture is not run from. *)
+(* What a new turn is made from: far or unseen Pokémon are not run from. *)
 type starts = { within : float; unseen_ms : float }
 
 let starts = { within = 2.7; unseen_ms = 250. }
@@ -130,8 +132,11 @@ let on_the_way dodge (ways : Dodge_ways.t) =
   | Some _ -> ways
   | None -> { ways with tracks = List.filter (starts_one ways) ways.tracks }
 
+let wild tracks =
+  List.filter (fun (tr : Tracks.track) -> not tr.friendly) tracks
+
 let dodged t ~ground ~walk ~t_ms =
-  let ways = ways t ground walk t.tracks in
+  let ways = ways t ground walk (wild t.tracks) in
   let seen_now = { ways with tracks = List.filter in_sight ways.tracks } in
   let horizon = Option.map (fun _ -> Dodge_ways.ending_horizon) t.dodge in
   if Dodge_ways.all_passed ways then None
@@ -162,7 +167,7 @@ let look t ~ground ~walk ~stick ~held (alert : Things_seen.alert) :
         Float.hypot (track.along -. along) (track.across -. across) > same_place
     | None -> true
   in
-  let others = ways t ground walk (List.filter other t.tracks) in
+  let others = ways t ground walk (List.filter other (wild t.tracks)) in
   {
     bearing = from_stick stick alert.bearing_deg;
     marked;
@@ -174,11 +179,20 @@ let look t ~ground ~walk ~stick ~held (alert : Things_seen.alert) :
 
 let tracked t ~walk ~stick (things : Things_seen.t) =
   let placed = List.map (fun p -> Line.(on_plane walk (along ~stick p))) in
+  let companions_state, companions, pokemon =
+    Companion_start.partition t.companions
+      ~at:(Pose.at (Line.pose walk))
+      things.pokemon
+  in
   let tracks =
     Tracks.seen ~scale ~from:(player walk) ~sure:(placed things.certain)
-      t.tracks (placed things.pokemon)
+      ~companions:(placed companions) t.tracks (placed pokemon)
   in
-  { t with tracks = Tracks.glimpsed ~scale tracks (placed things.doubtful) }
+  {
+    t with
+    tracks = Tracks.glimpsed ~scale tracks (placed things.doubtful);
+    companions = companions_state;
+  }
 
 let turned_in_room t ground walk deg =
   Free_way.turn (free t ground walk) deg ~after:t.ahead_s
@@ -220,22 +234,14 @@ let with_edge t ground walk held =
   in
   { held; at_edge }
 
-(* A stick pushed less than this does not move the player. *)
 let still = 0.2
-
-(* Run toward the camera the walk's way is not in the picture, only what lies
-   behind it: nothing there is a reason to turn, and a dodge ends. A turn from a
-   "!" made before runs its time out. *)
 let in_view (x, y) = Float.hypot x y >= still && y >= 0.
 
 let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
   if not (in_view stick) then returned { t with dodge = None } ~walk ~t_ms
   else
-    (* Weighed with the Pokémon when the turn is chosen: a chosen turn cut to
-       nothing afterwards runs the walk straight at one. *)
     let sides = Option.value things.sides ~default:free_sides in
-    let t = { t with sides } in
-    let t = tracked t ~walk ~stick things in
+    let t = tracked { t with sides } ~walk ~stick things in
     let look = Option.map (look t ~ground ~walk ~stick ~held) things.alert in
     let escape =
       Mark_escape.noticed t.escape ~restarted:(restarted walk) ~t_ms look
@@ -245,14 +251,9 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
     let dodge = Option.map (with_edge t ground walk) held in
     returned { t with dodge } ~walk ~t_ms
 
-(* Off its line by no more than [beside_line], the way back is at most this
-   steep before known ground is looked at: at the line's end point its bearing
-   grows and grows. *)
 let nearly_back_deg = 10.
 let widest = Line.turns.step_deg *. float_of_int Line.turns.max_steps
 
-(* [Line.turn]'s whole steps count from the line's heading: with the camera off
-   the line it can be a little wider than [widest]. *)
 let way_back walk =
   let beside = Float.abs (Line.off_line walk) <= beside_line in
   let most = if beside then nearly_back_deg else widest in
@@ -291,4 +292,4 @@ let believed t ~walk =
     in
     { ahead; side }
   in
-  List.filter (Tracks.confirmed ~scale) t.tracks |> List.map from_player
+  List.filter (Tracks.confirmed ~scale) (wild t.tracks) |> List.map from_player

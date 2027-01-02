@@ -83,6 +83,9 @@ type t = {
   ground : Sv_avoid.Rock_room.points;
       (** Known not to be run on, on the estimate's plane: no dodge turns there.
       *)
+  companions : bool;
+      (** Whether companions walk along from the start and should be placed in
+          continuity as objects that do not need dodging. *)
   camera : camera;
 }
 (** Where the way comes from. It gets the walk's estimate, the sticks sent and a

@@ -74,14 +74,22 @@ type landmark = {
 }
 (** Something in the scenery to run by. *)
 
-type t = private { legs : leg list; landmarks : landmark list }
-(** A walk's legs, in order, and all the landmarks they name. *)
+type t = private {
+  legs : leg list;
+  landmarks : landmark list;
+  companions : bool;
+}
+(** A walk's legs, in order, all the landmarks they name, and whether companions
+    walk along from the start. *)
 
 val make : legs:leg list -> landmarks:landmark list -> (t, string) result
 (** [Error] without legs; when two legs or two landmarks share a name; when a
     leg names a landmark that is not among them, or none names one that is; when
     a leg ends past a landmark it does not pass, or on the ground it must come
     from. *)
+
+val with_companions : bool -> t -> t
+(** Marks whether companions walk along from the start of the route. *)
 
 val landmarks_of : leg -> string list
 (** The landmarks a leg names: what it runs to or past, and what ends it. *)
