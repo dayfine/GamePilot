@@ -1,9 +1,9 @@
 (** What a walk on timed sticks does when the pictures show it pressed against a
     rock or a wall ({!Visual_stall}), with no place needed: back and aside for a
-    moment, then on as before. It goes away from a wall on one side alone, else
-    from the one side to fall from, and from a turn itself held up first
-    straight back; else to the side of its last turn, or right, and held up
-    again soon to the other. Each turn at a wall is longer, up to three times
+    moment, then on as before. It goes away from the one side to fall from
+    first, else from a wall on one side alone, and from a turn itself held up
+    first straight back; else to the side of its last turn, or right, and held
+    up again soon to the other. Each turn at a wall is longer, up to three times
     the first, but not toward a side to fall from. It has no say while something
     else steers. GamePilot's own. *)
 
