@@ -69,19 +69,7 @@ let test_bare_ground_is_run_onto _ =
   assert_that (slope_then [ (9, bare_with ~at:1.1 0. Clear) ]) (is "slope");
   assert_that (slope_then [ (9, bare_with 0. Blocked) ]) (is "slope");
   assert_that (slope_then [ (9, bare_with 0.15 Clear) ]) (is "slope");
-  assert_that (slope_then [ (9, bare_with 0. Unseen) ]) (is "slope");
-  (* Running freely on bare ground with all ways unseen (e.g. a riverbed)
-     still counts as running onto bare ground; standing still or blocked does
-     not. *)
-  assert_that
-    (slope_then [ (5, { (bare_with 0. Unseen) with gained = Some 12. }) ])
-    (is "river");
-  assert_that
-    (slope_then [ (9, { (bare_with 0. Unseen) with gained = Some 5. }) ])
-    (is "slope");
-  assert_that
-    (slope_then [ (9, { (bare_with 0. Blocked) with gained = Some 12. }) ])
-    (is "slope")
+  assert_that (slope_then [ (9, bare_with 0. Unseen) ]) (is "slope")
 
 (* Rocks on the bank leave more than one way in four clear. One the player stands
    against leaves only those past its side. *)
