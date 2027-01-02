@@ -157,7 +157,10 @@ let is_ahead ~came h =
 let way_out t (look : Shown.t) on_leg =
   let seen = Seen.lead t.seen on_leg.leg ~at_ms:look.at_ms in
   let known = Option.fold ~none:false ~some:(is_ahead ~came:on_leg.came) seen in
-  let held = Held.look t.held look ~wanted:(wanted t.lane on_leg) ~known in
+  let held =
+    Held.look ~beside:on_leg.leg.beside t.held look
+      ~wanted:(wanted t.lane on_leg) ~known
+  in
   let on_leg =
     if known && is_out t.held && not (is_out held) then
       let leg = begin_leg ?seen ~came:look.camera on_leg.leg in

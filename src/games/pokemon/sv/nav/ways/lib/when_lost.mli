@@ -9,11 +9,17 @@ type t
 val start : t
 (** Before the first picture, and again whenever a leg ends. *)
 
-val look : t -> Way_shown.t -> wanted:float -> known:bool -> t
+val look :
+  ?beside:Sv_rules.Route_legs.beside ->
+  t ->
+  Way_shown.t ->
+  wanted:float ->
+  known:bool ->
+  t
 (** After this picture, with the player wanted on this heading: lost once it has
-    run for long and [gained] of {!Way_shown.t} is next to nothing. What the leg
-    looks for being [known] ends the look round, not the way back: a rock may
-    stand before it. Neither runs on toward ground just seen to end close by. *)
+    run for long and [gained] of {!Way_shown.t} is next to nothing. [known] ends
+    the look round, not the way back. Skips directions over a close edge or
+    toward a [can_fall] side named in [beside]. *)
 
 val heading : t -> float option
 (** Where to run on the way out; [None] while not lost. *)

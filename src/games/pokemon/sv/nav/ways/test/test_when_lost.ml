@@ -10,7 +10,7 @@ let held = { nothing with gained = Some 1. }
 let free = { nothing with gained = Some 15. }
 
 (* The headings given one after the other, each once, over these seconds. *)
-let run ?(from_s = 0.) ?(known = fun _ -> false) ?(wanted = 30.)
+let run ?beside ?(from_s = 0.) ?(known = fun _ -> false) ?(wanted = 30.)
     (shown : Shown.t) ~s t =
   let step (t, headings) i =
     let at_ms = (from_s *. 1000.) +. (float_of_int i *. look_ms) in
@@ -18,7 +18,9 @@ let run ?(from_s = 0.) ?(known = fun _ -> false) ?(wanted = 30.)
     let near =
       Option.map (fun (near : Shown.near) -> { near with at_ms }) shown.near
     in
-    let t = Lost.look t { shown with Shown.at_ms; near } ~wanted ~known in
+    let t =
+      Lost.look ?beside t { shown with Shown.at_ms; near } ~wanted ~known
+    in
     match (Lost.heading t, headings) with
     | heading, last :: _ when heading = last -> (t, headings)
     | heading, _ -> (t, heading :: headings)
@@ -117,6 +119,18 @@ let test_no_look_over_an_edge _ =
   without_the_left Drop;
   without_the_left Edge
 
+let test_no_look_toward_a_fall_side _ =
+  let left_river : Legs.beside = { left = Some River; right = Some Wall } in
+  assert_that
+    (headings (run ~beside:left_river held ~s:40. Lost.start))
+    (elements_are
+       [ on_as_before; toward (-165.); toward 30.; toward 120.; on_as_before ]);
+  let right_drop : Legs.beside = { left = Some Wall; right = Some Drop } in
+  assert_that
+    (headings (run ~beside:right_drop held ~s:40. Lost.start))
+    (elements_are
+       [ on_as_before; toward (-135.); toward (-60.); toward 30.; on_as_before ])
+
 let test_not_back_over_an_edge _ =
   assert_that
     (headings (run (ends_toward (-150.) Drop held) ~s:27. Lost.start))
@@ -148,6 +162,7 @@ let suite =
          "the landmark ends the look round only"
          >:: test_the_landmark_ends_the_look_round_only;
          "no look over an edge" >:: test_no_look_over_an_edge;
+         "no look toward a fall side" >:: test_no_look_toward_a_fall_side;
          "not back over an edge" >:: test_not_back_over_an_edge;
          "what lies beside the way out" >:: test_what_lies_beside_the_way_out;
          "a battle is not counted" >:: test_a_battle_is_not_counted;

@@ -40,12 +40,31 @@ let right_about_deg = 180.
 (* A picture shows 37 degrees to each side: the turns between show the rest. *)
 let sides = [ (Left, -.aside_deg); (Ahead, 0.); (Right, aside_deg) ]
 
-let way_out ~wanted =
+let safe_sides (beside : Legs.beside) =
+  let safe (toward, _) =
+    match toward with
+    | Left -> not (Legs.can_fall beside.left)
+    | Right -> not (Legs.can_fall beside.right)
+    | Ahead | Back -> true
+  in
+  List.filter safe sides
+
+(* Back away from a fall side by this angle so backing out from a wall-angled
+   heading does not drift laterally into the cliff edge. *)
+let back_away_deg = 15.
+
+let back_deg (beside : Legs.beside) =
+  match (Legs.can_fall beside.left, Legs.can_fall beside.right) with
+  | true, false -> right_about_deg -. back_away_deg
+  | false, true -> right_about_deg +. back_away_deg
+  | _ -> right_about_deg
+
+let way_out ~beside ~wanted =
   let turned deg = Sv_rules.Goal_route.wrap (wanted +. deg) in
-  { toward = Back; heading = turned right_about_deg; for_ms = back_ms }
+  { toward = Back; heading = turned (back_deg beside); for_ms = back_ms }
   :: List.map
        (fun (toward, deg) -> { toward; heading = turned deg; for_ms = look_ms })
-       sides
+       (safe_sides beside)
 
 let is_held (look : Way_shown.t) =
   Option.fold ~none:false ~some:(fun far -> far < least_gained) look.gained
@@ -77,9 +96,9 @@ let rec without_edges look = function
 
 let begins t out = { t with run_ms = 0.; out }
 
-let on_the_way t look ~wanted =
+let on_the_way t look ~beside ~wanted =
   if t.run_ms >= lost_ms && is_held look then
-    begins t (without_edges look (way_out ~wanted))
+    begins t (without_edges look (way_out ~beside ~wanted))
   else t
 
 let on_the_way_out t look step next ~known =
@@ -87,12 +106,12 @@ let on_the_way_out t look step next ~known =
   else if t.run_ms < step.for_ms && not (is_over_an_edge look step) then t
   else begins t (if known then [] else without_edges look next)
 
-let look t (look : Way_shown.t) ~wanted ~known =
+let look ?(beside = Legs.nothing_beside) t (look : Way_shown.t) ~wanted ~known =
   let gap = look.at_ms -. t.seen_ms in
   let run_ms = if gap > gap_ms then t.run_ms else t.run_ms +. gap in
   let t = { t with seen_ms = look.at_ms; run_ms } in
   match t.out with
-  | [] -> on_the_way t look ~wanted
+  | [] -> on_the_way t look ~beside ~wanted
   | step :: next -> on_the_way_out t look step next ~known
 
 let heading t = match t.out with [] -> None | step :: _ -> Some step.heading
