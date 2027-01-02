@@ -146,6 +146,13 @@ let test_old_news _ =
   assert_that (heading (later 1_500. no_ground)) (is 30.);
   assert_that (heading (later 2_000. no_ground)) (is 0.)
 
+(* When the right-hand wall is already nearly straight ahead, recovering from
+   straying caps convergence past the wall instead of slamming +30 deg right. *)
+let test_does_not_overshoot_near_ahead_wall _ =
+  let walls : Shown.walls = { on_left = None; on_right = Some 3. } in
+  let t = after ~walls strayed in
+  assert_that (Beside.heading t on_the_right ~lead:(-2.)) (is 18.)
+
 (* When the right-hand wall is already seen across the bow (<= 0 from camera),
    do not turn +30 right into it even if near optical flow has not seen it yet. *)
 let test_wall_already_across_bow _ =
@@ -159,6 +166,8 @@ let suite =
   >::: [
          "back to the wall" >:: test_back_to_the_wall;
          "to the wall far ahead" >:: test_to_the_wall_far_ahead;
+         "does not overshoot near-ahead wall"
+         >:: test_does_not_overshoot_near_ahead_wall;
          "wall already across bow" >:: test_wall_already_across_bow;
          "not toward ground that falls away" >:: test_not_toward_a_drop;
          "down a long slope" >:: test_down_a_slope;

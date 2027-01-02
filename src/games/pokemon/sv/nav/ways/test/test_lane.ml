@@ -115,9 +115,20 @@ let test_sides_seen_while_turning_are_not_the_legs _ =
 
 let test_blends_smoothly_as_the_sides_part _ =
   (* 30 deg apart is halfway between 25 and 35: halfway between wall (20) and
-     river (-10), i.e. 5 deg. *)
+     river (-10), i.e. 5 deg. Even with clear ground and no nearby rock on the
+     right, Wall_beside must not override the parting blend back to the wall. *)
   let mid = sides ~wall:20. ~river:(-10.) () in
-  assert_that (after [ (5, mid) ]) (leads 5.)
+  assert_that (after [ (5, mid) ]) (leads 5.);
+  let parting_open =
+    let p = on_ground (sides ~wall:91. ~river:58. ()) in
+    let near =
+      Option.map (fun (n : Shown.near) -> { n with camera = 63. }) p.near
+    in
+    { p with camera = 63.; near }
+  in
+  assert_that
+    (after ~lead:90. [ (15, parting_open) ])
+    (is_some_and (lt (module Float_ord) 75.))
 
 let test_road_heading_turns_gradually _ =
   (* After settling at 10 deg, a sudden 50 deg shift to -40 moves at most
@@ -148,14 +159,13 @@ let test_sideless_leg_turns_gradually _ =
   assert_that (start_h -. deg) (lt (module Float_ord) 10.)
 
 let test_lane_stays_within_corridor_of_lead _ =
-  (* While following the wall (high on the slope), a fall side stays clamped
-     within 65 deg of the leg's initial lead; once the river itself leads, it
-     relaxes to 80 deg so the bend down into the riverbed is not blocked. *)
+  (* A fall side always stays clamped within 55 deg of the leg's initial lead,
+     whether the wall or the river leads. *)
   let first = following ~lead:0. Lane.start [ (3, sides ~wall:(-20.) ()) ] in
   let wall_drifted =
     following ~from_ms:600. ~lead:(-100.) first [ (15, sides ~wall:(-120.) ()) ]
   in
-  assert_that (Lane.heading wall_drifted) (leads ~within:1. (-65.));
+  assert_that (Lane.heading wall_drifted) (leads ~within:1. (-55.));
   let river_first =
     following ~lead:0. Lane.start [ (3, sides ~river:(-20.) ()) ]
   in
@@ -163,15 +173,24 @@ let test_lane_stays_within_corridor_of_lead _ =
     following ~from_ms:600. ~lead:(-100.) river_first
       [ (15, sides ~river:(-120.) ()) ]
   in
-  assert_that (Lane.heading river_drifted) (leads ~within:1. (-65.));
-  (* Once the river is no longer leading, even after has_opened, the 65 deg
-     fall-side guardrail is restored instead of letting grass drift to -80. *)
+  assert_that (Lane.heading river_drifted) (leads ~within:1. (-55.));
+  (* Once the river is no longer leading, even after has_opened, the 55 deg
+     fall-side guardrail is kept. *)
   let opened_then_wall =
     following ~from_ms:10_000. ~lead:(-100.)
       (following ~lead:0. Lane.start [ (17, sides ~river:(-20.) ()) ])
       [ (15, sides ~wall:(-90.) ()) ]
   in
-  assert_that (Lane.heading opened_then_wall) (leads ~within:1. (-65.));
+  assert_that (Lane.heading opened_then_wall) (leads ~within:1. (-55.));
+  (* High on the slope before a wall has been seen, a lone river reading far
+     to the fall side does not snap into the chasm; once the wall is read
+     straight along the leg, it stays with the wall. *)
+  let early_chasm =
+    following ~lead:90. Lane.start
+      [ (3, sides ~river:66. ()); (5, sides ~wall:88. ~river:52. ()) ]
+  in
+  assert_that (Lane.heading early_chasm)
+    (is_some_and (gt (module Float_ord) 75.));
   let wall_right_first =
     following ~lead:0. Lane.start [ (3, sides ~river:0. ~wall:10. ()) ]
   in

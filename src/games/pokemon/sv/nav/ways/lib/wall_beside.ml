@@ -26,6 +26,7 @@ let wall_ms = 1_000.
 (* In seconds of running. Beside the wall it is two or less. *)
 let astray = 3.
 let turn_deg = 30.
+let converge_deg = 15.
 
 (* A long gentle way down also reads as a drop, two or three seconds off. *)
 let drop_near = 1.
@@ -88,6 +89,18 @@ let middle readings =
 let across_bow_deg = 15.
 let behind_deg = 90.
 
+let strayed_heading ~lead ~wall_at =
+  if wall_at <= -.across_bow_deg && wall_at >= -.behind_deg then
+    Float.min lead wall_at
+  else
+    let approach =
+      if wall_at > -.behind_deg && wall_at < behind_deg then
+        Float.min (lead +. turn_deg) (wall_at +. converge_deg)
+      else lead +. turn_deg
+    in
+    let turned = if lead > 0. then lead else Float.max lead approach in
+    Float.max turned wall_at
+
 (* The side the wall is on counts as positive in here. *)
 let kept t side wall ~lead =
   let from_camera heading = to_side side *. wrap (heading -. t.camera) in
@@ -103,12 +116,7 @@ let kept t side wall ~lead =
     | None -> lead
     | Some _ when List.length begins < least_grounds -> lead
     | Some begins when begins = Float.infinity ->
-        let wall_at = from_camera wall.heading in
-        if wall_at <= -.across_bow_deg && wall_at >= -.behind_deg then
-          Float.min lead wall_at
-        else
-          let turned = if lead > 0. then lead else lead +. turn_deg in
-          Float.max turned wall_at
+        strayed_heading ~lead ~wall_at:(from_camera wall.heading)
     | Some begins -> Float.max lead (begins -. off_wall_deg)
   in
   wrap (t.camera +. (to_side side *. kept))
