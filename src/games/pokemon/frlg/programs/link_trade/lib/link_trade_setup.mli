@@ -10,6 +10,9 @@ type t = {
       (** [--slot-options], by slot name or index. *)
   program : (string * string) list;
       (** The registry's run fields, for run.json ({!Run_record.info}). *)
+  keep_session : bool;
+      (** [--keep-session]: attach to each console's running watch session
+          without restarting a stale daemon. *)
   log : string -> unit;
 }
 (** One run's command line: the daemon, where its folder goes, the consoles and
@@ -18,6 +21,7 @@ type t = {
 val make :
   ?slot_options:(string * (string * string) list) list ->
   ?program:(string * string) list ->
+  ?keep_session:bool ->
   ?log:(string -> unit) ->
   daemon:string ->
   runs_dir:string ->

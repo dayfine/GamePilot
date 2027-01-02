@@ -79,7 +79,17 @@ let prepare_folder ~dir ~slots =
   let slot_paths = List.map (make_slot_paths ~slots_root) slots in
   Ok { dir; coord_log = Filename.concat dir "coord.jsonl"; slots = slot_paths }
 
-let live_start_daemon ~daemon ~checkpoint ~slot ~paths =
+let attached_daemon ~out_file (session : Daemon_process.attached) :
+    Daemon_process.t =
+  {
+    pid = 0;
+    out_file;
+    port = session.port;
+    watch_port = session.watch_port;
+    claim = None;
+  }
+
+let start_own_daemon ~daemon ~checkpoint ~slot ~paths =
   let backend = Daemon_process.target_backend slot.target in
   let flags =
     Daemon_process.viewport_args backend slot.viewport @ slot.daemon_flags
@@ -87,13 +97,31 @@ let live_start_daemon ~daemon ~checkpoint ~slot ~paths =
   Daemon_process.start ?watch:slot.watch ~flags ~daemon ~target:slot.target
     ~port:0 ~wire_log:paths.wire_log ~out_file:paths.out_file ~checkpoint ()
 
+let live_start_daemon ~daemon ~checkpoint ~slot ~paths =
+  match Daemon_process.target_session slot.target with
+  | Some session -> Ok (attached_daemon ~out_file:paths.out_file session)
+  | None -> start_own_daemon ~daemon ~checkpoint ~slot ~paths
+
+let live_stop_daemon (d : Daemon_process.t) =
+  if d.pid > 0 then Daemon_process.stop d
+
 let guarded_body body _backend =
   Daemon_run.guard_session
     ~on_stop:(fun reason -> Error ("stopped: " ^ reason))
     ~on_raised:(fun exn -> Error (Printexc.to_string exn))
     body
 
-let live_run_session ~scope ~slot body =
+let run_on_slot ~checkpoint ~failed ~slot body =
+  match Daemon_process.target_session slot.config.target with
+  | Some session ->
+      Daemon_run.run_attached ?viewport:slot.config.viewport
+        ~record:Wire.Hello_run.No_record ~failed ~dir:slot.paths.dir ~checkpoint
+        ~session (guarded_body body)
+  | None ->
+      Daemon_run.run_live ~failed ~dir:slot.paths.dir ~port:slot.daemon.port
+        (guarded_body body)
+
+let live_run_session ~checkpoint ~scope ~slot body =
   let requested () =
     Multi_console.Scope.stop_requested scope ()
     || Daemon_process.stop_asked slot.config.target
@@ -104,23 +132,19 @@ let live_run_session ~scope ~slot body =
   in
   let failed (f : Daemon_run.failed) = Error (f.at ^ ": " ^ f.reason) in
   Live.with_run_stop ~requested ~request (fun () ->
-      Daemon_run.run_live ~failed ~dir:slot.paths.dir ~port:slot.daemon.port
-        (guarded_body body))
+      run_on_slot ~checkpoint ~failed ~slot body)
 
 let live_runner_steps ~daemon ~checkpoint () =
   {
     start_daemon = live_start_daemon ~daemon ~checkpoint;
-    stop_daemon = Daemon_process.stop;
-    run_session = live_run_session;
+    stop_daemon = live_stop_daemon;
+    run_session = live_run_session ~checkpoint;
   }
 
 let request_stop ctx ~reason =
   Multi_console.Scope.cancel ctx.scope ~reason;
   List.iter
-    (fun sd ->
-      Option.iter
-        (fun held -> Console_claim.Claim.ask_stop held ~owner:reason)
-        (Daemon_process.target_claim sd.config.target))
+    (fun sd -> Daemon_process.ask_stop sd.config.target ~owner:reason)
     ctx.daemons
 
 let stop_all steps daemons_rev =

@@ -16,7 +16,8 @@ type held_slot = {
   claim_key : string option;
       (** Claim key held for this slot, or [None] for a dry run. *)
   target : Daemon_process.target;
-      (** Daemon target bound to the held claim (or dry run). *)
+      (** Daemon target bound to the held claim, attached session, or dry run.
+      *)
 }
 (** One acquired console slot passed to a coordinated multi-slot body. *)
 
@@ -26,14 +27,19 @@ val canonical_order :
     lexicographically by claim key for deadlock-free acquisition. *)
 
 val any_stop_requested : held_slot list -> bool
-(** [true] when any held slot's claim has been asked to stop. *)
+(** [true] when any held slot's target has been asked to stop. *)
 
 val ask_all_stop : owner:string -> held_slot list -> unit
-(** Asks every held slot's claim to stop, recording [owner] as the requester. *)
+(** Asks every held slot's target to stop, recording [owner] as the requester.
+*)
 
 val with_targets :
   ?root:string ->
   ?consoles:Console_config.t ->
+  ?attach:bool ->
+  ?daemon:string ->
+  ?keep_session:bool ->
+  ?session_steps:Console_hold.session_steps ->
   ?args:string list ->
   slot_request list ->
   kind:Console_claim.Claim_record.kind ->
@@ -41,7 +47,7 @@ val with_targets :
   busy:(string -> 'a) ->
   (held_slot list -> 'a) ->
   ('a, string) result
-(** Acquires claims for all non-dry-run slots in canonical key order, runs the
-    body with targets in the original request order, and releases all claims in
-    reverse order on exit. Calls [busy] after releasing partial claims on any
-    conflict. [Error] on duplicate console keys or unreadable [consoles]. *)
+(** Acquires holds in canonical key order, runs the body in request order, and
+    releases on exit. With [attach=true] and [kind=Run], configured Switch
+    captures attach via {!Run_slot}; other slots take claims. Calls [busy] after
+    rollback on conflict. *)

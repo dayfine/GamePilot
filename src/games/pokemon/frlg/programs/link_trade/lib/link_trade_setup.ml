@@ -7,6 +7,7 @@ type t = {
   options : (string * string) list;
   slot_options : (string * (string * string) list) list;
   program : (string * string) list;
+  keep_session : bool;
   log : string -> unit;
 }
 
@@ -15,9 +16,18 @@ type asked = {
   starts : (string * Grid_geometry.Direction.t) list;
 }
 
-let make ?(slot_options = []) ?(program = []) ?(log = ignore) ~daemon ~runs_dir
-    ~console_ids ~options () =
-  { daemon; runs_dir; console_ids; options; slot_options; program; log }
+let make ?(slot_options = []) ?(program = []) ?(keep_session = false)
+    ?(log = ignore) ~daemon ~runs_dir ~console_ids ~options () =
+  {
+    daemon;
+    runs_dir;
+    console_ids;
+    options;
+    slot_options;
+    program;
+    keep_session;
+    log;
+  }
 
 let decls = Frlg_actions.Link_trade_options.decls
 let option t key = List.assoc_opt key t.options

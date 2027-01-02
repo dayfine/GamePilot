@@ -212,7 +212,8 @@ let run (setup : Setup.t) =
       roles_consoles
   in
   Result.join
-    (Multi_hold.with_targets ~consoles:table requests ~kind:Run
+    (Multi_hold.with_targets ~consoles:table ~attach:true ~daemon:setup.daemon
+       ~keep_session:setup.keep_session requests ~kind:Run
        ~id:(Console_hold.run_id checkpoint_label)
        ~busy:(fun e -> Error ("console busy: " ^ e))
        (held_run setup asked roles_consoles))
