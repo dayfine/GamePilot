@@ -55,7 +55,7 @@ let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
 let max_toward_fall_deg = 65.
 let max_toward_river_deg = 80.
-let max_toward_wall_deg = 28.
+let max_toward_wall_deg = 12.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
@@ -209,8 +209,7 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     else Option.is_some open_way
   in
   let road, heading =
-    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue
-      ~river_open:t.has_opened way
+    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue ~river_open:false way
   in
   {
     t with

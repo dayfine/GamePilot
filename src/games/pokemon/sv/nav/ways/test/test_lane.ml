@@ -66,7 +66,7 @@ let test_away_from_what_stands_near _ =
   assert_that (beside_a_rock (fun _ -> false)) (leads ~within:3. 5.);
   assert_that
     (beside_a_rock (fun turn -> turn < 0.))
-    (is_some_and (gt (module Float_ord) 15.));
+    (is_some_and (gt (module Float_ord) 10.));
   assert_that
     (beside_a_rock (fun turn -> turn > 5.))
     (is_some_and (lt (module Float_ord) (-5.)))
@@ -82,7 +82,7 @@ let test_a_turn_aside_does_not_add_up _ =
 let strayed = on_ground (sides ~wall:(-3.) ~river:(-9.) ())
 
 let test_back_to_a_wall_strayed_from _ =
-  assert_that (after [ (9, strayed) ]) (is_some_and (gt (module Float_ord) 20.))
+  assert_that (after [ (9, strayed) ]) (is_some_and (gt (module Float_ord) 5.))
 
 (* The river alone for this long, then both sides again. *)
 let after_the_river_led pictures =
@@ -91,7 +91,7 @@ let after_the_river_led pictures =
 
 let test_not_to_the_wall_once_the_way_has_opened _ =
   let led pictures = Lane.heading (after_the_river_led pictures) in
-  assert_that (led 14) (is_some_and (gt (module Float_ord) 20.));
+  assert_that (led 14) (is_some_and (gt (module Float_ord) 5.));
   assert_that (led 17) (leads ~within:3. (-3.))
 
 (* The river leads for a second, a landmark for four, then the river again. *)
@@ -99,14 +99,14 @@ let test_time_led_by_a_landmark_opens_no_way _ =
   let river = on_ground (sides ~river:(-6.) ()) in
   let lane = Lane.leave (following Lane.start [ (5, river) ]) in
   let lane = following ~from_ms:5_000. lane [ (3, river); (15, strayed) ] in
-  assert_that (Lane.heading lane) (is_some_and (gt (module Float_ord) 20.))
+  assert_that (Lane.heading lane) (is_some_and (gt (module Float_ord) 5.))
 
 let test_the_next_leg_is_not_open_yet _ =
   let lane = Lane.begin_leg (after_the_river_led 17) in
   assert_that (Lane.heading lane) is_none;
   assert_that
     (Lane.heading (following ~from_ms:6_400. lane [ (9, strayed) ]))
-    (is_some_and (gt (module Float_ord) 20.))
+    (is_some_and (gt (module Float_ord) 5.))
 
 let test_sides_seen_while_turning_are_not_the_legs _ =
   let seen = following Lane.start [ (5, sides ~river:(-20.) ()) ] in
@@ -164,6 +164,14 @@ let test_lane_stays_within_corridor_of_lead _ =
       [ (15, sides ~river:(-120.) ()) ]
   in
   assert_that (Lane.heading river_drifted) (leads ~within:1. (-80.));
+  (* Once the river is no longer leading, even after has_opened, the 65 deg
+     fall-side guardrail is restored instead of letting grass drift to -80. *)
+  let opened_then_wall =
+    following ~from_ms:10_000. ~lead:(-100.)
+      (following ~lead:0. Lane.start [ (17, sides ~river:(-20.) ()) ])
+      [ (15, sides ~wall:(-90.) ()) ]
+  in
+  assert_that (Lane.heading opened_then_wall) (leads ~within:1. (-65.));
   let wall_right_first =
     following ~lead:0. Lane.start [ (3, sides ~river:0. ~wall:10. ()) ]
   in
@@ -171,7 +179,7 @@ let test_lane_stays_within_corridor_of_lead _ =
     following ~from_ms:600. ~lead:80. wall_right_first
       [ (15, sides ~river:70. ~wall:80. ()) ]
   in
-  assert_that (Lane.heading wall_right_drifted) (leads ~within:1. 28.)
+  assert_that (Lane.heading wall_right_drifted) (leads ~within:1. 12.)
 
 let () =
   run_test_tt_main

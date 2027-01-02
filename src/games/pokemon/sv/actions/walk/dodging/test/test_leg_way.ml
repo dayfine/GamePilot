@@ -236,7 +236,7 @@ let runs_back_to_its_wall _ =
   assert_that turns (not_ is_empty);
   assert_that
     (List.hd (List.rev turns))
-    (path (field leads (float_equal ~epsilon:1. 27.)));
+    (path (field leads (float_equal ~epsilon:1. 12.)));
   assert_that (turns_by None) is_empty
 
 let runs_round_a_rock_and_on _ =
@@ -294,7 +294,7 @@ let the_next_leg_goes_on_as_it_was_led _ =
         : Source.answer)
   in
   List.iter look (every_100_ms ~from_ms:2_700. ~to_ms:3_700.);
-  let is_led = is_some_and (float_equal ~epsilon:5. 27.) in
+  let is_led = is_some_and (float_equal ~epsilon:3. 12.) in
   assert_that turned is_led;
   assert_that (course 3_700.) is_led
 
