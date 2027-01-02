@@ -105,8 +105,8 @@ let a_small_turn_waits _ =
     let times = every_100_ms ~from_ms:1_000. ~to_ms:3_000. in
     runs (fst (taken (lead two_legs) times (tree_at heading)))
   in
-  assert_that (turns_for 4.) is_empty;
-  assert_that (turns_for 6.) (elements_are [ leads_to 6. ]);
+  assert_that (turns_for 9.) is_empty;
+  assert_that (turns_for 11.) (elements_are [ leads_to 11. ]);
   assert_that (turns_for 60.) (elements_are [ leads_to 60. ])
 
 (* Rock straight ahead with its right end near, and open ground on its right. *)

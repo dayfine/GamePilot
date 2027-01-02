@@ -42,8 +42,9 @@ let find estimate ~from_ms ~until_ms =
   straight_from (Walk_estimate.sticks estimate) ~from_ms ~to_ms:until_ms
   |> Option.map (start_at estimate)
 
-(* A smaller turn waits for the next stretch. *)
-let least_turn_deg = 5.
+(* A smaller turn waits for the next stretch, avoiding right-stick chatter on
+   minor frame-to-frame heading jitter. *)
+let least_turn_deg = 10.
 
 let leads_elsewhere estimate ~t_ms heading =
   let { Sv_motion.Loop_limits.on_one_picture_ms; _ } = limits estimate in
