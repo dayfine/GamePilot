@@ -136,17 +136,21 @@ let test_not_back_over_an_edge _ =
     (headings (run (ends_toward (-150.) Drop held) ~s:27. Lost.start))
     (elements_are [ on_as_before; toward (-60.) ])
 
-(* A river on the left and a wall on the right, along the way he is wanted. *)
+(* A river on the left and a wall on the right, along the way he is wanted.
+   On the way back, left and right only flip once the camera has turned around
+   within 90 degrees of the back heading; while still facing forward they stay
+   as named so a wall turn does not lunge toward the cliff. *)
 let test_what_lies_beside_the_way_out _ =
   let named : Legs.beside = { left = Some River; right = Some Wall } in
-  let at_s s =
-    let t, _ = run held ~s Lost.start in
+  let flipped : Legs.beside = { left = Some Wall; right = Some River } in
+  let at_s ?(camera = -150.) s =
+    let t, _ = run { held with camera } ~s Lost.start in
     (Lost.runs_as_wanted t, Lost.beside t named)
   in
   let aside = equal_to (false, Legs.nothing_beside) in
   assert_that (at_s 20.) (equal_to (true, named));
-  assert_that (at_s 28.)
-    (equal_to (false, { Legs.left = Some Wall; right = Some River }));
+  assert_that (at_s ~camera:30. 28.) (equal_to (false, named));
+  assert_that (at_s ~camera:(-150.) 28.) (equal_to (false, flipped));
   assert_that (at_s 31.) aside;
   assert_that (at_s 33.) (equal_to (true, named));
   assert_that (at_s 35.) aside

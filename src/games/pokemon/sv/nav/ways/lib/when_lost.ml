@@ -6,11 +6,12 @@ type step = { toward : toward; heading : float; for_ms : float }
 
 type t = {
   seen_ms : float;  (** the last picture's time *)
+  camera : float;  (** the last picture's camera heading *)
   run_ms : float;  (** on this step of the way out, or since the start *)
   out : step list;  (** the one the player is on first; none while not lost *)
 }
 
-let start = { seen_ms = Float.neg_infinity; run_ms = 0.; out = [] }
+let start = { seen_ms = Float.neg_infinity; camera = 0.; run_ms = 0.; out = [] }
 
 (* The distance gained tells nothing of a shorter run. *)
 let lost_ms = Sv_ground_shape.Distance_gained.kept_ms
@@ -109,7 +110,7 @@ let on_the_way_out t look step next ~known =
 let look ?(beside = Legs.nothing_beside) t (look : Way_shown.t) ~wanted ~known =
   let gap = look.at_ms -. t.seen_ms in
   let run_ms = if gap > gap_ms then t.run_ms else t.run_ms +. gap in
-  let t = { t with seen_ms = look.at_ms; run_ms } in
+  let t = { t with seen_ms = look.at_ms; camera = look.camera; run_ms } in
   match t.out with
   | [] -> on_the_way t look ~beside ~wanted
   | step :: next -> on_the_way_out t look step next ~known
@@ -119,7 +120,10 @@ let toward t = match t.out with [] -> Ahead | step :: _ -> step.toward
 let runs_as_wanted t = toward t = Ahead
 
 let beside t (named : Legs.beside) : Legs.beside =
-  match toward t with
-  | Ahead -> named
-  | Back -> { left = named.right; right = named.left }
-  | Left | Right -> Legs.nothing_beside
+  match t.out with
+  | [] | { toward = Ahead; _ } :: _ -> named
+  | { toward = Back; heading; _ } :: _ ->
+      if Float.abs (Sv_rules.Goal_route.wrap (t.camera -. heading)) <= aside_deg
+      then { left = named.right; right = named.left }
+      else named
+  | { toward = Left | Right; _ } :: _ -> Legs.nothing_beside
