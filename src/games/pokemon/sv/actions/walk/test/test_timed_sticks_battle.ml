@@ -21,16 +21,49 @@ open OUnit2
 open Matchers
 module WT = Sv_walk.Walk_and_talk
 
-let measured_at t_ms : Effects.measurements = { seq = 0; t_ms; probes = [] }
+let dark_overhead_probe =
+  let full_overhead : Wire.Blob_find.blob =
+    {
+      filter = 0;
+      x = 0.;
+      y = 0.;
+      w = 1920.;
+      h = 180.;
+      fill = 1.;
+      stray = None;
+      score = None;
+      overlap = None;
+      ground = None;
+    }
+  in
+  ("sv.floor_underfoot.overhead", Wire.Find { blobs = [ full_overhead ] })
+
+let measured_at ?(dark_overhead = false) t_ms : Effects.measurements =
+  {
+    seq = 0;
+    t_ms;
+    probes = (if dark_overhead then [ dark_overhead_probe ] else []);
+  }
 
 type frame = {
   overworld : bool;
-  dialog : bool;
+  dialog : Sv_readers.Dialog_box.t;
+  grey_box : bool;
+  dark_overhead : bool;
   slot : int option;
   move : int option;
 }
 
-let blank = { overworld = false; dialog = false; slot = None; move = None }
+let blank =
+  {
+    overworld = false;
+    dialog = No_dialog;
+    grey_box = false;
+    dark_overhead = false;
+    slot = None;
+    move = None;
+  }
+
 let menu slot = { blank with slot = Some slot }
 
 (* The fight of Walk_wild_battle's one-turn win: Fight, the move, the win's
@@ -41,7 +74,7 @@ let fight_frames =
     menu 0;
     { blank with move = Some 0 };
     blank;
-    { blank with dialog = true };
+    { blank with dialog = Finished };
     { blank with overworld = true };
   ]
 
@@ -49,7 +82,7 @@ let fight_frames =
 let flee_frames = [ menu 3; blank; { blank with overworld = true } ]
 
 (* No battle: a talk's dialog over the overworld, which stays. *)
-let talk_frames = [ { blank with overworld = true; dialog = true } ]
+let talk_frames = [ { blank with overworld = true; dialog = Finished } ]
 
 type phase = Walking | Intro of float | Fighting of frame list
 
@@ -87,7 +120,7 @@ type console = {
 let level_screen (f : frame) : Sv_actions.Battle_level_up_steps.screen =
   {
     scene = Not_shown;
-    dialog = (if f.dialog then Finished else No_dialog);
+    dialog = f.dialog;
     yes_no = false;
     choice = Not_shown;
     forget_cursor = None;
@@ -122,7 +155,8 @@ let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
     {
       WT.nothing with
       overworld = f.overworld;
-      dialog = (if f.dialog then Finished else No_dialog);
+      dialog = f.dialog;
+      grey_box = f.grey_box;
       north = (if f.overworld then Some !angle else None);
     }
   in
@@ -247,11 +281,12 @@ let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
         (fun cs ~walk ~probes:_ ~started ~stop ~keep:_ ->
           started !clock;
           play cs ~stop:(fun screen ->
+              let f = frame () in
               stop
                 {
                   screen;
-                  measured = measured_at !clock;
-                  battle_slot = (frame ()).slot;
+                  measured = measured_at ~dark_overhead:f.dark_overhead !clock;
+                  battle_slot = f.slot;
                 }
                 (seen walk ~t_ms:!clock (pokemon !clock))));
       on_land = (fun ~map:_ _ -> None);
@@ -487,6 +522,38 @@ let test_a_refused_stick_fails_the_walk _ =
   assert_that (refused_code (Timed_sticks sticks) (Fight None)) refused;
   assert_that (refused_code (Sticks sticks) (Fight None)) refused
 
+let test_black_screen_separation_dialog_fails_as_fell _ =
+  let separation = [ { blank with dialog = Finished; dark_overhead = true } ] in
+  let console =
+    fake_console ~intro_ms:0. ~battle_frames:separation ~start_deg:90.
+      ~battle_after_ms:500 ()
+  in
+  assert_that
+    (walk_piece ~wild:Flee console)
+    (is_error_and_holds (equal_to ~printer:Fun.id "fell"))
+
+let test_fade_to_black_printing_does_not_fail_as_fell _ =
+  let fade_then_flee =
+    { blank with dialog = Printing; dark_overhead = true } :: flee_frames
+  in
+  let console =
+    fake_console ~intro_ms:0. ~battle_frames:fade_then_flee ~start_deg:90.
+      ~battle_after_ms:500 ()
+  in
+  (* Printing teal on black must not trip [fell] (a battle fade reads Printing). *)
+  let res = walk_piece ~wild:Flee ~moves:[ move 0. 1. 1200 ] console in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
+let test_grey_box_on_dark_screen_is_talk_not_fell _ =
+  let dark_talk =
+    [ { blank with dialog = Finished; grey_box = true; dark_overhead = true } ]
+  in
+  let console =
+    fake_console ~intro_ms:0. ~battle_frames:dark_talk ~start_deg:90.
+      ~battle_after_ms:500 ()
+  in
+  assert_that (walk_piece ~wild:Flee console) (is_ok_and_holds (equal_to ()))
+
 let () =
   run_test_tt_main
     ("timed sticks over a wild battle"
@@ -521,4 +588,10 @@ let () =
            >:: test_no_dialog_fails_on_a_talk;
            "a stick with an axis past 1 fails the walk, however it is played"
            >:: test_a_refused_stick_fails_the_walk;
+           "black-screen separation dialog fails as fell"
+           >:: test_black_screen_separation_dialog_fails_as_fell;
+           "fade-to-black printing does not fail as fell"
+           >:: test_fade_to_black_printing_does_not_fail_as_fell;
+           "grey box on dark screen is talk not fell"
+           >:: test_grey_box_on_dark_screen_is_talk_not_fell;
          ])
