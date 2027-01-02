@@ -85,6 +85,7 @@ val run :
   ?end_at:Pokemon_engine.Pose.grid ->
   ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
   ?on_saved:(Pokemon_engine.Pose.observed option -> unit) ->
+  ?on_flag_held:(string -> unit) ->
   ?actions:(string * Pokemon_engine.Game.game_action) list ->
   ?from_event:from_event ->
   ?keep_event_state:keep_event_state ->

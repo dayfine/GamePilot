@@ -56,6 +56,13 @@ let keep_event_state setup cp log =
   | Switch _ -> None
 
 let run_checkpoint setup ?picture ?assume_start cp watch log () =
+  let nothing_left = ref false in
+  let on_flag_held flag =
+    if
+      String.starts_with ~prefix:Frlg_actions.Skip_conditions.pokedex_caught
+        flag
+    then nothing_left := true
+  in
   match
     Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?assume_start
       ?end_at:cp.end_at
@@ -63,14 +70,15 @@ let run_checkpoint setup ?picture ?assume_start cp watch log () =
       ?on_saved:
         (Last_end.on_saved ~states:setup.states ~console_id:setup.console_id
            ~log setup.backend)
-      ?from_event:cp.partial
+      ~on_flag_held ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
       (options setup ?picture cp log)
       setup.world cp.plan
     |> Result.map (fun at -> (goal_after cp log, at))
   with
-  | Ok (goal, at) -> (Passed { goal; at }, Console_runs.Passed)
+  | Ok (goal, at) ->
+      (Passed { goal; at; nothing_left = !nothing_left }, Console_runs.Passed)
   | Error failure ->
       (of_failure failure, Console_runs.outcome_of_failure failure.reason)
 

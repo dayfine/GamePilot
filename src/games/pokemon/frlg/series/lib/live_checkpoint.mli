@@ -73,10 +73,14 @@ type checkpoint = {
 }
 
 type outcome =
-  | Passed of { goal : bool option; at : Pose.observed option }
+  | Passed of {
+      goal : bool option;
+      at : Pose.observed option;
+      nothing_left : bool;
+    }
       (** [goal]: whether a repeating checkpoint's goal holds after the run;
-          [None] for a checkpoint that does not repeat. [at]: reckoned ending
-          position, carried into the next checkpoint when chained. *)
+          [at]: reckoned ending position; [nothing_left]: a [pokedex_caught]
+          skip held during the run. *)
   | Failed of { at : string; reason : string; repeats : bool }
 
 val failed : Daemon_run.failed -> outcome
@@ -102,3 +106,18 @@ val carried_position :
   setup -> checkpoint -> ('a * outcome) list -> Pose.observed option
 (** Ending position carried into the next checkpoint: the last passing run's
     position on the Switch, or on mGBA when uncapped and [keeps_end]. *)
+
+val last_nothing_left : ('a * outcome) list -> bool
+(** Whether the last round passed with [nothing_left = true]. *)
+
+val decide_rounds :
+  max_rounds:int ->
+  grind_capped:bool ->
+  ?nothing_left:bool ->
+  Plan.repeat ->
+  Engine_series.Round_trials.round list ->
+  Engine_series.Round_trials.decision
+(** What follows a repeating checkpoint's rounds so far. *)
+
+val round_of : 'a * outcome -> Engine_series.Round_trials.round
+(** One run's outcome as a {!Engine_series.Round_trials.round}. *)

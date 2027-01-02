@@ -65,9 +65,14 @@ type checkpoint = {
 }
 
 type outcome =
-  | Passed of { goal : bool option; at : Pose.observed option }
+  | Passed of {
+      goal : bool option;
+      at : Pose.observed option;
+      nothing_left : bool;
+    }
       (** [goal]: whether a repeating checkpoint's goal holds after the run;
-          [None] for a checkpoint that does not repeat. *)
+          [None] for a checkpoint that does not repeat. [nothing_left]: a
+          [pokedex_caught] skip held during the run. *)
   | Failed of { at : string; reason : string; repeats : bool }
 
 (* A failure the shared runner reports (Live_run.Daemon_run). *)
@@ -116,3 +121,20 @@ let last_passing_end runs =
 
 let carried_position setup cp runs =
   if carries_position setup cp then last_passing_end runs else None
+
+let last_nothing_left runs =
+  match List.rev runs with
+  | (_, Passed { nothing_left; _ }) :: _ -> nothing_left
+  | _ -> false
+
+let decide_rounds ~max_rounds ~grind_capped ?(nothing_left = false)
+    (r : Plan.repeat) rounds =
+  let capped = grind_capped || r.rounds_are_enough in
+  match Engine_series.Round_trials.decide ~max_rounds ~capped rounds with
+  | Next_round _ when nothing_left && r.rounds_are_enough ->
+      Engine_series.Round_trials.Capped { rounds = List.length rounds }
+  | d -> d
+
+let round_of : _ * outcome -> Engine_series.Round_trials.round = function
+  | _, Passed { goal; _ } -> Round_passed { goal_met = goal = Some true }
+  | _, Failed { at; reason; _ } -> Round_failed (at ^ ": " ^ reason)

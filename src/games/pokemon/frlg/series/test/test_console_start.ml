@@ -115,7 +115,9 @@ let tests =
         (List.map after_pass [ (dry_run, None); (mgba, None) ])
         (each (is_ok_and_holds (is_some_and (at_place celadon)))) );
     ( "the last pass's end is carried, not an earlier pass's" >:: fun _ ->
-      let passed at = ((), Live_checkpoint.Passed { goal = None; at }) in
+      let passed at =
+        ((), Live_checkpoint.Passed { goal = None; at; nothing_left = false })
+      in
       let failed =
         ((), Live_checkpoint.Failed { at = "x"; reason = "x"; repeats = false })
       in
