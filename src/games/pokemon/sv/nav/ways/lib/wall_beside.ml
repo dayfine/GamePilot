@@ -83,6 +83,11 @@ let middle readings =
   let sorted = List.sort Float.compare readings in
   List.nth_opt sorted (List.length sorted / 2)
 
+(* If the wall's inner edge already cuts this far across the bow (ahead of the
+   camera, not behind it), the walk is aimed into the rock face, not astray. *)
+let across_bow_deg = 15.
+let behind_deg = 90.
+
 (* The side the wall is on counts as positive in here. *)
 let kept t side wall ~lead =
   let from_camera heading = to_side side *. wrap (heading -. t.camera) in
@@ -98,8 +103,12 @@ let kept t side wall ~lead =
     | None -> lead
     | Some _ when List.length begins < least_grounds -> lead
     | Some begins when begins = Float.infinity ->
-        let turned = if lead > 0. then lead else lead +. turn_deg in
-        Float.max turned (from_camera wall.heading)
+        let wall_at = from_camera wall.heading in
+        if wall_at <= -.across_bow_deg && wall_at >= -.behind_deg then
+          Float.min lead wall_at
+        else
+          let turned = if lead > 0. then lead else lead +. turn_deg in
+          Float.max turned wall_at
     | Some begins -> Float.max lead (begins -. off_wall_deg)
   in
   wrap (t.camera +. (to_side side *. kept))
