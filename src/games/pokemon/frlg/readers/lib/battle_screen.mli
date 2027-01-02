@@ -49,7 +49,7 @@ val ally_boxes : Effects.measurements -> bool
 (** Either of a double battle's two HP boxes on the player's side (right of the
     middle, one above the other), which sit where {!player_box} does not look.
     Not in the fork, whose Mail Glitch battle loop has no evolution hold to tell
-    them from. Measured on mGBA only. *)
+    them from. *)
 
 val foe_left_box : Effects.measurements -> bool
 (** The left foe's HP box in a double battle, the upper of the two at the top

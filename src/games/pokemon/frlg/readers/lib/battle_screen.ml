@@ -172,16 +172,21 @@ let foe_box m =
   && edge m "battle.foe.bottom" ~light:false
   && plain_background m "battle.foe.background" ~sand:foe_sand
 
-(* The boxes' edge is a dark olive ((33, 57, 0) on mGBA), a channel sum near
-   90; their body a pale cream ((255, 255, 222)). *)
-let ally_edge_band = { max_sum = 150.; max_stddev = 20. }
+(* The boxes' edge is a dark olive ((33, 57, 0) on mGBA, sum near 90); on
+   Switch NSO-GBA bilinear scaling blends the 1-GBA-pixel border with adjacent
+   pixels (raising sum and stddev); their body is a pale cream ((255, 255, 222))
+   whose single-row probe also picks up slight scaling spread on Switch. *)
+let ally_edge_band = { max_sum = 200.; max_stddev = 150. }
+let ally_body_max_stddev = 60.
 
 let ally_edge m id =
   holds m id (fun s ->
       Solid_color.sum s.mean <= ally_edge_band.max_sum
       && Solid_color.sum s.stddev <= ally_edge_band.max_stddev)
 
-let ally_box m ~edge ~body = ally_edge m edge && white m body
+let ally_box m ~edge ~body =
+  ally_edge m edge
+  && holds m body (Solid_color.is_white ~max_stddev_sum:ally_body_max_stddev)
 
 let ally_boxes m =
   ally_box m ~edge:"battle.ally1.top" ~body:"battle.ally1.body"
