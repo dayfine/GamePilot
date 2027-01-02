@@ -31,7 +31,7 @@ val wish :
 (** Asked at [t_ms], for sticks from [start_ms]; a wish counts as done. Up at
     grass to the picture's top, from far down only on level ground; to level on
     level ground that has shown no grass for a moment. Old pictures ask for
-    nothing. [downhill] only down, to a lowered camera's tilt. *)
+    nothing. [downhill] only down, to a usual camera's tilt. *)
 
 val camera : t -> Sv_dodging.Way_source.camera
 (** All of this, for a source. *)

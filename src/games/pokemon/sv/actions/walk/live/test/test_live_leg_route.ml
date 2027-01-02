@@ -132,7 +132,7 @@ let tracked ?tilt ?falls_deg ?others each_frame =
   in
   (m, fun () -> !track)
 
-let level = Sv_place.Walk_estimate.usual_tilt
+let usual = Sv_place.Walk_estimate.usual_tilt
 
 let legs_told m =
   List.rev m.lines
@@ -200,7 +200,7 @@ let test_the_movement_is_asked_for_once _ =
 
 (* The way is laid again before the player is past it. *)
 let test_a_small_dodge_stays_small _ =
-  let m, _ = tracked ~tilt:level ~others:(in_the_way ()) talks_at_the_huts in
+  let m, _ = tracked ~tilt:usual ~others:(in_the_way ()) talks_at_the_huts in
   assert_that (walks m) is_ok;
   assert_that (dodges m) (elements_are [ equal_to (-15) ]);
   assert_that m.nearest (above 0.5)
@@ -208,7 +208,7 @@ let test_a_small_dodge_stays_small _ =
 (* On ground that falls as the lawn down to the river does. *)
 let dodges_downhill slope =
   let m, _ =
-    tracked ~tilt:level ~falls_deg:15. ~others:(in_the_way ()) talks_at_the_huts
+    tracked ~tilt:usual ~falls_deg:15. ~others:(in_the_way ()) talks_at_the_huts
   in
   assert_that (walks ~routes:(routes_warning_of slope) m) is_ok;
   assert_that m.nearest (above 0.5);
@@ -235,7 +235,7 @@ let test_a_talk_before_the_last_leg _ =
 let tilts_on_the_first_leg slope =
   let tilts = ref [] in
   let m, _ =
-    tracked ~tilt:level (fun m ->
+    tracked ~tilt:usual (fun m ->
         if m.world.t_ms > 9_000. && m.world.t_ms < 11_000. then
           tilts := m.world.camera.tilt :: !tilts;
         talks_at_the_huts m)
@@ -244,13 +244,13 @@ let tilts_on_the_first_leg slope =
   !tilts
 
 let test_a_slope_leaves_the_camera_down _ =
-  let stays = float_equal ~epsilon:0.1 level in
+  let stays = float_equal ~epsilon:0.1 usual in
   assert_that
     (tilts_on_the_first_leg (Some Down))
     (all_of [ not_ is_empty; each stays ]);
   assert_that
     (tilts_on_the_first_leg None)
-    (all_of [ not_ is_empty; each (lt (module Float_ord) (level -. 5.)) ])
+    (all_of [ not_ is_empty; each (lt (module Float_ord) (usual -. 5.)) ])
 
 (* The checkpoint's other walks are read for nothing of its. *)
 let test_nothing_once_over _ =
