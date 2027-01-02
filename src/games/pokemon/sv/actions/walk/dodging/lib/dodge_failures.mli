@@ -27,5 +27,8 @@ val unknown_screen_ms : int
 val unknown_screen : 'a failed -> 'a
 (** [unknown_screen]: it was gone for that long. *)
 
+val fell : 'a failed -> 'a
+(** [fell]: a separation dialog appeared on a black screen off the overworld. *)
+
 val no_way : 'a failed -> 'a
 (** [no_way]: the walk stood, and its source gave it none. *)

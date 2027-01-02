@@ -10,6 +10,8 @@ type stop =
       (** Something other than the overworld is up, for [check_interrupt]: the
           daemon time of the first frame off the overworld before it. *)
   | Turn of float  (** [turn] ended the batch, at this daemon time. *)
+  | Fell
+      (** A separation dialog appeared on a black screen off the overworld. *)
 
 type game_steps = {
   race :
