@@ -209,8 +209,7 @@ let follow_between t (leg : Legs.leg) ~anchor ~lead ~ahead ~left ~right ~now_ms
     else Option.is_some open_way
   in
   let road, heading =
-    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue
-      ~river_open:t.has_opened way
+    steer_road t leg ~at_ms:now_ms ~anchor ~lead ~has_cue ~river_open:false way
   in
   {
     t with
