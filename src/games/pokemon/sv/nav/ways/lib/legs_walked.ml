@@ -186,33 +186,22 @@ let leading_on_in = 4
 
 (* In seconds of running. *)
 let least_clear_s = 1.2
-let running_gained = 10.
-
-let leads_on (w : Sv_ground_shape.Ways_ahead.way) =
-  w.found = Clear && w.at >= least_clear_s
-
-let is_unseen (w : Sv_ground_shape.Ways_ahead.way) = w.found = Unseen
-
-let running_on_unseen (look : Way_shown.t) (near : Way_shown.near) =
-  near.ways <> []
-  && List.for_all is_unseen near.ways
-  && Option.fold ~none:false ~some:(fun g -> g >= running_gained) look.gained
 
 (* A rock's shaded face reads as bare ground to a player who stands against it.
    Grass still lies ahead then, or hardly any way on is clear for long: past the
-   rock's side a few may be. Ground seen too long before says nothing. When all
-   ways ahead are unseen while running freely on bare ground with no grass
-   ahead (e.g. across a riverbed), it is still run onto. *)
+   rock's side a few may be. Ground seen too long before says nothing. *)
 let is_run_onto (look : Way_shown.t) (ground : Legs.ground) =
   match (ground, look.near) with
   | Grass, _ | Bare, None -> Some true
   | Bare, Some near when look.at_ms -. near.at_ms > longest_gap_ms -> None
   | Bare, Some near ->
+      let leads_on (w : Sv_ground_shape.Ways_ahead.way) =
+        w.found = Clear && w.at >= least_clear_s
+      in
       if near.grass > most_grass_ahead then Some false
       else if
         leading_on_in * List.length (List.filter leads_on near.ways)
         > List.length near.ways
-        || running_on_unseen look near
       then Some true
       else None
 
