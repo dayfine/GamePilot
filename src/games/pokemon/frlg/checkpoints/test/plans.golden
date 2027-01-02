@@ -1055,7 +1055,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/13.01-mansion-to-3f-holes.plan.json
-frlg 13.01-mansion-to-3f-holes from CinnabarIsland (8, 4) north: 3 route, 1 game_action, 4 legs, 1 answer
+frlg 13.01-mansion-to-3f-holes from CinnabarIsland (8, 4) north: 3 route, 2 game_action, 4 legs, 1 answer
 mansion_2f_east_wall: [walk] route to PokemonMansion_2F (17, 17) north
 super_repel_mansion: [use_item] game_action {"item":"super-repel","if_held":true}
 mansion_3f: [walk] route to PokemonMansion_3F (8, 3) east
@@ -1064,6 +1064,7 @@ statue_wall: [run] legs east 3
 statue_tile: [taps] legs south 1, east 1
 face_3f_statue: [walk] route to PokemonMansion_3F (12, 6) north
 press_3f_statue: answer yes
+super_repel_3f: [use_item] game_action {"item":"super-repel","if_held":true}
 mansion_holes: [taps] legs east 7, south 7 => PokemonMansion_3F (19, 13) south
 retries 3
 postconditions:
