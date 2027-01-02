@@ -134,11 +134,16 @@ let is_passed t side look name =
   match t.passing with
   | None -> false
   | Some { beside; last; was_on_side } ->
+      let still_in_view =
+        Option.fold ~none:true ~some:(shows_its_place look) last
+      in
       let gone_from_view =
         was_on_side && another_shows
         && Option.fold ~none:false ~some:(shows_its_place look) last
       in
-      is_gone && ((beside && not (is_hidden look last)) || gone_from_view)
+      is_gone
+      && ((beside && still_in_view && not (is_hidden look last))
+         || gone_from_view)
 
 (* One way in so many must lead on. Rocks stand on the bank too, and leave fewer
    than half the ways open in a quarter of the pictures there. At a rock's face
