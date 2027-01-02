@@ -245,14 +245,16 @@ let going_on t estimate ~t_ms : Way_source.answer * t =
       then run t estimate ~t_ms heading
       else (Nothing_new, t)
 
-(* A leg warns of the slopes on it. *)
 let on_level_ground t =
   match t.on_leg with
-  | Some { leg; _ } -> Option.is_none leg.slope
+  | Some { leg; _ } -> Option.is_none leg.slope || Lane.is_open t.lane
   | None -> false
 
 let downhill t =
-  let falls { leg; _ } = leg.slope = Some Down && Held.runs_as_wanted t.held in
+  let open_ = Lane.is_open t.lane in
+  let falls { leg; _ } =
+    leg.slope = Some Down && Held.runs_as_wanted t.held && not open_
+  in
   Option.fold ~none:false ~some:falls t.on_leg
 
 let beside t =
