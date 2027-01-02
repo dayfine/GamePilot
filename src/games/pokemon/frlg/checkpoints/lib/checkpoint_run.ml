@@ -235,11 +235,14 @@ let keeping_states ?on_event ~keep ~first
     | _ -> ());
     Option.iter (fun f -> f index progress) on_event
 
+let log_skipped log id s =
+  log (Printf.sprintf "[Postcondition] %s %s: skipped" id s)
+
 (* The overworld's probes stay subscribed through the run; a walk, a menu
    action and a battle add their own. [end_at] is where the walks reckon the
    player: FireRed reads no position. *)
-let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
-    ?from_event ?keep_event_state ?kept_party options ~center world
+let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ?on_flag_held
+    ~actions ?from_event ?keep_event_state ?kept_party options ~center world
     (plan : PE.Plan.t) =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;
   let game =
@@ -251,12 +254,7 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
   let checked, skipped =
     capped_postconditions ~grind_cap:options.grind_cap plan
   in
-  List.iter
-    (fun s ->
-      options.log
-        (Printf.sprintf "[Postcondition] %s %s: skipped"
-           plan.checkpoint.checkpoint_id s))
-    skipped;
+  List.iter (log_skipped options.log plan.checkpoint.checkpoint_id) skipped;
   Effects.with_probes Screen_facts.probes (fun () ->
       let start = start_reads options ~from_event checked in
       let observe promised =
@@ -264,16 +262,15 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
       in
       let events = Option.map (fun f -> f.range) from_event in
       let first =
-        Option.fold ~none:0
-          ~some:(fun r -> r.Engine_run.Event_range.first)
-          events
+        Option.fold ~none:0 ~some:(fun f -> f.range.first) from_event
       in
       let game =
-        Caller_hooks.add ?on_saved ~actions (A.Checkpoint_game.game game)
+        Caller_hooks.add ?on_saved ?on_flag_held ~actions
+          (A.Checkpoint_game.game game)
       in
+      let snap () = { Pokemon_engine.Saved.start; at = game.position () } in
       let on_event =
-        keeping_states ?on_event ~keep:keep_event_state ~first checkpoint
-          (fun () -> { Pokemon_engine.Saved.start; at = game.position () })
+        keeping_states ?on_event ~keep:keep_event_state ~first checkpoint snap
       in
       let end_at = Option.map (fun g -> Pokemon_engine.Pose.Grid g) end_at in
       let end_state =
@@ -284,13 +281,15 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
         game checkpoint
       |> Result.map (fun () -> game.position ()))
 
-let run ?at ?(assume_start = true) ?end_at ?on_event ?on_saved ?(actions = [])
-    ?from_event ?keep_event_state ?kept_party options world plan =
-  match resolve_center options.center with
-  | Error msg -> Error (bad_center plan msg)
-  | Ok center ->
-      run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
-        ?from_event ?keep_event_state ?kept_party options ~center world plan
+let run ?at ?(assume_start = true) ?end_at ?on_event ?on_saved ?on_flag_held
+    ?(actions = []) ?from_event ?keep_event_state ?kept_party options world plan
+    =
+  Result.bind
+    (Result.map_error (bad_center plan) (resolve_center options.center))
+    (fun center ->
+      run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved
+        ?on_flag_held ~actions ?from_event ?keep_event_state ?kept_party options
+        ~center world plan)
 
 let goal_holds ~log ~id (goal : Pokemon_engine.Postconditions.t) =
   let module C = Pokemon_engine.Postcondition_check in

@@ -20,6 +20,16 @@ let telling_saves on_saved (game : Game.t) =
   in
   { game with run_builtin; game_actions = List.map telling game.game_actions }
 
-let add ?on_saved ~actions (game : Game.t) =
+let telling_flags on_flag_held (game : Game.t) =
+  let flag_holds flag =
+    let held = game.flag_holds flag in
+    if held then on_flag_held flag;
+    held
+  in
+  { game with flag_holds }
+
+let add ?on_saved ?on_flag_held ~actions (game : Game.t) =
   Option.fold ~none:game ~some:(fun f -> telling_saves f game) on_saved
+  |> fun game ->
+  Option.fold ~none:game ~some:(fun f -> telling_flags f game) on_flag_held
   |> fun game -> { game with game_actions = actions @ game.game_actions }

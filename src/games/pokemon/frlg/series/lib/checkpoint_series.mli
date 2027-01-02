@@ -8,13 +8,13 @@
 val decide_rounds :
   max_rounds:int ->
   grind_capped:bool ->
+  ?nothing_left:bool ->
   Pokemon_engine.Plan.repeat ->
   Engine_series.Round_trials.round list ->
   Engine_series.Round_trials.decision
-(** What follows a repeating checkpoint's rounds so far. [max_rounds] passing
-    rounds short of the goal pass it when the plan's [rounds_are_enough], or
-    with [grind_capped] (a testing run's grind cap); else they stop the series.
-*)
+(** What follows a repeating checkpoint's rounds so far: stops early as [Capped]
+    when [rounds_are_enough] and [nothing_left] is [true], or after [max_rounds]
+    passing rounds with [rounds_are_enough] or [grind_capped]. *)
 
 val run :
   ?passed:(Run_record.t -> unit) ->

@@ -181,9 +181,7 @@ let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
    The rounds go on until the goal, read after each passing round, holds
    (Engine_series.Round_trials). *)
 
-let round_of : _ * Run.outcome -> Round_trials.round = function
-  | _, Passed { goal; _ } -> Round_passed { goal_met = goal = Some true }
-  | _, Failed { at; reason; _ } -> Round_failed (at ^ ": " ^ reason)
+let round_of = Run.round_of
 
 (* The round after a passing one starts from its end: on mGBA its end.ss. *)
 let after_round (setup : Run.setup) (cp : Run.checkpoint) (record, outcome) =
@@ -216,8 +214,7 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
     keep_uncapped_end setup cp.id ~next runs;
   passed
 
-let decide_rounds ~max_rounds ~grind_capped (r : Plan.repeat) =
-  Round_trials.decide ~max_rounds ~capped:(grind_capped || r.rounds_are_enough)
+let decide_rounds = Run.decide_rounds
 
 let repeat ~last_at ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
     ~from_pass ~next (r : Plan.repeat) =
@@ -225,8 +222,10 @@ let repeat ~last_at ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
   let grind_capped = setup.common.grind_cap <> None in
   chain := Chain_progress.begin_rounds !chain ~max_rounds;
   let rec go cp ~from_pass runs =
+    let nothing_left = Run.last_nothing_left runs in
     match
-      decide_rounds ~max_rounds ~grind_capped r (List.map round_of runs)
+      decide_rounds ~max_rounds ~grind_capped ~nothing_left r
+        (List.map round_of runs)
     with
     | Next_round number -> step cp ~from_pass runs ~number
     | decision -> (decision, runs)

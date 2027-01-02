@@ -42,7 +42,7 @@ let run ~error_at_ms body =
           ~save_failure:(fun () -> incr saved)
           (fun () ->
             body ();
-            Run.Passed { goal = None; at = None }))
+            Run.Passed { goal = None; at = None; nothing_left = false }))
   in
   { outcome; presses = screen.presses; frames_saved = !saved }
 

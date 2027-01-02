@@ -5,10 +5,10 @@ open Pokemon_engine
 
 val add :
   ?on_saved:(Pose.observed option -> unit) ->
+  ?on_flag_held:(string -> unit) ->
   actions:(string * Game.game_action) list ->
   Game.t ->
   Game.t
 (** The game with [actions] before its own (a shadow plan's). [on_saved] hears
-    each [save_game] action or [save] event that saved, with where the game then
-    reckons the player ([None]: unknown); not a save made inside an RNG action.
-*)
+    each [save_game] action or [save] event that saved; [on_flag_held] hears
+    each flag whose [flag_holds] check returned [true]. *)
