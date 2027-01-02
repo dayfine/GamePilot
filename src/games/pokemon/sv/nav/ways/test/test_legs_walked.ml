@@ -344,6 +344,16 @@ let test_on_again_after_going_back _ =
   assert_that (name (watch again [ (9, nothing) ])) (is "tree");
   assert_that (name (watch again passed)) (is "on")
 
+let test_passed_camera_remembers_last_sight _ =
+  let first = { (tree 10. 30.) with camera = 12. } in
+  let second = { (tree (-25.) (-15.)) with camera = -10. } in
+  let t =
+    watch Walked.look ~step_ms:200.
+      (Walked.start (past_tree Right))
+      [ (1, first); (2, second) ]
+  in
+  assert_that (Walked.passed_camera t) (is_some_and (float_equal 12.))
+
 let () =
   run_test_tt_main
     ("legs walked"
@@ -395,4 +405,6 @@ let () =
            "never back over a change of ground"
            >:: test_never_back_over_a_change_of_ground;
            "on again after going back" >:: test_on_again_after_going_back;
+           "passed camera remembers last sight"
+           >:: test_passed_camera_remembers_last_sight;
          ])
