@@ -55,7 +55,7 @@ let max_off_lead_deg = 60.
 let max_off_anchor_deg = 90.
 let max_toward_fall_deg = 65.
 let max_toward_river_deg = 80.
-let max_toward_wall_deg = 28.
+let max_toward_wall_deg = 12.
 let max_step_s = 2.
 let ms_per_s = 1_000.
 
