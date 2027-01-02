@@ -344,11 +344,28 @@ let test_what_no_reader_finds _ =
     (route ~landmarks:[]
        [ plain; leg "along" dialog ~beside:{ nothing with left = Some Wall } ])
 
+(* When rock fills the whole top of the picture to the left border (strip 0/1),
+   there is no visible corner to steer around. *)
+let test_rock_across_the_whole_picture _ =
+  let all_rock =
+    let strip (p : Wire.probe_spec) =
+      let blobs = [ blob 0 0. 300. 48. 460.; blob 1 0. 0. 48. 300. ] in
+      (p.id, Wire.Find { blobs })
+    in
+    List.map strip (Beyond_grass.probes ~picture)
+  in
+  assert_that
+    (after [ shot 5_000. (overworld @ all_rock) ])
+    (is_some_and (fun (seen : Shown.t) ->
+         assert_that seen.walls.on_right is_none))
+
 let () =
   run_test_tt_main
     ("what a walk's pictures show of the way"
     >::: [
            "a picture" >:: test_a_picture;
+           "rock across the whole picture"
+           >:: test_rock_across_the_whole_picture;
            "a heading wraps" >:: test_a_heading_wraps;
            "the ground" >:: test_the_ground;
            "a battle's screen is not read"
