@@ -114,8 +114,8 @@ let walk t (route : Legs.t) ahead estimate play =
 let play_route t ~delays ~name route play =
   let estimate =
     ref
-      (Estimate.start delays Sv_motion.Motion.on_foot
-         ~tilt:Estimate.usual_tilt from)
+      (Estimate.start delays Sv_motion.Motion.on_foot ~tilt:Estimate.usual_tilt
+         from)
   in
   match Way_ahead.make ~picture:t.picture ~readers:t.readers route estimate with
   | Error why -> failed "bad_route" (Printf.sprintf "route %S: %s" name why)

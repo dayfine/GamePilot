@@ -208,8 +208,7 @@ let test_a_small_dodge_stays_small _ =
 (* On ground that falls as the lawn down to the river does. *)
 let dodges_downhill slope =
   let m, _ =
-    tracked ~tilt:level ~falls_deg:15. ~others:(in_the_way ())
-      talks_at_the_huts
+    tracked ~tilt:level ~falls_deg:15. ~others:(in_the_way ()) talks_at_the_huts
   in
   assert_that (walks ~routes:(routes_warning_of slope) m) is_ok;
   assert_that m.nearest (above 0.5);
