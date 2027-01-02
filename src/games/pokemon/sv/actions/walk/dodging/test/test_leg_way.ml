@@ -190,19 +190,21 @@ let landmark_behind_while_backing_out_does_not_lead _ =
 
 (* Running back up the slope, the river is on his right. *)
 let sides_swap_on_the_way_back _ =
-  let held = { nothing with gained = Some 2. } in
+  let held ?(camera = 0.) () = { nothing with gained = Some 2.; camera } in
   let named : Legs.beside = { left = Some River; right = Some Wall } in
   let slope =
     { over_there with toward = None; slope = Some Down; beside = named }
   in
-  let after to_ms =
+  let after ?camera to_ms =
     let t = lead (route [ slope ]) in
     let times = every_100_ms ~from_ms:1_000. ~to_ms in
-    ignore (taken t times held : Source.answer list * _);
+    ignore (taken t times (held ?camera ()) : Source.answer list * _);
     (t.source.downhill, t.source.beside)
   in
   assert_that (after 20_000.) (equal_to (true, named));
-  assert_that (after 28_000.)
+  assert_that (after 28_000.) (equal_to (false, named));
+  assert_that
+    (after ~camera:165. 28_000.)
     (equal_to (false, { Legs.left = Some Wall; right = Some River }))
 
 (* A turn right about on the run swings wide: over a ledge beside him. *)

@@ -30,5 +30,5 @@ val runs_as_wanted : t -> bool
 
 val beside : t -> Sv_rules.Route_legs.beside -> Sv_rules.Route_legs.beside
 (** What lies beside the way he runs, given what lies beside the one he is
-    wanted on: the other way round on the way back, nothing known in a look
-    aside. *)
+    wanted on: the other way round on the way back once the camera has turned
+    within 90 degrees of it, nothing known in a look aside. *)
