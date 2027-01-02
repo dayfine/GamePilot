@@ -63,37 +63,37 @@ let knock_out_moves =
 
 let lead_moves = [ "sand-attack"; "peck" ]
 
-let fallback_holder_move known ~depleted_move ~preferred =
+let fallback_holder_move ?(single = false) known ~depleted_move ~preferred =
+  let ok m =
+    m <> depleted_move
+    && ((not single) || not (Frlg_battle.Attack_choice.is_spread m))
+    && not (Frlg_battle.Attack_choice.is_two_turn m)
+  in
+  let none = "no member knows " ^ List.hd preferred in
   match first_known known ~depleted_move preferred with
   | Some i -> Ok i
-  | None -> (
-      let ok m =
-        m <> depleted_move && not (Frlg_battle.Attack_choice.is_two_turn m)
-      in
-      match List.find_index ok known with
-      | Some i -> Ok i
-      | None -> Error ("no member knows " ^ List.hd preferred))
+  | None -> Option.to_result ~none (List.find_index ok known)
 
 (* The moves are looked for last slot first, as the record that raised looked
    for them, so the first missing one named is the same. *)
 let find_slots ~lead ~holder ~recycler ~depleted_move =
   let slot known move =
-    Option.to_result
-      ~none:("no member knows " ^ move)
-      (List.find_index (String.equal move) known)
+    List.find_index (String.equal move) known
+    |> Option.to_result ~none:("no member knows " ^ move)
   in
   let* recycle = slot recycler "recycle" in
   let* depleted = slot holder depleted_move in
   let* knock_out =
-    fallback_holder_move holder ~depleted_move ~preferred:knock_out_moves
+    fallback_holder_move ~single:true holder ~depleted_move
+      ~preferred:knock_out_moves
   in
   let* sweep =
     fallback_holder_move holder ~depleted_move ~preferred:sweep_moves
   in
   let* lead_move =
-    Option.to_result
-      ~none:("no member knows " ^ String.concat " or " lead_moves)
-      (first_known lead ~depleted_move lead_moves)
+    first_known lead ~depleted_move lead_moves
+    |> Option.to_result
+         ~none:("no member knows " ^ String.concat " or " lead_moves)
   in
   let+ knock_off = slot lead "knock-off" in
   { knock_off; lead = lead_move; sweep; knock_out; depleted; recycle }

@@ -21,6 +21,10 @@ val is_two_turn : string -> bool
 (** [true] when the move slug is a two-turn attack (e.g. [dig], [fly],
     [solar-beam]). *)
 
+val is_spread : string -> bool
+(** [true] when the move slug hits multiple targets in a double battle (e.g.
+    [surf], [razor-leaf], [earthquake]). *)
+
 type member = {
   slot : int;  (** The party slot, from 1. *)
   moves : string list;  (** Its moves as read, by slug, move slot 0 first. *)

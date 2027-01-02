@@ -32,6 +32,29 @@ let two_turn_moves =
 
 let is_two_turn slug = List.mem slug two_turn_moves
 
+let spread_moves =
+  [
+    "surf";
+    "razor-leaf";
+    "blizzard";
+    "earthquake";
+    "rock-slide";
+    "heat-wave";
+    "muddy-water";
+    "magnitude";
+    "icy-wind";
+    "powder-snow";
+    "swift";
+    "bubble";
+    "air-cutter";
+    "eruption";
+    "water-spout";
+    "explosion";
+    "selfdestruct";
+  ]
+
+let is_spread slug = List.mem slug spread_moves
+
 let effective_power slug (m : Move_powers.move) =
   if is_two_turn slug then m.power / 2 else m.power
 

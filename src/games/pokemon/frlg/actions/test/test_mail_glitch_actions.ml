@@ -254,6 +254,27 @@ let double_battle_cases =
         Printf.sprintf "%s %s (%s/%s)" p.sweeper p.depleted_move
           p.knock_off_species p.recycle_species)
       "charizard fire-blast (farfetchd/mr-mime)";
+    case
+      "slots: never picks spread Surf for knock_out when single-target exists"
+      (fun () ->
+        match
+          Mail_glitch_battle.find_slots ~lead:chding_moves
+            ~holder:[ "surf"; "water-pulse"; "strength"; "ice-beam" ]
+            ~recycler:mimien_moves ~depleted_move:"ice-beam"
+        with
+        | Ok s -> Printf.sprintf "sweep %d, knock out %d" s.sweep s.knock_out
+        | Error e -> e)
+      "sweep 0, knock out 1";
+    case "slots: fallback skips spread moves for knock_out"
+      (fun () ->
+        match
+          Mail_glitch_battle.find_slots ~lead:chding_moves
+            ~holder:[ "surf"; "earthquake"; "tackle"; "ice-beam" ]
+            ~recycler:mimien_moves ~depleted_move:"ice-beam"
+        with
+        | Ok s -> Printf.sprintf "sweep %d, knock out %d" s.sweep s.knock_out
+        | Error e -> e)
+      "sweep 0, knock out 2";
     case "slots: from the members' known moves"
       (fun () ->
         match
