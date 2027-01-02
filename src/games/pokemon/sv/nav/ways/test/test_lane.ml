@@ -163,7 +163,15 @@ let test_lane_stays_within_corridor_of_lead _ =
     following ~from_ms:600. ~lead:(-100.) river_first
       [ (15, sides ~river:(-120.) ()) ]
   in
-  assert_that (Lane.heading river_drifted) (leads ~within:1. (-80.))
+  assert_that (Lane.heading river_drifted) (leads ~within:1. (-80.));
+  let wall_right_first =
+    following ~lead:0. Lane.start [ (3, sides ~river:0. ~wall:10. ()) ]
+  in
+  let wall_right_drifted =
+    following ~from_ms:600. ~lead:80. wall_right_first
+      [ (15, sides ~river:70. ~wall:80. ()) ]
+  in
+  assert_that (Lane.heading wall_right_drifted) (leads ~within:1. 28.)
 
 let () =
   run_test_tt_main
