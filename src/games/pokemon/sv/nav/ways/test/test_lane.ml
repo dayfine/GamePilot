@@ -164,6 +164,14 @@ let test_lane_stays_within_corridor_of_lead _ =
       [ (15, sides ~river:(-120.) ()) ]
   in
   assert_that (Lane.heading river_drifted) (leads ~within:1. (-80.));
+  (* Once the river is no longer leading, even after has_opened, the 65 deg
+     fall-side guardrail is restored instead of letting grass drift to -80. *)
+  let opened_then_wall =
+    following ~from_ms:10_000. ~lead:(-100.)
+      (following ~lead:0. Lane.start [ (17, sides ~river:(-20.) ()) ])
+      [ (15, sides ~wall:(-90.) ()) ]
+  in
+  assert_that (Lane.heading opened_then_wall) (leads ~within:1. (-65.));
   let wall_right_first =
     following ~lead:0. Lane.start [ (3, sides ~river:0. ~wall:10. ()) ]
   in
