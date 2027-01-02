@@ -1,0 +1,10 @@
+(test
+ (name test_tera_multi_farmer)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.multi_console
+  gamepilot.sv_tera_multi_farmer))

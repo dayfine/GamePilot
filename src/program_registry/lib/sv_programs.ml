@@ -69,4 +69,22 @@ let box_transfer =
     ~backends:[ Switch ] ~viewport:Native ~rules:Sv_story
     ~options:box_transfer_options ()
 
-let all = [ autostory; dex_rewards; box_transfer ]
+let tera_multi_farmer =
+  Descriptor.make ~id:"sv.tera_multi_farmer" ~game
+    ~name:"Tera Raid Multi-Farmer" ~category:Farming
+    ~description:
+      "Coordinates 2 to 4 consoles to farm a Tera Raid den: the host shares \
+       the link code and resets to preserve the den while joiners catch and \
+       save."
+    ~doc:"docs/guide/sv/tera_multi_farmer.md" ~backends:[ Switch ]
+    ~viewport:Native ~rules:Sv_story ~options:Sv_tera_farmer_options.decls
+    ~consoles:
+      (Multi
+         {
+           min_consoles = 2;
+           max_consoles = 4;
+           roles = [ "host"; "joiner_1"; "joiner_2"; "joiner_3" ];
+         })
+    ()
+
+let all = [ autostory; dex_rewards; box_transfer; tera_multi_farmer ]

@@ -114,7 +114,19 @@ let test_registry_console_specs _ =
     |> List.filter (fun (p : Program_registry.t) -> p.consoles <> Single)
     |> List.map (fun (p : Program_registry.t) -> p.id)
   in
-  assert_that multi_ids (equal_to [ "frlg.link_trade" ])
+  assert_that multi_ids (equal_to [ "frlg.link_trade"; "sv.tera_multi_farmer" ]);
+  assert_that
+    (Option.map
+       (fun (p : Program_registry.t) -> p.consoles)
+       (Program_registry.find "sv.tera_multi_farmer"))
+    (is_some_and
+       (equal_to
+          (Program_registry.Multi
+             {
+               min_consoles = 2;
+               max_consoles = 4;
+               roles = [ "host"; "joiner_1"; "joiner_2"; "joiner_3" ];
+             })))
 
 let () =
   run_test_tt_main
