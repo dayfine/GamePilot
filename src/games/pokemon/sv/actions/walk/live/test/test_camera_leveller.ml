@@ -319,10 +319,8 @@ let fled_at t t_ms =
   t.estimate := Estimate.battle_over !(t.estimate) ~t_ms;
   t.level <- Leveller.on t.level (Fled t_ms)
 
-(* What it wishes every 100 ms, for so long after a flee, each tilt sent. *)
-let tilts_after_a_flee ~downhill ~for_ms =
-  let t = on_the_way ~downhill ~opening:[ move 1_000 ] () in
-  fled_at t 9_000.;
+(* What it wishes every 100 ms from 9 s on, for [for_ms], each tilt sent. *)
+let tilts_from_9s t ~for_ms =
   let ask i =
     let t_ms = 9_000. +. float_of_int (i * 100) in
     let from_ms = t_ms +. swap_ms in
@@ -339,12 +337,21 @@ let tilts_after_a_flee ~downhill ~for_ms =
   let tilts = List.init (for_ms / 100) ask |> List.filter_map Fun.id in
   (tilts, Estimate.tilt !(t.estimate) ~t_ms:(9_000. +. float_of_int for_ms))
 
+let tilts_after_a_flee ~downhill ~for_ms =
+  let t = on_the_way ~downhill ~opening:[ move 1_000 ] () in
+  fled_at t 9_000.;
+  tilts_from_9s t ~for_ms
+
+(* A camera raised flat on a downhill slope is brought back down to
+   [usual_tilt], keeping the slope's horizon in view without hiding Pokémon. *)
 let test_down_again_after_a_battle_on_a_slope _ =
-  let tilts, looks_down = tilts_after_a_flee ~downhill:true ~for_ms:8_000 in
+  let t = on_the_way ~downhill:true ~opening:[ move 1_000 ] () in
+  fled_at t 9_000.;
+  let tilts, looks_down = tilts_from_9s t ~for_ms:8_000 in
   List.iter (fun (_, by) -> assert_that by (gt (module Float_ord) 0.)) tilts;
   assert_that (List.length tilts) (le (module Int_ord) 4);
-  assert_that looks_down (gt (module Float_ord) 29.);
-  assert_that looks_down (le (module Float_ord) Estimate.lowered_tilt)
+  assert_that looks_down (gt (module Float_ord) 18.);
+  assert_that looks_down (le (module Float_ord) Estimate.usual_tilt)
 
 let test_left_level_after_a_battle_elsewhere _ =
   let tilts, _ = tilts_after_a_flee ~downhill:false ~for_ms:8_000 in

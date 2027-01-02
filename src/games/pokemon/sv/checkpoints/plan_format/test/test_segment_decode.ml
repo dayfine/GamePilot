@@ -83,7 +83,7 @@ let test_pitch_level =
   assert_moves {|{"segments": [{"pitch": "level"}]}|}
     [
       mk ~right_stick:(0., -1.) (0., 0.) 1500;
-      mk ~right_stick:(0., 1.) (0., 0.) 420;
+      mk ~right_stick:(0., 1.) (0., 0.) 380;
     ]
 
 let test_sequence_flattens =

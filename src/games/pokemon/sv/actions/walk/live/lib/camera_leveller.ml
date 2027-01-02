@@ -107,12 +107,12 @@ let raised t estimate ~t_ms ~start_ms =
   if (not bare) || by = 0. || start_ms -. t.pushed_ms < times.rests_ms then None
   else Some (by, Float.min Estimate.lowered_tilt tilt)
 
-(* A level camera looks along ground that falls, and shows its lawn and where it
-   ends edge-on: so on it the camera is brought down to where a plan lowers it,
-   whatever the pictures show. *)
+(* A flat camera looks over ground that falls, hiding its lawn and where it
+   ends: so on a downhill slope the camera is kept down at [usual_tilt], keeping
+   the slope's horizon in view while still placing Pokémon on the slope. *)
 let lowered t estimate ~start_ms =
   let tilt = Estimate.tilt estimate ~t_ms:start_ms in
-  let by = Level.step_down_to Estimate.lowered_tilt ~tilt in
+  let by = Level.step_down_to Estimate.usual_tilt ~tilt in
   if by = 0. || start_ms -. t.pushed_ms < times.rests_ms then None
   else Some (by, tilt)
 

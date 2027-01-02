@@ -6,7 +6,7 @@ let ( let+ ) = F.( let+ )
 let full_stick = 1.
 let pitch_top_ms = 1500
 let pitch_low_up_ms = 180
-let pitch_level_up_ms = 420
+let pitch_level_up_ms = 380
 
 let move ?(right_stick = (0., 0.)) (x, y) hold_ms =
   { x; y; right_stick; hold_ms; jump = false; dash = false }
