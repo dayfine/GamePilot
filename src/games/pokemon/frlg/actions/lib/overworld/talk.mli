@@ -28,6 +28,12 @@ val item_text_ms : int
 val scene :
   log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
 
+val wait_free_control :
+  log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
+(** Waits out a silent cutscene (no dialog box and no fade, e.g. the S.S. Anne
+    departure) by probing START until the Start menu opens, then closes it with
+    B. Fails as [no_free_control] if the Start menu never opens. *)
+
 val answer :
   log:(string -> unit) ->
   yes:bool ->

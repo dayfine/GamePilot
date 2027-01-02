@@ -51,7 +51,9 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
         species
   | Pick_up_item item -> gain acc (item, 1)
   | Pc_withdraw { picks; _ } -> bring (A.Pc_withdraw_steps.named picks) acc
-  | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
+  | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _
+  | Wait_free_control ->
+      acc
   | Heal_party cfg ->
       let n =
         match cfg.slots with Some s -> max 1 (List.length s) | None -> 1

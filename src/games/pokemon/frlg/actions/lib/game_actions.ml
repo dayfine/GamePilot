@@ -236,6 +236,7 @@ let body ctx (request : R.t) () =
   | Read_caught { at_least } -> read_caught ~log at_least
   | Register_item item -> Register_item.register ~log item
   | Heal_party cfg -> Party_heal.heal_party ~log cfg
+  | Wait_free_control -> Menu_input.raise_error (Talk.wait_free_control ~log ())
 
 let perform ctx request = Menu_input.run (body ctx request)
 

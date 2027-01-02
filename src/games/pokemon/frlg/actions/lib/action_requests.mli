@@ -83,6 +83,10 @@ type t =
   | Heal_party of Party_heal.config
       (** [heal_party]: read party HP and status and use status/HP items only on
           members that need them ({!Party_heal}). *)
+  | Wait_free_control
+      (** [wait_free_control], no args: wait out a silent cutscene by probing
+          START until the Start menu opens, then close it
+          ({!Talk.wait_free_control}). *)
 
 val names : string list
 (** The action names {!decode} accepts, used to validate plan action names and

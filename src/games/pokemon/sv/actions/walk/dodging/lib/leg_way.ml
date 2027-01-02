@@ -151,15 +151,18 @@ let next_leg t (look : Shown.t) =
       let t = begin_next t look walked in
       if on_lost_leg t then { t with lost = None } else t
 
-(* On the way out it looks only for the leg's landmark: a wall or river seen
-   while it runs back would lead it back. What shows then leads as at the leg's start. *)
+(* Landmarks behind the leg's course (e.g. while backing out) are not ahead. *)
+let ahead_max_deg = 120.
+
+let is_ahead ~came h =
+  Float.abs (Sv_rules.Goal_route.wrap (h -. came)) <= ahead_max_deg
+
 let way_out t (look : Shown.t) on_leg =
   let seen = Seen.lead t.seen on_leg.leg ~at_ms:look.at_ms in
-  let known = Option.is_some seen in
+  let known = Option.fold ~none:false ~some:(is_ahead ~came:on_leg.came) seen in
   let held = Held.look t.held look ~wanted:(wanted t.lane on_leg) ~known in
-  let is_shown_the_way = known && is_out t.held && not (is_out held) in
   let on_leg =
-    if is_shown_the_way then
+    if known && is_out t.held && not (is_out held) then
       let leg = begin_leg ?seen ~came:look.camera on_leg.leg in
       { leg with came = on_leg.came; run_ms = on_leg.run_ms }
     else on_leg
@@ -172,8 +175,11 @@ let along_the_leg t (look : Shown.t) =
   { t with lane = Option.fold t.on_leg ~none:lane ~some:(in_lane lane) }
 
 let take_in t (look : Shown.t) =
-  let t = { t with seen = Seen.look t.seen look } in
-  let opened = Open.look t.opened look in
+  let t =
+    match (Held.heading t.held, t.on_leg) with
+    | Some h, Some { came; _ } when not (is_ahead ~came h) -> t
+    | _ -> { t with seen = Seen.look t.seen look }
+  in
   let t = Option.fold ~none:t ~some:(way_out t look) t.on_leg in
   let t = if is_out t.held then t else along_the_leg t look in
   let rock =
@@ -182,7 +188,7 @@ let take_in t (look : Shown.t) =
         Rock.look t.rock near ~wanted:(wanted_now t on_leg)
     | None, _ | _, None -> t.rock
   in
-  { t with rock; opened; shown_ms = look.at_ms }
+  { t with rock; opened = Open.look t.opened look; shown_ms = look.at_ms }
 
 (* On the leg it is on, up to now. *)
 let counted t ~t_ms =
